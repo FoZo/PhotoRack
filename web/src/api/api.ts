@@ -1,0 +1,238 @@
+import { request } from './client'
+import type { Scope } from '../lib/scope'
+import type {
+  AclEntry, AclRuleInput, AdminStatus, Album, AlbumShare, AppInfo, AuditEntry, Bucket, BrowseResult, ConflictPolicy,
+  EditOp, EffectiveAccess, Face, FormatsResponse, Group, GroupRef, LoginResponse, MapPoint, Media, MediaDetail, MetaInfo,
+  MeResponse, Memory, MoveResult, Person, PlaceCountry, PlaybackInfo, PublicInfo, PublicLink, ReceivedShare, Right,
+  PrivacyInfo, SessionInfo, Settings, Share, TrashItem, User, UserRef, Vault, VaultBrowse, VaultItem, ExifDetail,
+} from './types'
+
+export type { Scope } from '../lib/scope'
+export type TypeFilter = '' | 'image' | 'video'
+export type Sort = 'name' | 'date' | 'size'
+export type Order = 'asc' | 'desc'
+
+const j = <T>(method: string, path: string, body?: unknown, quiet = false) =>
+  request<T>(path, { method, body, quiet })
+
+export const api = {
+  // auth
+  login: (username: string, password: string) =>
+    request<LoginResponse>('/auth/login', { method: 'POST', body: { username, password, client: 'web' }, quiet: true }),
+  loginTotp: (mfaToken: string, code: string) =>
+    request<LoginResponse>('/auth/login/totp', { method: 'POST', body: { mfaToken, code }, quiet: true }),
+  logout: () => j<void>('POST', '/auth/logout', undefined, true),
+  me: () => request<MeResponse>('/auth/me', { quiet: true }),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    j<void>('POST', '/auth/password', { currentPassword, newPassword }),
+  totpSetup: (password: string) =>
+    request<{ secret: string; otpauthUrl: string; qrPng: string }>('/auth/totp/setup', { method: 'POST', body: { password } }),
+  totpEnable: (code: string) =>
+    request<{ recoveryCodes: string[] }>('/auth/totp/enable', { method: 'POST', body: { code } }),
+  totpDisable: (password: string, code: string) => j<void>('POST', '/auth/totp/disable', { password, code }),
+  totpRecovery: (password: string, code: string) =>
+    request<{ recoveryCodes: string[] }>('/auth/totp/recovery-codes', { method: 'POST', body: { password, code } }),
+  sessions: () => request<SessionInfo[]>('/auth/sessions'),
+  revokeOtherSessions: () => request<{ revoked: number }>('/auth/sessions/revoke-others', { method: 'POST' }),
+  revokeSession: (id: string | number) => j<void>('DELETE', `/auth/sessions/${id}`),
+
+  // settings / meta
+  settings: () => request<Settings>('/me/settings'),
+  saveSettings: (s: Partial<Settings>) => request<Settings>('/me/settings', { method: 'PUT', body: s }),
+  formats: () => request<FormatsResponse>('/meta/formats', { quiet: true }),
+  info: () => request<MetaInfo>('/meta/info', { quiet: true }),
+  privacy: () => request<PrivacyInfo>('/meta/privacy'),
+  appInfo: () => request<AppInfo>('/meta/app', { quiet: true }),
+
+  // browsing
+  browse: (p: { path: string; sort?: Sort; order?: Order; offset?: number; limit?: number; type?: TypeFilter }) =>
+    request<BrowseResult>('/browse', { query: p }),
+  buckets: (scope: Scope, type: TypeFilter) =>
+    request<{ buckets: Bucket[] }>('/timeline/buckets', { query: { scope, type } }),
+  // A month is fetched page by page (the server caps each page); nextOffset says whether more follow.
+  timeline: async (month: string, scope: Scope, type: TypeFilter) => {
+    const all: Media[] = []
+    let offset = 0
+    for (;;) {
+      const d = await request<{ media: Media[]; nextOffset?: number | null }>('/timeline', {
+        query: { month, scope, type, offset: offset || undefined, limit: 5000 },
+      })
+      all.push(...d.media)
+      if (d.nextOffset == null || d.media.length === 0) break
+      offset = d.nextOffset
+    }
+    return { media: all }
+  },
+  search: (p: { q?: string; from?: string; to?: string; type?: TypeFilter; favorite?: boolean; scope?: Scope; offset?: number; limit?: number; personId?: number | string; countryCode?: string; city?: string }) =>
+    request<{ media: Media[]; total: number }>('/search', { query: { ...p, favorite: p.favorite ? 'true' : undefined } }),
+  favorites: (offset: number, limit: number) =>
+    request<{ media: Media[]; total: number }>('/favorites', { query: { offset, limit } }),
+  memories: () => request<{ memories: Memory[] }>('/memories'),
+  map: (scope: Scope) => request<{ points: MapPoint[] }>('/map', { query: { scope } }),
+  places: (scope: Scope) => request<{ countries: PlaceCountry[] }>('/places', { query: { scope } }),
+
+  // media
+  media: (id: number) => request<MediaDetail>(`/media/${id}`),
+  setFavorite: (id: number, fav: boolean) => j<void>(fav ? 'PUT' : 'DELETE', `/media/${id}/favorite`),
+  playback: (id: number) => request<PlaybackInfo>(`/media/${id}/playback`),
+  edit: (id: number, saveMode: 'overwrite' | 'copy', ops: EditOp[]) =>
+    request<Media>(`/media/${id}/edit`, { method: 'POST', body: { saveMode, ops } }),
+  patchMedia: (id: number, takenAt: string) => request<Media>(`/media/${id}`, { method: 'PATCH', body: { takenAt } }),
+
+  // fs
+  mkdir: (path: string) => j<unknown>('POST', '/fs/mkdir', { path }),
+  rename: (path: string, newName: string) => request<{ path: string }>('/fs/rename', { method: 'POST', body: { path, newName } }),
+  move: (paths: string[], destination: string, conflict: ConflictPolicy = 'rename') =>
+    request<MoveResult>('/fs/move', { method: 'POST', body: { paths, destination, conflict } }),
+  copy: (paths: string[], destination: string, conflict: ConflictPolicy = 'rename') =>
+    request<MoveResult>('/fs/copy', { method: 'POST', body: { paths, destination, conflict } }),
+  remove: (paths: string[]) => request<{ trashed: number }>('/fs/delete', { method: 'POST', body: { paths } }),
+  download: (paths: string[]) => request<{ url: string }>('/fs/download', { method: 'POST', body: { paths } }),
+  downloadAlbum: (albumId: number) => request<{ url: string }>('/fs/download', { method: 'POST', body: { albumId } }),
+
+  // trash
+  trash: () => request<{ items: TrashItem[] }>('/trash'),
+  restore: (ids: string[]) => request<{ restored: number }>('/trash/restore', { method: 'POST', body: { ids } }),
+  purge: (ids: string[]) => request<{ purged: number }>('/trash/purge', { method: 'POST', body: { ids } }),
+
+  // sharing
+  lookupUsers: (q: string) => request<UserRef[]>('/users/lookup', { query: { q } }),
+  lookupGroups: (q: string) => request<GroupRef[]>('/groups/lookup', { query: { q } }),
+  shares: () => request<Share[]>('/shares'),
+  createShare: (path: string, to: { username: string } | { groupId: number }, rights: Right[]) =>
+    request<Share>('/shares', { method: 'POST', body: { path, ...to, rights } }),
+  updateShare: (id: number | string, rights: Right[]) =>
+    request<Share>(`/shares/${id}`, { method: 'PATCH', body: { rights } }),
+  deleteShare: (id: number | string) => j<void>('DELETE', `/shares/${id}`),
+  receivedShares: () => request<ReceivedShare[]>('/shares/received'),
+  links: () => request<PublicLink[]>('/links'),
+  createLink: (b: { path?: string; albumId?: number; expiresAt?: string | null; password?: string; allowDownload: boolean }) =>
+    request<PublicLink>('/links', { method: 'POST', body: b }),
+  updateLink: (id: number | string, b: { expiresAt?: string | null; password?: string; allowDownload?: boolean }) =>
+    request<PublicLink>(`/links/${id}`, { method: 'PATCH', body: b }),
+  deleteLink: (id: number | string) => j<void>('DELETE', `/links/${id}`),
+
+  // albums
+  albums: (scope: 'mine' | 'shared' | 'all' = 'all') => request<Album[]>('/albums', { query: { scope } }),
+  createAlbum: (b: { name: string; description?: string; mediaIds?: number[] }) => request<Album>('/albums', { method: 'POST', body: b }),
+  album: (id: number | string, p: { offset?: number; limit?: number; order?: Order } = {}) =>
+    request<{ album: Album; media: Media[]; total: number }>(`/albums/${id}`, { query: p }),
+  updateAlbum: (id: number, b: { name?: string; description?: string; coverId?: number }) =>
+    request<Album>(`/albums/${id}`, { method: 'PATCH', body: b }),
+  deleteAlbum: (id: number) => j<void>('DELETE', `/albums/${id}`),
+  albumAdd: (id: number, mediaIds: number[]) => request<{ added: number }>(`/albums/${id}/items`, { method: 'POST', body: { mediaIds } }),
+  albumRemove: (id: number, mediaIds: number[]) => request<{ removed: number }>(`/albums/${id}/items/remove`, { method: 'POST', body: { mediaIds } }),
+  albumShares: (id: number) => request<AlbumShare[]>(`/albums/${id}/shares`),
+  createAlbumShare: (id: number, to: { username: string } | { groupId: number }, permission: 'read' | 'write') =>
+    request<AlbumShare>(`/albums/${id}/shares`, { method: 'POST', body: { ...to, permission } }),
+  updateAlbumShare: (id: number, shareId: number, permission: 'read' | 'write') =>
+    request<AlbumShare>(`/albums/${id}/shares/${shareId}`, { method: 'PATCH', body: { permission } }),
+  deleteAlbumShare: (id: number, shareId: number) => j<void>('DELETE', `/albums/${id}/shares/${shareId}`),
+
+  // people
+  people: (p: { hidden?: boolean; named?: boolean; scope?: Scope } = {}) =>
+    request<{ people: Person[] }>('/people', { query: { hidden: p.hidden ? 'true' : undefined, named: p.named ? 'true' : undefined, scope: p.scope === 'library' ? 'library' : undefined } }),
+  person: (id: number | string, offset = 0, limit = 200, scope?: Scope) =>
+    request<{ person: Person; media: Media[]; total: number }>(`/people/${id}`, { query: { offset, limit, scope: scope === 'library' ? 'library' : undefined } }),
+  updatePerson: (id: number, b: { name?: string; hidden?: boolean; coverFaceId?: number }) =>
+    request<Person>(`/people/${id}`, { method: 'PATCH', body: b }),
+  mergePeople: (id: number, sourceIds: number[]) => request<Person>(`/people/${id}/merge`, { method: 'POST', body: { sourceIds } }),
+  mediaFaces: (id: number) => request<Face[]>(`/media/${id}/faces`),
+  assignFace: (faceId: number, b: { personId: number | null } | { newPersonName: string }) =>
+    request<Face>(`/faces/${faceId}`, { method: 'PATCH', body: b }),
+
+  // public
+  publicInfo: (token: string) => request<PublicInfo>(`/public/${encodeURIComponent(token)}`, { quiet: true }),
+  publicUnlock: (token: string, password: string) =>
+    request<void>(`/public/${encodeURIComponent(token)}/unlock`, { method: 'POST', body: { password }, quiet: true }),
+  publicBrowse: (token: string, path: string, offset = 0, limit = 200, sort?: Sort, order?: Order) =>
+    request<BrowseResult>(`/public/${encodeURIComponent(token)}/browse`, { query: { path, offset, limit, sort, order }, quiet: true }),
+  publicPlayback: (token: string, id: number) =>
+    request<PlaybackInfo>(`/public/${encodeURIComponent(token)}/media/${id}/playback`, { quiet: true }),
+  publicDownload: (token: string, paths: string[]) =>
+    request<{ url: string }>(`/public/${encodeURIComponent(token)}/download`, { method: 'POST', body: { paths }, quiet: true }),
+
+  // vaults (locked & encrypted folders). Secrets are sent with quiet:true: a wrong password must not look like a session problem.
+  vaults: () => request<Vault[]>('/vaults'),
+  vaultCreate: (path: string, password: string, autoLockMinutes: number) =>
+    request<{ vault: Vault; recoveryKey: string }>('/vaults', { method: 'POST', body: { path, password, autoLockMinutes }, quiet: true }),
+  vaultUnlock: (id: number, secret: { password: string } | { recoveryKey: string }) =>
+    request<Vault>(`/vaults/${id}/unlock`, { method: 'POST', body: secret, quiet: true }),
+  vaultLock: (id: number) => request<Vault>(`/vaults/${id}/lock`, { method: 'POST' }),
+  vaultUpdate: (id: number, autoLockMinutes: number) => request<Vault>(`/vaults/${id}`, { method: 'PATCH', body: { autoLockMinutes } }),
+  vaultPassword: (id: number, cur: { currentPassword: string } | { recoveryKey: string }, newPassword: string) =>
+    request<void>(`/vaults/${id}/password`, { method: 'POST', body: { ...cur, newPassword }, quiet: true }),
+  vaultRotateKey: (id: number, password: string) =>
+    request<{ recoveryKey: string }>(`/vaults/${id}/recovery-key`, { method: 'POST', body: { password }, quiet: true }),
+  vaultRevokeDevice: (id: number, deviceId: string) => j<void>('DELETE', `/vaults/${id}/devices/${encodeURIComponent(deviceId)}`),
+  vaultDecrypt: (id: number, password: string) => request<Vault>(`/vaults/${id}/decrypt`, { method: 'POST', body: { password }, quiet: true }),
+  vaultDelete: (id: number, password: string) => request<void>(`/vaults/${id}`, { method: 'DELETE', body: { password }, quiet: true }),
+  vaultEncryptPlaintext: (id: number) => request<Vault>(`/vaults/${id}/encrypt-plaintext`, { method: 'POST' }),
+  vaultBrowse: (id: number, p: { path: string; sort?: Sort; order?: Order; offset?: number; limit?: number; type?: TypeFilter }) =>
+    request<VaultBrowse>(`/vaults/${id}/browse`, { query: p }),
+  vaultItem: (id: number, itemId: string) => request<VaultItem & { exif?: ExifDetail; place?: null }>(`/vaults/${id}/items/${encodeURIComponent(itemId)}`),
+  vaultPlayback: (id: number, itemId: string) => request<PlaybackInfo>(`/vaults/${id}/items/${encodeURIComponent(itemId)}/playback`),
+  vaultEdit: (id: number, itemId: string, saveMode: 'overwrite' | 'copy', ops: EditOp[]) =>
+    request<VaultItem>(`/vaults/${id}/items/${encodeURIComponent(itemId)}/edit`, { method: 'POST', body: { saveMode, ops } }),
+  vaultMkdir: (id: number, path: string) => j<unknown>('POST', `/vaults/${id}/fs/mkdir`, { path }),
+  vaultRename: (id: number, path: string, newName: string) => request<{ path: string }>(`/vaults/${id}/fs/rename`, { method: 'POST', body: { path, newName } }),
+  vaultMove: (id: number, paths: string[], destination: string, conflict: ConflictPolicy = 'rename') =>
+    request<MoveResult>(`/vaults/${id}/fs/move`, { method: 'POST', body: { paths, destination, conflict } }),
+  vaultCopy: (id: number, paths: string[], destination: string, conflict: ConflictPolicy = 'rename') =>
+    request<MoveResult>(`/vaults/${id}/fs/copy`, { method: 'POST', body: { paths, destination, conflict } }),
+  vaultDeleteItems: (id: number, paths: string[]) => request<{ deleted?: number }>(`/vaults/${id}/fs/delete`, { method: 'POST', body: { paths } }),
+  vaultImport: (id: number, paths: string[], mode: 'move' | 'copy', into?: string) =>
+    request<MoveResult>(`/vaults/${id}/import`, { method: 'POST', body: { paths, mode, into } }),
+  vaultExport: (id: number, items: string[], destination: string, mode: 'move' | 'copy') =>
+    request<MoveResult>(`/vaults/${id}/export`, { method: 'POST', body: { items, destination, mode } }),
+  vaultDownload: (id: number, items: string[]) => request<{ url: string }>(`/vaults/${id}/download`, { method: 'POST', body: { items } }),
+
+  // admin
+  adminUsers: () => request<User[]>('/admin/users'),
+  adminCreateUser: (b: { username: string; password: string; displayName?: string; isAdmin: boolean; quotaBytes?: number | null; groupIds?: number[] }) =>
+    request<User>('/admin/users', { method: 'POST', body: b }),
+  adminUpdateUser: (id: number, b: { displayName?: string; isAdmin?: boolean; disabled?: boolean; password?: string; quotaBytes?: number | null; resetTotp?: boolean; groupIds?: number[]; fullAccess?: boolean }) =>
+    request<User>(`/admin/users/${id}`, { method: 'PATCH', body: b }),
+  adminDeleteUser: (id: number, deleteFiles: boolean) =>
+    request<void>(`/admin/users/${id}`, { method: 'DELETE', query: { deleteFiles } }),
+  adminGroups: () => request<Group[]>('/admin/groups'),
+  adminCreateGroup: (b: { name: string; memberIds: number[] }) => request<Group>('/admin/groups', { method: 'POST', body: b }),
+  adminUpdateGroup: (id: number, b: { name?: string; memberIds?: number[] }) => request<Group>(`/admin/groups/${id}`, { method: 'PATCH', body: b }),
+  adminDeleteGroup: (id: number) => j<void>('DELETE', `/admin/groups/${id}`),
+  adminAcl: (path?: string) => request<{ entries: AclEntry[] }>('/admin/shared-acl', { query: { path } }),
+  adminSaveAcl: (entries: { path: string; subject: { type: 'user' | 'group'; id: number }; rights: Right[] }[]) =>
+    request<{ entries: AclEntry[] }>('/admin/shared-acl', { method: 'PUT', body: { entries } }),
+  adminSaveFolderAcl: (path: string, entries: AclRuleInput[]) =>
+    request<{ entries: AclEntry[] }>('/admin/shared-acl/folder', { method: 'PUT', body: { path, entries } }),
+  adminEffective: (path: string) => request<EffectiveAccess>('/admin/shared-acl/effective', { query: { path } }),
+  adminStatus: () => request<AdminStatus>('/admin/status'),
+  adminRescan: (path?: string) => j<void>('POST', '/admin/rescan', path ? { path } : {}),
+  adminReindexFaces: () => j<void>('POST', '/admin/faces/reindex'),
+  adminAudit: (offset: number, limit: number) =>
+    request<{ entries: AuditEntry[]; total: number }>('/admin/audit', { query: { offset, limit } }),
+}
+
+/** URL builders for media bytes. The public variant is used on /s/:token pages. */
+export interface MediaUrls {
+  thumb(m: Pick<Media, 'id' | 'thumbVersion'>, size: 'sm' | 'md' | 'lg'): string
+  original(m: Pick<Media, 'id'>, download?: boolean): string
+  playback(id: number): Promise<PlaybackInfo>
+}
+
+export const appUrls: MediaUrls = {
+  thumb: (m, size) => `/api/v1/media/${m.id}/thumb/${size}?v=${encodeURIComponent(m.thumbVersion)}`,
+  original: (m, download) => `/api/v1/media/${m.id}/original${download ? '?download=1' : ''}`,
+  playback: (id) => api.playback(id),
+}
+
+export const personThumbUrl = (p: Pick<{ id: number; thumbVersion: string }, 'id' | 'thumbVersion'>) =>
+  `/api/v1/people/${p.id}/thumb?v=${encodeURIComponent(p.thumbVersion)}`
+
+export function publicUrls(token: string): MediaUrls {
+  const base = `/api/v1/public/${encodeURIComponent(token)}`
+  return {
+    thumb: (m, size) => `${base}/media/${m.id}/thumb/${size}?v=${encodeURIComponent(m.thumbVersion)}`,
+    original: (m, download) => `${base}/media/${m.id}/original${download ? '?download=1' : ''}`,
+    playback: (id) => api.publicPlayback(token, id),
+  }
+}

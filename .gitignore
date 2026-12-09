@@ -1,0 +1,83 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+*.iml
+
+# Agent / local tooling
+.claude/
+.dart_tool/
+
+# Secrets
+.env
+.env.*
+!.env.example
+deploy/.env
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+key.properties
+local.properties
+secret.key
+google-services.json
+GoogleService-Info.plist
+
+# Runtime data
+*.db
+*.db-shm
+*.db-wal
+*.log
+*.pid
+/app-dist/
+/data/
+/state/
+/photos/
+
+# Server build
+/server/photofolder
+/server/photorack
+/server/*.test
+/server/coverage.out
+*.exe
+
+# Web
+/web/node_modules/
+/web/dist/
+/web/.vite/
+/web/coverage/
+
+# Mobile
+/mobile/build/
+/mobile/.dart_tool/
+/mobile/.flutter-plugins
+/mobile/.flutter-plugins-dependencies
+/mobile/.packages
+/mobile/.pub-cache/
+/mobile/android/.gradle/
+/mobile/android/.kotlin/
+/mobile/android/app/debug/
+/mobile/android/app/profile/
+/mobile/android/app/release/
+/mobile/android/local.properties
+/mobile/android/key.properties
+/mobile/android/captures/
+/mobile/ios/Flutter/Generated.xcconfig
+/mobile/ios/Flutter/flutter_export_environment.sh
+/mobile/ios/Flutter/ephemeral/
+/mobile/ios/Pods/
+/mobile/ios/.symlinks/
+/mobile/ios/Runner/GeneratedPluginRegistrant.*
+*.apk
+*.aab
+*.ipa
+
+# ML
+__pycache__/
+*.pyc
+/ml/models/
+*.onnx

@@ -1,0 +1,1131 @@
+{
+  "@@locale": "bg",
+  "ok": "Добре",
+  "cancel": "Отказ",
+  "back": "Назад",
+  "retry": "Опитай отново",
+  "save": "Запази",
+  "delete": "Изтрий",
+  "create": "Създай",
+  "copy": "Копирай",
+  "copied": "Копирано",
+  "share": "Сподели",
+  "rename": "Преименувай",
+  "edit": "Редактирай",
+  "more": "Още",
+  "info": "Информация",
+  "done": "Готово",
+  "never": "Никога",
+  "select": "Избери",
+  "selectAll": "Избери всички",
+  "reset": "Нулирай",
+  "discard": "Отхвърли",
+  "continueLabel": "Продължи",
+  "verify": "Потвърди",
+  "date": "Дата",
+  "folder": "Папка",
+  "location": "Местоположение",
+  "dimensions": "Подробности",
+  "version": "Версия",
+  "admin": "администратор",
+  "selectedCount": "{count} избрани",
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "itemsCount": "{count, plural, =0{Празна} =1{1 елемент} other{{count} елемента}}",
+  "@itemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daysCount": "{count, plural, =1{1 ден} other{{count} дни}}",
+  "@daysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "navTimeline": "Хронология",
+  "navFolders": "Папки",
+  "navBackup": "Резервно копие",
+  "navMore": "Още",
+  "errNetwork": "Сървърът не може да бъде достигнат. Проверете връзката и адреса на сървъра.",
+  "errGeneric": "Нещо се обърка.",
+  "errForbidden": "Нямате права за това действие.",
+  "errNotFound": "Не е намерено.",
+  "errQuota": "Квотата за място е надвишена.",
+  "errUnsupported": "Този тип файл не се поддържа.",
+  "errTooMany": "Твърде много опити. Опитайте отново след {seconds} с.",
+  "@errTooMany": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "errInvalidName": "Невалидно име. Не използвайте \"/\" или точка в началото.",
+  "errInvalidUrl": "Въведете валиден адрес на сървъра.",
+  "errNoToken": "Сървърът не върна токен за сесия.",
+  "errGalleryPermission": "Достъпът до галерията е отказан. Разрешете го от системните настройки.",
+  "connectToServer": "Свържете се със сървъра си",
+  "connectHint": "Въведете адреса на вашия PhotoRack сървър.",
+  "serverUrl": "Адрес на сървъра",
+  "httpWarning": "Тази връзка не е криптирана (http). Паролата и снимките ви могат да бъдат прихванати. Използвайте я само в доверена локална мрежа.",
+  "signIn": "Вход",
+  "username": "Потребителско име",
+  "password": "Парола",
+  "showPassword": "Покажи паролата",
+  "hidePassword": "Скрий паролата",
+  "server2faNote": "Този сървър изисква двуфакторно удостоверяване.",
+  "twoFaTitle": "Двуфакторно удостоверяване",
+  "twoFaLoginHint": "Въведете 6-цифрения код от приложението за удостоверяване или код за възстановяване.",
+  "twoFaCodeOrRecovery": "Код или код за възстановяване",
+  "twoFaCode": "6-цифрен код",
+  "twoFaRequiredTitle": "Настройте двуфакторно удостоверяване",
+  "twoFaRequiredBody": "Сървърът изисква двуфакторно удостоверяване. Настройте го сега, за да продължите да ползвате PhotoRack.",
+  "twoFaSetupIntro": "Потвърдете паролата си, за да генерирате тайна за приложението за удостоверяване.",
+  "twoFaScanInstructions": "Сканирайте QR кода с приложение за удостоверяване или въведете тайния ключ ръчно. След това въведете 6-цифрения код.",
+  "twoFaSecretLabel": "Таен ключ",
+  "verifyAndEnable": "Потвърди и включи",
+  "currentPassword": "Текуща парола",
+  "recoveryCodesTitle": "Кодове за възстановяване",
+  "recoveryCodesHint": "Пазете тези кодове на сигурно място. Всеки може да се ползва веднъж, ако загубите достъп до приложението за удостоверяване. Няма да бъдат показани отново.",
+  "recoverySaved": "Запазих кодовете",
+  "logout": "Изход",
+  "logoutConfirm": "Изход от това устройство?",
+  "scope": "Обхват",
+  "scopeAll": "Всички снимки",
+  "scopePersonal": "Лични",
+  "scopeShared": "Споделени",
+  "search": "Търсене",
+  "timelineEmpty": "Още няма снимки",
+  "timelineEmptyHint": "Качете снимки или включете резервното копиране, за да ги видите тук.",
+  "fastScroller": "Бързо превъртане",
+  "yearsAgo": "{years, plural, =1{Преди 1 година} other{Преди {years} години}}",
+  "@yearsAgo": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "rootFolder": "Всички папки",
+  "newFolder": "Нова папка",
+  "folderName": "Име на папка",
+  "noSubfolders": "Тук няма подпапки",
+  "folderEmpty": "Тази папка е празна",
+  "folderEmptyHint": "Качете снимки с бутона по-долу.",
+  "sort": "Подредба",
+  "sortDate": "Дата",
+  "sortName": "Име",
+  "sortSize": "Размер",
+  "ascending": "възходящо",
+  "descending": "низходящо",
+  "upload": "Качи",
+  "uploadHere": "Качи тук",
+  "moveTo": "Премести в...",
+  "copyTo": "Копирай в...",
+  "moveHere": "Премести тук",
+  "copyHere": "Копирай тук",
+  "shareWithUser": "Сподели с потребител",
+  "searchUsers": "Търсене на потребители",
+  "alreadySharedWith": "Споделена с",
+  "stopSharing": "Спри споделянето",
+  "permRead": "Само четене",
+  "permWrite": "Може да редактира",
+  "sharedWith": "Споделено с {name}",
+  "@sharedWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "createLink": "Създай публична връзка",
+  "manageLinks": "Публични връзки",
+  "linkCreated": "Връзката е създадена",
+  "allowDownload": "Позволи сваляне",
+  "linkExpires": "Изтича",
+  "linkPasswordOptional": "Парола (по избор)",
+  "passwordProtected": "Защитена с парола",
+  "noLinks": "Няма публични връзки за тази папка.",
+  "downloadZip": "Свали като ZIP",
+  "preparingZip": "Подготовка на ZIP архив...",
+  "downloading": "Изтегляне...",
+  "confirmDeleteItems": "{count, plural, =1{Да се изтрие ли 1 елемент?} other{Да се изтрият ли {count} елемента?}}",
+  "@confirmDeleteItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "confirmDeleteOne": "Да се изтрие ли \"{name}\"?",
+  "@confirmDeleteOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteGoesToTrash": "Елементите се преместват в кошчето и могат да бъдат възстановени.",
+  "movedToTrash": "{count, plural, =1{1 елемент е преместен в кошчето} other{{count} елемента са преместени в кошчето}}",
+  "@movedToTrash": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "movedItems": "{count, plural, =1{1 елемент е преместен} other{{count} елемента са преместени}}",
+  "@movedItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "copiedItems": "{count, plural, =1{1 елемент е копиран} other{{count} елемента са копирани}}",
+  "@copiedItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "someFailed": "{count} неуспешни",
+  "@someFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "savedToDevice": "{count, plural, =1{1 елемент е запазен в галерията} other{{count} елемента са запазени в галерията}}",
+  "@savedToDevice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveToDevice": "Запази на устройството",
+  "favorite": "Любими",
+  "showInFolder": "Покажи в папката",
+  "editDate": "Промени датата",
+  "videoFailed": "Видеото не може да бъде подготвено за възпроизвеждане.",
+  "videoProcessing": "Подготовка на видеото... {percent}%",
+  "@videoProcessing": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "saveChanges": "Запази промените",
+  "saveOverwrite": "Замени оригинала",
+  "saveOverwriteHint": "Оригиналът се премества в кошчето.",
+  "saveCopy": "Запази като копие",
+  "saveCopyHint": "Създава нов файл до оригинала.",
+  "saving": "Запазване...",
+  "discardChanges": "Да се отхвърлят ли промените?",
+  "rotateLeft": "Завърти наляво",
+  "rotateRight": "Завърти надясно",
+  "flipHorizontal": "Обърни хоризонтално",
+  "flipVertical": "Обърни вертикално",
+  "toolRotate": "Завъртане",
+  "toolCrop": "Изрязване",
+  "toolAdjust": "Корекции",
+  "cropFree": "Свободно",
+  "brightness": "Яркост",
+  "contrast": "Контраст",
+  "saturation": "Наситеност",
+  "mute": "Без звук",
+  "trimLength": "Дължина {duration}",
+  "@trimLength": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "pickMedia": "Изберете снимки и видеа",
+  "allPhotos": "Всички снимки",
+  "noDeviceMedia": "На устройството няма снимки или видеа",
+  "uploadCount": "Качи ({count})",
+  "@uploadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "uploading": "Качване",
+  "uploadFinished": "Качването приключи",
+  "uploadingFile": "Файл {index} от {total}",
+  "@uploadingFile": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadErrors": "{count, plural, =1{1 грешка} other{{count} грешки}}",
+  "@uploadErrors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupEnable": "Резервно копиране на устройството",
+  "backupNoAlbums": "Изберете албуми за копиране",
+  "backupAlbumsSelected": "{count, plural, =0{Няма избрани албуми} =1{Избран е 1 албум} other{Избрани са {count} албума}}",
+  "@backupAlbumsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseAlbums": "Албуми за копиране",
+  "chooseAlbumsHint": "Снимките и видеата от избраните албуми се качват на сървъра ви.",
+  "backupTotal": "На устройството",
+  "backupDone": "Копирани",
+  "backupRemaining": "Остават",
+  "backupNow": "Копирай сега",
+  "backupIdle": "Готово за копиране",
+  "backupCancelled": "Копирането е отказано",
+  "backupFinished": "Всичко е копирано",
+  "backupFinishedErrors": "Завършено с {count, plural, =1{1 грешка} other{{count} грешки}}",
+  "@backupFinishedErrors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupFailed": "Копирането е спряно: {reason}",
+  "@backupFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "backupAlreadyRunning": "Вече тече копиране.",
+  "backupPhaseScanning": "Сканиране на устройството...",
+  "backupPhaseHashing": "Подготовка на файлове {done} / {total}",
+  "@backupPhaseHashing": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "backupPhaseChecking": "Сравняване със сървъра...",
+  "backupPhaseUploading": "Качване {done} / {total}",
+  "@backupPhaseUploading": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "backupErrors": "{count, plural, =1{1 файл е неуспешен} other{{count} файла са неуспешни}}",
+  "@backupErrors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupSettings": "Настройки на копирането",
+  "backupWifiOnly": "Само през Wi-Fi",
+  "backupChargingOnly": "Само при зареждане",
+  "backupIncludeVideos": "Включи видеата",
+  "backupBackground": "Копиране във фонов режим",
+  "backupBackgroundHint": "Работи периодично и при затворено приложение. Точното време се определя от системата.",
+  "deviceName": "Име на устройството",
+  "backupTarget": "Папка на сървъра",
+  "backupFolderName": "Име на папката за копия",
+  "constraintsNotMet": "Условията за копиране не са изпълнени",
+  "notOnWifi": "Не сте свързани към Wi-Fi.",
+  "notCharging": "Устройството не се зарежда.",
+  "runAnyway": "Продължи въпреки това",
+  "backupNotifTitle": "Копиране на PhotoRack",
+  "backupNotifChannel": "Напредък на копирането",
+  "backupNotifUploading": "Качени {done} от {total}",
+  "@backupNotifUploading": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "backupNotifDone": "{count, plural, =1{1 файл е копиран} other{{count} файла са копирани}}",
+  "@backupNotifDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupNotifDoneErrors": "{count} копирани, {errors} неуспешни",
+  "@backupNotifDoneErrors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "errors": {
+        "type": "int"
+      }
+    }
+  },
+  "backupNotifFailed": "Копирането е спряно. Ще опита отново по-късно.",
+  "favorites": "Любими",
+  "favoritesEmpty": "Още няма любими",
+  "favoritesEmptyHint": "Докоснете сърцето на снимка, за да я добавите тук.",
+  "searchFieldHint": "Име на файл, папка или камера",
+  "searchHint": "Търсете по име или изберете филтър",
+  "searchNoResults": "Няма резултати",
+  "typeImages": "Снимки",
+  "typeVideos": "Видеа",
+  "dateRange": "Период",
+  "memories": "Спомени",
+  "memoriesEmpty": "Днес няма спомени",
+  "memoriesEmptyHint": "Снимките от този ден в предишни години се показват тук.",
+  "sharedWithMe": "Споделени с мен",
+  "sharedByMe": "Споделени от мен",
+  "sharedEmpty": "Още няма споделени папки",
+  "sharedEmptyHint": "Папките, споделени с вас, се показват тук.",
+  "trash": "Кошче",
+  "trashEmpty": "Кошчето е празно",
+  "trashEmptyHint": "Изтритите елементи остават тук, докато бъдат премахнати окончателно.",
+  "restore": "Възстанови",
+  "restoredItems": "{count, plural, =1{1 елемент е възстановен} other{{count} елемента са възстановени}}",
+  "@restoredItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteForever": "Изтрий окончателно",
+  "emptyTrash": "Изпразни кошчето",
+  "emptyTrashConfirm": "Да се изтрие ли окончателно всичко в кошчето?",
+  "purgeConfirm": "{count, plural, =1{Да се изтрие ли окончателно 1 елемент?} other{Да се изтрият ли окончателно {count} елемента?}}",
+  "@purgeConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cannotUndo": "Това действие е необратимо.",
+  "settings": "Настройки",
+  "settingsServer": "Сървър",
+  "settingsAccount": "Акаунт",
+  "settingsLibrary": "Библиотека",
+  "settingsAppearance": "Външен вид",
+  "settingsStorage": "Съхранение",
+  "changePassword": "Смяна на паролата",
+  "newPassword": "Нова парола",
+  "repeatPassword": "Повторете новата парола",
+  "passwordMin": "Поне 10 символа",
+  "passwordsDiffer": "Паролите не съвпадат",
+  "passwordChanged": "Паролата е сменена. Останалите сесии са прекратени.",
+  "twoFaOn": "Включено",
+  "twoFaOff": "Изключено",
+  "twoFaEnable": "Включване на двуфакторно удостоверяване",
+  "twoFaDisable": "Изключване на двуфакторно удостоверяване",
+  "twoFaDisabled": "Двуфакторното удостоверяване е изключено",
+  "regenerateRecovery": "Генерирай нови кодове за възстановяване",
+  "sessions": "Активни сесии",
+  "thisDevice": "Това устройство",
+  "lastSeen": "Последна активност",
+  "revoke": "Прекрати сесията",
+  "visibilityFilter": "Видими типове файлове",
+  "visibilityHint": "Скритите файлове остават на сървъра и никога не се изтриват. Просто не се показват.",
+  "visibilityCustom": "{count} разширения са видими",
+  "@visibilityCustom": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presetAll": "Всички",
+  "presetOnlyJpeg": "Само JPEG",
+  "presetNoRaw": "Без RAW",
+  "catImages": "Изображения",
+  "catRaw": "RAW снимки",
+  "catVideos": "Видеа",
+  "extCount": "{visible} от {total}",
+  "@extCount": {
+    "placeholders": {
+      "visible": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "hideRawDuplicates": "Скрий RAW дубликатите",
+  "hideRawDuplicatesHint": "Когато има JPEG и RAW със същото име, показвай само JPEG.",
+  "defaultView": "Начален екран",
+  "language": "Език",
+  "theme": "Тема",
+  "themeSystem": "Системна",
+  "themeLight": "Светла",
+  "themeDark": "Тъмна",
+  "clearCache": "Изчисти кеша на изображенията",
+  "cacheCleared": "Кешът е изчистен",
+  "resetBackupState": "Нулирай състоянието на копирането",
+  "resetBackupStateHint": "Забравя кои файлове са копирани. Файловете, които вече са на сървъра, се разпознават отново и нищо не се качва два пъти.",
+  "errBadRequest": "Невалидна заявка.",
+  "errUnauthorized": "Сесията е изтекла или данните за вход са грешни.",
+  "errMfaRequired": "Нужен е код за двуфакторно удостоверяване.",
+  "errMfaEnrollment": "Първо настройте двуфакторно удостоверяване.",
+  "errConflict": "Конфликт: елемент със същото име или състояние вече съществува.",
+  "errTooLarge": "Файлът е твърде голям.",
+  "errInternal": "Грешка в сървъра. Опитайте отново по-късно.",
+  "errFacesDisabled": "Разпознаването на лица не е включено на сървъра.",
+  "rightsTitle": "Права",
+  "rightRead": "Преглед и сваляне",
+  "rightCreate": "Добавяне на файлове",
+  "rightEdit": "Редактиране",
+  "rightMove": "Преместване и преименуване",
+  "rightDelete": "Изтриване",
+  "rightShare": "Споделяне с връзка",
+  "presetViewer": "Наблюдател",
+  "presetContributor": "Сътрудник",
+  "presetEditor": "Редактор",
+  "presetManager": "Мениджър",
+  "presetCustom": "По избор",
+  "traverseOnlyTitle": "Нямате достъп до тази папка",
+  "traverseOnlyHint": "Можете да преминете само към подпапките, до които имате достъп.",
+  "noRightsHere": "Нямате право на това действие тук.",
+  "shareFolderTitle": "Споделяне на папка",
+  "shareWithUserTab": "Потребител",
+  "shareWithGroupTab": "Група",
+  "searchGroups": "Търсене на групи",
+  "noGroups": "Няма намерени групи",
+  "viaGroup": "чрез групата {name}",
+  "@viaGroup": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareRightsUpdated": "Правата са обновени",
+  "groupLabel": "Група: {name}",
+  "@groupLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedByOwner": "от {owner}",
+  "@sharedByOwner": {
+    "placeholders": {
+      "owner": {
+        "type": "String"
+      }
+    }
+  },
+  "albums": "Албуми",
+  "albumsMine": "Мои",
+  "albumsShared": "Споделени с мен",
+  "albumsEmpty": "Още нямате албуми",
+  "albumsEmptyHint": "Създайте албум и добавете снимки от всякакви папки.",
+  "newAlbum": "Нов албум",
+  "albumName": "Име на албум",
+  "albumCreated": "Албумът е създаден",
+  "albumEmpty": "Албумът е празен",
+  "albumEmptyHint": "Добавете снимки от хронологията или от папките.",
+  "addToAlbum": "Добави в албум",
+  "chooseAlbum": "Изберете албум",
+  "addedToAlbum": "{count, plural, =1{1 елемент е добавен в албума} other{{count} елемента са добавени в албума}}",
+  "@addedToAlbum": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "removeFromAlbum": "Премахни от албума",
+  "removedFromAlbum": "{count, plural, =1{1 елемент е премахнат от албума} other{{count} елемента са премахнати от албума}}",
+  "@removedFromAlbum": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "removeFromAlbumConfirm": "Да се премахнат ли от албума? Файловете остават непроменени.",
+  "renameAlbum": "Преименувай албума",
+  "deleteAlbum": "Изтрий албума",
+  "deleteAlbumConfirm": "Да се изтрие ли албумът \"{name}\"? Файловете остават непроменени.",
+  "@deleteAlbumConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareAlbum": "Сподели албума",
+  "albumPublicLink": "Публична връзка към албума",
+  "albumOwnerLabel": "Собственик: {name}",
+  "@albumOwnerLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "albumPermView": "Само преглед",
+  "albumPermWrite": "Може да добавя и премахва",
+  "inAlbums": "В албуми",
+  "albumDownload": "Свали албума като ZIP",
+  "setAsCover": "Задай като корица",
+  "coverSet": "Корицата е сменена",
+  "people": "Хора",
+  "peopleEmpty": "Още няма разпознати хора",
+  "peopleEmptyHint": "Лицата се групират автоматично, след като снимките бъдат обработени.",
+  "personUnnamed": "Без име",
+  "renamePerson": "Задай име",
+  "personName": "Име",
+  "mergePerson": "Обедини с...",
+  "mergeChoose": "Изберете човек за обединяване",
+  "mergeDone": "Хората са обединени",
+  "mergeConfirm": "Да се обединят ли \"{source}\" в \"{target}\"?",
+  "@mergeConfirm": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "hidePerson": "Скрий този човек",
+  "unhidePerson": "Покажи този човек",
+  "showHiddenPeople": "Покажи скритите",
+  "facesCount": "{count, plural, =1{1 лице} other{{count} лица}}",
+  "@facesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "facesInPhoto": "Лица на снимката",
+  "assignFace": "Смени човека",
+  "assignFaceNew": "Нов човек...",
+  "unassignFace": "Премахни от човека",
+  "faceUpdated": "Лицето е обновено",
+  "noFaces": "Няма разпознати лица",
+  "choosePerson": "Изберете човек",
+  "places": "Места",
+  "map": "Карта",
+  "mapEmpty": "Няма снимки с GPS координати",
+  "placesEmpty": "Още няма места",
+  "placesEmptyHint": "Местата се определят от GPS координатите на снимките.",
+  "geonamesAttribution": "Имена на места: GeoNames (CC BY 4.0)",
+  "osmAttribution": "© OpenStreetMap contributors",
+  "openPlaces": "Виж по места",
+  "mapPhotosHere": "{count, plural, =1{1 снимка} other{{count} снимки}}",
+  "@mapPhotosHere": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "placeCities": "{count, plural, =1{1 град} other{{count} града}}",
+  "@placeCities": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "placeLabel": "Място",
+  "previous": "Предишна",
+  "next": "Следваща",
+  "zoomIn": "Увеличи",
+  "zoomOut": "Намали",
+  "zoomFit": "По размер на екрана",
+  "slideshowPlay": "Старт на слайдшоу",
+  "slideshowPause": "Пауза на слайдшоуто",
+  "slideshowInterval": "Интервал на слайдшоуто",
+  "secondsN": "{n} с",
+  "@secondsN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "filmstrip": "Лента с миниатюри",
+  "rotated": "Снимката е завъртяна",
+  "viewerCounter": "{index} / {total}",
+  "@viewerCounter": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "closeInfo": "Затвори",
+  "copiedTo": "Копирано",
+  "downloadOriginal": "Свали оригинала",
+  "renamedOk": "Преименувано",
+  "dateChanged": "Датата е променена",
+  "viewerHelp": "Стрелки: навигация. Интервал: слайдшоу или пауза. Esc: затваряне.",
+  "zoomYears": "Години",
+  "zoomMonths": "Месеци",
+  "zoomDays": "Дни",
+  "timelineZoom": "Мащаб на хронологията",
+  "updateAvailable": "Налична е нова версия",
+  "updateBody": "Версия {version} е готова за инсталиране (инсталирана: {current}).",
+  "@updateBody": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "updateDownload": "Изтегли и инсталирай",
+  "updateLater": "По-късно",
+  "checkUpdates": "Провери за обновления",
+  "upToDate": "Използвате последната версия",
+  "updateDownloading": "Изтегляне на обновление...",
+  "updateVerifyFailed": "Контролната сума не съвпада. Обновлението е отхвърлено.",
+  "updateInstallFailed": "Инсталаторът не може да бъде стартиран: {reason}",
+  "@updateInstallFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "updateIosLink": "Отвори връзката за iOS",
+  "updateUnavailable": "Сървърът няма публикувано приложение.",
+  "appVersionLabel": "Версия на приложението",
+  "updatePermission": "Разрешете инсталиране от този източник и опитайте отново.",
+  "moreCount": "още {count}",
+  "@moreCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectionNoRights": "Някои елементи не позволяват това действие.",
+  "reorderKeyboardHint": "Използвайте стрелките за навигация.",
+  "scopeLibrary": "Цялата библиотека",
+  "allUsers": "Всички потребители",
+  "allUsersHint": "Личните пространства на всички",
+  "privateSpaceBanner": "Разглеждате личното пространство на друг потребител. Достъпът се записва в журнала.",
+  "settingsPrivacy": "Поверителност",
+  "fullAccessInactiveTitle": "Пълният достъп е неактивен",
+  "fullAccessInactiveHint": "Профилът ви има пълен достъп, но той действа само при включена двустепенна проверка (2FA). Включете 2FA, за да го активирате.",
+  "fullAccessYouHave": "Имате пълен достъп",
+  "fullAccessYouHaveHint": "Виждате и можете да променяте личните пространства на всички потребители. Влизането в тях се записва в журнала.",
+  "privacyWhoCanSee": "Кой може да вижда всички лични пространства",
+  "privacyWhoCanSeeHint": "Тези профили имат пълен достъп до библиотеката, включително до личните пространства на всички потребители.",
+  "privacyNobody": "Няма такива профили",
+  "privacyActive": "активен",
+  "privacyDormant": "неактивен (без 2FA)",
+  "backupVaultBlocked": "Архивирането е спряно: папката за архив е вътре в заключена папка (сейф). Изберете друга папка за архив.",
+  "biometricDisabled": "Отключването с отпечатък/лице е изключено",
+  "biometricEnableBody": "Отключвайте тази папка с отпечатък или лице на това устройство вместо с парола. Ключът се пази в защитения хардуер на устройството и се отключва само след биометрично удостоверяване.",
+  "biometricEnableFailed": "Неуспешно включване на биометрично отключване",
+  "biometricEnableTitle": "Да включа ли отключване с отпечатък/лице на това устройство?",
+  "biometricEnabled": "Отключването с отпечатък/лице е включено",
+  "biometricEnabledOnDevice": "Включено на това устройство",
+  "biometricFailed": "Биометричното отключване не успя. Използвайте паролата.",
+  "biometricInvalidated": "Биометричните данни са променени и запазеният ключ е анулиран. Отключете с парола; след това можете отново да включите биометричното отключване.",
+  "biometricLockedOut": "Твърде много неуспешни опити. Използвайте паролата.",
+  "biometricOffHint": "Отключване с отпечатък или лице на това устройство",
+  "biometricPromptTitle": "Отключване на {name}",
+  "@biometricPromptTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "biometricRevoked": "Това устройство е премахнато от папката на сървъра. Отключете с парола.",
+  "biometricUnlock": "Отключване с отпечатък / лице",
+  "compactLayout": "Компактен изглед",
+  "compactLayoutHint": "По-малки разстояния, по-гъсти списъци и ленти",
+  "confirmDeleteSelection": "Да преместя {summary} в кошчето?",
+  "@confirmDeleteSelection": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "daysAgo": "{count, plural, =1{преди 1 ден} other{преди {count} дни}}",
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "{count, plural, =1{преди 1 час} other{преди {count} часа}}",
+  "@hoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesAgo": "{count, plural, =1{преди 1 минута} other{преди {count} минути}}",
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "justNow": "Току-що",
+  "deletePermanently": "Изтрий окончателно",
+  "dontAskAgain": "Не питай отново",
+  "enable": "Включи",
+  "notNow": "Не сега",
+  "encryptNow": "Криптирай сега",
+  "errUseVaultApi": "Тази папка е заключена; отворете я от списъка с папки.",
+  "errVaultBadSecret": "Грешна парола или ключ за възстановяване.",
+  "errVaultBusy": "Папката се криптира или декриптира. Опитайте отново, когато приключи.",
+  "errVaultLocked": "Папката е заключена. Първо я отключете.",
+  "foldersAndItems": "{folders} и {items}",
+  "@foldersAndItems": {
+    "placeholders": {
+      "folders": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "foldersN": "{count, plural, =1{1 папка} other{{count} папки}}",
+  "@foldersN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "itemsN": "{count, plural, =1{1 елемент} other{{count} елемента}}",
+  "@itemsN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importCount": "Импортирай ({count})",
+  "@importCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lastUsed": "Последно използвано",
+  "leavesVaultTitle": "Това изважда файловете от заключената папка",
+  "leavesVaultBody": "{count, plural, =1{Декриптираната снимка ще бъде записана} other{{count} декриптирани снимки ще бъдат записани}} извън заключената папка и вече няма да е защитена от нея.",
+  "@leavesVaultBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lockBgImmediately": "Веднага",
+  "lockBgOneMinute": "След 1 минута",
+  "lockBgServer": "Според таймаута на сървъра",
+  "lockOnBackground": "Заключване при минимизиране на приложението",
+  "lockThisFolder": "Заключи тази папка",
+  "lockFolderTitle": "Заключване на \"{name}\"",
+  "@lockFolderTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lockFolderIntro": "Папката става сейф: съдържанието ѝ се криптира на сървъра и само вие можете да я отворите.",
+  "lockConseq1": "Снимките в нея изчезват от лентата, търсенето, картата, местата, хората, спомените и любимите.",
+  "lockConseq2": "Не може да се споделя, да има връзки или да се добавя към албуми. Първо трябва да махнете съществуващите споделяния и връзки.",
+  "lockConseq3": "Администраторите и потребителите с пълен достъп не могат да я отворят.",
+  "lockConseq4": "Ако загубите и паролата, и ключа за възстановяване, съдържанието не може да се възстанови.",
+  "lockConseq5": "Съществуващото съдържание се криптира на заден план; папката е само за четене, докато приключи.",
+  "minutesN": "{count, plural, =1{1 минута} other{{count} минути}}",
+  "@minutesN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordsDontMatch": "Паролите не съвпадат",
+  "recoveryKey": "Ключ за възстановяване",
+  "recoveryKeyExplain": "Този ключ за възстановяване отключва папката, ако забравите паролата. Показва се само веднъж. Запазете го на сигурно място, извън този телефон.",
+  "recoveryKeyFileHeader": "PhotoRack ключ за възстановяване на \"{name}\"",
+  "@recoveryKeyFileHeader": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recoveryKeySavedConfirm": "Запазих ключа за възстановяване",
+  "recoveryKeyTitle": "Ключ за възстановяване",
+  "required": "Задължително",
+  "revokeAccess": "Премахни",
+  "revokeOthersAction": "Изход от всички други сесии",
+  "revokeOthersBody": "Всички други устройства и браузъри, влезли в профила ви, ще трябва да влязат отново.",
+  "revokeOthersTitle": "Изход от всички други сесии?",
+  "revokedOthers": "{count, plural, =0{Няма други активни сесии} =1{1 сесия е прекратена} other{{count} сесии са прекратени}}",
+  "@revokedOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "runInBackground": "Продължи на заден план",
+  "saveFile": "Запази файл",
+  "sessionApiClient": "API клиент",
+  "sessionApp": "Приложение PhotoRack",
+  "sessionAppOn": "Приложение PhotoRack на {device}",
+  "@sessionAppOn": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionBrowserOn": "{browser} на {os}",
+  "@sessionBrowserOn": {
+    "placeholders": {
+      "browser": {
+        "type": "String"
+      },
+      "os": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionWeb": "Уеб браузър",
+  "strengthEmpty": "Въведете парола",
+  "strengthWeak": "Слаба",
+  "strengthFair": "Средна",
+  "strengthGood": "Добра",
+  "strengthStrong": "Силна",
+  "unlock": "Отключи",
+  "unlockTitle": "Отключване на \"{name}\"",
+  "@unlockTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unlockWithBiometrics": "Отключи с отпечатък / лице",
+  "usePassword": "Използвай парола",
+  "useRecoveryKey": "Използвай ключ за възстановяване",
+  "vaultAutoLock": "Автоматично заключване",
+  "vaultAutoLockHint": "Заключва се след толкова неактивност",
+  "vaultAutoLockIn": "Автоматично заключване след {time}",
+  "@vaultAutoLockIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultChangePassword": "Смяна на парола",
+  "vaultCreating": "Заключване на папката...",
+  "vaultCurrentPassword": "Текуща парола",
+  "vaultDecryptAction": "Декриптирай",
+  "vaultDecryptBody": "Цялото съдържание се декриптира и папката отново става обикновена. Ще е видима за хората, с които се споделя, и ще се индексира.",
+  "vaultDecryptHint": "Върни я към обикновена папка",
+  "vaultDecryptTitle": "Декриптиране и премахване на заключването",
+  "vaultDecrypted": "Папката отново е обикновена",
+  "vaultDecrypting": "Декриптиране...",
+  "vaultDeleteConfirmBody": "Изтритите от заключена папка елементи НЕ отиват в кошчето. Това не може да се отмени.",
+  "vaultDeleteConfirmTitle": "Да изтрия ли окончателно {summary}?",
+  "@vaultDeleteConfirmTitle": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultDeleteFinalBody": "\"{name}\" и ЦЯЛОТО ѝ съдържание ще бъдат унищожени. Няма кошче и връщане назад.",
+  "@vaultDeleteFinalBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultDeleteFinalTitle": "Да изтрия ли заключената папка завинаги?",
+  "vaultDeleteHint": "Унищожава папката и всичко в нея",
+  "vaultDeleteNameMismatch": "Името не съвпада",
+  "vaultDeleteTitle": "Изтриване завинаги",
+  "vaultDeleteTypeName": "Въведете \"{name}\" за потвърждение",
+  "@vaultDeleteTypeName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultDeleted": "{summary} е изтрито окончателно",
+  "@vaultDeleted": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultDeletedForever": "Заключената папка е изтрита",
+  "vaultDevices": "Устройства с биометрично отключване",
+  "vaultEmpty": "Тази заключена папка е празна",
+  "vaultEmptyHint": "Качете снимки или ги импортирайте от библиотеката.",
+  "vaultEncrypting": "Криптиране...",
+  "vaultExportBody": "{summary} ще бъдат декриптирани в {dest}. Вече няма да са защитени.",
+  "@vaultExportBody": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      },
+      "dest": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultExportCopy": "Копирай навън",
+  "vaultExportHere": "Експортирай тук",
+  "vaultExportMove": "Премести навън",
+  "vaultExportOut": "Експорт в библиотеката...",
+  "vaultExportTo": "Експорт в папка",
+  "vaultExportToDevice": "Запази в галерията на устройството",
+  "vaultExported": "{count, plural, =1{1 елемент е експортиран} other{{count} елемента са експортирани}}",
+  "@vaultExported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultExporting": "Експортиране...",
+  "vaultImportCopy": "Копирай (оригиналът остава)",
+  "vaultImportCopyHint": "Некриптираният оригинал остава в библиотеката",
+  "vaultImportFromLibrary": "Импорт от библиотеката",
+  "vaultImportMove": "Премести (препоръчително)",
+  "vaultImportMoveHint": "Оригиналът се премахва от библиотеката",
+  "vaultImportTitle": "{count, plural, =1{Импорт на 1 елемент} other{Импорт на {count} елемента}}",
+  "@vaultImportTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultImported": "{count, plural, =1{1 елемент е импортиран} other{{count} елемента са импортирани}}",
+  "@vaultImported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultImporting": "Импортиране...",
+  "vaultJobFailed": "Операцията не успя",
+  "vaultLockFolderAction": "Заключи папката",
+  "vaultLockNow": "Заключи сега",
+  "vaultLocked": "Заключена",
+  "vaultUnlocked": "Отключена",
+  "vaultNewPassword": "Нова парола",
+  "vaultNoDevices": "Няма регистрирани устройства",
+  "vaultOwnerOnly": "Само собственикът може да отвори тази заключена папка",
+  "vaultPassword": "Парола",
+  "vaultPasswordChanged": "Паролата е сменена",
+  "vaultPasswordConfirm": "Потвърдете паролата",
+  "vaultPasswordHint": "Изберете силна парола от поне {min} символа. Ще ви трябва, за да отваряте папката.",
+  "@vaultPasswordHint": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultPlaintextFound": "{count, plural, =1{В тази папка е намерен 1 некриптиран файл} other{В тази папка са намерени {count} некриптирани файла}}",
+  "@vaultPlaintextFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultReadOnlyDuringJob": "Папката е само за четене, докато това приключи.",
+  "vaultRevokeDeviceBody": "Това устройство вече няма да може да отключва папката с биометрия.",
+  "vaultRevokeDeviceTitle": "Да премахна ли \"{name}\"?",
+  "@vaultRevokeDeviceTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultRootName": "Заключена папка",
+  "vaultRotateKey": "Нов ключ за възстановяване",
+  "vaultRotateKeyAction": "Създай нов ключ",
+  "vaultRotateKeyHint": "Старият ключ спира да работи",
+  "vaultSetPassword": "Задайте парола",
+  "vaultSettings": "Настройки на заключената папка",
+  "errInsufficientStorage": "Сървърът няма достатъчно място. Освободете място на сървъра и опитайте отново.",
+  "errVaultCorrupt": "Тази папка е повредена и не може да бъде прочетена. Свържете се с администратора.",
+  "vaultPasswordNeededTitle": "Въведете паролата на папката, за да продължите",
+  "mapTruncated": "Показани са само най-новите 50 000 места"
+}

@@ -1,0 +1,383 @@
+# PhotoRack - Architecture
+
+Self-hosted photo and video library in the spirit of Synology Photos and Immich, but the
+**filesystem is the source of truth**: folders are albums, and files are picked up no matter
+how they arrive (web upload, mobile backup, SMB/NFS share, rsync, `cp` on the server).
+The database is only an index/cache plus users, settings, shares and favorites. Deleting the
+database and restarting must rebuild the whole library index from disk (users/shares/settings
+excepted).
+
+The app is meant to be exposed to the public internet, so security is a first-class requirement.
+
+## Components
+
+| Dir       | What                                   | Tech                                                       |
+|-----------|----------------------------------------|------------------------------------------------------------|
+| `server/` | API server, indexer, media workers      | Go 1.23+, chi, SQLite (modernc.org/sqlite, no CGO), fsnotify |
+| `web/`    | Web UI (SPA)                            | React 18 + TypeScript + Vite, TanStack Query, React Router |
+| `mobile/` | Android (priority) + iOS app            | Flutter 3 / Dart                                           |
+| `deploy/` | Docker image, compose, reverse proxy    | Docker, Caddy (automatic HTTPS)                            |
+| `docs/`   | This file and `API.md` (the contract)   |                                                            |
+
+`docs/API.md` is the single contract between server, web and mobile. Any change to it must be
+reflected in all three.
+
+## Storage layout
+
+```
+$PHOTORACK_DATA_DIR/                 (the photo library; can be an SMB/NFS export too)
+  users/<username>/...        personal space of each user (folders = albums)
+  shared/...                  shared space (top-level folders = shared libraries)
+  .photorack/               app-internal, never shown, never scanned
+    trash/<trashId>/          deleted items (same filesystem -> atomic rename)
+    uploads/<uploadId>.part   in-progress chunked uploads
+$PHOTORACK_STATE_DIR/                (app state, can be on fast local disk)
+  photorack.db              SQLite (WAL)
+  thumbs/<fp[0:2]>/<fp>-<size>.webp
+  transcode/<fp[0:2]>/<fp>.mp4
+```
+
+- Every entry whose name starts with `.` (and `@eaDir`, `#recycle`, `$RECYCLE.BIN`, `lost+found`,
+  `Thumbs.db`, `desktop.ini`) is ignored by the scanner and invisible in the API.
+- `fp` (fingerprint) = hex sha256 of (file size || first 64 KiB || last 64 KiB). Cheap to compute,
+  survives renames/moves done outside the app, so thumbnails are not regenerated after a move.
+- `sha1` of the full content is computed in the background (low priority) and is used for
+  mobile backup de-duplication.
+
+## Virtual paths and permissions
+
+The API never exposes real disk paths. Everything is addressed with *virtual paths*:
+
+| Virtual path               | Real path                           | Who                                          |
+|----------------------------|-------------------------------------|----------------------------------------------|
+| `/personal/...`            | `users/<me>/...`                     | owner only (write)                            |
+| `/shared/...`              | `shared/...`                         | per shared ACL (rights sets, see below)       |
+| `/with-me/<shareId>/...`   | target of a user/group share         | grantee(s), permission from the share         |
+
+- **Shared space ACL (groups + per-folder rules).** The shared space is common to everybody by
+  default, and the admin restricts or extends it per folder:
+  - **Groups** are admin-managed; a user can be in many groups. The built-in group **Everyone**
+    (id 1) implicitly contains every user, cannot be deleted or have members edited.
+  - **Rules** are `(folder, subject, rights)` where folder is `/shared` or ANY folder or
+    subfolder below it, subject is a user or a group, and rights is a set of:
+    `read` (browse, view, download), `create` (upload, new folders, save edits as copy),
+    `edit` (modify existing files: editor overwrite, date change), `move` (move, rename),
+    `delete` (move to trash, restore from trash), `share` (public links of that folder).
+    Every non-empty set implies `read`. An EMPTY set is an explicit "no access" rule.
+    UI presets: No access `[]`, Viewer `[read]`, Contributor `[read,create]`,
+    Editor `[read,create,edit,move]`, Manager `[read,create,edit,move,delete,share]`.
+  - **Resolution** for user U on real path P inside `shared/`: walk from P's folder upward to
+    `shared`; the first (deepest) folder that has at least one rule applying to U decides:
+    a rule for U personally wins over group rules; otherwise the UNION of the rights of U's
+    group rules at that folder (Everyone included) applies. No applicable rule anywhere -> no
+    access. Admins always have all rights on the whole shared space (they manage it).
+  - **Operation -> required right**: view/thumb/original/download/zip/favorite: `read` on the
+    item's folder; upload, mkdir: `create` on the target folder; edit with saveMode copy:
+    `create`; edit overwrite and PATCH takenAt: `edit`; rename: `move` on the item's parent;
+    move: `move` on source parent + `create` on destination; copy: `read` on source + `create` on
+    destination; upload/move/copy with conflict `overwrite`: additionally `edit` on destination;
+    delete: `delete` on the parent; trash items of shared locations are visible to and restorable
+    by users with `delete` on the original parent; public link: `share`.
+  - Personal space owner has all rights. User/group shares of personal folders carry a rights
+    set the same way (presets in the share dialog).
+  - **Closed by default**: a fresh install has NO rules, so nobody except admins sees anything in
+    the shared space until the admin grants rights. The `/shared` root entry is only shown to a
+    user who can reach something inside it.
+  - **Traversal**: when U has no rights on a folder but some descendant grants rights, the
+    folder is still listed and browsable with `permission:"none"` (all rights false); its listing contains only the
+    subfolders that lead to accessible content and no media.
+  - **Listings** (timeline, search, map, memories, favorites, counts, covers) only include media
+    whose folder resolves to a set containing `read`. Implemented in SQL as readable subtree prefixes minus
+    nested denied subtrees (re-granted subtrees appear as their own prefixes).
+  - **Path maintenance**: rename/move done through the API rewrites ACL, share and link paths
+    (prefix rewrite) in the same transaction. Rules whose folder no longer exists (deleted, or
+    renamed outside the app) are kept, flagged `missing:true` in the admin API/UI, and can be
+    re-pointed or deleted. Restoring a folder from trash re-activates its rules.
+- **Full access (superuser)**: a separate user flag `fullAccess` (independent of `isAdmin`; an
+  admin without it cannot see other users' personal spaces). A full-access user has ALL rights on
+  the entire library, including every user's personal space, exposed as virtual paths
+  `/users/<username>/...` (real `users/<username>/...`); `/users` lists all users' spaces and
+  appears in the browse root only for them. It is effective ONLY while the account has TOTP
+  enabled (otherwise the flag is dormant and the UI explains why). It can be granted/revoked only
+  by another effective full-access user or the CLI (`photorack user full-access <name> on|off`);
+  the bootstrap admin gets it. A full-access user can never remove it from the last remaining
+  full-access account through the API. Entering another user's space is audit-logged
+  (`private_space_access`, at most once per target user per session per hour), as are
+  grants/revocations. Every user can see which accounts have full access (`/meta/privacy`).
+  Listing scope `library` (whole library) is available only to full-access users.
+  Details: media ids of any user's files are accessible (the returned `path` is `/users/<name>/...`
+  unless it is the caller's own file, which stays `/personal/...`); uploads into another user's
+  space are not counted against any quota; the trash lists, restores and purges the items of ALL
+  users' spaces (originalPath `/users/<name>/...`), restore returns a file to its original place;
+  public links may point to any reachable path and are re-checked on every access, so they stop
+  working (404) while the owner is not effectively full-access; an album owned by a full-access
+  user may contain any media and shows foreign files only while that access lasts. People are
+  clustered per user; for an effective full-access user the clustering input is the whole library
+  (so `/people?scope=library` can list people from every space) while the default `/people` view
+  still counts only media of the `all` scope. `scope=library` listings are not audited per target
+  user (only `/users/...` browsing and media-id access are).
+- User shares: an owner shares a folder in `/personal` with another user or with a group
+  with a rights set (same rights as above; `share` is not grantable on received shares, i.e.
+  recipients cannot create public links of someone else's personal folder). Group shares apply to the group's current members (Everyone = all users).
+- Public links: token-based read-only (optionally downloadable, password-protected, expiring)
+  access to one folder or one file.
+- Media items also have numeric ids. Access to `/api/v1/media/{id}/...` is checked by resolving the
+  id to its real path and verifying the user can reach that real path through *some* virtual root.
+  The returned `path` is the best virtual path for the caller (personal > shared > with-me).
+
+## Indexer
+
+1. **Full scan** at start and every `PHOTORACK_SCAN_INTERVAL` (default 30m): walk `users/*` (only dirs of
+   existing users) and `shared/`, diff against DB by (path, size, mtime). New/changed -> metadata +
+   thumbnail jobs; missing -> removed from index (thumbs kept until GC finds no fingerprint uses them).
+2. **Watcher**: fsnotify on every directory (recursive, adds watches for new dirs). Events are
+   debounced per directory (2s) and trigger a scan of just that directory. Files whose size or mtime
+   still changes are re-checked later (write in progress). fsnotify does not work for changes made
+   on the remote side of network mounts, which is why the periodic scan exists.
+3. Changes done through the API update the index immediately (no waiting for the watcher).
+4. Index changes are broadcast over Server-Sent Events (`/api/v1/events`) so UIs refresh live.
+
+## Media pipeline (workers with bounded concurrency, all subprocesses with timeouts)
+
+- **Metadata**: `exiftool -stay_open` batch mode, `-json -n`. Taken date = DateTimeOriginal >
+  CreateDate > MediaCreateDate > file mtime. Also width/height (orientation-aware), camera make/model,
+  lens, ISO, exposure, f-number, focal length, GPS lat/lon, duration, video codec.
+- **Thumbnails** (`sm` 360px long edge, `md` 1280px, `lg` 2560px, WebP):
+  - normal images and HEIC/AVIF: ImageMagick (`magick` or `convert`, auto-detect), auto-orient, strip.
+  - RAW: extract embedded JPEG with exiftool (`-JpgFromRaw`, then `-PreviewImage`), then ImageMagick;
+    fallback to ImageMagick/libraw decode.
+  - video: ffmpeg frame at 1s (or 0 for very short clips).
+  - every ImageMagick run takes the "thumbnail" limits (256 MiB memory, 512 MiB map), at most two
+    run concurrently process-wide, and an image larger than 100 megapixels (checked with `-ping`)
+    gets no thumbnail (the original stays viewable).
+  - generated lazily on first request if missing, and eagerly in background after scan for `sm`.
+- **Video playback**: if container/codec is browser friendly (mp4/m4v/mov with h264/aac, webm with
+  vp8/vp9/av1) the original is streamed with HTTP Range. Otherwise (HEVC, AVI, MKV, MTS, WMV, ...) a
+  cached H.264/AAC MP4 (max 1080p, faststart) is produced on demand by ffmpeg; the client polls the
+  playback endpoint. `PHOTORACK_TRANSCODE_ON_SCAN=true` pre-transcodes.
+- **Edits** (rotate, flip, crop, brightness/contrast/saturation, resize for images; rotate, trim,
+  mute for videos) are applied with ImageMagick/ffmpeg. EXIF is preserved with
+  `exiftool -tagsFromFile`. "Overwrite" mode moves the original to trash first (restorable),
+  "copy" mode writes `name_edited.ext` next to it.
+
+**ffmpeg/ffprobe hardening.** ffmpeg demuxes by content, so a DASH/HLS manifest or concat list
+saved as `x.mp4` could read other files (`file://` URLs) or the network. Every ffmpeg/ffprobe call
+(thumbnails, transcode, edit, probe) therefore (1) sniffs the container from magic bytes
+(`media.SniffContainer`) and forces that demuxer with `-f`, refusing anything unknown, and (2)
+passes `-protocol_whitelist file`. Uploads of video extensions must carry a recognised binary
+container, and the scanner skips video-named files that do not. EXIF/ffprobe strings stored in the
+index are cleaned (control and bidi characters removed) and truncated to 128 characters.
+
+## Albums (virtual collections)
+
+Folders stay the primary organization, but users can also build albums: named collections of
+individual media from any folders they can read, without moving files. An album references media
+ids. Sharing an album with a user/group (read or write) or via a public link grants access to
+exactly the media in it, independent of folder permissions. Write access lets the grantee add
+media they can read themselves and remove items. If a file disappears from disk, it disappears
+from albums too (cascade on media deletion; ids survive in-app and detected external moves).
+Album content is always limited to what the album OWNER can currently read, so revoking the owner's
+folder access also revokes it for album grantees and public album links. For everyone but the owner
+(album shares and public album links) it is further limited to items in folders where the owner holds
+the **share** right (personal space, or shared folders with `share`); read-only material in a private
+album never leaks through sharing. Adding an item requires that both the acting user and the owner can
+read it. Album access never extends to folder operations
+(`path`/`folderPath` are null).
+
+## Locked & encrypted folders (vaults)
+
+Implementation notes (server/internal/vault): `.photorack-vault` is a JSON descriptor holding
+the Argon2id parameters and the AES-256-GCM wraps of a random 32-byte DEK (password, recovery
+key, one per device). Each `<id>.pfv` file is PFV1: a header with A/B crash-safe encrypted
+metadata slots (name, mime, EXIF) followed by 64 KiB STREAM-style AES-GCM chunks, with a per-file
+key derived by HKDF-SHA256 from the DEK, the chunk index in the nonce and the last-chunk flag in
+the AAD. Folder structure lives in the encrypted `.pfv-index`. Plaintext scratch files go to
+`PHOTORACK_VAULT_TMP` (0700) and are swept at startup; export/decrypt partials (`.pfv-exp-*`, `.pfv-dec-*`) are
+created 0600 and swept by the scanner/vault walk once stale. The server warns at startup when
+`PHOTORACK_VAULT_TMP` is on the same filesystem as the state directory (compose mounts a tmpfs).
+Password-based operations check the descriptor's KDF parameters against the database copy
+(downgrade protection); recovery-key and device-key operations never depend on that copy. A password
+change writes the new parameters to `vaults.kdf_pending` first, then the descriptor, then commits;
+an interrupted change is recognised automatically, or repaired with `photorack vault resync [ID]`.
+A damaged vault file yields `vault_corrupt` (500), and a vault zip that hits one aborts the transfer.
+Enrolling a device key requires the vault password in addition to an unlocked session. Sessions revoked from the CLI (`reset-password`, `reset-2fa`) lose their vault unlocks within seconds (the server sweeps unlocks of dead sessions). Not protected: a compromised running server
+while a vault is unlocked, file sizes/counts/times, and rollback of vault files by a disk-write
+attacker. Quota does not count vault content.
+
+Any folder inside a user's `/personal` space can be turned into a **vault**: a locked folder whose
+content is encrypted at rest and that only its owner can open (full-access users and admins can
+NOT open it; they only see that a locked folder exists). Vaults cannot be shared, linked, put in
+albums, or appear in timeline/search/map/places/people/memories/favorites/zip of parent folders.
+
+Crypto design (server-side encryption; protects against disk/backup theft, SMB/filesystem access,
+other admins and full-access users; it does NOT protect against an attacker controlling the running
+server while the vault is unlocked):
+- Per vault a random 256-bit DEK. The DEK is stored only wrapped (AES-256-GCM key wrap) in
+  `<vault>/.photorack-vault` (JSON, versioned) by: (a) the password key = Argon2id(password,
+  salt; m=256 MiB, t=3, p=2 by default, params stored), (b) the recovery key (random 256-bit, shown
+  once as 8 dash-separated groups of 7 base32 characters, 256 bits plus a 24-bit checksum), (c) zero or more device keys (random 256-bit per enrolled mobile
+  device, kept only on the device in Android Keystore / iOS Keychain behind biometric auth).
+- Each item is stored as `<random-id>.pfv`: header (magic `PFV1`, version, random file id, 64 KiB
+  chunk size, encrypted metadata block: original name, mime, size, takenAt, width/height,
+  durationMs, GPS, exif summary), then the content as STREAM-style AES-256-GCM chunks (per-file
+  key = HKDF-SHA256(DEK, file id); nonce = 8-byte prefix || 4-byte counter; last-chunk flag in the
+  AAD) - random access for HTTP Range without decrypting the whole file. Subfolders are directories
+  with random names whose real name is in an encrypted `.pfvdir` file. Thumbnails (sm/md/lg) and
+  transcoded playback copies are stored encrypted inside the vault under `.pfv-cache/` so they move
+  with it. An encrypted `.pfv-index` caches all item metadata for fast listing.
+- Nothing about vault content is stored in plaintext in the DB (only vault id, owner, path, KDF
+  parameters copy, created/updated times, lock settings). The scanner ignores vault directories
+  entirely (marker file), so no plaintext metadata/thumbnail ever leaves the vault.
+- Unlock is bound to the caller's session and lives only in server RAM (DEK held in a locked
+  memory page where possible, zeroed on lock). Auto-lock after idle timeout (default 5 min,
+  per-vault 1-60 min) and absolute 2 h; logout, session revocation and server restart lock
+  everything. Unlock attempts are rate limited and progressively locked out per vault and per IP.
+- Plaintext temp files (needed for ImageMagick/ffmpeg when generating thumbnails/edits) go to
+  `PHOTORACK_VAULT_TMP` (default: a 0700 dir in the state dir; recommended tmpfs) and are removed
+  immediately; documented caveat: secure deletion of previous plaintext on SSDs/CoW filesystems is
+  not guaranteed when converting an existing folder (advise creating vaults empty and uploading).
+- Plaintext files found inside a vault directory (e.g. copied there over SMB) are never indexed or
+  shown elsewhere; while unlocked the UI offers to encrypt them in place.
+- Converting an existing folder (encrypt) and turning a vault back into a normal folder
+  (decrypt) run as background jobs with progress; while a job runs the vault is read-only.
+- Losing both the password and the recovery key means the content is unrecoverable (UI makes
+  the user confirm they saved the recovery key).
+
+## Faces (optional ML service)
+
+`ml/` is a small Python service (OpenCV `FaceDetectorYN` with the YuNet ONNX model for detection,
+`FaceRecognizerSF` with the SFace ONNX model for 128-d embeddings; both models from OpenCV Zoo,
+permissive licenses, pinned by sha256 and baked into the image). It has one endpoint and no state;
+it listens only on the internal compose network and requires a shared token. The Go server works
+fully without it (`PHOTORACK_ML_URL` empty = faces disabled, the UI hides the feature).
+
+- Detection: a background job per image sends the `md` thumbnail to the ML service and stores faces
+  (media id, normalized box, score, embedding). Videos are skipped. Re-runs when content changes.
+- People are **per user**: each user's faces are clustered only over media that user can access,
+  so names and groupings never leak between users. Incremental clustering: a new face joins the
+  nearest person whose centroid cosine similarity >= threshold (`PHOTORACK_FACE_THRESHOLD`, default 0.40),
+  otherwise it stays unassigned until at least `PHOTORACK_FACE_MIN_CLUSTER` (default 3) similar unassigned
+  faces form a new person. Users can name, merge, hide people and reassign single faces; manual
+  assignments are never overridden by automatic clustering.
+- When a user's accessible set changes (ACL, shares) their clustering is marked dirty and redone
+  lazily.
+
+## Places (offline reverse geocoding)
+
+GPS coordinates are turned into country / region (admin1) / city fully offline with the GeoNames
+`cities1000` + `admin1CodesASCII` + `countryInfo` datasets (CC BY 4.0, attribution shown in the
+UI). The files live in `$PHOTORACK_STATE_DIR/geonames/` (the Docker image ships them, downloaded at build
+time; `photorack geodata update` re-downloads them). They are loaded into an in-memory k-d tree at
+start; nearest city within 50 km wins (else country only via nearest city's country, else none).
+Place names are stored per media row at metadata time and back-filled for existing rows when the
+dataset appears or changes. Names are English/ASCII from GeoNames, with Bulgarian names taken from
+`alternateNamesV2` only if that optional file is present.
+
+## Visibility filter
+
+Each user has a list of visible extensions (default: all supported). Hidden files stay on disk,
+stay indexed and are never deleted; they are just not listed, counted, searched or played. Option
+`hideRawDuplicates`: when `IMG_1.CR2` and `IMG_1.JPG` are in the same folder, only the JPEG is
+shown (with a "RAW" badge, `hasRaw: true`). Unsupported files (pdf, txt, ...) are never listed.
+
+Supported extensions (lowercase):
+- `image`: jpg jpeg png gif webp heic heif avif bmp tif tiff jxl
+- `raw`: dng cr2 cr3 crw nef nrw arw srf sr2 raf orf rw2 pef srw x3f 3fr erf kdc mrw rwl iiq
+- `video`: mp4 m4v mov avi mkv webm 3gp 3g2 mts m2ts ts wmv flv mpg mpeg vob ogv
+
+## Security model
+
+- Passwords: argon2id (m=64MiB, t=3, p=2), min length 10, never logged.
+- 2FA: TOTP (RFC 6238, SHA1, 6 digits, 30s, +-1 step), 10 single-use recovery codes (hashed).
+  TOTP secrets encrypted at rest with AES-256-GCM using a key from `PHOTORACK_SECRET_KEY` (or a generated
+  key file in state dir, mode 0600). Codes cannot be replayed (last used step stored).
+  `PHOTORACK_REQUIRE_2FA=true` forces every user to enroll before anything else works.
+- Sessions: 32 random bytes, stored as sha256 hash. Web: `__Host-photorack_session` cookie (HttpOnly,
+  Secure, SameSite=Strict, Path=/) - name without `__Host-` when `PHOTORACK_INSECURE_COOKIES=true` for local
+  http dev. Mobile: `Authorization: Bearer`. Idle timeout 14 days (web) / 180 days (mobile), absolute
+  90 days (web). Sessions listable and revocable; password change revokes all other sessions.
+- CSRF: cookie-authenticated non-GET requests must carry `X-PhotoRack-Request: 1` and, when present,
+  an `Origin` equal to `PHOTORACK_BASE_URL`. No CORS headers are ever sent.
+- Brute force: per-IP (IPv6 per /64) token buckets on login/TOTP/link-password endpoints;
+  progressive lockout keyed by (ip, username) (5 failures -> 15 min), per IP (25) and a looser
+  per-username cap (30) that signed known-device tokens bypass (so an attacker cannot lock the
+  real user out of a known device); attempts are reserved atomically before hashing; lockout maps
+  are bounded; generic error messages; constant-time dummy hash for unknown users. Real client IP
+  from `X-Forwarded-For` only when the peer is in `PHOTORACK_TRUSTED_PROXIES`, which MUST contain the
+  reverse proxy (otherwise every client shares the proxy's address and one attacker can lock the
+  whole site) and the proxy must overwrite, not append to, X-Forwarded-For (Caddy does).
+- Admin boundaries: only an effective full-access admin can change the password/2FA/disabled/admin
+  state of, or delete, a full-access account; last-admin/last-full-access checks are transactional.
+- Streams and downloads: SSE is capped (8 per user, 16 per IP, 1 h max age, closed on session
+  revocation); zip tokens are bound to the creating user and bounded per user; JSON request bodies
+  have a 30 s read deadline; the CSP includes `object-src 'none'`.
+- Overwrite and trash: replacing an existing entry (move/copy `overwrite`, upload `overwrite`) is a
+  delete in disguise and needs delete on the folder, read on the target and no denied nested folder.
+  Trashed shared folders park their ACL rules (table `trash_rules`) and re-apply them on restore.
+- Public links are evaluated against the link owner's current access (nested denies respected) and
+  creation is refused over subtrees containing denied folders.
+- Scanner: symlinked files are only indexed when they point to a file in the same folder (same
+  permission root and ACL); names follow the upload rules (no backslash/control/bidi characters).
+- Path safety: virtual paths are cleaned, `..`/NUL/control chars/backslashes rejected, every
+  resolved path is checked to be inside its root after `EvalSymlinks`; symlinks pointing outside
+  the data dir are ignored. New names: no `/`, no leading `.`, max 255 bytes, no control chars.
+- Uploads: chunked, size declared upfront, per-user quota optional (open uploads count; re-checked at
+  complete), free-space reserve (`PHOTORACK_MIN_FREE_BYTES`), extension must be supported, content sniffed
+  (video containers by magic bytes); written to `.photorack/uploads` then atomically renamed.
+- Bootstrap: `PHOTORACK_ADMIN_PASSWORD` must be at least 12 characters and not a placeholder/common
+  password, otherwise the server refuses to start. The state directory is 0700 and the database
+  files 0600.
+- Deployment (compose): app and ml are on an `internal: true` network without internet access;
+  only Caddy also joins the `edge` network. `PHOTORACK_VAULT_TMP` is a tmpfs, `PHOTORACK_REQUIRE_2FA` defaults to
+  true, base images are pinned to minor/point tags, the container healthcheck is
+  `photorack healthcheck` (no curl in the image), and the build context is an allowlist.
+- Responses: strict CSP, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`,
+  `X-Frame-Options: DENY`, HSTS when `PHOTORACK_BASE_URL` is https. Originals are served with
+  `Content-Security-Policy: sandbox` and correct Content-Type; SVG is not supported.
+- Subprocesses: exec without shell, arguments after `--`, timeouts, ImageMagick `policy.xml` with
+  resource limits and a coder allowlist (in the Docker image). Container runs as non-root.
+- Audit log of logins, failed logins, 2FA changes, admin actions, shares, deletes.
+
+## Configuration (environment)
+
+| Var                    | Default                 | Meaning                                         |
+|------------------------|-------------------------|-------------------------------------------------|
+| `PHOTORACK_LISTEN`            | `:8080`                 | listen address                                  |
+| `PHOTORACK_BASE_URL`          | `http://localhost:8080` | public URL (cookies, origin check, links, TOTP issuer) |
+| `PHOTORACK_DATA_DIR`          | `/photos`               | library root                                    |
+| `PHOTORACK_STATE_DIR`         | `/state`                | db, thumbs, transcodes                          |
+| `PHOTORACK_WEB_DIR`           | `/app/web`              | built SPA (served with index.html fallback)     |
+| `PHOTORACK_SECRET_KEY`        | (generated file)        | 32-byte hex/base64 key for secret encryption    |
+| `PHOTORACK_ADMIN_USERNAME` / `PHOTORACK_ADMIN_PASSWORD` | -      | bootstrap admin when there are no users         |
+| `PHOTORACK_SCAN_INTERVAL`     | `30m`                   | periodic full scan                              |
+| `PHOTORACK_WORKERS`           | `#cpu/2`                | media worker concurrency                         |
+| `PHOTORACK_TRANSCODE_ON_SCAN` | `false`                 | pre-transcode incompatible videos               |
+| `PHOTORACK_REQUIRE_2FA`       | `false`                 | force TOTP enrollment                            |
+| `PHOTORACK_TRUSTED_PROXIES`   | `127.0.0.1/32,::1/128`  | CIDRs allowed to set X-Forwarded-For            |
+| `PHOTORACK_INSECURE_COOKIES`  | `false`                 | allow non-Secure cookies (local http dev only)   |
+| `PHOTORACK_TRASH_DAYS`        | `30`                    | auto purge age                                  |
+| `PHOTORACK_MAX_UPLOAD_BYTES`  | `21474836480` (20 GiB)  | max single file size                            |
+| `PHOTORACK_LOG_LEVEL`         | `info`                  |                                                 |
+| `PHOTORACK_APP_DIR`           | `$PHOTORACK_STATE_DIR/app`     | where the Android APK (+ .json version file) is served from |
+| `PHOTORACK_IOS_APP_URL`       | -                       | optional TestFlight/App Store link shown in the UI |
+| `PHOTORACK_VAULT_TMP`         | `$PHOTORACK_STATE_DIR/vault-tmp` | plaintext scratch dir for vault processing (use tmpfs; warning at startup when on the state filesystem) |
+| `PHOTORACK_MIN_FREE_BYTES`    | `1073741824` (1 GiB)    | free space on the data volume uploads must leave untouched (0 = off) |
+| `PHOTORACK_VAULT_KDF_MEMORY_MIB` | `256`                | Argon2id memory for vault passwords             |
+| `PHOTORACK_ML_URL`            | (empty = faces off)     | base URL of the ML service, e.g. `http://ml:8090` |
+| `PHOTORACK_ML_TOKEN`          | -                       | shared secret sent as `X-PhotoRack-ML-Token`            |
+| `PHOTORACK_FACE_THRESHOLD`    | `0.40`                  | cosine similarity to join a person               |
+| `PHOTORACK_FACE_MIN_CLUSTER`  | `3`                     | faces needed to create a new person automatically |
+| `PHOTORACK_GEODATA_BUNDLED_DIR` | `/usr/share/photorack/geonames` | GeoNames files shipped in the Docker image; used when `$PHOTORACK_STATE_DIR/geonames` has none |
+| `PHOTORACK_ALLOWED_ORIGINS`   | -                       | extra comma-separated `Origin` values accepted by the CSRF check (e.g. a Vite dev server `http://localhost:5173`) |
+
+CLI: `photorack serve` (default), `photorack user create --username X --admin`,
+`photorack user reset-password X`, `photorack user reset-2fa X`, `photorack user full-access X on|off`,
+`photorack user set-admin X on|off` (never removes the last admin), `photorack user unlock X` (clears the login lockout, also in a running server within seconds),
+`photorack vault resync [ID]` (repair vault registry KDF copy), `photorack healthcheck`, `photorack rescan`,
+`photorack geodata update [--dir D] [--no-alt]` (download GeoNames: https, size limits, zip CRC check, atomic replace).
+
+## UX inspiration
+
+Synology Photos (folder view as first-class, personal/shared spaces, simple editing) and Immich
+(timeline with date scrubber, justified grid, fast lightbox with info panel, mobile backup flow,
+memories "on this day", map of geotagged photos, places grouped by country/city, people).

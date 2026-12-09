@@ -1,0 +1,172 @@
+# PhotoRack behind Caddy with automatic HTTPS.
+#
+#   cp deploy/.env.example deploy/.env   # edit it
+#   docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
+#
+# Build context is the repository root (the Dockerfile builds web/ and server/).
+# Networks: `internal` has no route to the outside world (internal: true); the app and the ml
+# service live only there, so a compromised media parser cannot call out or exfiltrate data.
+# Caddy is attached to both `internal` and `edge` (the only network with internet access and
+# published ports). `internal` uses the fixed subnet 172.29.0.0/24 with static addresses so that
+# PHOTORACK_TRUSTED_PROXIES can name exactly the Caddy container. Change all three together if the
+# subnet collides with something on your host.
+
+name: photorack
+
+x-build: &build
+  context: ..
+  dockerfile: Dockerfile
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  # One-shot helper: a fresh named volume is owned by uid 1000 (the image default). This makes
+  # the state volume owned by PHOTORACK_UID:PHOTORACK_GID so a custom user works too. Runs as root with only
+  # the CHOWN and DAC_READ_SEARCH capabilities and exits immediately.
+  init-state:
+    build: *build
+    image: photorack:latest
+    user: "0:0"
+    entrypoint: ["chown", "-R", "${PHOTORACK_UID:-1000}:${PHOTORACK_GID:-1000}", "/state"]
+    volumes:
+      - photorack-state:/state
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_READ_SEARCH]
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    restart: "no"
+    network_mode: none
+
+  app:
+    build: *build
+    image: photorack:latest
+    restart: unless-stopped
+    depends_on:
+      init-state:
+        condition: service_completed_successfully
+    # The uid/gid must own PHOTORACK_DATA_HOST_DIR and the state volume is created for it
+    # automatically. Default 1000:1000; set PHOTORACK_UID/PHOTORACK_GID in .env to match the owner of an
+    # existing photo folder instead of running chown.
+    user: "${PHOTORACK_UID:-1000}:${PHOTORACK_GID:-1000}"
+    # No ports are published: only Caddy can reach the app, over the private network.
+    expose:
+      - "8080"
+    environment:
+      PHOTORACK_LISTEN: ":8080"
+      PHOTORACK_BASE_URL: ${PHOTORACK_BASE_URL:?set PHOTORACK_BASE_URL in deploy/.env}
+      PHOTORACK_ADMIN_USERNAME: ${PHOTORACK_ADMIN_USERNAME:-}
+      PHOTORACK_ADMIN_PASSWORD: ${PHOTORACK_ADMIN_PASSWORD:-}
+      PHOTORACK_SECRET_KEY: ${PHOTORACK_SECRET_KEY:-}
+      PHOTORACK_REQUIRE_2FA: ${PHOTORACK_REQUIRE_2FA:-true}
+      PHOTORACK_SCAN_INTERVAL: ${PHOTORACK_SCAN_INTERVAL:-30m}
+      PHOTORACK_TRASH_DAYS: ${PHOTORACK_TRASH_DAYS:-30}
+      PHOTORACK_LOG_LEVEL: ${PHOTORACK_LOG_LEVEL:-info}
+      # Faces: optional ML service on the internal network. To run without faces delete the `ml`
+      # service and the PHOTORACK_ML_* lines here.
+      PHOTORACK_ML_URL: http://ml:8090
+      PHOTORACK_ML_TOKEN: ${PHOTORACK_ML_TOKEN:?set PHOTORACK_ML_TOKEN in deploy/.env (openssl rand -hex 32)}
+      # Trust X-Forwarded-For only from the Caddy container (static address below).
+      PHOTORACK_TRUSTED_PROXIES: "172.29.0.2/32"
+      # Decrypted vault scratch space lives on RAM-backed storage, never on the state volume.
+      PHOTORACK_VAULT_TMP: /vault-tmp
+    volumes:
+      # The library: the filesystem is the source of truth. Copy files in here directly
+      # (cp, rsync, SMB) and they show up in the app.
+      - ${PHOTORACK_DATA_HOST_DIR:?set PHOTORACK_DATA_HOST_DIR in deploy/.env}:/photos
+      # Database, thumbnails, transcodes, generated secret key. Back this up too.
+      - photorack-state:/state
+    networks:
+      internal:
+        ipv4_address: 172.29.0.10
+    # Hardening: nothing here needs extra privileges or a writable root filesystem.
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:size=512m,mode=1777
+      # Plaintext of unlocked vault items (previews, exports). tmpfs so nothing decrypted is
+      # ever written to disk; size it for the largest vault item you open. Owner = PHOTORACK_UID.
+      - /vault-tmp:size=2g,mode=0700,uid=${PHOTORACK_UID:-1000},gid=${PHOTORACK_GID:-1000}
+    healthcheck:
+      test: ["CMD", "photorack", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    pids_limit: 512
+    mem_limit: ${PHOTORACK_MEM_LIMIT:-4g}
+    logging: *logging
+
+  # Face detection and embeddings (see ml/README.md). Reachable only from the app over the
+  # private network: no published ports, no internet needed at runtime, models baked in.
+  ml:
+    build:
+      context: ../ml
+    image: photorack-ml:latest
+    restart: unless-stopped
+    expose:
+      - "8090"
+    environment:
+      PHOTORACK_ML_TOKEN: ${PHOTORACK_ML_TOKEN:?set PHOTORACK_ML_TOKEN in deploy/.env (openssl rand -hex 32)}
+      PHOTORACK_ML_HOST: "0.0.0.0"
+      PHOTORACK_ML_PORT: "8090"
+      PHOTORACK_ML_WORKERS: ${PHOTORACK_ML_WORKERS:-2}
+    networks:
+      internal:
+        ipv4_address: 172.29.0.11
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    pids_limit: 128
+    mem_limit: ${PHOTORACK_ML_MEM_LIMIT:-1g}
+    logging: *logging
+
+  caddy:
+    image: caddy:2.9
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp" # HTTP/3
+    environment:
+      PHOTORACK_DOMAIN: ${PHOTORACK_DOMAIN:?set PHOTORACK_DOMAIN in deploy/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data # certificates and ACME account: keep this volume
+      - caddy-config:/config
+    networks:
+      internal:
+        ipv4_address: 172.29.0.2
+      edge: {}
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE] # bind 80/443 inside the container
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+    pids_limit: 256
+    logging: *logging
+
+volumes:
+  photorack-state:
+  caddy-data:
+  caddy-config:
+
+networks:
+  internal:
+    internal: true # no gateway: containers on it cannot reach the internet
+    ipam:
+      config:
+        - subnet: 172.29.0.0/24
+  edge: {}

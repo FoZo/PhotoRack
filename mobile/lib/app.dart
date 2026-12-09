@@ -1,0 +1,78 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'core/providers.dart';
+import 'l10n/app_localizations.dart';
+import 'router.dart';
+import 'vault/vault_actions.dart';
+
+const _seed = Color(0xFF1F8A70);
+
+ThemeData _theme(Brightness b, {bool compact = false}) {
+  final scheme = ColorScheme.fromSeed(seedColor: _seed, brightness: b);
+  final dark = b == Brightness.dark;
+  return ThemeData(
+    useMaterial3: true,
+    visualDensity: compact ? VisualDensity.compact : VisualDensity.standard,
+    colorScheme: scheme,
+    scaffoldBackgroundColor: dark ? const Color(0xFF0E1110) : scheme.surface,
+    appBarTheme: AppBarTheme(
+      backgroundColor: dark ? const Color(0xFF0E1110) : scheme.surface,
+      surfaceTintColor: Colors.transparent,
+      scrolledUnderElevation: 0,
+      centerTitle: false,
+      toolbarHeight: compact ? 48 : null,
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      height: compact ? 56 : 68,
+      backgroundColor: dark ? const Color(0xFF151A18) : scheme.surfaceContainer,
+      indicatorColor: scheme.primaryContainer,
+      labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+    ),
+    cardTheme: CardThemeData(
+      elevation: 0,
+      color: scheme.surfaceContainerHigh,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    ),
+    snackBarTheme: SnackBarThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+    dialogTheme: DialogThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24))),
+    listTileTheme: ListTileThemeData(contentPadding: EdgeInsets.symmetric(horizontal: compact ? 12 : 16), dense: compact, minVerticalPadding: compact ? 2 : null),
+  );
+}
+
+class PhotoRackApp extends ConsumerWidget {
+  const PhotoRackApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(routerProvider);
+    final lang = ref.watch(languageProvider);
+    final compact = ref.watch(compactProvider);
+    return MaterialApp.router(
+      title: 'PhotoRack',
+      debugShowCheckedModeBanner: false,
+      routerConfig: router,
+      theme: _theme(Brightness.light, compact: compact),
+      darkTheme: _theme(Brightness.dark, compact: compact),
+      themeMode: ref.watch(themeProvider),
+      locale: Locale(lang),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      builder: (context, child) => CallbackShortcuts(
+        bindings: {
+          // Esc closes the topmost dialog/route, like the back button.
+          const SingleActivator(LogicalKeyboardKey.escape): () {
+            final nav = rootNavigatorKey.currentState;
+            if (nav != null && nav.canPop()) {
+              nav.maybePop();
+            } else if (router.canPop()) {
+              router.pop();
+            }
+          },
+        },
+        child: VaultLifecycleGuard(child: child ?? const SizedBox.shrink()),
+      ),
+    );
+  }
+}

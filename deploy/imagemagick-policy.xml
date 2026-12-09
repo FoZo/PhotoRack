@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ImageMagick policy for PhotoRack. User-supplied files are decoded with ImageMagick, so the
+  policy (a) caps resources against decompression bombs and (b) only allows the image coders
+  that PhotoRack actually needs. Everything else (SVG, MVG, MSL, URL/HTTP fetching, PDF/PS,
+  EPHEMERAL/@file indirection, text coders) is denied.
+-->
+<policymap>
+  <policy domain="resource" name="memory" value="1GiB"/>
+  <policy domain="resource" name="map" value="2GiB"/>
+  <policy domain="resource" name="disk" value="4GiB"/>
+  <policy domain="resource" name="area" value="512MP"/>
+  <policy domain="resource" name="width" value="64KP"/>
+  <policy domain="resource" name="height" value="64KP"/>
+  <policy domain="resource" name="list-length" value="64"/>
+  <policy domain="resource" name="thread" value="2"/>
+  <policy domain="resource" name="time" value="120"/>
+  <policy domain="resource" name="file" value="768"/>
+
+  <policy domain="system" name="max-memory-request" value="256MiB"/>
+  <policy domain="resource" name="max-profile-size" value="16MiB"/>
+
+  <policy domain="delegate" rights="none" pattern="*"/>
+  <policy domain="filter" rights="none" pattern="*"/>
+  <policy domain="path" rights="none" pattern="@*"/>
+
+  <policy domain="coder" rights="none" pattern="*"/>
+  <policy domain="coder" rights="read|write" pattern="{JPEG,JPG,PNG,GIF,WEBP,HEIC,HEIF,AVIF,BMP,TIFF,TIF,JXL,INFO}"/>
+</policymap>

@@ -1,0 +1,336 @@
+import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMemo, useState } from 'react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { api, personThumbUrl } from '../api/api'
+import { ApiError, errorMessage } from '../api/client'
+import type { Person } from '../api/types'
+import { Dialog } from '../components/Dialog'
+import { EmptyState, ErrorState, PageBar, Segmented, Spinner } from '../components/common'
+import { useScope, useScopeOptions } from '../state/scope'
+import { Icon } from '../components/Icon'
+import { MediaSections } from '../components/MediaSections'
+import { useI18n } from '../i18n'
+import { arrowNavigate } from '../lib/gridnav'
+import { useFeatures } from '../state/features'
+import { useToast } from '../state/toast'
+import { useStored } from '../state/prefs'
+
+const PAGE = 200
+
+function useInvalidatePeople() {
+  const qc = useQueryClient()
+  return () => Promise.all([qc.invalidateQueries({ queryKey: ['people'] }), qc.invalidateQueries({ queryKey: ['person'] }), qc.invalidateQueries({ queryKey: ['search'] })])
+}
+
+/** Inline rename: shows the name as a button, turns into an input on click. */
+function InlineName({ person, className }: { person: Person; className?: string }) {
+  const { t } = useI18n()
+  const toast = useToast()
+  const inval = useInvalidatePeople()
+  const [editing, setEditing] = useState(false)
+  const [val, setVal] = useState(person.name)
+  const save = async () => {
+    const n = val.trim()
+    setEditing(false)
+    if (n === person.name) return
+    try {
+      await api.updatePerson(person.id, { name: n })
+      await inval()
+    } catch (e) {
+      toast.error(errorMessage(e))
+    }
+  }
+  if (!editing)
+    return (
+      <button
+        className={`inline-name ${className ?? ''}`}
+        title={t('people.rename')}
+        onClick={() => {
+          setVal(person.name)
+          setEditing(true)
+        }}
+      >
+        {person.name || <span className="muted">{t('people.unnamed')}</span>} <Icon name="edit" size={12} />
+      </button>
+    )
+  return (
+    <input
+      className="inline-name-input"
+      autoFocus
+      value={val}
+      maxLength={80}
+      aria-label={t('people.rename')}
+      placeholder={t('people.namePlaceholder')}
+      onChange={(e) => setVal(e.target.value)}
+      onBlur={() => void save()}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') void save()
+        else if (e.key === 'Escape') setEditing(false)
+      }}
+    />
+  )
+}
+
+function MergeDialog({ people, onClose, onDone, title }: { people: Person[]; onClose: () => void; onDone: (target: Person) => void; title?: string }) {
+  const { t, tn } = useI18n()
+  const toast = useToast()
+  const [keep, setKeep] = useState(people[0]?.id)
+  const [busy, setBusy] = useState(false)
+  const run = async () => {
+    const target = people.find((p) => p.id === keep)
+    if (!target) return
+    setBusy(true)
+    try {
+      await api.mergePeople(target.id, people.filter((p) => p.id !== target.id).map((p) => p.id))
+      toast.success(t('people.merged'))
+      onDone(target)
+    } catch (e) {
+      toast.error(errorMessage(e))
+      setBusy(false)
+    }
+  }
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      title={title ?? t('people.mergeTitle')}
+      footer={
+        <>
+          <button className="btn" onClick={onClose}>{t('common.cancel')}</button>
+          <button className="btn primary" disabled={busy || people.length < 2} onClick={() => void run()}>{t('people.mergeConfirm')}</button>
+        </>
+      }
+    >
+      <p className="muted">{t('people.mergeChoose')}</p>
+      <div role="radiogroup" className="list person-pick">
+        {people.map((p) => (
+          <label key={p.id} className="list-btn">
+            <input type="radio" name="keep" checked={keep === p.id} onChange={() => setKeep(p.id)} />
+            <img className="person-mini" src={personThumbUrl(p)} alt="" />
+            <span className="grow">{p.name || t('people.unnamed')}</span>
+            <span className="muted small-text">{tn('people.photos', p.faceCount)}</span>
+          </label>
+        ))}
+      </div>
+    </Dialog>
+  )
+}
+
+export function PeoplePage() {
+  const { t, tn } = useI18n()
+  const features = useFeatures()
+  const toast = useToast()
+  const inval = useInvalidatePeople()
+  const [showHidden, setShowHidden] = useStored<boolean>('people_hidden', false)
+  const [selecting, setSelecting] = useState(false)
+  const [picked, setPicked] = useState<Set<number>>(new Set())
+  const [merging, setMerging] = useState(false)
+  const [scope, setScope, scopeOpts] = useScope('people_scope')
+  const q = useQuery({ queryKey: ['people', showHidden, scope], queryFn: () => api.people({ hidden: showHidden, scope }), enabled: features.faces })
+  const people = q.data?.people ?? []
+  const chosen = people.filter((p) => picked.has(p.id))
+
+  const toggle = (id: number) =>
+    setPicked((s) => {
+      const n = new Set(s)
+      if (n.has(id)) n.delete(id)
+      else n.add(id)
+      return n
+    })
+  const hide = async (p: Person) => {
+    try {
+      await api.updatePerson(p.id, { hidden: !p.hidden })
+      await inval()
+    } catch (e) {
+      toast.error(errorMessage(e))
+    }
+  }
+  const stopSelect = () => {
+    setSelecting(false)
+    setPicked(new Set())
+  }
+
+  if (!features.faces) return <EmptyState icon="warn" title={t('common.notFound')} text={t('common.notFoundText')} />
+  return (
+    <div className="page scroll">
+      <PageBar title={t('people.title')} subtitle={q.data ? tn('items', people.length) : undefined}>
+        {scopeOpts.includes('library') && (
+          <Segmented label={t('timeline.scope')} value={scope === 'library' ? 'library' : 'all'} onChange={(v) => setScope(v)} options={(['all', 'library'] as const).map((v) => ({ value: v, label: t(`scope.${v}`) }))} />
+        )}
+        <label className="check">
+          <input type="checkbox" checked={showHidden} onChange={(e) => setShowHidden(e.target.checked)} /> {t('people.showHidden')}
+        </label>
+        {selecting ? (
+          <>
+            <button className="btn small primary" disabled={chosen.length < 2} onClick={() => setMerging(true)}>
+              <Icon name="users" size={16} /> {t('people.mergeSelected')} ({chosen.length})
+            </button>
+            <button className="btn small" onClick={stopSelect}>{t('people.cancelSelect')}</button>
+          </>
+        ) : (
+          <button className="btn small" disabled={people.length < 2} onClick={() => setSelecting(true)}>{t('people.selectMode')}</button>
+        )}
+      </PageBar>
+      {q.isLoading ? (
+        <Spinner />
+      ) : q.isError ? (
+        <ErrorState error={q.error} onRetry={() => void q.refetch()} />
+      ) : people.length === 0 ? (
+        <EmptyState icon="users" title={t('people.emptyTitle')} text={t('people.emptyText')} />
+      ) : (
+        <div className="people-grid pad-x" onKeyDown={(e) => arrowNavigate(e, '.person-link')}>
+          {people.map((p) => (
+            <div key={p.id} className={`person-card${picked.has(p.id) ? ' selected' : ''}${p.hidden ? ' hidden-person' : ''}`}>
+              {selecting ? (
+                <button className="person-link" role="checkbox" aria-checked={picked.has(p.id)} aria-label={t('people.select', { name: p.name || t('people.unnamed') })} onClick={() => toggle(p.id)}>
+                  <img src={personThumbUrl(p)} alt="" loading="lazy" />
+                  <span className="person-check"><Icon name="check" size={14} /></span>
+                </button>
+              ) : (
+                <Link className="person-link" to={scope === 'library' ? `/people/${p.id}?scope=library` : `/people/${p.id}`} aria-label={p.name || t('people.unnamed')}>
+                  <img src={personThumbUrl(p)} alt="" loading="lazy" />
+                </Link>
+              )}
+              <div className="person-meta">
+                <InlineName person={p} />
+                <span className="muted small-text">{tn('people.photos', p.faceCount)}{p.hidden ? ` - ${t('people.hidden')}` : ''}</span>
+              </div>
+              {!selecting && (
+                <button className="icon-btn person-hide" onClick={() => void hide(p)} aria-label={p.hidden ? t('people.unhide') : t('people.hide')} title={p.hidden ? t('people.unhide') : t('people.hide')}>
+                  <Icon name="eye" size={16} />
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+      {merging && (
+        <MergeDialog
+          people={chosen}
+          onClose={() => setMerging(false)}
+          onDone={() => {
+            setMerging(false)
+            stopSelect()
+            void inval()
+          }}
+        />
+      )}
+    </div>
+  )
+}
+
+export function PersonPage() {
+  const { id = '' } = useParams()
+  const [pparams] = useSearchParams()
+  const pscope = useScopeOptions().resolve(pparams.get('scope'))
+  const { t, tn } = useI18n()
+  const navigate = useNavigate()
+  const features = useFeatures()
+  const toast = useToast()
+  const inval = useInvalidatePeople()
+  const [merging, setMerging] = useState(false)
+  const [targetOpen, setTargetOpen] = useState(false)
+  const all = useQuery({ queryKey: ['people', true], queryFn: () => api.people({ hidden: true }), enabled: features.faces && targetOpen })
+  const res = useInfiniteQuery({
+    queryKey: ['person', id, pscope],
+    queryFn: ({ pageParam }) => api.person(id, pageParam, PAGE, pscope),
+    initialPageParam: 0,
+    enabled: features.faces,
+    retry: false,
+    getNextPageParam: (last, pages) => {
+      const n = pages.reduce((c, p) => c + p.media.length, 0)
+      return n < last.total ? n : undefined
+    },
+  })
+  const person = res.data?.pages[0].person
+  const media = useMemo(() => res.data?.pages.flatMap((p) => p.media) ?? [], [res.data])
+  const others = (all.data?.people ?? []).filter((p) => p.id !== person?.id)
+  const [target, setTarget] = useState<number | null>(null)
+
+  const hide = async () => {
+    if (!person) return
+    try {
+      await api.updatePerson(person.id, { hidden: !person.hidden })
+      await inval()
+    } catch (e) {
+      toast.error(errorMessage(e))
+    }
+  }
+
+  if (!features.faces) return <EmptyState icon="warn" title={t('common.notFound')} text={t('common.notFoundText')} />
+  if (res.isError && res.error instanceof ApiError && res.error.status === 404) return <EmptyState icon="users" title={t('people.notFound')} text={t('people.notFoundText')} />
+  return (
+    <div className="page fill">
+      <PageBar
+        title={
+          <span className="person-title">
+            {person && <img className="person-mini big" src={personThumbUrl(person)} alt="" />}
+            {person ? <InlineName person={person} className="h1" /> : t('people.title')}
+          </span>
+        }
+        subtitle={person ? tn('people.photos', res.data?.pages[0].total ?? 0) : undefined}
+      >
+        <Link className="btn small" to="/people"><Icon name="left" size={16} /> {t('people.title')}</Link>
+        {person && <button className="btn small" onClick={() => void hide()}>{person.hidden ? t('people.unhide') : t('people.hide')}</button>}
+        {person && <button className="btn small" onClick={() => setTargetOpen(true)}>{t('people.mergeInto')}</button>}
+      </PageBar>
+      {res.isLoading ? (
+        <Spinner />
+      ) : res.isError ? (
+        <ErrorState error={res.error} onRetry={() => void res.refetch()} />
+      ) : (
+        <MediaSections
+          sections={[{ key: 'person', level: 'plain', items: media, count: media.length }]}
+          onEndReached={() => res.hasNextPage && !res.isFetchingNextPage && void res.fetchNextPage()}
+          loadMore={async (offset) => (await api.person(id, offset, PAGE, pscope)).media}
+          empty={<EmptyState icon="timeline" title={t('search.noResults')} />}
+        />
+      )}
+      <Dialog
+        open={targetOpen && !merging}
+        onClose={() => setTargetOpen(false)}
+        title={t('people.mergeInto')}
+        footer={<button className="btn" onClick={() => setTargetOpen(false)}>{t('common.cancel')}</button>}
+      >
+        {all.isLoading ? (
+          <Spinner />
+        ) : (
+          <ul className="list person-pick">
+            {others.map((p) => (
+              <li key={p.id}>
+                <button
+                  className="list-btn"
+                  onClick={() => {
+                    setTarget(p.id)
+                    setMerging(true)
+                  }}
+                >
+                  <img className="person-mini" src={personThumbUrl(p)} alt="" loading="lazy" />
+                  <span className="grow">{p.name || t('people.unnamed')}</span>
+                  <span className="muted small-text">{tn('people.photos', p.faceCount)}</span>
+                </button>
+              </li>
+            ))}
+            {others.length === 0 && <li className="muted">{t('people.noMatch')}</li>}
+          </ul>
+        )}
+      </Dialog>
+      {merging && person && target !== null && (
+        <MergeDialog
+          title={t('people.mergeInto')}
+          people={[person, ...others.filter((p) => p.id === target)]}
+          onClose={() => {
+            setMerging(false)
+            setTargetOpen(false)
+          }}
+          onDone={(keep) => {
+            setMerging(false)
+            setTargetOpen(false)
+            void inval()
+            navigate(`/people/${keep.id}`, { replace: true })
+          }}
+        />
+      )}
+    </div>
+  )
+}

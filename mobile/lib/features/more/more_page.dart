@@ -1,0 +1,53 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/providers.dart';
+import '../../ui/common.dart';
+import '../people/people_page.dart';
+
+class MorePage extends ConsumerWidget {
+  const MorePage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final auth = ref.watch(authProvider);
+    final faces = ref.watch(facesEnabledProvider).value ?? false;
+    Widget item(IconData icon, String title, String route, {String? subtitle}) => ListTile(
+          leading: Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(color: context.cs.primaryContainer, borderRadius: BorderRadius.circular(12)),
+            child: Icon(icon, color: context.cs.onPrimaryContainer),
+          ),
+          title: Text(title),
+          subtitle: subtitle == null ? null : Text(subtitle),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push(route),
+        );
+    return Scaffold(
+      appBar: AppBar(title: Text(l.navMore)),
+      body: ListView(children: [
+        Card(
+          margin: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          child: ListTile(
+            leading: CircleAvatar(child: Text((auth.user?.shownName ?? '?').characters.first.toUpperCase())),
+            title: Text(auth.user?.shownName ?? ''),
+            subtitle: Text(auth.serverUrl ?? ''),
+          ),
+        ),
+        item(Icons.photo_album_outlined, l.albums, '/more/albums'),
+        item(Icons.favorite_outline, l.favorites, '/more/favorites'),
+        if (faces) item(Icons.face_outlined, l.people, '/more/people'),
+        item(Icons.map_outlined, l.map, '/more/map'),
+        item(Icons.place_outlined, l.places, '/more/places'),
+        item(Icons.search, l.search, '/more/search'),
+        item(Icons.auto_awesome_outlined, l.memories, '/more/memories'),
+        item(Icons.people_outline, l.sharedWithMe, '/more/shared'),
+        item(Icons.delete_outline, l.trash, '/more/trash'),
+        item(Icons.settings_outlined, l.settings, '/more/settings'),
+      ]),
+    );
+  }
+}

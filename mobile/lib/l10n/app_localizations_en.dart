@@ -1,0 +1,2098 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get create => 'Create';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get copied => 'Copied';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String get rename => 'Rename';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get more => 'More';
+
+  @override
+  String get info => 'Info';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get never => 'Never';
+
+  @override
+  String get select => 'Select';
+
+  @override
+  String get selectAll => 'Select all';
+
+  @override
+  String get reset => 'Reset';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get continueLabel => 'Continue';
+
+  @override
+  String get verify => 'Verify';
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String get folder => 'Folder';
+
+  @override
+  String get location => 'Location';
+
+  @override
+  String get dimensions => 'Details';
+
+  @override
+  String get version => 'Version';
+
+  @override
+  String get admin => 'administrator';
+
+  @override
+  String selectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String itemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+      zero: 'Empty',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get navTimeline => 'Timeline';
+
+  @override
+  String get navFolders => 'Folders';
+
+  @override
+  String get navBackup => 'Backup';
+
+  @override
+  String get navMore => 'More';
+
+  @override
+  String get errNetwork =>
+      'Cannot reach the server. Check your connection and the server address.';
+
+  @override
+  String get errGeneric => 'Something went wrong.';
+
+  @override
+  String get errForbidden => 'You do not have permission to do that.';
+
+  @override
+  String get errNotFound => 'Not found.';
+
+  @override
+  String get errQuota => 'Storage quota exceeded.';
+
+  @override
+  String get errUnsupported => 'This file type is not supported.';
+
+  @override
+  String errTooMany(int seconds) {
+    return 'Too many attempts. Try again in $seconds s.';
+  }
+
+  @override
+  String get errInvalidName =>
+      'Invalid name. Do not use \"/\" or a leading dot.';
+
+  @override
+  String get errInvalidUrl => 'Enter a valid server address.';
+
+  @override
+  String get errNoToken => 'The server did not return a session token.';
+
+  @override
+  String get errGalleryPermission =>
+      'Access to the photo library was denied. Allow it in the system settings.';
+
+  @override
+  String get connectToServer => 'Connect to your server';
+
+  @override
+  String get connectHint => 'Enter the address of your PhotoRack server.';
+
+  @override
+  String get serverUrl => 'Server address';
+
+  @override
+  String get httpWarning =>
+      'This connection is not encrypted (http). Your password and photos can be intercepted. Use it only on a trusted local network.';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get username => 'Username';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get server2faNote => 'This server requires two-factor authentication.';
+
+  @override
+  String get twoFaTitle => 'Two-factor authentication';
+
+  @override
+  String get twoFaLoginHint =>
+      'Enter the 6-digit code from your authenticator app or a recovery code.';
+
+  @override
+  String get twoFaCodeOrRecovery => 'Code or recovery code';
+
+  @override
+  String get twoFaCode => '6-digit code';
+
+  @override
+  String get twoFaRequiredTitle => 'Set up two-factor authentication';
+
+  @override
+  String get twoFaRequiredBody =>
+      'The server requires two-factor authentication. Set it up now to continue using PhotoRack.';
+
+  @override
+  String get twoFaSetupIntro =>
+      'Confirm your password to generate a secret for your authenticator app.';
+
+  @override
+  String get twoFaScanInstructions =>
+      'Scan the QR code with an authenticator app, or enter the secret manually. Then type the 6-digit code.';
+
+  @override
+  String get twoFaSecretLabel => 'Secret key';
+
+  @override
+  String get verifyAndEnable => 'Verify and enable';
+
+  @override
+  String get currentPassword => 'Current password';
+
+  @override
+  String get recoveryCodesTitle => 'Recovery codes';
+
+  @override
+  String get recoveryCodesHint =>
+      'Store these codes safely. Each can be used once if you lose access to your authenticator app. They will not be shown again.';
+
+  @override
+  String get recoverySaved => 'I have saved the codes';
+
+  @override
+  String get logout => 'Log out';
+
+  @override
+  String get logoutConfirm => 'Log out of this device?';
+
+  @override
+  String get scope => 'Scope';
+
+  @override
+  String get scopeAll => 'All photos';
+
+  @override
+  String get scopePersonal => 'Personal';
+
+  @override
+  String get scopeShared => 'Shared';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get timelineEmpty => 'No photos yet';
+
+  @override
+  String get timelineEmptyHint =>
+      'Upload photos or turn on backup to see them here.';
+
+  @override
+  String get fastScroller => 'Fast scroll';
+
+  @override
+  String yearsAgo(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years years ago',
+      one: '1 year ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rootFolder => 'All folders';
+
+  @override
+  String get newFolder => 'New folder';
+
+  @override
+  String get folderName => 'Folder name';
+
+  @override
+  String get noSubfolders => 'No subfolders here';
+
+  @override
+  String get folderEmpty => 'This folder is empty';
+
+  @override
+  String get folderEmptyHint => 'Upload photos with the button below.';
+
+  @override
+  String get sort => 'Sort';
+
+  @override
+  String get sortDate => 'Date';
+
+  @override
+  String get sortName => 'Name';
+
+  @override
+  String get sortSize => 'Size';
+
+  @override
+  String get ascending => 'ascending';
+
+  @override
+  String get descending => 'descending';
+
+  @override
+  String get upload => 'Upload';
+
+  @override
+  String get uploadHere => 'Upload here';
+
+  @override
+  String get moveTo => 'Move to...';
+
+  @override
+  String get copyTo => 'Copy to...';
+
+  @override
+  String get moveHere => 'Move here';
+
+  @override
+  String get copyHere => 'Copy here';
+
+  @override
+  String get shareWithUser => 'Share with a user';
+
+  @override
+  String get searchUsers => 'Search users';
+
+  @override
+  String get alreadySharedWith => 'Shared with';
+
+  @override
+  String get stopSharing => 'Stop sharing';
+
+  @override
+  String get permRead => 'Read only';
+
+  @override
+  String get permWrite => 'Can edit';
+
+  @override
+  String sharedWith(String name) {
+    return 'Shared with $name';
+  }
+
+  @override
+  String get createLink => 'Create public link';
+
+  @override
+  String get manageLinks => 'Public links';
+
+  @override
+  String get linkCreated => 'Link created';
+
+  @override
+  String get allowDownload => 'Allow download';
+
+  @override
+  String get linkExpires => 'Expires';
+
+  @override
+  String get linkPasswordOptional => 'Password (optional)';
+
+  @override
+  String get passwordProtected => 'Password protected';
+
+  @override
+  String get noLinks => 'There are no public links for this folder.';
+
+  @override
+  String get downloadZip => 'Download as ZIP';
+
+  @override
+  String get preparingZip => 'Preparing ZIP archive...';
+
+  @override
+  String get downloading => 'Downloading...';
+
+  @override
+  String confirmDeleteItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count items?',
+      one: 'Delete 1 item?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String confirmDeleteOne(String name) {
+    return 'Delete \"$name\"?';
+  }
+
+  @override
+  String get deleteGoesToTrash =>
+      'Items are moved to the trash and can be restored.';
+
+  @override
+  String movedToTrash(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items moved to trash',
+      one: '1 item moved to trash',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String movedItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items moved',
+      one: '1 item moved',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String copiedItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items copied',
+      one: '1 item copied',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String someFailed(int count) {
+    return '$count failed';
+  }
+
+  @override
+  String savedToDevice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items saved to your gallery',
+      one: '1 item saved to your gallery',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get saveToDevice => 'Save to device';
+
+  @override
+  String get favorite => 'Favorite';
+
+  @override
+  String get showInFolder => 'Show in folder';
+
+  @override
+  String get editDate => 'Edit date';
+
+  @override
+  String get videoFailed => 'The video could not be prepared for playback.';
+
+  @override
+  String videoProcessing(int percent) {
+    return 'Preparing video... $percent%';
+  }
+
+  @override
+  String get saveChanges => 'Save changes';
+
+  @override
+  String get saveOverwrite => 'Replace original';
+
+  @override
+  String get saveOverwriteHint => 'The original goes to the trash.';
+
+  @override
+  String get saveCopy => 'Save as copy';
+
+  @override
+  String get saveCopyHint => 'Creates a new file next to the original.';
+
+  @override
+  String get saving => 'Saving...';
+
+  @override
+  String get discardChanges => 'Discard changes?';
+
+  @override
+  String get rotateLeft => 'Rotate left';
+
+  @override
+  String get rotateRight => 'Rotate right';
+
+  @override
+  String get flipHorizontal => 'Flip horizontally';
+
+  @override
+  String get flipVertical => 'Flip vertically';
+
+  @override
+  String get toolRotate => 'Rotate';
+
+  @override
+  String get toolCrop => 'Crop';
+
+  @override
+  String get toolAdjust => 'Adjust';
+
+  @override
+  String get cropFree => 'Free';
+
+  @override
+  String get brightness => 'Brightness';
+
+  @override
+  String get contrast => 'Contrast';
+
+  @override
+  String get saturation => 'Saturation';
+
+  @override
+  String get mute => 'Mute';
+
+  @override
+  String trimLength(String duration) {
+    return 'Length $duration';
+  }
+
+  @override
+  String get pickMedia => 'Choose photos and videos';
+
+  @override
+  String get allPhotos => 'All photos';
+
+  @override
+  String get noDeviceMedia => 'No photos or videos on this device';
+
+  @override
+  String uploadCount(int count) {
+    return 'Upload ($count)';
+  }
+
+  @override
+  String get uploading => 'Uploading';
+
+  @override
+  String get uploadFinished => 'Upload finished';
+
+  @override
+  String uploadingFile(int index, int total) {
+    return 'File $index of $total';
+  }
+
+  @override
+  String uploadErrors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count errors',
+      one: '1 error',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupEnable => 'Back up this device';
+
+  @override
+  String get backupNoAlbums => 'Choose albums to back up';
+
+  @override
+  String backupAlbumsSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count albums selected',
+      one: '1 album selected',
+      zero: 'No albums selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chooseAlbums => 'Albums to back up';
+
+  @override
+  String get chooseAlbumsHint =>
+      'Photos and videos in selected albums are uploaded to your server.';
+
+  @override
+  String get backupTotal => 'On device';
+
+  @override
+  String get backupDone => 'Backed up';
+
+  @override
+  String get backupRemaining => 'Remaining';
+
+  @override
+  String get backupNow => 'Back up now';
+
+  @override
+  String get backupIdle => 'Ready';
+
+  @override
+  String get backupCancelled => 'Backup cancelled';
+
+  @override
+  String get backupFinished => 'Everything is backed up';
+
+  @override
+  String backupFinishedErrors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count errors',
+      one: '1 error',
+    );
+    return 'Finished with $_temp0';
+  }
+
+  @override
+  String backupFailed(String reason) {
+    return 'Backup stopped: $reason';
+  }
+
+  @override
+  String get backupAlreadyRunning => 'A backup is already running.';
+
+  @override
+  String get backupPhaseScanning => 'Scanning the device...';
+
+  @override
+  String backupPhaseHashing(int done, int total) {
+    return 'Preparing files $done / $total';
+  }
+
+  @override
+  String get backupPhaseChecking => 'Comparing with the server...';
+
+  @override
+  String backupPhaseUploading(int done, int total) {
+    return 'Uploading $done / $total';
+  }
+
+  @override
+  String backupErrors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files failed',
+      one: '1 file failed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupSettings => 'Backup settings';
+
+  @override
+  String get backupWifiOnly => 'Wi-Fi only';
+
+  @override
+  String get backupChargingOnly => 'Only while charging';
+
+  @override
+  String get backupIncludeVideos => 'Include videos';
+
+  @override
+  String get backupBackground => 'Background backup';
+
+  @override
+  String get backupBackgroundHint =>
+      'Runs periodically even when the app is closed. The system decides the exact timing.';
+
+  @override
+  String get deviceName => 'Device name';
+
+  @override
+  String get backupTarget => 'Server folder';
+
+  @override
+  String get backupFolderName => 'Backup folder name';
+
+  @override
+  String get constraintsNotMet => 'Backup conditions are not met';
+
+  @override
+  String get notOnWifi => 'You are not connected to Wi-Fi.';
+
+  @override
+  String get notCharging => 'The device is not charging.';
+
+  @override
+  String get runAnyway => 'Run anyway';
+
+  @override
+  String get backupNotifTitle => 'PhotoRack backup';
+
+  @override
+  String get backupNotifChannel => 'Backup progress';
+
+  @override
+  String backupNotifUploading(int done, int total) {
+    return 'Uploaded $done of $total';
+  }
+
+  @override
+  String backupNotifDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files backed up',
+      one: '1 file backed up',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupNotifDoneErrors(int count, int errors) {
+    return '$count backed up, $errors failed';
+  }
+
+  @override
+  String get backupNotifFailed => 'Backup stopped. It will retry later.';
+
+  @override
+  String get favorites => 'Favorites';
+
+  @override
+  String get favoritesEmpty => 'No favorites yet';
+
+  @override
+  String get favoritesEmptyHint => 'Tap the heart on a photo to add it here.';
+
+  @override
+  String get searchFieldHint => 'File name, folder or camera';
+
+  @override
+  String get searchHint => 'Search by name or pick a filter';
+
+  @override
+  String get searchNoResults => 'Nothing found';
+
+  @override
+  String get typeImages => 'Photos';
+
+  @override
+  String get typeVideos => 'Videos';
+
+  @override
+  String get dateRange => 'Date range';
+
+  @override
+  String get memories => 'Memories';
+
+  @override
+  String get memoriesEmpty => 'No memories today';
+
+  @override
+  String get memoriesEmptyHint =>
+      'Photos taken on this day in previous years appear here.';
+
+  @override
+  String get sharedWithMe => 'Shared with me';
+
+  @override
+  String get sharedByMe => 'Shared by me';
+
+  @override
+  String get sharedEmpty => 'Nothing is shared yet';
+
+  @override
+  String get sharedEmptyHint =>
+      'Folders other people share with you appear here.';
+
+  @override
+  String get trash => 'Trash';
+
+  @override
+  String get trashEmpty => 'The trash is empty';
+
+  @override
+  String get trashEmptyHint => 'Deleted items stay here until they are purged.';
+
+  @override
+  String get restore => 'Restore';
+
+  @override
+  String restoredItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items restored',
+      one: '1 item restored',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteForever => 'Delete permanently';
+
+  @override
+  String get emptyTrash => 'Empty trash';
+
+  @override
+  String get emptyTrashConfirm => 'Permanently delete everything in the trash?';
+
+  @override
+  String purgeConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Permanently delete $count items?',
+      one: 'Permanently delete 1 item?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cannotUndo => 'This cannot be undone.';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get settingsServer => 'Server';
+
+  @override
+  String get settingsAccount => 'Account';
+
+  @override
+  String get settingsLibrary => 'Library';
+
+  @override
+  String get settingsAppearance => 'Appearance';
+
+  @override
+  String get settingsStorage => 'Storage';
+
+  @override
+  String get changePassword => 'Change password';
+
+  @override
+  String get newPassword => 'New password';
+
+  @override
+  String get repeatPassword => 'Repeat new password';
+
+  @override
+  String get passwordMin => 'At least 10 characters';
+
+  @override
+  String get passwordsDiffer => 'Passwords do not match';
+
+  @override
+  String get passwordChanged =>
+      'Password changed. Other sessions were signed out.';
+
+  @override
+  String get twoFaOn => 'Enabled';
+
+  @override
+  String get twoFaOff => 'Disabled';
+
+  @override
+  String get twoFaEnable => 'Enable two-factor authentication';
+
+  @override
+  String get twoFaDisable => 'Disable two-factor authentication';
+
+  @override
+  String get twoFaDisabled => 'Two-factor authentication disabled';
+
+  @override
+  String get regenerateRecovery => 'Generate new recovery codes';
+
+  @override
+  String get sessions => 'Active sessions';
+
+  @override
+  String get thisDevice => 'This device';
+
+  @override
+  String get lastSeen => 'Last active';
+
+  @override
+  String get revoke => 'Sign out this session';
+
+  @override
+  String get visibilityFilter => 'Visible file types';
+
+  @override
+  String get visibilityHint =>
+      'Hidden files stay on the server and are never deleted. They are just not listed.';
+
+  @override
+  String visibilityCustom(int count) {
+    return '$count extensions visible';
+  }
+
+  @override
+  String get presetAll => 'All';
+
+  @override
+  String get presetOnlyJpeg => 'Only JPEG';
+
+  @override
+  String get presetNoRaw => 'No RAW';
+
+  @override
+  String get catImages => 'Images';
+
+  @override
+  String get catRaw => 'RAW photos';
+
+  @override
+  String get catVideos => 'Videos';
+
+  @override
+  String extCount(int visible, int total) {
+    return '$visible of $total';
+  }
+
+  @override
+  String get hideRawDuplicates => 'Hide RAW duplicates';
+
+  @override
+  String get hideRawDuplicatesHint =>
+      'When a JPEG and a RAW with the same name exist, show only the JPEG.';
+
+  @override
+  String get defaultView => 'Start screen';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get clearCache => 'Clear image cache';
+
+  @override
+  String get cacheCleared => 'Cache cleared';
+
+  @override
+  String get resetBackupState => 'Reset backup state';
+
+  @override
+  String get resetBackupStateHint =>
+      'Forget which files were backed up. Files already on the server are detected again, nothing is uploaded twice.';
+
+  @override
+  String get errBadRequest => 'Invalid request.';
+
+  @override
+  String get errUnauthorized =>
+      'Your session expired or the credentials are wrong.';
+
+  @override
+  String get errMfaRequired => 'A two-factor code is required.';
+
+  @override
+  String get errMfaEnrollment => 'Set up two-factor authentication first.';
+
+  @override
+  String get errConflict =>
+      'Conflict: an item with the same name or state already exists.';
+
+  @override
+  String get errTooLarge => 'The file is too large.';
+
+  @override
+  String get errInternal => 'Server error. Try again later.';
+
+  @override
+  String get errFacesDisabled =>
+      'Face recognition is not enabled on the server.';
+
+  @override
+  String get rightsTitle => 'Permissions';
+
+  @override
+  String get rightRead => 'View and download';
+
+  @override
+  String get rightCreate => 'Add files';
+
+  @override
+  String get rightEdit => 'Edit';
+
+  @override
+  String get rightMove => 'Move and rename';
+
+  @override
+  String get rightDelete => 'Delete';
+
+  @override
+  String get rightShare => 'Share with link';
+
+  @override
+  String get presetViewer => 'Viewer';
+
+  @override
+  String get presetContributor => 'Contributor';
+
+  @override
+  String get presetEditor => 'Editor';
+
+  @override
+  String get presetManager => 'Manager';
+
+  @override
+  String get presetCustom => 'Custom';
+
+  @override
+  String get traverseOnlyTitle => 'No access to this folder';
+
+  @override
+  String get traverseOnlyHint =>
+      'You can only continue into the subfolders you have access to.';
+
+  @override
+  String get noRightsHere => 'You are not allowed to do this here.';
+
+  @override
+  String get shareFolderTitle => 'Share folder';
+
+  @override
+  String get shareWithUserTab => 'User';
+
+  @override
+  String get shareWithGroupTab => 'Group';
+
+  @override
+  String get searchGroups => 'Search groups';
+
+  @override
+  String get noGroups => 'No groups found';
+
+  @override
+  String viaGroup(String name) {
+    return 'via group $name';
+  }
+
+  @override
+  String get shareRightsUpdated => 'Permissions updated';
+
+  @override
+  String groupLabel(String name) {
+    return 'Group: $name';
+  }
+
+  @override
+  String sharedByOwner(String owner) {
+    return 'from $owner';
+  }
+
+  @override
+  String get albums => 'Albums';
+
+  @override
+  String get albumsMine => 'Mine';
+
+  @override
+  String get albumsShared => 'Shared with me';
+
+  @override
+  String get albumsEmpty => 'No albums yet';
+
+  @override
+  String get albumsEmptyHint =>
+      'Create an album and add photos from any folder.';
+
+  @override
+  String get newAlbum => 'New album';
+
+  @override
+  String get albumName => 'Album name';
+
+  @override
+  String get albumCreated => 'Album created';
+
+  @override
+  String get albumEmpty => 'This album is empty';
+
+  @override
+  String get albumEmptyHint => 'Add photos from the timeline or folders.';
+
+  @override
+  String get addToAlbum => 'Add to album';
+
+  @override
+  String get chooseAlbum => 'Choose an album';
+
+  @override
+  String addedToAlbum(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items added to the album',
+      one: '1 item added to the album',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get removeFromAlbum => 'Remove from album';
+
+  @override
+  String removedFromAlbum(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items removed from the album',
+      one: '1 item removed from the album',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get removeFromAlbumConfirm =>
+      'Remove from the album? The files stay untouched.';
+
+  @override
+  String get renameAlbum => 'Rename album';
+
+  @override
+  String get deleteAlbum => 'Delete album';
+
+  @override
+  String deleteAlbumConfirm(String name) {
+    return 'Delete album \"$name\"? The files stay untouched.';
+  }
+
+  @override
+  String get shareAlbum => 'Share album';
+
+  @override
+  String get albumPublicLink => 'Public album link';
+
+  @override
+  String albumOwnerLabel(String name) {
+    return 'Owner: $name';
+  }
+
+  @override
+  String get albumPermView => 'View only';
+
+  @override
+  String get albumPermWrite => 'Can add and remove';
+
+  @override
+  String get inAlbums => 'In albums';
+
+  @override
+  String get albumDownload => 'Download album as ZIP';
+
+  @override
+  String get setAsCover => 'Set as cover';
+
+  @override
+  String get coverSet => 'Cover updated';
+
+  @override
+  String get people => 'People';
+
+  @override
+  String get peopleEmpty => 'No people recognised yet';
+
+  @override
+  String get peopleEmptyHint =>
+      'Faces are grouped automatically once photos have been processed.';
+
+  @override
+  String get personUnnamed => 'Unnamed';
+
+  @override
+  String get renamePerson => 'Set name';
+
+  @override
+  String get personName => 'Name';
+
+  @override
+  String get mergePerson => 'Merge with...';
+
+  @override
+  String get mergeChoose => 'Choose a person to merge in';
+
+  @override
+  String get mergeDone => 'People merged';
+
+  @override
+  String mergeConfirm(String source, String target) {
+    return 'Merge \"$source\" into \"$target\"?';
+  }
+
+  @override
+  String get hidePerson => 'Hide this person';
+
+  @override
+  String get unhidePerson => 'Show this person';
+
+  @override
+  String get showHiddenPeople => 'Show hidden';
+
+  @override
+  String facesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count faces',
+      one: '1 face',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get facesInPhoto => 'Faces in this photo';
+
+  @override
+  String get assignFace => 'Change person';
+
+  @override
+  String get assignFaceNew => 'New person...';
+
+  @override
+  String get unassignFace => 'Remove from person';
+
+  @override
+  String get faceUpdated => 'Face updated';
+
+  @override
+  String get noFaces => 'No faces detected';
+
+  @override
+  String get choosePerson => 'Choose a person';
+
+  @override
+  String get places => 'Places';
+
+  @override
+  String get map => 'Map';
+
+  @override
+  String get mapEmpty => 'No photos with GPS coordinates';
+
+  @override
+  String get placesEmpty => 'No places yet';
+
+  @override
+  String get placesEmptyHint =>
+      'Places are derived from the GPS coordinates of your photos.';
+
+  @override
+  String get geonamesAttribution => 'Place names: GeoNames (CC BY 4.0)';
+
+  @override
+  String get osmAttribution => '© OpenStreetMap contributors';
+
+  @override
+  String get openPlaces => 'Browse by place';
+
+  @override
+  String mapPhotosHere(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos',
+      one: '1 photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String placeCities(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cities',
+      one: '1 city',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get placeLabel => 'Place';
+
+  @override
+  String get previous => 'Previous';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get zoomIn => 'Zoom in';
+
+  @override
+  String get zoomOut => 'Zoom out';
+
+  @override
+  String get zoomFit => 'Fit to screen';
+
+  @override
+  String get slideshowPlay => 'Start slideshow';
+
+  @override
+  String get slideshowPause => 'Pause slideshow';
+
+  @override
+  String get slideshowInterval => 'Slideshow interval';
+
+  @override
+  String secondsN(int n) {
+    return '$n s';
+  }
+
+  @override
+  String get filmstrip => 'Filmstrip';
+
+  @override
+  String get rotated => 'Photo rotated';
+
+  @override
+  String viewerCounter(int index, int total) {
+    return '$index / $total';
+  }
+
+  @override
+  String get closeInfo => 'Close';
+
+  @override
+  String get copiedTo => 'Copied';
+
+  @override
+  String get downloadOriginal => 'Download original';
+
+  @override
+  String get renamedOk => 'Renamed';
+
+  @override
+  String get dateChanged => 'Date changed';
+
+  @override
+  String get viewerHelp =>
+      'Arrows: navigate. Space: slideshow or pause. Esc: close.';
+
+  @override
+  String get zoomYears => 'Years';
+
+  @override
+  String get zoomMonths => 'Months';
+
+  @override
+  String get zoomDays => 'Days';
+
+  @override
+  String get timelineZoom => 'Timeline zoom';
+
+  @override
+  String get updateAvailable => 'A new version is available';
+
+  @override
+  String updateBody(String version, String current) {
+    return 'Version $version is ready to install (installed: $current).';
+  }
+
+  @override
+  String get updateDownload => 'Download and install';
+
+  @override
+  String get updateLater => 'Later';
+
+  @override
+  String get checkUpdates => 'Check for updates';
+
+  @override
+  String get upToDate => 'You are on the latest version';
+
+  @override
+  String get updateDownloading => 'Downloading update...';
+
+  @override
+  String get updateVerifyFailed =>
+      'Checksum mismatch. The update was rejected.';
+
+  @override
+  String updateInstallFailed(String reason) {
+    return 'The installer could not be started: $reason';
+  }
+
+  @override
+  String get updateIosLink => 'Open the iOS link';
+
+  @override
+  String get updateUnavailable => 'The server has no published app.';
+
+  @override
+  String get appVersionLabel => 'App version';
+
+  @override
+  String get updatePermission =>
+      'Allow installs from this source and try again.';
+
+  @override
+  String moreCount(int count) {
+    return '$count more';
+  }
+
+  @override
+  String get selectionNoRights => 'Some items do not allow this action.';
+
+  @override
+  String get reorderKeyboardHint => 'Use the arrow keys to navigate.';
+
+  @override
+  String get scopeLibrary => 'Whole library';
+
+  @override
+  String get allUsers => 'All users';
+
+  @override
+  String get allUsersHint => 'Personal spaces of everyone';
+
+  @override
+  String get privateSpaceBanner =>
+      'You are viewing another user\'s personal space. This access is recorded in the audit log.';
+
+  @override
+  String get settingsPrivacy => 'Privacy';
+
+  @override
+  String get fullAccessInactiveTitle => 'Full access is inactive';
+
+  @override
+  String get fullAccessInactiveHint =>
+      'Your account has full access, but it only works while two-factor authentication (2FA) is enabled. Turn on 2FA to activate it.';
+
+  @override
+  String get fullAccessYouHave => 'You have full access';
+
+  @override
+  String get fullAccessYouHaveHint =>
+      'You can see and change the personal spaces of all users. Entering them is recorded in the audit log.';
+
+  @override
+  String get privacyWhoCanSee => 'Who can see every personal space';
+
+  @override
+  String get privacyWhoCanSeeHint =>
+      'These accounts have full access to the library, including the personal spaces of all users.';
+
+  @override
+  String get privacyNobody => 'No such accounts';
+
+  @override
+  String get privacyActive => 'active';
+
+  @override
+  String get privacyDormant => 'inactive (no 2FA)';
+
+  @override
+  String get backupVaultBlocked =>
+      'Backup is paused: the backup folder is inside a locked folder (vault). Choose another backup folder.';
+
+  @override
+  String get biometricDisabled => 'Fingerprint/face unlock turned off';
+
+  @override
+  String get biometricEnableBody =>
+      'Unlock this folder with your fingerprint or face on this device instead of typing the password. The key is kept in the secure hardware of this device and is released only after biometric authentication.';
+
+  @override
+  String get biometricEnableFailed => 'Could not enable biometric unlock';
+
+  @override
+  String get biometricEnableTitle =>
+      'Enable fingerprint/face unlock on this device?';
+
+  @override
+  String get biometricEnabled => 'Fingerprint/face unlock enabled';
+
+  @override
+  String get biometricEnabledOnDevice => 'Enabled on this device';
+
+  @override
+  String get biometricFailed => 'Biometric unlock failed. Use the password.';
+
+  @override
+  String get biometricInvalidated =>
+      'Your biometric data changed, so the stored key was invalidated. Unlock with the password; you can enable biometric unlock again afterwards.';
+
+  @override
+  String get biometricLockedOut =>
+      'Too many failed attempts. Use the password.';
+
+  @override
+  String get biometricOffHint =>
+      'Unlock with fingerprint or face on this device';
+
+  @override
+  String biometricPromptTitle(String name) {
+    return 'Unlock $name';
+  }
+
+  @override
+  String get biometricRevoked =>
+      'This device was removed from the folder on the server. Unlock with the password.';
+
+  @override
+  String get biometricUnlock => 'Fingerprint / face unlock';
+
+  @override
+  String get compactLayout => 'Compact layout';
+
+  @override
+  String get compactLayoutHint => 'Smaller gaps and denser lists and app bars';
+
+  @override
+  String confirmDeleteSelection(String summary) {
+    return 'Move $summary to the trash?';
+  }
+
+  @override
+  String daysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours ago',
+      one: '1 hour ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String minutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes ago',
+      one: '1 minute ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get justNow => 'Just now';
+
+  @override
+  String get deletePermanently => 'Delete permanently';
+
+  @override
+  String get dontAskAgain => 'Don\'t ask again';
+
+  @override
+  String get enable => 'Enable';
+
+  @override
+  String get notNow => 'Not now';
+
+  @override
+  String get encryptNow => 'Encrypt now';
+
+  @override
+  String get errUseVaultApi =>
+      'This folder is a locked folder; open it from the folder list.';
+
+  @override
+  String get errVaultBadSecret => 'Wrong password or recovery key.';
+
+  @override
+  String get errVaultBusy =>
+      'The folder is being encrypted or decrypted. Try again when it finishes.';
+
+  @override
+  String get errVaultLocked => 'The folder is locked. Unlock it first.';
+
+  @override
+  String foldersAndItems(String folders, String items) {
+    return '$folders and $items';
+  }
+
+  @override
+  String foldersN(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count folders',
+      one: '1 folder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String itemsN(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importCount(int count) {
+    return 'Import ($count)';
+  }
+
+  @override
+  String get lastUsed => 'Last used';
+
+  @override
+  String get leavesVaultTitle => 'This leaves the locked folder';
+
+  @override
+  String leavesVaultBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count decrypted photos will be',
+      one: 'The decrypted photo will be',
+    );
+    return '$_temp0 written outside the locked folder and will no longer be protected by it.';
+  }
+
+  @override
+  String get lockBgImmediately => 'Immediately';
+
+  @override
+  String get lockBgOneMinute => 'After 1 minute';
+
+  @override
+  String get lockBgServer => 'Follow the server timeout';
+
+  @override
+  String get lockOnBackground => 'Lock when the app goes to the background';
+
+  @override
+  String get lockThisFolder => 'Lock this folder';
+
+  @override
+  String lockFolderTitle(String name) {
+    return 'Lock \"$name\"';
+  }
+
+  @override
+  String get lockFolderIntro =>
+      'The folder becomes a vault: its content is encrypted on the server and only you can open it.';
+
+  @override
+  String get lockConseq1 =>
+      'Photos in it disappear from the timeline, search, map, places, people, memories and favorites.';
+
+  @override
+  String get lockConseq2 =>
+      'It cannot be shared, linked or added to albums. Existing shares and links must be removed first.';
+
+  @override
+  String get lockConseq3 =>
+      'Administrators and full-access users cannot open it.';
+
+  @override
+  String get lockConseq4 =>
+      'If you lose both the password and the recovery key, the content cannot be recovered.';
+
+  @override
+  String get lockConseq5 =>
+      'Existing content is encrypted in the background; the folder is read-only until that finishes.';
+
+  @override
+  String minutesN(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get passwordsDontMatch => 'Passwords don\'t match';
+
+  @override
+  String get recoveryKey => 'Recovery key';
+
+  @override
+  String get recoveryKeyExplain =>
+      'This recovery key unlocks the folder if you forget the password. It is shown only once. Store it somewhere safe, outside this phone.';
+
+  @override
+  String recoveryKeyFileHeader(String name) {
+    return 'PhotoRack recovery key for \"$name\"';
+  }
+
+  @override
+  String get recoveryKeySavedConfirm => 'I saved the recovery key';
+
+  @override
+  String get recoveryKeyTitle => 'Recovery key';
+
+  @override
+  String get required => 'Required';
+
+  @override
+  String get revokeAccess => 'Revoke';
+
+  @override
+  String get revokeOthersAction => 'Sign out all other sessions';
+
+  @override
+  String get revokeOthersBody =>
+      'Every other device and browser signed in to your account will have to sign in again.';
+
+  @override
+  String get revokeOthersTitle => 'Sign out all other sessions?';
+
+  @override
+  String revokedOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sessions signed out',
+      one: '1 session signed out',
+      zero: 'No other sessions were active',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get runInBackground => 'Run in background';
+
+  @override
+  String get saveFile => 'Save file';
+
+  @override
+  String get sessionApiClient => 'API client';
+
+  @override
+  String get sessionApp => 'PhotoRack app';
+
+  @override
+  String sessionAppOn(String device) {
+    return 'PhotoRack app on $device';
+  }
+
+  @override
+  String sessionBrowserOn(String browser, String os) {
+    return '$browser on $os';
+  }
+
+  @override
+  String get sessionWeb => 'Web browser';
+
+  @override
+  String get strengthEmpty => 'Enter a password';
+
+  @override
+  String get strengthWeak => 'Weak';
+
+  @override
+  String get strengthFair => 'Fair';
+
+  @override
+  String get strengthGood => 'Good';
+
+  @override
+  String get strengthStrong => 'Strong';
+
+  @override
+  String get unlock => 'Unlock';
+
+  @override
+  String unlockTitle(String name) {
+    return 'Unlock \"$name\"';
+  }
+
+  @override
+  String get unlockWithBiometrics => 'Use fingerprint / face';
+
+  @override
+  String get usePassword => 'Use password';
+
+  @override
+  String get useRecoveryKey => 'Use recovery key';
+
+  @override
+  String get vaultAutoLock => 'Auto-lock';
+
+  @override
+  String get vaultAutoLockHint => 'Locks after this much inactivity';
+
+  @override
+  String vaultAutoLockIn(String time) {
+    return 'Auto-lock in $time';
+  }
+
+  @override
+  String get vaultChangePassword => 'Change password';
+
+  @override
+  String get vaultCreating => 'Locking folder...';
+
+  @override
+  String get vaultCurrentPassword => 'Current password';
+
+  @override
+  String get vaultDecryptAction => 'Decrypt';
+
+  @override
+  String get vaultDecryptBody =>
+      'All content is decrypted and the folder becomes a normal folder again. It will be visible to the people it is shared with again and to indexing.';
+
+  @override
+  String get vaultDecryptHint => 'Turn it back into a normal folder';
+
+  @override
+  String get vaultDecryptTitle => 'Decrypt and unlock folder permanently';
+
+  @override
+  String get vaultDecrypted => 'The folder is a normal folder again';
+
+  @override
+  String get vaultDecrypting => 'Decrypting...';
+
+  @override
+  String get vaultDeleteConfirmBody =>
+      'Items deleted from a locked folder are NOT moved to the trash. This cannot be undone.';
+
+  @override
+  String vaultDeleteConfirmTitle(String summary) {
+    return 'Permanently delete $summary?';
+  }
+
+  @override
+  String vaultDeleteFinalBody(String name) {
+    return '\"$name\" and ALL its content will be destroyed. There is no trash and no way back.';
+  }
+
+  @override
+  String get vaultDeleteFinalTitle => 'Delete the locked folder forever?';
+
+  @override
+  String get vaultDeleteHint => 'Destroys the folder and everything in it';
+
+  @override
+  String get vaultDeleteNameMismatch => 'The name doesn\'t match';
+
+  @override
+  String get vaultDeleteTitle => 'Delete permanently';
+
+  @override
+  String vaultDeleteTypeName(String name) {
+    return 'Type \"$name\" to confirm';
+  }
+
+  @override
+  String vaultDeleted(String summary) {
+    return '$summary deleted permanently';
+  }
+
+  @override
+  String get vaultDeletedForever => 'The locked folder was deleted';
+
+  @override
+  String get vaultDevices => 'Devices with biometric unlock';
+
+  @override
+  String get vaultEmpty => 'This locked folder is empty';
+
+  @override
+  String get vaultEmptyHint =>
+      'Upload photos or import them from your library.';
+
+  @override
+  String get vaultEncrypting => 'Encrypting...';
+
+  @override
+  String vaultExportBody(String summary, String dest) {
+    return '$summary will be decrypted into $dest. They will no longer be protected.';
+  }
+
+  @override
+  String get vaultExportCopy => 'Copy out';
+
+  @override
+  String get vaultExportHere => 'Export here';
+
+  @override
+  String get vaultExportMove => 'Move out';
+
+  @override
+  String get vaultExportOut => 'Export to library...';
+
+  @override
+  String get vaultExportTo => 'Export to folder';
+
+  @override
+  String get vaultExportToDevice => 'Save to device gallery';
+
+  @override
+  String vaultExported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items exported',
+      one: '1 item exported',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vaultExporting => 'Exporting...';
+
+  @override
+  String get vaultImportCopy => 'Copy (keep the original)';
+
+  @override
+  String get vaultImportCopyHint =>
+      'The unencrypted original stays in the library';
+
+  @override
+  String get vaultImportFromLibrary => 'Import from library';
+
+  @override
+  String get vaultImportMove => 'Move (recommended)';
+
+  @override
+  String get vaultImportMoveHint => 'The original is removed from the library';
+
+  @override
+  String vaultImportTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Import $count items',
+      one: 'Import 1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String vaultImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items imported',
+      one: '1 item imported',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vaultImporting => 'Importing...';
+
+  @override
+  String get vaultJobFailed => 'The operation failed';
+
+  @override
+  String get vaultLockFolderAction => 'Lock folder';
+
+  @override
+  String get vaultLockNow => 'Lock now';
+
+  @override
+  String get vaultLocked => 'Locked';
+
+  @override
+  String get vaultUnlocked => 'Unlocked';
+
+  @override
+  String get vaultNewPassword => 'New password';
+
+  @override
+  String get vaultNoDevices => 'No devices enrolled';
+
+  @override
+  String get vaultOwnerOnly => 'Only the owner can open this locked folder';
+
+  @override
+  String get vaultPassword => 'Password';
+
+  @override
+  String get vaultPasswordChanged => 'Password changed';
+
+  @override
+  String get vaultPasswordConfirm => 'Confirm password';
+
+  @override
+  String vaultPasswordHint(int min) {
+    return 'Choose a strong password of at least $min characters. You will need it to open the folder.';
+  }
+
+  @override
+  String vaultPlaintextFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unencrypted files were found in this folder',
+      one: '1 unencrypted file was found in this folder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vaultReadOnlyDuringJob =>
+      'The folder is read-only until this finishes.';
+
+  @override
+  String get vaultRevokeDeviceBody =>
+      'This device will no longer be able to unlock the folder with biometrics.';
+
+  @override
+  String vaultRevokeDeviceTitle(String name) {
+    return 'Revoke \"$name\"?';
+  }
+
+  @override
+  String get vaultRootName => 'Locked folder';
+
+  @override
+  String get vaultRotateKey => 'Rotate recovery key';
+
+  @override
+  String get vaultRotateKeyAction => 'Create new key';
+
+  @override
+  String get vaultRotateKeyHint => 'The old recovery key stops working';
+
+  @override
+  String get vaultSetPassword => 'Set a password';
+
+  @override
+  String get vaultSettings => 'Locked folder settings';
+
+  @override
+  String get errInsufficientStorage =>
+      'The server is out of storage space. Free up space on the server and try again.';
+
+  @override
+  String get errVaultCorrupt =>
+      'This folder is damaged and cannot be read. Contact the administrator.';
+
+  @override
+  String get vaultPasswordNeededTitle =>
+      'Enter the folder password to continue';
+
+  @override
+  String get mapTruncated => 'Only the newest 50,000 places are shown';
+}

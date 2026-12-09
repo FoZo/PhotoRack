@@ -1,0 +1,442 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Icon } from '../components/Icon'
+import { api } from '../api/api'
+import { errorMessage } from '../api/client'
+import { Dialog } from '../components/Dialog'
+import { PageBar, Spinner } from '../components/common'
+import { RecoveryCodes, TotpSetup } from '../components/TotpSetup'
+import { useI18n } from '../i18n'
+import { ME_KEY, useFormats, useMe, useSettingsUpdate } from '../state/auth'
+import { useDialogs } from '../state/confirm'
+import { describeClient, parseClient, relativeTime } from '../lib/ua'
+import { setDensity, useCompactNav, useDensity } from '../state/layout'
+import { useTheme } from '../state/theme'
+import { useToast } from '../state/toast'
+import type { Settings } from '../api/types'
+
+export function SettingsPage() {
+  const { t } = useI18n()
+  return (
+    <div className="page scroll">
+      <PageBar title={t('nav.settings')} />
+      <div className="settings">
+        <ProfileSection />
+        <AppearanceSection />
+        <PreferencesSection />
+        <VisibilitySection />
+        <PasswordSection />
+        <TwoFactorSection />
+        <PrivacySection />
+        <AppSection />
+        <SessionsSection />
+      </div>
+    </div>
+  )
+}
+
+function ProfileSection() {
+  const { t } = useI18n()
+  const me = useMe().data
+  if (!me) return null
+  return (
+    <section className="card stack">
+      <h2>{t('settings.profile')}</h2>
+      <dl className="kv">
+        <dt>{t('common.username')}</dt><dd>{me.user.username}</dd>
+        <dt>{t('settings.displayName')}</dt><dd>{me.user.displayName || '-'}</dd>
+        <dt>{t('settings.role')}</dt><dd>{me.user.isAdmin ? t('settings.admin') : t('settings.user')}</dd>
+        <dt>{t('settings.storage')}</dt>
+        <dd>{(me.user.usedBytes / 1048576).toFixed(0)} MB{me.user.quotaBytes ? ` / ${(me.user.quotaBytes / 1048576).toFixed(0)} MB` : ''}</dd>
+      </dl>
+    </section>
+  )
+}
+
+function AppearanceSection() {
+  const { t } = useI18n()
+  const theme = useTheme()
+  const density = useDensity()
+  const user = useMe().data?.user
+  const nav = useCompactNav(user?.id)
+  return (
+    <section className="card stack">
+      <h2>{t('settings.appearance')}</h2>
+      <label className="field">
+        <span>{t('settings.theme')}</span>
+        <select value={theme.mode} onChange={(e) => theme.setMode(e.target.value as 'system' | 'light' | 'dark')}>
+          <option value="system">{t('theme.system')}</option>
+          <option value="light">{t('theme.light')}</option>
+          <option value="dark">{t('theme.dark')}</option>
+        </select>
+      </label>
+      <label className="check">
+        <input type="checkbox" checked={density === 'compact'} onChange={(e) => setDensity(e.target.checked ? 'compact' : 'comfortable')} /> {t('settings.compactDensity')}
+      </label>
+      <p className="muted small-text">{t('settings.compactDensityHint')}</p>
+      {!nav.drawer && (
+        <label className="check">
+          <input type="checkbox" checked={nav.compact} onChange={() => nav.toggle()} /> {t('settings.compactNav')}
+        </label>
+      )}
+    </section>
+  )
+}
+
+function PreferencesSection() {
+  const { t, lang, setLang } = useI18n()
+  const me = useMe().data
+  const update = useSettingsUpdate()
+  const toast = useToast()
+  const [backup, setBackup] = useState(me?.settings.backupFolder ?? '')
+  useEffect(() => setBackup(me?.settings.backupFolder ?? ''), [me?.settings.backupFolder])
+  if (!me) return null
+  const s = me.settings
+  const save = async (p: Partial<Settings>) => {
+    try {
+      await update(p)
+      toast.success(t('common.saved'))
+    } catch (e) {
+      toast.error(errorMessage(e))
+    }
+  }
+  return (
+    <section className="card stack">
+      <h2>{t('settings.preferences')}</h2>
+      <label className="field">
+        <span>{t('settings.language')}</span>
+        <select value={lang} onChange={(e) => { const l = e.target.value as 'bg' | 'en'; setLang(l); void save({ language: l }) }}>
+          <option value="bg">Български</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+      <label className="field">
+        <span>{t('settings.defaultView')}</span>
+        <select value={s.defaultView} onChange={(e) => void save({ defaultView: e.target.value as Settings['defaultView'] })}>
+          <option value="timeline">{t('nav.timeline')}</option>
+          <option value="folders">{t('nav.folders')}</option>
+        </select>
+      </label>
+      <form className="row end wrap" onSubmit={(e) => { e.preventDefault(); void save({ backupFolder: backup.trim() }) }}>
+        <label className="field grow">
+          <span>{t('settings.backupFolder')}</span>
+          <input value={backup} onChange={(e) => setBackup(e.target.value)} />
+        </label>
+        <button className="btn" disabled={backup.trim() === s.backupFolder}>{t('common.save')}</button>
+      </form>
+      <p className="muted small-text">{t('settings.backupHint')}</p>
+      <label className="check">
+        <input type="checkbox" checked={s.hideRawDuplicates} onChange={(e) => void save({ hideRawDuplicates: e.target.checked })} /> {t('settings.hideRaw')}
+      </label>
+    </section>
+  )
+}
+
+function VisibilitySection() {
+  const { t } = useI18n()
+  const me = useMe().data
+  const formats = useFormats()
+  const update = useSettingsUpdate()
+  const toast = useToast()
+  const cats = useMemo(() => formats.data?.categories ?? [], [formats.data])
+  const all = useMemo(() => cats.flatMap((c) => c.extensions), [cats])
+  const [sel, setSel] = useState<Set<string>>(new Set())
+  const current = me?.settings.visibleExtensions
+  useEffect(() => setSel(new Set(current ?? all)), [current, all])
+  if (!me || formats.isLoading) return <Spinner />
+  const byKey = (k: string) => cats.find((c) => c.key === k)?.extensions ?? []
+  const toggle = (ext: string) =>
+    setSel((s) => {
+      const n = new Set(s)
+      if (n.has(ext)) n.delete(ext)
+      else n.add(ext)
+      return n
+    })
+  const toggleCat = (k: string) => {
+    const ex = byKey(k)
+    const full = ex.every((e) => sel.has(e))
+    setSel((s) => {
+      const n = new Set(s)
+      for (const e of ex) {
+        if (full) n.delete(e)
+        else n.add(e)
+      }
+      return n
+    })
+  }
+  const presets: { label: string; exts: string[] }[] = [
+    { label: t('vis.presetAll'), exts: all },
+    { label: t('vis.presetJpeg'), exts: ['jpg', 'jpeg'].filter((e) => all.includes(e)) },
+    { label: t('vis.presetNoRaw'), exts: [...byKey('image'), ...byKey('video')] },
+    { label: t('vis.presetPhotos'), exts: [...byKey('image'), ...byKey('raw')] },
+    { label: t('vis.presetVideos'), exts: byKey('video') },
+  ]
+  const save = async () => {
+    const list = all.filter((e) => sel.has(e))
+    try {
+      await update({ visibleExtensions: list.length === all.length ? null : list })
+      toast.success(t('common.saved'))
+    } catch (e) {
+      toast.error(errorMessage(e))
+    }
+  }
+  return (
+    <section className="card stack">
+      <h2>{t('vis.title')}</h2>
+      <p className="muted">{t('vis.hint')}</p>
+      <div className="row wrap">
+        {presets.map((p) => (
+          <button key={p.label} className="chip" onClick={() => setSel(new Set(p.exts))}>{p.label}</button>
+        ))}
+      </div>
+      {cats.map((c) => {
+        const n = c.extensions.filter((e) => sel.has(e)).length
+        return (
+          <fieldset key={c.key} className="ext-group">
+            <legend>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={n === c.extensions.length}
+                  ref={(el) => { if (el) el.indeterminate = n > 0 && n < c.extensions.length }}
+                  onChange={() => toggleCat(c.key)}
+                />
+                <strong>{t(`vis.cat.${c.key}`)}</strong>
+              </label>
+            </legend>
+            <div className="ext-list">
+              {c.extensions.map((e) => (
+                <label key={e} className="check ext"><input type="checkbox" checked={sel.has(e)} onChange={() => toggle(e)} /> {e}</label>
+              ))}
+            </div>
+          </fieldset>
+        )
+      })}
+      <div><button className="btn primary" onClick={() => void save()}>{t('common.save')}</button></div>
+    </section>
+  )
+}
+
+function PasswordSection() {
+  const { t } = useI18n()
+  const toast = useToast()
+  const [cur, setCur] = useState('')
+  const [next, setNext] = useState('')
+  const [rep, setRep] = useState('')
+  const [err, setErr] = useState('')
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setErr('')
+    if (next.length < 10) return setErr(t('settings.pwShort'))
+    if (next !== rep) return setErr(t('settings.pwMismatch'))
+    try {
+      await api.changePassword(cur, next)
+      toast.success(t('settings.pwChanged'))
+      setCur(''); setNext(''); setRep('')
+    } catch (e2) {
+      setErr(errorMessage(e2))
+    }
+  }
+  return (
+    <form className="card stack" onSubmit={submit}>
+      <h2>{t('settings.changePassword')}</h2>
+      <label className="field"><span>{t('settings.currentPassword')}</span><input type="password" value={cur} onChange={(e) => setCur(e.target.value)} autoComplete="current-password" required /></label>
+      <label className="field"><span>{t('settings.newPassword')}</span><input type="password" value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" minLength={10} required /></label>
+      <label className="field"><span>{t('settings.repeatPassword')}</span><input type="password" value={rep} onChange={(e) => setRep(e.target.value)} autoComplete="new-password" required /></label>
+      {err && <p className="form-error" role="alert">{err}</p>}
+      <div><button className="btn primary">{t('settings.changePassword')}</button></div>
+    </form>
+  )
+}
+
+function TwoFactorSection() {
+  const { t } = useI18n()
+  const me = useMe().data
+  const qc = useQueryClient()
+  const info = useQuery({ queryKey: ['meta-info'], queryFn: api.info, staleTime: Infinity })
+  const [mode, setMode] = useState<null | 'setup' | 'disable' | 'regen'>(null)
+  const [codes, setCodes] = useState<string[] | null>(null)
+  if (!me) return null
+  const enabled = me.user.totpEnabled
+  const close = () => { setMode(null); setCodes(null); void qc.invalidateQueries({ queryKey: ME_KEY }) }
+  return (
+    <section className="card stack">
+      <h2>{t('settings.twoFactor')}</h2>
+      <p>{enabled ? t('settings.twoFactorOn') : t('settings.twoFactorOff')}</p>
+      <div className="row wrap">
+        {!enabled && <button className="btn primary" onClick={() => setMode('setup')}>{t('settings.enable2fa')}</button>}
+        {enabled && <button className="btn" onClick={() => setMode('regen')}>{t('settings.regenCodes')}</button>}
+        {enabled && !info.data?.require2fa && <button className="btn danger" onClick={() => setMode('disable')}>{t('settings.disable2fa')}</button>}
+      </div>
+      <Dialog open={mode === 'setup'} onClose={close} title={t('settings.enable2fa')} wide>
+        {mode === 'setup' && <TotpSetup onDone={close} />}
+      </Dialog>
+      <Dialog open={mode === 'disable' || mode === 'regen'} onClose={close} title={mode === 'regen' ? t('settings.regenCodes') : t('settings.disable2fa')}>
+        {(mode === 'disable' || mode === 'regen') && (codes ? <><RecoveryCodes codes={codes} /><div className="row end"><button className="btn primary" onClick={close}>{t('totp.done')}</button></div></> : <PasswordCode mode={mode} onDone={(c) => (c ? setCodes(c) : close())} />)}
+      </Dialog>
+    </section>
+  )
+}
+
+function PasswordCode({ mode, onDone }: { mode: 'disable' | 'regen'; onDone: (codes?: string[]) => void }) {
+  const { t } = useI18n()
+  const { confirm } = useDialogs()
+  const [password, setPassword] = useState('')
+  const [code, setCode] = useState('')
+  const [err, setErr] = useState('')
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setErr('')
+    try {
+      if (mode === 'disable') {
+        if (!(await confirm({ title: t('settings.disable2fa'), message: t('settings.disable2faMsg'), danger: true, confirmLabel: t('settings.disable2fa') }))) return
+        await api.totpDisable(password, code.trim())
+        onDone()
+      } else onDone((await api.totpRecovery(password, code.trim())).recoveryCodes)
+    } catch (e2) {
+      setErr(errorMessage(e2))
+    }
+  }
+  return (
+    <form className="stack" onSubmit={submit}>
+      <label className="field"><span>{t('common.password')}</span><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required autoFocus /></label>
+      <label className="field"><span>{t('totp.enterCode')}</span><input value={code} onChange={(e) => setCode(e.target.value)} autoComplete="one-time-code" required /></label>
+      {err && <p className="form-error" role="alert">{err}</p>}
+      <div className="row end"><button className={`btn ${mode === 'disable' ? 'danger' : 'primary'}`}>{t('common.confirm')}</button></div>
+    </form>
+  )
+}
+
+function AppSection() {
+  const { t } = useI18n()
+  return (
+    <section className="card stack">
+      <h2>{t('app.page.title')}</h2>
+      <p className="muted">{t('app.page.intro')}</p>
+      <div><Link className="btn" to="/app"><Icon name="download" size={16} /> {t('nav.getApp')}</Link></div>
+    </section>
+  )
+}
+
+function SessionsSection() {
+  const { t, dateTime, locale } = useI18n()
+  const toast = useToast()
+  const qc = useQueryClient()
+  const { confirm } = useDialogs()
+  const q = useQuery({ queryKey: ['sessions'], queryFn: api.sessions })
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 30_000)
+    return () => clearInterval(id)
+  }, [])
+  const tr = {
+    app: (device: string) => t('sess.app', { device }),
+    appNoDevice: t('sess.appNoDevice'),
+    api: t('sess.api'),
+    browserOn: (browser: string, os: string) => t('sess.browserOn', { browser, os }),
+    browser: (browser: string) => browser,
+  }
+  const sessions = [...(q.data ?? [])].sort((a, b) => Number(b.current) - Number(a.current) || new Date(b.lastSeenAt).getTime() - new Date(a.lastSeenAt).getTime())
+  const others = sessions.filter((x) => !x.current).length
+  const revoke = async (id: string | number) => {
+    if (!(await confirm({ title: t('settings.revokeTitle'), message: t('settings.revokeMsg'), danger: true, confirmLabel: t('settings.revoke') }))) return
+    try {
+      await api.revokeSession(id)
+      void qc.invalidateQueries({ queryKey: ['sessions'] })
+    } catch (e) {
+      toast.error(errorMessage(e))
+    }
+  }
+  const revokeOthers = async () => {
+    if (!(await confirm({ title: t('sess.revokeOthersTitle'), message: t('sess.revokeOthersMsg', { n: others }), danger: true, confirmLabel: t('sess.revokeOthers') }))) return
+    try {
+      const r = await api.revokeOtherSessions()
+      toast.success(t('sess.revokedN', { n: r.revoked }))
+      void qc.invalidateQueries({ queryKey: ['sessions'] })
+    } catch (e) {
+      toast.error(errorMessage(e))
+    }
+  }
+  return (
+    <section className="card stack">
+      <div className="row between wrap">
+        <h2>{t('settings.sessions')}</h2>
+        {others > 0 && <button className="btn small danger" onClick={() => void revokeOthers()}>{t('sess.revokeOthers')}</button>}
+      </div>
+      {q.isLoading ? <Spinner /> : (
+        <ul className="list sessions">
+          {sessions.map((s) => {
+            const c = parseClient(s.client, s.userAgent, s.deviceName)
+            return (
+              <li key={s.id}>
+                <Icon name={c.kind === 'app' ? 'camera' : c.kind === 'api' ? 'external' : 'globe'} size={22} />
+                <div className="grow">
+                  <strong>{describeClient(c, tr)}</strong> {s.current && <span className="badge">{t('settings.thisDevice')}</span>}
+                  <div className="muted small-text">
+                    {s.ip ? `IP ${s.ip} - ` : ''}{t('sess.created', { when: dateTime(s.createdAt) })}
+                  </div>
+                  <div className="muted small-text" title={dateTime(s.lastSeenAt)}>{t('settings.lastSeen')}: {s.current ? t('sess.now') : relativeTime(s.lastSeenAt, now, locale)}</div>
+                </div>
+                {!s.current && <button className="btn small danger" onClick={() => void revoke(s.id)}>{t('settings.revoke')}</button>}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+function PrivacySection() {
+  const { t } = useI18n()
+  const me = useMe().data
+  const qc = useQueryClient()
+  const q = useQuery({ queryKey: ['privacy'], queryFn: api.privacy })
+  const [setup, setSetup] = useState(false)
+  if (!me) return null
+  const u = me.user
+  const close = () => {
+    setSetup(false)
+    void qc.invalidateQueries({ queryKey: ME_KEY })
+    void qc.invalidateQueries({ queryKey: ['privacy'] })
+  }
+  return (
+    <section className="card stack">
+      <h2>{t('priv.title')}</h2>
+      <p>{t('priv.intro')}</p>
+      {u.fullAccess && !u.fullAccessActive && (
+        <div className="banner warn" role="alert">
+          <Icon name="warn" size={18} />
+          <div className="grow">
+            <strong>{t('priv.inactiveTitle')}</strong>
+            <p className="small-text">{t('priv.inactiveText')}</p>
+          </div>
+          <button className="btn small primary" onClick={() => setSetup(true)}>{t('priv.setup2fa')}</button>
+        </div>
+      )}
+      {u.fullAccessActive && <p className="banner info"><Icon name="shield" size={18} /> {t('priv.youActive')}</p>}
+      {q.isLoading ? (
+        <Spinner />
+      ) : (q.data?.fullAccessUsers ?? []).length === 0 ? (
+        <p className="muted">{t('priv.none')}</p>
+      ) : (
+        <ul className="list">
+          {(q.data?.fullAccessUsers ?? []).map((x) => (
+            <li key={x.id}>
+              <Icon name="user" size={20} />
+              <div className="grow">
+                <strong>{x.displayName || x.username}</strong> <span className="muted small-text">({x.username})</span>
+                {x.id === u.id && <span className="badge">{t('priv.you')}</span>}
+              </div>
+              <span className={`badge${x.active ? ' ok' : ''}`}>{x.active ? t('priv.active') : t('priv.inactive')}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Dialog open={setup} onClose={close} title={t('settings.enable2fa')} wide>
+        {setup && <TotpSetup onDone={close} />}
+      </Dialog>
+    </section>
+  )
+}

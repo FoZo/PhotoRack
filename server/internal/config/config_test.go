@@ -1,0 +1,42 @@
+package config
+
+import (
+	"bytes"
+	"log/slog"
+	"strings"
+	"testing"
+)
+
+func TestLegacyEnvFallback(t *testing.T) {
+	t.Setenv("PHOTORACK_DATA_DIR", "")
+	t.Setenv("PF_DATA_DIR", "/old/data")
+	t.Setenv("PHOTORACK_STATE_DIR", "/new/state")
+	t.Setenv("PF_STATE_DIR", "/old/state") // the new name wins
+	if got := Getenv("PHOTORACK_DATA_DIR"); got != "/old/data" {
+		t.Fatalf("fallback: %q", got)
+	}
+	if got := Getenv("PHOTORACK_STATE_DIR"); got != "/new/state" {
+		t.Fatalf("new name must win: %q", got)
+	}
+	var buf bytes.Buffer
+	names := WarnLegacyEnv(slog.New(slog.NewTextHandler(&buf, nil)))
+	if len(names) < 2 || !strings.Contains(buf.String(), "PF_DATA_DIR") || !strings.Contains(buf.String(), "PF_STATE_DIR") {
+		t.Fatalf("warning: %v %q", names, buf.String())
+	}
+	if strings.Count(buf.String(), "level=WARN") != 1 {
+		t.Fatalf("expected one warning: %q", buf.String())
+	}
+}
+
+func TestLoadAcceptsLegacyNames(t *testing.T) {
+	t.Setenv("PF_BASE_URL", "http://127.0.0.1:9999")
+	t.Setenv("PHOTORACK_BASE_URL", "")
+	t.Setenv("PF_LISTEN", ":9999")
+	c, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.BaseURL != "http://127.0.0.1:9999" || c.Listen != ":9999" {
+		t.Fatalf("%+v", c)
+	}
+}

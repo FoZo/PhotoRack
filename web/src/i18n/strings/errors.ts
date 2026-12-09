@@ -1,0 +1,38 @@
+import { defineArea } from '../defineArea'
+
+export const errors = defineArea({
+  en: {
+    'err.generic': 'Something went wrong. Please try again.',
+    'err.network': 'Cannot reach the server.',
+    'err.bad_request': 'The request was not valid. Check the entered values.',
+    'err.unauthorized': 'Your session has expired. Please sign in again.',
+    'err.mfa_required': 'A verification code is required.',
+    'err.mfa_enrollment_required': 'You must set up two-step verification first.',
+    'err.forbidden': 'You do not have permission to do this.',
+    'err.not_found': 'The item was not found. It may have been moved or deleted.',
+    'err.conflict': 'This conflicts with the current state (for example the name is already taken).',
+    'err.too_many_requests': 'Too many requests. Try again in {s} seconds.',
+    'err.payload_too_large': 'The file is too large.',
+    'err.unsupported_type': 'This file type is not supported.',
+    'err.quota_exceeded': 'The storage quota has been exceeded.',
+    'err.internal': 'The server hit an error. Please try again later.',
+    'err.itemFailed': 'The operation failed for some items.',
+  },
+  bg: {
+    'err.generic': 'Нещо се обърка. Опитайте отново.',
+    'err.network': 'Няма връзка със сървъра.',
+    'err.bad_request': 'Заявката е невалидна. Проверете въведените стойности.',
+    'err.unauthorized': 'Сесията ви е изтекла. Влезте отново.',
+    'err.mfa_required': 'Необходим е код за потвърждение.',
+    'err.mfa_enrollment_required': 'Първо трябва да настроите двустепенна проверка.',
+    'err.forbidden': 'Нямате право да го направите.',
+    'err.not_found': 'Елементът не е намерен. Може да е преместен или изтрит.',
+    'err.conflict': 'Това противоречи на текущото състояние (например името вече е заето).',
+    'err.too_many_requests': 'Твърде много заявки. Опитайте пак след {s} секунди.',
+    'err.payload_too_large': 'Файлът е твърде голям.',
+    'err.unsupported_type': 'Този тип файл не се поддържа.',
+    'err.quota_exceeded': 'Квотата за място е изчерпана.',
+    'err.internal': 'Сървърът се натъкна на грешка. Опитайте по-късно.',
+    'err.itemFailed': 'Действието не успя за някои елементи.',
+  },
+})

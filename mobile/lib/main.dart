@@ -1,0 +1,31 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'app.dart';
+import 'backup/background.dart';
+import 'backup/backup_notifications.dart';
+import 'core/providers.dart';
+import 'core/storage.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
+  final prefs = await LocalPrefs.load();
+  // Large grids need a bigger decoded-image cache than the default.
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 400 << 20;
+  PaintingBinding.instance.imageCache.maximumSize = 3000;
+  try {
+    await initBackgroundBackup();
+    await BackupNotifications.instance.init();
+  } catch (_) {
+    // Background features are optional; the app must still start.
+  }
+  runApp(ProviderScope(
+    retry: (_, _) => null,
+    overrides: [localPrefsProvider.overrideWithValue(prefs)],
+    child: const PhotoRackApp(),
+  ));
+}

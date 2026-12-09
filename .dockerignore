@@ -1,0 +1,14 @@
+# Allowlist: nothing is sent to the build context unless it is listed here.
+*
+!Dockerfile
+!web/
+!server/
+!deploy/imagemagick-policy.xml
+
+# Exclusions inside the allowed trees.
+web/node_modules
+web/dist
+server/photorack
+**/*.log
+**/.env
+**/.git

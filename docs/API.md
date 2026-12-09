@@ -1,0 +1,474 @@
+# PhotoRack HTTP API v1 (contract)
+
+Base: `/api/v1`. JSON everywhere (UTF-8, camelCase), times are RFC 3339 UTC strings.
+This document is the contract between `server/`, `web/` and `mobile/`.
+
+## Conventions
+
+- **Auth**: web uses the session cookie set by login; mobile sends `Authorization: Bearer <token>`.
+- **CSRF**: every cookie-authenticated request with method other than GET/HEAD must send header
+  `X-PhotoRack-Request: 1` (web client sends it on every request). Bearer requests do not need it.
+- **Errors**: non-2xx with body `{"error":{"code":"<code>","message":"<human text>"}}`.
+  `code` is stable and never localized (clients translate by code); every error response, including 404/405 from the router, carries one. Per-item failures in `/fs/move`/`/fs/copy` results carry `errorCode` with the same values.
+  Codes: `bad_request`, `unauthorized`, `mfa_required`, `mfa_enrollment_required`, `forbidden`,
+  `not_found`, `conflict`, `too_many_requests`, `payload_too_large`, `unsupported_type`,
+  `quota_exceeded`, `internal`. `429` responses carry `Retry-After`.
+- **Virtual paths**: see ARCHITECTURE.md. Always absolute, `/` separated, no trailing slash
+  (root is `/`). Encoded as query param `path=` (URL-encoded) or JSON string.
+- **Pagination**: `offset` + `limit` (default 200, max 1000); responses include `total`.
+
+## Rights
+
+Permissions are expressed as a set of rights: `read`, `create`, `edit`, `move`, `delete`,
+`share` (meaning in ARCHITECTURE.md). In requests and rule objects they are an array of strings
+(`[]` = explicit no access). On Folder, Media and browse responses the caller's effective rights
+are an object `"rights":{"read":true,"create":true,"edit":false,"move":false,"delete":false,"share":false}`.
+The legacy summary field `"permission"` stays: `"none"` (no rights, traverse-only), `"read"`
+(only read), `"write"` (read plus anything else). Clients must use `rights` to decide which
+actions to offer; the server enforces them on every request (403 `forbidden`).
+
+## Shared object shapes
+
+```jsonc
+// User
+{"id": 1, "username": "alice", "displayName": "Alice", "isAdmin": true,
+ "totpEnabled": true, "disabled": false, "createdAt": "...", "quotaBytes": null, "usedBytes": 123,
+ "groups": [{"id": 2, "name": "Family"}],   // explicit groups (Everyone is implicit, not listed)
+ "fullAccess": false,          // flag set (see ARCHITECTURE.md "Full access")
+ "fullAccessActive": false}    // flag set AND TOTP enabled (actually effective)
+
+// Group
+{"id": 2, "name": "Family", "builtin": false, "memberCount": 3,
+ "members": [{"id": 4, "username": "maria", "displayName": "Maria"}]}  // builtin Everyone: members = []
+
+// Media
+{"id": 123, "path": "/personal/Trips/2024/IMG_1.jpg", "name": "IMG_1.jpg",
+ "type": "image",            // "image" | "video"
+ "ext": "jpg", "category": "image",  // "image" | "raw" | "video"
+ "mime": "image/jpeg", "size": 2345678,
+ "width": 4032, "height": 3024,      // display (orientation applied); null if unknown
+ "durationMs": null,                 // videos only
+ "takenAt": "2024-07-01T10:22:03Z",  // best known capture time
+ "modifiedAt": "...",
+ "favorite": false,
+ "hasRaw": false,                    // a RAW sibling is hidden behind this item (hideRawDuplicates)
+ "rawId": null,                      // id of that RAW sibling
+ "thumbVersion": "a1b2c3d4",         // changes when content changes; append as ?v= for caching
+ "permission": "write",              // summary of the caller's rights on the containing folder
+ "rights": {"read":true,"create":true,"edit":true,"move":true,"delete":true,"share":true}}
+// "path" is null and "permission" is "read" when the caller can reach the item only through an
+// album shared with them (no folder access).
+
+// MediaDetail = Media + 
+{"exif": {"make": "Apple", "model": "iPhone 15", "lens": "...", "iso": 50,
+          "exposureTime": "1/120", "fNumber": 1.8, "focalLength": 6.9,
+          "latitude": 42.69, "longitude": 23.32, "videoCodec": null, "orientation": 1},
+ "place": {"country": "Bulgaria", "countryCode": "BG", "region": "Sofia-Capital", "city": "Sofia"},  // null without GPS/geodata
+ "folderPath": "/personal/Trips/2024",   // null when reachable only through an album
+ "albums": [{"id": 5, "name": "Best of 2024"}],   // albums containing it that the caller can see
+ "faces": [{"faceId": 91, "box": {"x":0.41,"y":0.22,"width":0.1,"height":0.14},
+            "personId": 12, "personName": "Maria"}]}   // [] when faces disabled; personId/personName may be null
+
+// Folder
+{"path": "/personal/Trips", "name": "Trips", "itemCount": 42, "folderCount": 3,
+ "coverId": 123, "coverThumbVersion": "a1b2c3d4", "modifiedAt": "...",
+ "permission": "write", "shared": false,   // shared: has user shares or public links on it
+ "rights": {"read":true,"create":true,"edit":true,"move":true,"delete":true,"share":true},
+ "vault": null}   // for a vault root folder: {"id": 3, "locked": true}; its counts/cover are hidden while locked
+// permission "none" = traverse-only folder (caller has no access here but has access to
+// something below it); browsing it lists only the subfolders leading there, no media.
+// The /browse response has "permission" and "rights" for the browsed folder as well.
+
+// Breadcrumb
+{"name": "Trips", "path": "/personal/Trips"}
+```
+
+## Auth
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| POST | `/auth/login` | `{"username","password","client":"web"\|"mobile","deviceName"?,"knownDevice"?}` | `{"mfaRequired":true,"mfaToken":"..."}` or `{"user":User,"token"?:"...","knownDevice"?:"...","enrollmentRequired":bool}` (`token` and `knownDevice` only for mobile; web gets the session cookie and a `photorack_known` cookie) |
+| POST | `/auth/login/totp` | `{"mfaToken","code","knownDevice"?}` (6-digit or recovery code `xxxxx-xxxxx`) | same as successful login |
+| POST | `/auth/logout` | - | 204 |
+| GET | `/auth/me` | - | `{"user":User,"enrollmentRequired":bool,"settings":Settings}` |
+| POST | `/auth/password` | `{"currentPassword","newPassword"}` | 204, revokes other sessions |
+| POST | `/auth/totp/setup` | `{"password"}` | `{"secret":"BASE32","otpauthUrl":"otpauth://...","qrPng":"data:image/png;base64,..."}` |
+| POST | `/auth/totp/enable` | `{"code"}` | `{"recoveryCodes":["abcde-fghij", ...10]}` |
+| POST | `/auth/totp/disable` | `{"password","code"}` | 204 (403 if `PHOTORACK_REQUIRE_2FA`) |
+| POST | `/auth/totp/recovery-codes` | `{"password","code"}` | `{"recoveryCodes":[...]}` (regenerate) |
+| GET | `/auth/sessions` | - | (current session first, then by lastSeenAt desc; expired sessions are not listed) `[{"id","client","deviceName","ip","userAgent","createdAt","lastSeenAt","current":bool}]` |
+| DELETE | `/auth/sessions/{id}` | - | 204 |
+| POST | `/auth/sessions/revoke-others` | - | `{"revoked":N}` signs out every session of the caller except the current one |
+
+`mfaToken` is valid 5 minutes, max 5 attempts.
+
+Login lockout: failures are counted per (client IP, username) pair (5 failures -> 15 min, doubling),
+per IP (25) and per username across all IPs (30). The per-username lock is looser and does NOT apply
+to a client presenting a valid **known-device token** for that account: the server issues a signed
+token (HMAC with the server secret, bound to the username, 180 days) after every successful login.
+Web clients get it as the HttpOnly cookie `photorack_known` (path `/api/v1/auth`); mobile clients receive it
+in the login response as `knownDevice`, should store it securely (e.g. next to the session token)
+and send it back in the `knownDevice` field of `/auth/login` and `/auth/login/totp`. IPv6 clients are
+rate limited per /64. Attempts are reserved atomically before the password is checked. An admin can
+clear a lock with `photorack user unlock <name>`. Enabling TOTP (`/auth/totp/enable`) signs out all
+other sessions. When `enrollmentRequired` is true, every endpoint
+except `/auth/*` and `/meta/*` returns 403 `mfa_enrollment_required`.
+
+## Settings
+
+```jsonc
+// Settings
+{"visibleExtensions": ["jpg","jpeg","mp4"],   // null = all supported extensions
+ "hideRawDuplicates": true,
+ "language": "bg",                           // "bg" | "en"
+ "backupFolder": "Mobile Backup",            // relative to /personal
+ "defaultView": "timeline"}                  // "timeline" | "folders"
+```
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| GET | `/me/settings` | - | Settings |
+| PUT | `/me/settings` | Settings (partial allowed) | Settings |
+| GET | `/meta/app` | - (no auth) | `{"android":{"available":bool,"version":"1.2.0","versionCode":12,"size":N,"sha256":"..","url":"/download/photorack.apk"},"ios":{"url":null\|"https://testflight.apple.com/..."}}` |
+| GET | `/download/photorack.apk` | (not under /api/v1; no auth) | the APK from `$PHOTORACK_APP_DIR/photorack.apk` with `Content-Type: application/vnd.android.package-archive`, `Content-Disposition: attachment`; 404 if absent. Version info is read from `$PHOTORACK_APP_DIR/photorack.apk.json` (`{"version","versionCode"}`), sha256 computed at start/on change |
+| GET | `/meta/privacy` | - (auth) | `{"fullAccessUsers":[{"id","username","displayName","active":bool}]}` accounts that can see every user's private space |
+| GET | `/meta/formats` | - (no auth) | `{"categories":[{"key":"image","extensions":[...]},{"key":"raw",...},{"key":"video",...}]}` |
+| GET | `/meta/info` | - (no auth) | `{"name":"PhotoRack","version":"x.y.z","require2fa":bool,"features":{"faces":bool,"places":bool},"geodataAttribution":"..."}` (`faces` = ML service configured; `places` = GeoNames dataset loaded; `geodataAttribution` is the text the UI must show wherever place names appear, CC BY 4.0) |
+
+## Browsing
+
+| Method | Path | Query | Response |
+|---|---|---|---|
+| GET | `/browse` | `path`, `sort`=`name`\|`date`\|`size` (default `date` for media, folders always by name), `order`=`asc`\|`desc`, `offset`, `limit`, `type`=`image`\|`video` (optional) | `{"path","name","permission","breadcrumbs":[Breadcrumb],"folders":[Folder],"media":[Media],"total":N}` (`total` counts media; folders are not paginated) |
+| GET | `/timeline/buckets` | `scope`=`all`\|`personal`\|`shared` (default `all`), `type` | `{"buckets":[{"month":"2024-07","count":120}]}` newest first |
+| GET | `/timeline` | `month`=`2024-07`, `scope`, `type`, `offset` (default 0), `limit` (default and max 20000) | `{"media":[Media],"total":N,"nextOffset":N\|null}` sorted by takenAt desc; `nextOffset` is non-null while more items of the month follow (request it as `offset`). Without paging parameters the first 20000 items are returned, so old clients keep working; the web UI pages with `limit=5000` |
+| GET | `/search` | `q` (filename/folder substring, camera model, city/country name), `countryCode`, `city` (exact, with countryCode), `from`,`to` (dates), `type`, `favorite`=`true`, `scope`, `offset`, `limit` | `{"media":[Media],"total":N}` |
+| GET | `/favorites` | `offset`,`limit` | `{"media":[Media],"total":N}` |
+| GET | `/memories` | - | `{"memories":[{"yearsAgo":3,"date":"2021-12-08","media":[Media]}]}` (same day/month in previous years, max 20 media each) |
+| GET | `/map` | `scope` | `{"points":[{"id":123,"lat":42.6,"lon":23.3,"thumbVersion":"..."}],"truncated":bool}` at most 50000 points (newest first); `truncated` is true when more geotagged items exist |
+| GET | `/places` | `scope` | `{"countries":[{"countryCode":"BG","country":"Bulgaria","count":120,"coverId":5,"coverThumbVersion":"..","lat":42.7,"lon":25.4,"cities":[{"city":"Sofia","region":"Sofia-Capital","count":80,"coverId":7,"coverThumbVersion":"..","lat":42.69,"lon":23.32}]}]}` countries and cities sorted by count desc; lat/lon = centroid for map fly-to. Names follow the caller's `language` setting: `bg` returns Bulgarian names where the optional GeoNames alternate-names file is installed, otherwise English; `city=` in `/search` accepts either spelling. A country-only match (no city within 50 km, nearest city within 250 km) counts for the country but has no city entry |
+| GET | `/events` | - | Server-Sent Events, `event: change` `data: {"paths":["/personal/Trips"]}` (virtual folder paths affected, for this user); comment ping every 25s. Limits: 8 streams per user, 16 per client IP (429 above), a stream ends after 1 hour (clients reconnect) and immediately when its session is revoked/logged out or the user is disabled/deleted |
+
+`/browse?path=/` returns virtual root folders: `/personal` ("Personal"), `/shared` ("Shared", only if
+the user has any access), and one entry per share received under `/with-me/<shareId>`
+(name = `"<folder name> (<owner>)"`). Media list is empty at `/`.
+`/browse?path=/with-me` lists the received shares as folders.
+For effective full-access users the root also contains `/users` ("All users"); `/browse?path=/users`
+lists one folder per user (name = display name, path `/users/<username>`), and everything below is
+browsable/editable with all rights. Their own space is still `/personal` (and also reachable as
+`/users/<me>`). Media `path` values for other users' files use `/users/<username>/...`.
+
+`scope=all` means personal + shared + received shares. `scope=library` (full-access users only,
+403 otherwise) means the whole library (all users' spaces + shared). `scope` accepts the same values
+on `/timeline`, `/timeline/buckets`, `/search`, `/map`, `/places`; `/people` accepts `?scope=library`
+too (otherwise people are built from the `all` scope). All list endpoints apply the user's
+visibility filter.
+
+## Media
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/media/{id}` | MediaDetail |
+| GET | `/media/{id}/thumb/{size}` | size `sm`\|`md`\|`lg`. Returns `image/webp`. Generated on demand. `Cache-Control: private, max-age=31536000, immutable` when `?v=` present. |
+| GET | `/media/{id}/original` | original bytes, HTTP Range, `?download=1` -> `Content-Disposition: attachment` |
+| GET | `/media/{id}/playback` | videos: `{"status":"ready","url":"/api/v1/media/123/original","mime":"video/mp4"}` or `{"status":"ready","url":"/api/v1/media/123/video",...}` or `{"status":"processing","progress":0.42}` (starts transcode if needed) or `{"status":"failed"}` |
+| GET | `/media/{id}/video` | transcoded MP4, HTTP Range |
+| PUT | `/media/{id}/favorite` | 204 |
+| DELETE | `/media/{id}/favorite` | 204 |
+| POST | `/media/{id}/edit` | see below, returns Media (the edited/new item) |
+| PATCH | `/media/{id}` | `{"takenAt":"..."}` writes capture date into the file's metadata (exiftool), returns Media |
+
+### Edit
+
+```jsonc
+{"saveMode": "overwrite",          // "overwrite" (original goes to trash) | "copy" (new file "<name>_edited.<ext>")
+ "ops": [                          // applied in order
+   {"op": "rotate", "degrees": 90},              // 90 | 180 | 270, clockwise; images and videos
+   {"op": "flip", "direction": "horizontal"},    // "horizontal" | "vertical"; images and videos
+   {"op": "crop", "x": 0.1, "y": 0.05, "width": 0.8, "height": 0.9},  // fractions 0..1 of the image as it looks after previous ops; images and videos
+   {"op": "adjust", "brightness": 10, "contrast": -5, "saturation": 20}, // -100..100; images only
+   {"op": "resize", "maxEdge": 2048},            // images only
+   {"op": "trim", "startMs": 1000, "endMs": 5000},  // videos only
+   {"op": "mute"}                                // videos only
+ ]}
+```
+RAW files can only be edited with `saveMode: "copy"` and the result is a JPEG.
+Video edits are slow; the request may take minutes (server timeout 30 min for this route).
+
+## Filesystem operations (rights per operation: see ARCHITECTURE.md)
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| POST | `/fs/mkdir` | `{"path":"/personal/New Album"}` | Folder (HTTP 201; 409 if it exists) |
+| POST | `/fs/rename` | `{"path","newName"}` (file or folder) | `{"path": newPath}` |
+| POST | `/fs/move` | `{"paths":[...],"destination":"/personal/X","conflict":"rename"\|"skip"\|"overwrite"}` (`overwrite` trashes the existing target, so it needs `edit` AND `delete` on the destination folder, `read` on the target and no nested folder the caller cannot read; otherwise that entry fails with `forbidden`) | `{"results":[{"path","newPath"?,"error"?,"errorCode"?}]}` |
+| POST | `/fs/copy` | same as move | same |
+| POST | `/fs/delete` | `{"paths":[...]}` | `{"trashed":N}` (moved to trash) |
+| POST | `/fs/download` | `{"paths":[...]}` (files and/or folders) | `{"url":"/api/v1/fs/download/<token>"}` (single-use, 5 min) |
+| GET | `/fs/download/{token}` | - | streaming ZIP (store, no compression), folder structure preserved, visibility filter NOT applied for folders (everything supported is included). A token minted by a logged-in user (`POST /fs/download`, album/vault downloads) can only be redeemed by a request authenticated as that same user (cookie or `Authorization: Bearer`; anyone else gets 404 and the token is not consumed); public link tokens are bearer. At most 50 outstanding tokens per user. If the archive cannot be completed the connection is aborted instead of ending cleanly |
+
+Paths of media can be used anywhere a path is accepted. Moving between spaces (personal <-> shared)
+is allowed when the user holds the needed rights on both sides (`move` on the source parent, `create` on the destination). Name conflicts with `rename` produce `name (1).ext`.
+
+## Trash
+
+Trash items are visible and restorable to users holding the `delete` right on the original parent
+folder (owners of personal folders implicitly) AND who could read the entry before it was deleted:
+when a shared folder is trashed its ACL rules (including those of nested folders) are parked with
+the trash entry and re-applied to the restored path (also when it comes back as `name (1)`). Entries
+whose subtree contained a folder denied to the viewer are not listed for them (no name, no size) and
+cannot be restored or purged by them.
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| GET | `/trash` | - | `{"items":[{"id":"t_abc","name","originalPath","isDir","size","deletedAt","mediaType":"image"\|"video"\|null}]}` |
+| GET | `/trash/{id}/thumb` | - | `image/webp` small thumb (files only, 404 otherwise) |
+| POST | `/trash/restore` | `{"ids":[...]}` | `{"restored":N}` (conflict -> restored as `name (1)`) |
+| POST | `/trash/purge` | `{"ids":[...]}` (empty array or missing = everything visible to caller) | `{"purged":N}` |
+
+## Uploads (chunked, resumable)
+
+1. `POST /uploads` `{"directory":"/personal/X","filename":"IMG_1.HEIC","size":12345,
+   "relativePath":"sub/dir/IMG_1.HEIC"?, "sha1":"..."?, "modifiedAt":"..."?,
+   "conflict":"rename"|"skip"|"overwrite" (default "rename"), "dedupe":false}`
+   - `relativePath` (folder upload) creates intermediate folders under `directory`; the caller needs
+     `create` on every intermediate folder, existing or not (403 otherwise, so existence of denied
+     folders is not revealed).
+   - Open uploads reserve their size: the quota check counts the sizes of the caller's other open
+     uploads into the same personal space and is repeated at `complete`; the data volume must keep
+     `PHOTORACK_MIN_FREE_BYTES` (default 1 GiB) free after all pending uploads (507 `insufficient_storage`
+     otherwise); at most 50 open uploads per user (429).
+   - `conflict:"overwrite"` on an existing file needs `edit` and `delete` on the folder (the old file
+     goes to the trash) and read on the target; folders are never replaced by an upload.
+   - Video files (all video extensions) must start with a recognised binary container signature
+     (mp4/mov/3gp, matroska/webm, avi, mpeg-ts/ps, flv, asf/wmv, ogg); text, XML (DASH manifests),
+     playlists and the like are refused with 415 `unsupported_type`.
+   - `dedupe:true` + `sha1`: if a file with this sha1 already exists anywhere in the caller's
+     personal space -> `{"status":"exists","media":Media}`.
+   - `conflict:"skip"` and the target exists -> `{"status":"skipped"}`.
+   - otherwise `{"status":"created","uploadId":"u_...","chunkSize":8388608,"offset":0}`.
+2. `PUT /uploads/{uploadId}` with header `Content-Range: bytes <start>-<end>/<total>` and raw
+   body (max chunkSize, 8 MiB). Start must equal the current offset, otherwise 409 with body
+   `{"error":{"code":"conflict","message":"offset mismatch..."},"offset":N}` (top-level `offset`
+   is the server's current offset; clients may also `GET` the status). Response `{"offset":N}`.
+3. `GET /uploads/{uploadId}` -> `{"offset":N,"size":N}` (resume after interruption; uploads expire
+   after 24h of inactivity).
+4. `POST /uploads/{uploadId}/complete` -> `{"status":"done","media":Media}`. Server verifies size
+   (and sha1 if supplied, 422-like `bad_request` on mismatch), sets mtime from `modifiedAt`,
+   atomically moves into place and indexes immediately.
+5. `DELETE /uploads/{uploadId}` -> 204.
+
+## Mobile backup
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| POST | `/backup/check` | `{"sha1s":["...", ... up to 5000]}` | `{"existing":["..."]}` sha1s already present in caller's personal space |
+
+The mobile app uploads to `/personal/<settings.backupFolder>/<deviceName>/<YYYY>/<MM>/` using
+`dedupe:true`, `conflict:"rename"`, and the asset's sha1 and original creation time as `modifiedAt`.
+
+## Shares between users and groups
+
+```jsonc
+// Share (as seen by its owner)
+{"id": 7, "path": "/personal/Trips", "rights": ["read","create"], "createdAt": "...",
+ "granteeType": "user",                                       // "user" | "group"
+ "grantee": {"id": 4, "username": "maria", "displayName": "Maria"},  // null for group shares
+ "granteeGroup": null}                                        // {"id","name"} for group shares
+```
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| GET | `/users/lookup` | `?q=` (min 2 chars) | `[{"id","username","displayName"}]` (for share dialogs) |
+| GET | `/groups/lookup` | `?q=` (may be empty) | `[{"id","name"}]` all groups incl. Everyone, for share dialogs |
+| GET | `/shares` | - | `[Share]` shares I created |
+| POST | `/shares` | `{"path":"/personal/Trips","username":"maria" \| "groupId":2,"rights":["read","create"]}` (exactly one of username/groupId; `share` not allowed; must include read) | Share |
+| PATCH | `/shares/{id}` | `{"rights":[...]}` | Share |
+| DELETE | `/shares/{id}` | - | 204 |
+| GET | `/shares/received` | - | `[{"id","name","owner":{"id","username","displayName"},"rights":{...object...},"permission","path":"/with-me/<id>","viaGroup":null\|{"id","name"}}]` |
+
+Only folders in `/personal` can be shared this way (shared space access is via the admin ACL).
+A user never receives their own folder (group shares skip the owner).
+
+## Public links
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| GET | `/links` | - | `[{"id","path","token","url","expiresAt","hasPassword","allowDownload","createdAt","views"}]` |
+| POST | `/links` | `{"path","expiresAt"?,"password"?,"allowDownload":true}` | link object (`url` = `PHOTORACK_BASE_URL/s/<token>`) |
+| PATCH | `/links/{id}` | `{"expiresAt"?,"password"?,"allowDownload"?}` (`password:""` removes) | link object |
+| DELETE | `/links/{id}` | - | 204 |
+
+Public (no auth; token in path; all rate limited):
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/public/{token}` | `{"name","isFolder","requiresPassword":bool,"allowDownload","expiresAt"}` (`requiresPassword` is true only while the link is locked for this client); if unlocked/no password also `"browse"` like `/browse` result for the root of the link |
+| POST | `/public/{token}/unlock` | `{"password"}` -> sets cookie `photorack_link_<id>` (HttpOnly, path `/api/v1/public/<token>`, 12h) |
+| GET | `/public/{token}/browse?path=` | `path` relative to the link root (`/` = root, e.g. `/sub`), same shape as `/browse` with paths relative to link root |
+| GET | `/public/{token}/media/{id}/thumb/{size}` | only media inside the link root |
+| GET | `/public/{token}/media/{id}/original` | inline view always allowed for images; `?download=1` only if `allowDownload` |
+| GET | `/public/{token}/media/{id}/playback` and `/video` | as above |
+| POST | `/public/{token}/download` | `{"paths":[...]}` relative, only if `allowDownload` -> `{"url"}` |
+
+A public link shows what its **owner** may read at the time of the request, restricted to the link
+root: nested folders the owner is denied (also rules added after the link was created) are invisible
+in browse, thumbnails, originals, playback and zip. Creating a link over a folder whose subtree
+contains folders the creator cannot read is refused (403). All paths in link responses are relative
+to the link root (`/`, `/sub/x.jpg`), never real or `/shared/...` paths. The visibility filter
+(hidden extensions) is not applied; unsupported files are never shown.
+
+Album links and album shares: only items in folders where the album **owner currently holds the
+`share` right** (their own personal space, or shared folders with `share`) are visible to anyone but
+the owner (grantees and public links); read-only items stay in the owner's private album view. Adding
+an item to an album still only requires read.
+
+## Albums
+
+```jsonc
+// Album
+{"id": 5, "name": "Best of 2024", "description": "",
+ "owner": {"id": 1, "username": "alice", "displayName": "Alice"},
+ "coverId": 123, "coverThumbVersion": "a1b2", "itemCount": 40,
+ "startDate": "2024-01-02T...", "endDate": "2024-12-30T...",   // takenAt range, null if empty
+ "createdAt": "...", "updatedAt": "...",
+ "permission": "owner",      // "owner" | "write" | "read"
+ "shared": false}            // has shares or public links
+// AlbumShare
+{"id": 3, "permission": "read", "granteeType": "user",
+ "grantee": {"id","username","displayName"} | null, "granteeGroup": {"id","name"} | null, "createdAt": "..."}
+```
+
+Album shares stay simple: `"permission":"read"` (view, download) or `"write"` (also add/remove
+items, rename the album). Album owners only can share albums.
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| GET | `/albums` | `?scope=mine\|shared\|all` (default all) | `[Album]` newest updated first |
+| POST | `/albums` | `{"name","description"?,"mediaIds"?:[...]}` | Album (201) |
+| GET | `/albums/{id}` | `?offset&limit&order=asc\|desc` (by takenAt, default asc) | `{"album":Album,"media":[Media],"total":N}` (visibility filter applied) |
+| PATCH | `/albums/{id}` | `{"name"?,"description"?,"coverId"?}` | Album (owner or write) |
+| DELETE | `/albums/{id}` | - | 204, owner only, files untouched |
+| POST | `/albums/{id}/items` | `{"mediaIds":[...]}` | `{"added":N}` (owner/write; caller must be able to read each media) |
+| POST | `/albums/{id}/items/remove` | `{"mediaIds":[...]}` | `{"removed":N}` (owner/write) |
+| GET | `/albums/{id}/shares` | - | `[AlbumShare]` (owner) |
+| POST | `/albums/{id}/shares` | `{"username" \| "groupId","permission"}` | AlbumShare (owner) |
+| PATCH | `/albums/{id}/shares/{shareId}` | `{"permission"}` | AlbumShare |
+| DELETE | `/albums/{id}/shares/{shareId}` | - | 204 |
+| POST | `/fs/download` | also accepts `{"albumId":5}` instead of paths | zip of the album's media (flat, visibility filter applied) |
+
+Public links also accept `{"albumId":5}` instead of `path` (owner only). The link object then has
+`"albumId"` and `"path":null`; `GET /public/{token}` returns `"isAlbum":true` and its `browse`
+contains the album's media (no folders; media `path` is null); `/public/{token}/browse?path=/` works the same way.
+
+## People (faces)
+
+All endpoints return 404 `not_found` when faces are disabled. People are per user.
+
+```jsonc
+// Person
+{"id": 12, "name": "Maria", "faceCount": 87, "hidden": false,
+ "coverFaceId": 91, "thumbVersion": "c0ffee"}   // thumb: /api/v1/people/12/thumb?v=c0ffee
+```
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| GET | `/people` | `?hidden=true` to include hidden, `?named=true` only named | `{"people":[Person]}` named first by name, then by faceCount desc |
+| GET | `/people/{id}` | `?offset&limit` | `{"person":Person,"media":[Media],"total":N}` newest first |
+| GET | `/people/{id}/thumb` | - | `image/webp` 256x256 face crop |
+| PATCH | `/people/{id}` | `{"name"?,"hidden"?,"coverFaceId"?}` | Person (setting a name equal to an existing person's name does NOT merge) |
+| POST | `/people/{id}/merge` | `{"sourceIds":[...]}` | Person (sources deleted, their faces moved, become manual) |
+| GET | `/media/{id}/faces` | - | `[{"faceId","box","personId","personName"}]` |
+| PATCH | `/faces/{faceId}` | `{"personId":12}` or `{"newPersonName":"Ivan"}` or `{"personId":null}` | `{"faceId","box","personId","personName"}` (manual assignment) |
+| GET | `/search` | additionally `personId=` | media of that person |
+| POST | `/admin/faces/reindex` | - | 202, re-detect faces in all images |
+
+`/admin/status` additionally returns `"faces":{"enabled":bool,"mlReachable":bool,"detected":N,"queue":N}`. `detected` = images analysed so far, `queue` = images waiting for detection. Re-detecting (`/admin/faces/reindex`) keeps face ids and manual assignments when the detected box still matches (IoU >= 0.5); faces of a file whose content changed are re-detected and unmatched faces are dropped.
+
+## Vaults (locked & encrypted folders)
+
+Owner only. For anyone else (including admins and full-access users) all `/vaults/{id}...`
+endpoints return 404; such users see the vault root folder in listings with `"vault":{"locked":true}`
+and cannot enter it. Errors: 423 `vault_locked` (unlock first), 409 `vault_busy` (encrypt/decrypt
+job running), HTTP 400 with code `vault_bad_secret` for a wrong password/key (429 with Retry-After once
+rate-limited or locked out). `POST /vaults/{id}/fs/delete` deletes permanently and returns
+`{"deleted":N}` (no trash).
+
+```jsonc
+// Vault
+{"id": 3, "path": "/personal/Private", "name": "Private", "locked": true,
+ "autoLockMinutes": 5, "createdAt": "...", "itemCount": 120,     // itemCount null while locked
+ "job": null,               // or {"type":"encrypt"|"decrypt","progress":0.42,"error":null}
+ "plaintextFound": 0,       // plaintext files dropped into the vault dir (only while unlocked)
+ "devices": [{"id": "d_ab12", "name": "Pixel 8", "createdAt": "...", "lastUsedAt": "..."}]}
+// VaultItem (Media-like, ids are strings unique within the vault)
+{"id": "k3f9...", "vaultId": 3, "path": "/personal/Private/Trip/IMG_1.jpg", "name": "IMG_1.jpg",
+ "type": "image", "ext": "jpg", "category": "image", "mime": "image/jpeg", "size": 123,
+ "width": 4000, "height": 3000, "durationMs": null, "takenAt": "...", "modifiedAt": "...",
+ "thumbVersion": "..."}
+```
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| GET | `/vaults` | - | `[Vault]` caller's vaults |
+| POST | `/vaults` | `{"path":"/personal/Private","password","autoLockMinutes"?:5}` (new or existing folder in /personal, not inside another vault, no shares/links on it or below - remove them first; password min 10 chars) | `{"vault":Vault,"recoveryKey":"XXXXXXX-XXXXXXX-... (8 groups of 7)"}` (existing content -> encrypt job) |
+| POST | `/vaults/{id}/unlock` | `{"password"}` or `{"recoveryKey"}` or `{"deviceId","deviceKey"}` | Vault (unlocked for this session). Lockout counters are separate per secret type (password / recovery key / device key), so password guessing never locks out a device or recovery unlock. Recovery and device unlocks do not depend on the KDF copy in the database |
+| POST | `/vaults/{id}/lock` | - | Vault |
+| PATCH | `/vaults/{id}` | `{"autoLockMinutes"}` (unlocked) | Vault |
+| POST | `/vaults/{id}/password` | `{"currentPassword" \| "recoveryKey","newPassword"}` | 204 (re-wraps the DEK, no re-encryption) |
+| POST | `/vaults/{id}/recovery-key` | `{"password"}` | `{"recoveryKey"}` (rotates it) |
+| POST | `/vaults/{id}/devices` | `{"name","password"}` (vault must be unlocked AND the vault password is re-verified: 400 when `password` is missing, 400 `vault_bad_secret` when wrong) | `{"deviceId","deviceKey"}` (base64, returned once; store behind biometrics) |
+| DELETE | `/vaults/{id}/devices/{deviceId}` | optional `{"password"}` | 204. Needs a currently unlocked session or the vault password in the body (423 `vault_locked` otherwise) |
+| POST | `/vaults/{id}/decrypt` | `{"password"}` (unlocked) | Vault with decrypt job; at the end the folder is a normal folder again and the vault record is gone |
+| DELETE | `/vaults/{id}` | `{"password"}` (body) | 204, permanently deletes the vault AND all its content (no trash) |
+| POST | `/vaults/{id}/encrypt-plaintext` | - (unlocked) | Vault with encrypt job for plaintext files found inside |
+| GET | `/vaults/{id}/browse` | `?path=/sub` (relative to vault root, `/` = root), `sort`,`order`,`offset`,`limit`,`type` | `{"path","name","breadcrumbs","folders":[{"path","name","itemCount","coverId","coverThumbVersion"}],"media":[VaultItem],"total"}` (paths relative to the vault root) |
+| GET | `/vaults/{id}/items/{itemId}` | - | VaultItem + `"exif"` + `"place":null` |
+| GET | `/vaults/{id}/items/{itemId}/thumb/{size}` | - | `image/webp`, `Cache-Control: private, no-store` |
+| GET | `/vaults/{id}/items/{itemId}/original` | `?download=1` | decrypted bytes, Range, `Cache-Control: no-store` |
+| GET | `/vaults/{id}/items/{itemId}/playback` and `/video` | - | as for media |
+| POST | `/vaults/{id}/items/{itemId}/edit` | same body as media edit | VaultItem |
+| POST | `/vaults/{id}/fs/mkdir` \| `rename` \| `move` \| `copy` \| `delete` | like `/fs/*` with vault-relative paths; `delete` is permanent; `copy` duplicates files and folders recursively inside the vault, re-encrypting each file under a new file id and key (thumbnails regenerate lazily), refuses copying a folder into itself or a descendant, and supports `conflict` like `move` (the mobile app offers "Copy to..." in a vault and calls it) | like `/fs/*` |
+| POST | `/vaults/{id}/import` | `{"paths":[...virtual paths outside the vault...],"mode":"move"\|"copy"}` (unlocked; caller needs move/read on sources) | `{"results":[...]}` encrypts into the vault root (or `"into":"/sub"`) |
+| POST | `/vaults/{id}/export` | `{"items":[...],"destination":"/personal/X","mode":"move"\|"copy"}` (each entry is an item id or an absolute vault-relative path starting with `/`; folders by path only) | `{"results":[...]}` decrypts out |
+| POST | `/vaults/{id}/download` | `{"items":[...]}` | `{"url"}` single-use zip of decrypted content |
+
+Uploads into a vault: `POST /uploads` with `"directory":"/personal/Private/sub"` (the vault must be
+unlocked by this session); on `complete` the server encrypts the file into the vault and returns
+`{"status":"done","vaultItem":VaultItem}`. Dedupe never applies to vaults (no plaintext hashes are
+kept). `/browse` of a path inside a vault returns 423 `vault_locked` when locked and, when
+unlocked, redirects clients by returning 409 code `use_vault_api` with `{"vaultId"}` - clients use
+the vault endpoints for everything inside a vault.
+
+## Admin (isAdmin only)
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| GET | `/admin/users` | - | `[User]` |
+| POST | `/admin/users` | `{"username","password","displayName"?,"isAdmin":false,"quotaBytes"?:null,"groupIds"?:[...]}` | User (creates `users/<username>/`) |
+| PATCH | `/admin/users/{id}` | `{"displayName"?,"isAdmin"?,"disabled"?,"password"?,"quotaBytes"?,"resetTotp"?:true,"groupIds"?:[...],"fullAccess"?:bool}` (`fullAccess` only by an effective full-access caller; 403 otherwise; cannot remove the last one). A caller without effective full access gets 403 when changing `password`, `resetTotp`, `disabled` or `isAdmin` of a full-access account. `password` for the caller's own account is refused (400, use `/auth/password`). The last-administrator and last-full-access guards run in the same transaction as the update (409) | User (disable/password reset revokes sessions; password/TOTP resets are audited as `admin_password_reset` / `admin_totp_reset`) |
+| DELETE | `/admin/users/{id}` | `?deleteFiles=false` | 204 (files kept unless deleteFiles=true -> moved to trash dir; 403 for a full-access account unless the caller has effective full access; 409 for the last admin / last full-access account; the user's vault registry rows are removed) |
+| GET | `/admin/groups` | - | `[Group]` (Everyone first) |
+| POST | `/admin/groups` | `{"name","memberIds":[...]}` | Group (name 1-64 chars, unique, case-insensitive) |
+| PATCH | `/admin/groups/{id}` | `{"name"?,"memberIds"?}` (memberIds = full replace) | Group (400 for builtin) |
+| DELETE | `/admin/groups/{id}` | - | 204, also deletes its ACL rules and group shares (400 for builtin) |
+| GET | `/admin/shared-acl` | `?path=` optional: only rules on that exact folder | `{"entries":[AclEntry]}` sorted by path |
+| PUT | `/admin/shared-acl` | `{"entries":[{"path","subject":{"type","id"},"rights":[...]}]}` | full replace of ALL rules; returns `{"entries":[AclEntry]}` |
+| PUT | `/admin/shared-acl/folder` | `{"path":"/shared/Family","entries":[{"subject":{"type","id"},"rights":[...]}]}` | replaces the rules of one folder only (empty list = inherit); returns `{"entries":[AclEntry]}` for that folder |
+| GET | `/admin/shared-acl/effective` | `?path=/shared/Family/Kids` | `{"path","users":[{"id","username","displayName","rights":[...],"traverseOnly":bool,"source":{"path","subject":{"type","id","name"}} \| null}]}` effective permission of every non-disabled user on that folder and the rule that decided it (null source = no rule, or admin) |
+
+```jsonc
+// AclEntry
+{"id": 3, "path": "/shared/Family/Kids",            // "/shared" or any folder below it
+ "subject": {"type": "group", "id": 2, "name": "Family"},   // type "user" | "group"; name = username or group name
+ "rights": ["read","create"],                       // [] = explicit no access
+ "missing": false}                                  // folder does not exist on disk (anymore)
+```
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| GET | `/admin/status` | - | `{"version","uptimeSec","media":{"images","videos","raw","totalBytes"},"queue":{"metadata","thumbnails","hash","transcode"},"scan":{"running":bool,"lastFullScanAt","lastDurationMs"},"tools":{"ffmpeg":"8.1","imagemagick":"7.1","exiftool":"13.0"},"disk":{"dataFreeBytes","dataTotalBytes"}}` |
+| POST | `/admin/rescan` | `{"path"?}` virtual path, optional | 202 |
+| GET | `/admin/audit` | `?offset&limit&userId` | `{"entries":[{"id","time","userId","username","ip","action","target","details"}],"total"}` |
+
+Usernames: `^[a-z0-9][a-z0-9._-]{1,31}$`. Username is the folder name under `users/` and is immutable.

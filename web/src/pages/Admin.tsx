@@ -1,0 +1,231 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
+import { api } from '../api/api'
+import { errorMessage } from '../api/client'
+import type { User } from '../api/types'
+import { Dialog } from '../components/Dialog'
+import { ErrorState, PageBar, Spinner } from '../components/common'
+import { ApiError } from '../api/client'
+import { auditLabel } from '../lib/audit'
+import { useMe } from '../state/auth'
+import type { TKey } from '../i18n'
+import { useI18n } from '../i18n'
+import { formatBytes } from '../lib/format'
+import { useDialogs } from '../state/confirm'
+import { useToast } from '../state/toast'
+import { AclTab } from './AdminAcl'
+import { GroupsTab } from './AdminGroups'
+
+export function AdminPage() {
+  const { t } = useI18n()
+  const [tab, setTab] = useState<'users' | 'groups' | 'acl' | 'status' | 'audit'>('users')
+  const tabs = ['users', 'groups', 'acl', 'status', 'audit'] as const
+  return (
+    <div className="page scroll">
+      <PageBar title={t('nav.admin')} />
+      <div className="tabs" role="tablist">
+        {tabs.map((k) => (
+          <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{t(`admin.tab.${k}`)}</button>
+        ))}
+      </div>
+      <div className="pad-x">
+        {tab === 'users' && <UsersTab />}
+        {tab === 'groups' && <GroupsTab />}
+        {tab === 'acl' && <AclTab />}
+        {tab === 'status' && <StatusTab />}
+        {tab === 'audit' && <AuditTab />}
+      </div>
+    </div>
+  )
+}
+
+function UsersTab() {
+  const { t, date } = useI18n()
+  const qc = useQueryClient()
+  const toast = useToast()
+  const { confirm, prompt } = useDialogs()
+  const q = useQuery({ queryKey: ['admin', 'users'], queryFn: api.adminUsers })
+  const [editing, setEditing] = useState<User | 'new' | null>(null)
+  const reload = () => qc.invalidateQueries({ queryKey: ['admin'] })
+  const patch = async (u: User, b: Parameters<typeof api.adminUpdateUser>[1], msg?: string) => {
+    try {
+      await api.adminUpdateUser(u.id, b)
+      if (msg) toast.success(msg)
+      await reload()
+    } catch (e) {
+      toast.error(errorMessage(e))
+    }
+  }
+  const del = async (u: User) => {
+    const files = await confirm({ title: t('admin.deleteUser', { name: u.username }), message: t('admin.deleteFilesQ'), confirmLabel: t('admin.deleteWithFiles'), danger: true })
+    const keep = !files && (await confirm({ title: t('admin.deleteUser', { name: u.username }), message: t('admin.deleteKeepQ'), confirmLabel: t('admin.deleteKeepFiles'), danger: true }))
+    if (!files && !keep) return
+    try {
+      await api.adminDeleteUser(u.id, files)
+      await reload()
+    } catch (e) {
+      toast.error(errorMessage(e))
+    }
+  }
+  const resetPw = async (u: User) => {
+    const pw = await prompt({ title: t('admin.resetPassword'), label: t('admin.newPasswordFor', { name: u.username }), secret: true, validate: (v) => (v.length >= 10 ? null : t('settings.pwShort')) })
+    if (pw) await patch(u, { password: pw }, t('common.saved'))
+  }
+  if (q.isLoading) return <Spinner />
+  if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />
+  return (
+    <div className="stack">
+      <div><button className="btn primary" onClick={() => setEditing('new')}>{t('admin.createUser')}</button></div>
+      <div className="table-wrap">
+        <table className="table">
+          <thead><tr><th>{t('common.username')}</th><th>{t('settings.displayName')}</th><th>{t('settings.role')}</th><th>{t('admin.userGroups')}</th><th>2FA</th><th>{t('settings.storage')}</th><th>{t('admin.created')}</th><th /></tr></thead>
+          <tbody>
+            {(q.data ?? []).map((u) => (
+              <tr key={u.id} className={u.disabled ? 'dim' : ''}>
+                <td data-label={t('common.username')}><strong>{u.username}</strong>{u.disabled && <span className="badge">{t('admin.disabled')}</span>}
+                  {u.fullAccess && u.fullAccessActive && <span className="badge fa" title={t('fa.badgeHint')}>{t('fa.badge')}</span>}
+                  {u.fullAccess && !u.fullAccessActive && <span className="badge fa-off" title={t('fa.inactiveHint')}>{t('fa.inactiveBadge')}</span>}</td>
+                <td data-label={t('settings.displayName')}>{u.displayName}</td>
+                <td data-label={t('settings.role')}>{u.isAdmin ? t('settings.admin') : t('settings.user')}</td>
+                <td data-label={t('admin.userGroups')}>{(u.groups ?? []).length ? (u.groups ?? []).map((g) => <span key={g.id} className="chip static">{g.name}</span>) : <span className="muted">-</span>}</td>
+                <td data-label="2FA">{u.totpEnabled ? t('common.yes') : t('common.no')}</td>
+                <td data-label={t('settings.storage')}>{formatBytes(u.usedBytes)}{u.quotaBytes ? ` / ${formatBytes(u.quotaBytes)}` : ''}</td>
+                <td data-label={t('admin.created')}>{date(u.createdAt)}</td>
+                <td className="actions">
+                  <button className="btn small" onClick={() => setEditing(u)}>{t('admin.edit')}</button>
+                  <button className="btn small" onClick={() => void patch(u, { disabled: !u.disabled })}>{u.disabled ? t('admin.enable') : t('admin.disable')}</button>
+                  <button className="btn small" onClick={() => void resetPw(u)}>{t('admin.resetPassword')}</button>
+                  {u.totpEnabled && <button className="btn small" onClick={async () => { if (await confirm({ title: t('admin.reset2fa'), message: t('admin.reset2faMsg', { name: u.username }), danger: true, confirmLabel: t('admin.reset2fa') })) await patch(u, { resetTotp: true }, t('common.saved')) }}>{t('admin.reset2fa')}</button>}
+                  <button className="btn small danger" onClick={() => void del(u)}>{t('common.delete')}</button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {editing && <UserDialog user={editing === 'new' ? null : editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); void reload() }} />}
+    </div>
+  )
+}
+
+function UserDialog({ user, onClose, onSaved }: { user: User | null; onClose: () => void; onSaved: () => void }) {
+  const { t } = useI18n()
+  const toast = useToast()
+  const [username, setUsername] = useState(user?.username ?? '')
+  const [displayName, setDisplayName] = useState(user?.displayName ?? '')
+  const [password, setPassword] = useState('')
+  const [isAdmin, setIsAdmin] = useState(user?.isAdmin ?? false)
+  const groups = useQuery({ queryKey: ['admin', 'groups'], queryFn: api.adminGroups })
+  const [groupIds, setGroupIds] = useState<number[]>(user?.groups?.map((g) => g.id) ?? [])
+  const [quota, setQuota] = useState(user?.quotaBytes ? String(Math.round(user.quotaBytes / 1073741824)) : '')
+  const meUser = useMe().data?.user
+  // only an effective full-access admin may change the flag, and only on existing accounts
+  const canFullAccess = !!user && !!meUser?.fullAccessActive
+  const [fullAccess, setFullAccess] = useState(user?.fullAccess ?? false)
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const quotaBytes = quota.trim() ? Math.round(Number(quota) * 1073741824) : null
+    try {
+      if (user) await api.adminUpdateUser(user.id, { displayName, isAdmin, quotaBytes, groupIds, ...(canFullAccess && fullAccess !== !!user.fullAccess ? { fullAccess } : {}) })
+      else await api.adminCreateUser({ username, password, displayName: displayName || undefined, isAdmin, quotaBytes, groupIds })
+      onSaved()
+    } catch (err) {
+      toast.error(err instanceof ApiError && err.status === 409 ? t('fa.lastAccount') : errorMessage(err))
+    }
+  }
+  return (
+    <Dialog open onClose={onClose} title={user ? t('admin.editUser', { name: user.username }) : t('admin.createUser')}>
+      <form className="stack" onSubmit={submit}>
+        {!user && <label className="field"><span>{t('common.username')}</span><input value={username} onChange={(e) => setUsername(e.target.value)} pattern="[a-z0-9][a-z0-9._\-]{1,31}" title={t('admin.usernameHint')} required autoFocus /></label>}
+        <label className="field"><span>{t('settings.displayName')}</span><input value={displayName} onChange={(e) => setDisplayName(e.target.value)} /></label>
+        {!user && <label className="field"><span>{t('common.password')}</span><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={10} autoComplete="new-password" required /></label>}
+        <label className="field"><span>{t('admin.quotaGb')}</span><input type="number" min={0} step="any" value={quota} onChange={(e) => setQuota(e.target.value)} placeholder={t('admin.unlimited')} /></label>
+        {(groups.data ?? []).filter((g) => !g.builtin).length > 0 && (
+          <fieldset className="ext-group">
+            <legend>{t('admin.userGroups')}</legend>
+            <div className="multi-list">
+              {(groups.data ?? []).filter((g) => !g.builtin).map((g) => (
+                <label key={g.id} className="check">
+                  <input type="checkbox" checked={groupIds.includes(g.id)} onChange={() => setGroupIds(groupIds.includes(g.id) ? groupIds.filter((x) => x !== g.id) : [...groupIds, g.id])} /> {g.name}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
+        <label className="check"><input type="checkbox" checked={isAdmin} onChange={(e) => setIsAdmin(e.target.checked)} /> {t('settings.admin')}</label>
+        {canFullAccess && (
+          <fieldset className="ext-group">
+            <legend>{t('fa.title')}</legend>
+            <label className="check"><input type="checkbox" checked={fullAccess} onChange={(e) => setFullAccess(e.target.checked)} /> {t('fa.grant')}</label>
+            <p className="muted small-text">{t('fa.explain')}</p>
+            {fullAccess && !user?.totpEnabled && <p className="form-error">{t('fa.needs2fa')}</p>}
+          </fieldset>
+        )}
+        <div className="row end"><button type="button" className="btn" onClick={onClose}>{t('common.cancel')}</button><button className="btn primary">{t('common.save')}</button></div>
+      </form>
+    </Dialog>
+  )
+}
+
+function StatusTab() {
+  const { t, dateTime } = useI18n()
+  const toast = useToast()
+  const q = useQuery({ queryKey: ['admin', 'status'], queryFn: api.adminStatus, refetchInterval: 5000 })
+  if (q.isLoading) return <Spinner />
+  if (q.isError || !q.data) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />
+  const s = q.data
+  const used = s.disk.dataTotalBytes - s.disk.dataFreeBytes
+  const pct = s.disk.dataTotalBytes ? Math.round((used / s.disk.dataTotalBytes) * 100) : 0
+  const up = s.uptimeSec
+  return (
+    <div className="stack">
+      <div className="stat-grid">
+        <div className="card"><h3>{t('admin.library')}</h3><dl className="kv"><dt>{t('common.photos')}</dt><dd>{s.media.images}</dd><dt>RAW</dt><dd>{s.media.raw}</dd><dt>{t('common.videos')}</dt><dd>{s.media.videos}</dd><dt>{t('common.size')}</dt><dd>{formatBytes(s.media.totalBytes)}</dd></dl></div>
+        <div className="card"><h3>{t('admin.queues')}</h3><dl className="kv"><dt>{t('admin.q.metadata')}</dt><dd>{s.queue.metadata}</dd><dt>{t('admin.q.thumbnails')}</dt><dd>{s.queue.thumbnails}</dd><dt>{t('admin.q.hash')}</dt><dd>{s.queue.hash}</dd><dt>{t('admin.q.transcode')}</dt><dd>{s.queue.transcode}</dd></dl></div>
+        <div className="card"><h3>{t('admin.server')}</h3><dl className="kv"><dt>{t('admin.version')}</dt><dd>{s.version}</dd><dt>{t('admin.uptime')}</dt><dd>{Math.floor(up / 86400)}d {Math.floor((up % 86400) / 3600)}h {Math.floor((up % 3600) / 60)}m</dd>{Object.entries(s.tools ?? {}).map(([k, v]) => [<dt key={`k${k}`}>{k}</dt>, <dd key={`v${k}`}>{v || t('admin.missing')}</dd>])}</dl></div>
+        <div className="card"><h3>{t('admin.disk')}</h3><div className="progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><div style={{ width: `${pct}%` }} /></div><p className="small-text">{formatBytes(used)} / {formatBytes(s.disk.dataTotalBytes)} ({formatBytes(s.disk.dataFreeBytes)} {t('admin.free')})</p></div>
+      </div>
+      <div className="card stack">
+        <h3>{t('admin.scan')}</h3>
+        <p>{s.scan.running ? t('admin.scanRunning') : t('admin.scanIdle')} - {t('admin.lastScan')}: {s.scan.lastFullScanAt ? dateTime(s.scan.lastFullScanAt) : t('common.never')}{s.scan.lastDurationMs ? ` (${Math.round(s.scan.lastDurationMs / 1000)}s)` : ''}</p>
+        <div><button className="btn primary" disabled={s.scan.running} onClick={async () => { try { await api.adminRescan(); toast.success(t('admin.scanStarted')); void q.refetch() } catch (e) { toast.error(errorMessage(e)) } }}>{t('admin.rescan')}</button></div>
+      </div>
+      {s.faces?.enabled && (
+        <div className="card stack">
+          <h3>{t('admin.faces')}</h3>
+          <p>{t('admin.facesStatus', { n: s.faces.detected, q: s.faces.queue })}{!s.faces.mlReachable && <span className="form-error"> {t('admin.facesOffline')}</span>}</p>
+          <div><button className="btn" onClick={async () => { try { await api.adminReindexFaces(); toast.success(t('admin.reindexStarted')); void q.refetch() } catch (e) { toast.error(errorMessage(e)) } }}>{t('admin.reindexFaces')}</button></div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function AuditTab() {
+  const { t, dateTime } = useI18n()
+  const [page, setPage] = useState(0)
+  const size = 50
+  const q = useQuery({ queryKey: ['admin', 'audit', page], queryFn: () => api.adminAudit(page * size, size), placeholderData: (p) => p })
+  if (q.isLoading) return <Spinner />
+  if (q.isError || !q.data) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />
+  const pages = Math.max(1, Math.ceil(q.data.total / size))
+  return (
+    <div className="stack">
+      <div className="table-wrap">
+        <table className="table">
+          <thead><tr><th>{t('admin.time')}</th><th>{t('common.username')}</th><th>IP</th><th>{t('admin.action')}</th><th>{t('admin.target')}</th><th>{t('admin.details')}</th></tr></thead>
+          <tbody>
+            {q.data.entries.map((e) => (
+              <tr key={e.id}><td data-label={t('admin.time')}>{dateTime(e.time)}</td><td data-label={t('common.username')}>{e.username}</td><td data-label="IP">{e.ip}</td><td data-label={t('admin.action')}>{auditLabel(e.action, (k) => t(k as TKey))}</td><td data-label={t('admin.target')}>{e.target}</td><td data-label={t('admin.details')}>{e.details}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="row center">
+        <button className="btn small" disabled={page === 0} onClick={() => setPage(page - 1)}>{t('common.previous')}</button>
+        <span>{page + 1} / {pages}</span>
+        <button className="btn small" disabled={page + 1 >= pages} onClick={() => setPage(page + 1)}>{t('common.next')}</button>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,140 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'core/providers.dart';
+import 'features/albums/album_detail_page.dart';
+import 'features/albums/albums_page.dart';
+import 'features/auth/login_page.dart';
+import 'features/people/people_page.dart';
+import 'features/places/map_page.dart';
+import 'features/places/places_page.dart';
+import 'features/auth/totp_flow.dart';
+import 'features/backup/backup_page.dart';
+import 'features/folders/folders_page.dart';
+import 'features/library/favorites_page.dart';
+import 'features/library/memories_page.dart';
+import 'features/library/search_page.dart';
+import 'features/library/shared_with_me_page.dart';
+import 'features/library/trash_page.dart';
+import 'features/more/more_page.dart';
+import 'features/settings/settings_page.dart';
+import 'features/shell.dart';
+import 'features/timeline/timeline_page.dart';
+import 'ui/common.dart';
+import 'vault/vault_page.dart';
+
+final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final refresh = ValueNotifier<int>(0);
+  ref.listen(authProvider.select((s) => s.status), (_, _) => refresh.value++);
+  ref.onDispose(refresh.dispose);
+
+  return GoRouter(
+    navigatorKey: rootNavigatorKey,
+    initialLocation: '/splash',
+    refreshListenable: refresh,
+    redirect: (context, state) {
+      final auth = ref.read(authProvider);
+      final loc = state.matchedLocation;
+      switch (auth.status) {
+        case AuthStatus.loading:
+        case AuthStatus.error:
+          return loc == '/splash' ? null : '/splash';
+        case AuthStatus.loggedOut:
+          return loc == '/login' ? null : '/login';
+        case AuthStatus.needsEnrollment:
+          return loc == '/enroll' ? null : '/enroll';
+        case AuthStatus.ready:
+          if (loc == '/splash' || loc == '/login' || loc == '/enroll') {
+            return auth.settings.defaultView == 'folders' ? '/folders' : '/timeline';
+          }
+          return null;
+      }
+    },
+    routes: [
+      GoRoute(path: '/splash', builder: (_, _) => const _SplashPage()),
+      GoRoute(path: '/login', builder: (_, _) => const LoginPage()),
+      GoRoute(path: '/enroll', builder: (_, _) => const EnrollmentPage()),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => AppShell(shell: shell),
+        branches: [
+          StatefulShellBranch(routes: [GoRoute(path: '/timeline', builder: (_, _) => const TimelinePage())]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/folders',
+              builder: (_, _) => const FoldersPage(path: '/'),
+              routes: [
+                GoRoute(path: 'browse', builder: (_, s) => FoldersPage(path: s.uri.queryParameters['path'] ?? '/')),
+                GoRoute(
+                  path: 'vault/:id',
+                  builder: (_, s) => VaultPage(
+                    vaultId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0,
+                    name: s.uri.queryParameters['name'] ?? '',
+                    path: s.uri.queryParameters['path'] ?? '/',
+                  ),
+                ),
+              ],
+            ),
+          ]),
+          StatefulShellBranch(routes: [GoRoute(path: '/backup', builder: (_, _) => const BackupPage())]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/more',
+              builder: (_, _) => const MorePage(),
+              routes: [
+                GoRoute(path: 'favorites', builder: (_, _) => const FavoritesPage()),
+                GoRoute(path: 'search', builder: (_, _) => const SearchPage()),
+                GoRoute(path: 'memories', builder: (_, _) => const MemoriesPage()),
+                GoRoute(path: 'shared', builder: (_, _) => const SharedWithMePage()),
+                GoRoute(path: 'trash', builder: (_, _) => const TrashPage()),
+                GoRoute(path: 'settings', builder: (_, _) => const SettingsPage()),
+                GoRoute(path: 'albums', builder: (_, _) => const AlbumsPage(), routes: [
+                  GoRoute(path: ':id', builder: (_, s) => AlbumDetailPage(albumId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0)),
+                ]),
+                GoRoute(path: 'people', builder: (_, _) => const PeoplePage(), routes: [
+                  GoRoute(path: ':id', builder: (_, s) => PersonDetailPage(personId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0)),
+                ]),
+                GoRoute(path: 'map', builder: (_, _) => const MapPage()),
+                GoRoute(path: 'places', builder: (_, _) => const PlacesPage(), routes: [
+                  GoRoute(
+                    path: 'media',
+                    builder: (_, s) => PlaceMediaPage(
+                      countryCode: s.uri.queryParameters['cc'] ?? '',
+                      city: s.uri.queryParameters['city'],
+                      title: s.uri.queryParameters['name'] ?? '',
+                    ),
+                  ),
+                ]),
+              ],
+            ),
+          ]),
+        ],
+      ),
+    ],
+  );
+});
+
+class _SplashPage extends ConsumerWidget {
+  const _SplashPage();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final auth = ref.watch(authProvider);
+    if (auth.status == AuthStatus.error) {
+      return Scaffold(
+        body: EmptyView(
+          icon: Icons.cloud_off_outlined,
+          title: errorCodeText(context.l, auth.error ?? 'network'),
+          subtitle: auth.serverUrl,
+          action: Wrap(spacing: 8, children: [
+            FilledButton(onPressed: () => ref.read(authProvider.notifier).bootstrap(), child: Text(context.l.retry)),
+            OutlinedButton(onPressed: () => ref.read(authProvider.notifier).logout(), child: Text(context.l.logout)),
+          ]),
+        ),
+      );
+    }
+    return const Scaffold(body: LoadingView());
+  }
+}

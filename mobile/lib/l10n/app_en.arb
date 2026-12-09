@@ -1,0 +1,1131 @@
+{
+  "@@locale": "en",
+  "ok": "OK",
+  "cancel": "Cancel",
+  "back": "Back",
+  "retry": "Retry",
+  "save": "Save",
+  "delete": "Delete",
+  "create": "Create",
+  "copy": "Copy",
+  "copied": "Copied",
+  "share": "Share",
+  "rename": "Rename",
+  "edit": "Edit",
+  "more": "More",
+  "info": "Info",
+  "done": "Done",
+  "never": "Never",
+  "select": "Select",
+  "selectAll": "Select all",
+  "reset": "Reset",
+  "discard": "Discard",
+  "continueLabel": "Continue",
+  "verify": "Verify",
+  "date": "Date",
+  "folder": "Folder",
+  "location": "Location",
+  "dimensions": "Details",
+  "version": "Version",
+  "admin": "administrator",
+  "selectedCount": "{count} selected",
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "itemsCount": "{count, plural, =0{Empty} =1{1 item} other{{count} items}}",
+  "@itemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daysCount": "{count, plural, =1{1 day} other{{count} days}}",
+  "@daysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "navTimeline": "Timeline",
+  "navFolders": "Folders",
+  "navBackup": "Backup",
+  "navMore": "More",
+  "errNetwork": "Cannot reach the server. Check your connection and the server address.",
+  "errGeneric": "Something went wrong.",
+  "errForbidden": "You do not have permission to do that.",
+  "errNotFound": "Not found.",
+  "errQuota": "Storage quota exceeded.",
+  "errUnsupported": "This file type is not supported.",
+  "errTooMany": "Too many attempts. Try again in {seconds} s.",
+  "@errTooMany": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "errInvalidName": "Invalid name. Do not use \"/\" or a leading dot.",
+  "errInvalidUrl": "Enter a valid server address.",
+  "errNoToken": "The server did not return a session token.",
+  "errGalleryPermission": "Access to the photo library was denied. Allow it in the system settings.",
+  "connectToServer": "Connect to your server",
+  "connectHint": "Enter the address of your PhotoRack server.",
+  "serverUrl": "Server address",
+  "httpWarning": "This connection is not encrypted (http). Your password and photos can be intercepted. Use it only on a trusted local network.",
+  "signIn": "Sign in",
+  "username": "Username",
+  "password": "Password",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "server2faNote": "This server requires two-factor authentication.",
+  "twoFaTitle": "Two-factor authentication",
+  "twoFaLoginHint": "Enter the 6-digit code from your authenticator app or a recovery code.",
+  "twoFaCodeOrRecovery": "Code or recovery code",
+  "twoFaCode": "6-digit code",
+  "twoFaRequiredTitle": "Set up two-factor authentication",
+  "twoFaRequiredBody": "The server requires two-factor authentication. Set it up now to continue using PhotoRack.",
+  "twoFaSetupIntro": "Confirm your password to generate a secret for your authenticator app.",
+  "twoFaScanInstructions": "Scan the QR code with an authenticator app, or enter the secret manually. Then type the 6-digit code.",
+  "twoFaSecretLabel": "Secret key",
+  "verifyAndEnable": "Verify and enable",
+  "currentPassword": "Current password",
+  "recoveryCodesTitle": "Recovery codes",
+  "recoveryCodesHint": "Store these codes safely. Each can be used once if you lose access to your authenticator app. They will not be shown again.",
+  "recoverySaved": "I have saved the codes",
+  "logout": "Log out",
+  "logoutConfirm": "Log out of this device?",
+  "scope": "Scope",
+  "scopeAll": "All photos",
+  "scopePersonal": "Personal",
+  "scopeShared": "Shared",
+  "search": "Search",
+  "timelineEmpty": "No photos yet",
+  "timelineEmptyHint": "Upload photos or turn on backup to see them here.",
+  "fastScroller": "Fast scroll",
+  "yearsAgo": "{years, plural, =1{1 year ago} other{{years} years ago}}",
+  "@yearsAgo": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "rootFolder": "All folders",
+  "newFolder": "New folder",
+  "folderName": "Folder name",
+  "noSubfolders": "No subfolders here",
+  "folderEmpty": "This folder is empty",
+  "folderEmptyHint": "Upload photos with the button below.",
+  "sort": "Sort",
+  "sortDate": "Date",
+  "sortName": "Name",
+  "sortSize": "Size",
+  "ascending": "ascending",
+  "descending": "descending",
+  "upload": "Upload",
+  "uploadHere": "Upload here",
+  "moveTo": "Move to...",
+  "copyTo": "Copy to...",
+  "moveHere": "Move here",
+  "copyHere": "Copy here",
+  "shareWithUser": "Share with a user",
+  "searchUsers": "Search users",
+  "alreadySharedWith": "Shared with",
+  "stopSharing": "Stop sharing",
+  "permRead": "Read only",
+  "permWrite": "Can edit",
+  "sharedWith": "Shared with {name}",
+  "@sharedWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "createLink": "Create public link",
+  "manageLinks": "Public links",
+  "linkCreated": "Link created",
+  "allowDownload": "Allow download",
+  "linkExpires": "Expires",
+  "linkPasswordOptional": "Password (optional)",
+  "passwordProtected": "Password protected",
+  "noLinks": "There are no public links for this folder.",
+  "downloadZip": "Download as ZIP",
+  "preparingZip": "Preparing ZIP archive...",
+  "downloading": "Downloading...",
+  "confirmDeleteItems": "{count, plural, =1{Delete 1 item?} other{Delete {count} items?}}",
+  "@confirmDeleteItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "confirmDeleteOne": "Delete \"{name}\"?",
+  "@confirmDeleteOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteGoesToTrash": "Items are moved to the trash and can be restored.",
+  "movedToTrash": "{count, plural, =1{1 item moved to trash} other{{count} items moved to trash}}",
+  "@movedToTrash": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "movedItems": "{count, plural, =1{1 item moved} other{{count} items moved}}",
+  "@movedItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "copiedItems": "{count, plural, =1{1 item copied} other{{count} items copied}}",
+  "@copiedItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "someFailed": "{count} failed",
+  "@someFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "savedToDevice": "{count, plural, =1{1 item saved to your gallery} other{{count} items saved to your gallery}}",
+  "@savedToDevice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveToDevice": "Save to device",
+  "favorite": "Favorite",
+  "showInFolder": "Show in folder",
+  "editDate": "Edit date",
+  "videoFailed": "The video could not be prepared for playback.",
+  "videoProcessing": "Preparing video... {percent}%",
+  "@videoProcessing": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "saveChanges": "Save changes",
+  "saveOverwrite": "Replace original",
+  "saveOverwriteHint": "The original goes to the trash.",
+  "saveCopy": "Save as copy",
+  "saveCopyHint": "Creates a new file next to the original.",
+  "saving": "Saving...",
+  "discardChanges": "Discard changes?",
+  "rotateLeft": "Rotate left",
+  "rotateRight": "Rotate right",
+  "flipHorizontal": "Flip horizontally",
+  "flipVertical": "Flip vertically",
+  "toolRotate": "Rotate",
+  "toolCrop": "Crop",
+  "toolAdjust": "Adjust",
+  "cropFree": "Free",
+  "brightness": "Brightness",
+  "contrast": "Contrast",
+  "saturation": "Saturation",
+  "mute": "Mute",
+  "trimLength": "Length {duration}",
+  "@trimLength": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "pickMedia": "Choose photos and videos",
+  "allPhotos": "All photos",
+  "noDeviceMedia": "No photos or videos on this device",
+  "uploadCount": "Upload ({count})",
+  "@uploadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "uploading": "Uploading",
+  "uploadFinished": "Upload finished",
+  "uploadingFile": "File {index} of {total}",
+  "@uploadingFile": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadErrors": "{count, plural, =1{1 error} other{{count} errors}}",
+  "@uploadErrors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupEnable": "Back up this device",
+  "backupNoAlbums": "Choose albums to back up",
+  "backupAlbumsSelected": "{count, plural, =0{No albums selected} =1{1 album selected} other{{count} albums selected}}",
+  "@backupAlbumsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseAlbums": "Albums to back up",
+  "chooseAlbumsHint": "Photos and videos in selected albums are uploaded to your server.",
+  "backupTotal": "On device",
+  "backupDone": "Backed up",
+  "backupRemaining": "Remaining",
+  "backupNow": "Back up now",
+  "backupIdle": "Ready",
+  "backupCancelled": "Backup cancelled",
+  "backupFinished": "Everything is backed up",
+  "backupFinishedErrors": "Finished with {count, plural, =1{1 error} other{{count} errors}}",
+  "@backupFinishedErrors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupFailed": "Backup stopped: {reason}",
+  "@backupFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "backupAlreadyRunning": "A backup is already running.",
+  "backupPhaseScanning": "Scanning the device...",
+  "backupPhaseHashing": "Preparing files {done} / {total}",
+  "@backupPhaseHashing": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "backupPhaseChecking": "Comparing with the server...",
+  "backupPhaseUploading": "Uploading {done} / {total}",
+  "@backupPhaseUploading": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "backupErrors": "{count, plural, =1{1 file failed} other{{count} files failed}}",
+  "@backupErrors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupSettings": "Backup settings",
+  "backupWifiOnly": "Wi-Fi only",
+  "backupChargingOnly": "Only while charging",
+  "backupIncludeVideos": "Include videos",
+  "backupBackground": "Background backup",
+  "backupBackgroundHint": "Runs periodically even when the app is closed. The system decides the exact timing.",
+  "deviceName": "Device name",
+  "backupTarget": "Server folder",
+  "backupFolderName": "Backup folder name",
+  "constraintsNotMet": "Backup conditions are not met",
+  "notOnWifi": "You are not connected to Wi-Fi.",
+  "notCharging": "The device is not charging.",
+  "runAnyway": "Run anyway",
+  "backupNotifTitle": "PhotoRack backup",
+  "backupNotifChannel": "Backup progress",
+  "backupNotifUploading": "Uploaded {done} of {total}",
+  "@backupNotifUploading": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "backupNotifDone": "{count, plural, =1{1 file backed up} other{{count} files backed up}}",
+  "@backupNotifDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupNotifDoneErrors": "{count} backed up, {errors} failed",
+  "@backupNotifDoneErrors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "errors": {
+        "type": "int"
+      }
+    }
+  },
+  "backupNotifFailed": "Backup stopped. It will retry later.",
+  "favorites": "Favorites",
+  "favoritesEmpty": "No favorites yet",
+  "favoritesEmptyHint": "Tap the heart on a photo to add it here.",
+  "searchFieldHint": "File name, folder or camera",
+  "searchHint": "Search by name or pick a filter",
+  "searchNoResults": "Nothing found",
+  "typeImages": "Photos",
+  "typeVideos": "Videos",
+  "dateRange": "Date range",
+  "memories": "Memories",
+  "memoriesEmpty": "No memories today",
+  "memoriesEmptyHint": "Photos taken on this day in previous years appear here.",
+  "sharedWithMe": "Shared with me",
+  "sharedByMe": "Shared by me",
+  "sharedEmpty": "Nothing is shared yet",
+  "sharedEmptyHint": "Folders other people share with you appear here.",
+  "trash": "Trash",
+  "trashEmpty": "The trash is empty",
+  "trashEmptyHint": "Deleted items stay here until they are purged.",
+  "restore": "Restore",
+  "restoredItems": "{count, plural, =1{1 item restored} other{{count} items restored}}",
+  "@restoredItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteForever": "Delete permanently",
+  "emptyTrash": "Empty trash",
+  "emptyTrashConfirm": "Permanently delete everything in the trash?",
+  "purgeConfirm": "{count, plural, =1{Permanently delete 1 item?} other{Permanently delete {count} items?}}",
+  "@purgeConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cannotUndo": "This cannot be undone.",
+  "settings": "Settings",
+  "settingsServer": "Server",
+  "settingsAccount": "Account",
+  "settingsLibrary": "Library",
+  "settingsAppearance": "Appearance",
+  "settingsStorage": "Storage",
+  "changePassword": "Change password",
+  "newPassword": "New password",
+  "repeatPassword": "Repeat new password",
+  "passwordMin": "At least 10 characters",
+  "passwordsDiffer": "Passwords do not match",
+  "passwordChanged": "Password changed. Other sessions were signed out.",
+  "twoFaOn": "Enabled",
+  "twoFaOff": "Disabled",
+  "twoFaEnable": "Enable two-factor authentication",
+  "twoFaDisable": "Disable two-factor authentication",
+  "twoFaDisabled": "Two-factor authentication disabled",
+  "regenerateRecovery": "Generate new recovery codes",
+  "sessions": "Active sessions",
+  "thisDevice": "This device",
+  "lastSeen": "Last active",
+  "revoke": "Sign out this session",
+  "visibilityFilter": "Visible file types",
+  "visibilityHint": "Hidden files stay on the server and are never deleted. They are just not listed.",
+  "visibilityCustom": "{count} extensions visible",
+  "@visibilityCustom": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "presetAll": "All",
+  "presetOnlyJpeg": "Only JPEG",
+  "presetNoRaw": "No RAW",
+  "catImages": "Images",
+  "catRaw": "RAW photos",
+  "catVideos": "Videos",
+  "extCount": "{visible} of {total}",
+  "@extCount": {
+    "placeholders": {
+      "visible": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "hideRawDuplicates": "Hide RAW duplicates",
+  "hideRawDuplicatesHint": "When a JPEG and a RAW with the same name exist, show only the JPEG.",
+  "defaultView": "Start screen",
+  "language": "Language",
+  "theme": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "clearCache": "Clear image cache",
+  "cacheCleared": "Cache cleared",
+  "resetBackupState": "Reset backup state",
+  "resetBackupStateHint": "Forget which files were backed up. Files already on the server are detected again, nothing is uploaded twice.",
+  "errBadRequest": "Invalid request.",
+  "errUnauthorized": "Your session expired or the credentials are wrong.",
+  "errMfaRequired": "A two-factor code is required.",
+  "errMfaEnrollment": "Set up two-factor authentication first.",
+  "errConflict": "Conflict: an item with the same name or state already exists.",
+  "errTooLarge": "The file is too large.",
+  "errInternal": "Server error. Try again later.",
+  "errFacesDisabled": "Face recognition is not enabled on the server.",
+  "rightsTitle": "Permissions",
+  "rightRead": "View and download",
+  "rightCreate": "Add files",
+  "rightEdit": "Edit",
+  "rightMove": "Move and rename",
+  "rightDelete": "Delete",
+  "rightShare": "Share with link",
+  "presetViewer": "Viewer",
+  "presetContributor": "Contributor",
+  "presetEditor": "Editor",
+  "presetManager": "Manager",
+  "presetCustom": "Custom",
+  "traverseOnlyTitle": "No access to this folder",
+  "traverseOnlyHint": "You can only continue into the subfolders you have access to.",
+  "noRightsHere": "You are not allowed to do this here.",
+  "shareFolderTitle": "Share folder",
+  "shareWithUserTab": "User",
+  "shareWithGroupTab": "Group",
+  "searchGroups": "Search groups",
+  "noGroups": "No groups found",
+  "viaGroup": "via group {name}",
+  "@viaGroup": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareRightsUpdated": "Permissions updated",
+  "groupLabel": "Group: {name}",
+  "@groupLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedByOwner": "from {owner}",
+  "@sharedByOwner": {
+    "placeholders": {
+      "owner": {
+        "type": "String"
+      }
+    }
+  },
+  "albums": "Albums",
+  "albumsMine": "Mine",
+  "albumsShared": "Shared with me",
+  "albumsEmpty": "No albums yet",
+  "albumsEmptyHint": "Create an album and add photos from any folder.",
+  "newAlbum": "New album",
+  "albumName": "Album name",
+  "albumCreated": "Album created",
+  "albumEmpty": "This album is empty",
+  "albumEmptyHint": "Add photos from the timeline or folders.",
+  "addToAlbum": "Add to album",
+  "chooseAlbum": "Choose an album",
+  "addedToAlbum": "{count, plural, =1{1 item added to the album} other{{count} items added to the album}}",
+  "@addedToAlbum": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "removeFromAlbum": "Remove from album",
+  "removedFromAlbum": "{count, plural, =1{1 item removed from the album} other{{count} items removed from the album}}",
+  "@removedFromAlbum": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "removeFromAlbumConfirm": "Remove from the album? The files stay untouched.",
+  "renameAlbum": "Rename album",
+  "deleteAlbum": "Delete album",
+  "deleteAlbumConfirm": "Delete album \"{name}\"? The files stay untouched.",
+  "@deleteAlbumConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareAlbum": "Share album",
+  "albumPublicLink": "Public album link",
+  "albumOwnerLabel": "Owner: {name}",
+  "@albumOwnerLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "albumPermView": "View only",
+  "albumPermWrite": "Can add and remove",
+  "inAlbums": "In albums",
+  "albumDownload": "Download album as ZIP",
+  "setAsCover": "Set as cover",
+  "coverSet": "Cover updated",
+  "people": "People",
+  "peopleEmpty": "No people recognised yet",
+  "peopleEmptyHint": "Faces are grouped automatically once photos have been processed.",
+  "personUnnamed": "Unnamed",
+  "renamePerson": "Set name",
+  "personName": "Name",
+  "mergePerson": "Merge with...",
+  "mergeChoose": "Choose a person to merge in",
+  "mergeDone": "People merged",
+  "mergeConfirm": "Merge \"{source}\" into \"{target}\"?",
+  "@mergeConfirm": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "hidePerson": "Hide this person",
+  "unhidePerson": "Show this person",
+  "showHiddenPeople": "Show hidden",
+  "facesCount": "{count, plural, =1{1 face} other{{count} faces}}",
+  "@facesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "facesInPhoto": "Faces in this photo",
+  "assignFace": "Change person",
+  "assignFaceNew": "New person...",
+  "unassignFace": "Remove from person",
+  "faceUpdated": "Face updated",
+  "noFaces": "No faces detected",
+  "choosePerson": "Choose a person",
+  "places": "Places",
+  "map": "Map",
+  "mapEmpty": "No photos with GPS coordinates",
+  "placesEmpty": "No places yet",
+  "placesEmptyHint": "Places are derived from the GPS coordinates of your photos.",
+  "geonamesAttribution": "Place names: GeoNames (CC BY 4.0)",
+  "osmAttribution": "© OpenStreetMap contributors",
+  "openPlaces": "Browse by place",
+  "mapPhotosHere": "{count, plural, =1{1 photo} other{{count} photos}}",
+  "@mapPhotosHere": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "placeCities": "{count, plural, =1{1 city} other{{count} cities}}",
+  "@placeCities": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "placeLabel": "Place",
+  "previous": "Previous",
+  "next": "Next",
+  "zoomIn": "Zoom in",
+  "zoomOut": "Zoom out",
+  "zoomFit": "Fit to screen",
+  "slideshowPlay": "Start slideshow",
+  "slideshowPause": "Pause slideshow",
+  "slideshowInterval": "Slideshow interval",
+  "secondsN": "{n} s",
+  "@secondsN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "filmstrip": "Filmstrip",
+  "rotated": "Photo rotated",
+  "viewerCounter": "{index} / {total}",
+  "@viewerCounter": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "closeInfo": "Close",
+  "copiedTo": "Copied",
+  "downloadOriginal": "Download original",
+  "renamedOk": "Renamed",
+  "dateChanged": "Date changed",
+  "viewerHelp": "Arrows: navigate. Space: slideshow or pause. Esc: close.",
+  "zoomYears": "Years",
+  "zoomMonths": "Months",
+  "zoomDays": "Days",
+  "timelineZoom": "Timeline zoom",
+  "updateAvailable": "A new version is available",
+  "updateBody": "Version {version} is ready to install (installed: {current}).",
+  "@updateBody": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "updateDownload": "Download and install",
+  "updateLater": "Later",
+  "checkUpdates": "Check for updates",
+  "upToDate": "You are on the latest version",
+  "updateDownloading": "Downloading update...",
+  "updateVerifyFailed": "Checksum mismatch. The update was rejected.",
+  "updateInstallFailed": "The installer could not be started: {reason}",
+  "@updateInstallFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "updateIosLink": "Open the iOS link",
+  "updateUnavailable": "The server has no published app.",
+  "appVersionLabel": "App version",
+  "updatePermission": "Allow installs from this source and try again.",
+  "moreCount": "{count} more",
+  "@moreCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectionNoRights": "Some items do not allow this action.",
+  "reorderKeyboardHint": "Use the arrow keys to navigate.",
+  "scopeLibrary": "Whole library",
+  "allUsers": "All users",
+  "allUsersHint": "Personal spaces of everyone",
+  "privateSpaceBanner": "You are viewing another user's personal space. This access is recorded in the audit log.",
+  "settingsPrivacy": "Privacy",
+  "fullAccessInactiveTitle": "Full access is inactive",
+  "fullAccessInactiveHint": "Your account has full access, but it only works while two-factor authentication (2FA) is enabled. Turn on 2FA to activate it.",
+  "fullAccessYouHave": "You have full access",
+  "fullAccessYouHaveHint": "You can see and change the personal spaces of all users. Entering them is recorded in the audit log.",
+  "privacyWhoCanSee": "Who can see every personal space",
+  "privacyWhoCanSeeHint": "These accounts have full access to the library, including the personal spaces of all users.",
+  "privacyNobody": "No such accounts",
+  "privacyActive": "active",
+  "privacyDormant": "inactive (no 2FA)",
+  "backupVaultBlocked": "Backup is paused: the backup folder is inside a locked folder (vault). Choose another backup folder.",
+  "biometricDisabled": "Fingerprint/face unlock turned off",
+  "biometricEnableBody": "Unlock this folder with your fingerprint or face on this device instead of typing the password. The key is kept in the secure hardware of this device and is released only after biometric authentication.",
+  "biometricEnableFailed": "Could not enable biometric unlock",
+  "biometricEnableTitle": "Enable fingerprint/face unlock on this device?",
+  "biometricEnabled": "Fingerprint/face unlock enabled",
+  "biometricEnabledOnDevice": "Enabled on this device",
+  "biometricFailed": "Biometric unlock failed. Use the password.",
+  "biometricInvalidated": "Your biometric data changed, so the stored key was invalidated. Unlock with the password; you can enable biometric unlock again afterwards.",
+  "biometricLockedOut": "Too many failed attempts. Use the password.",
+  "biometricOffHint": "Unlock with fingerprint or face on this device",
+  "biometricPromptTitle": "Unlock {name}",
+  "@biometricPromptTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "biometricRevoked": "This device was removed from the folder on the server. Unlock with the password.",
+  "biometricUnlock": "Fingerprint / face unlock",
+  "compactLayout": "Compact layout",
+  "compactLayoutHint": "Smaller gaps and denser lists and app bars",
+  "confirmDeleteSelection": "Move {summary} to the trash?",
+  "@confirmDeleteSelection": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "daysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAgo": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
+  "@hoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesAgo": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "justNow": "Just now",
+  "deletePermanently": "Delete permanently",
+  "dontAskAgain": "Don't ask again",
+  "enable": "Enable",
+  "notNow": "Not now",
+  "encryptNow": "Encrypt now",
+  "errUseVaultApi": "This folder is a locked folder; open it from the folder list.",
+  "errVaultBadSecret": "Wrong password or recovery key.",
+  "errVaultBusy": "The folder is being encrypted or decrypted. Try again when it finishes.",
+  "errVaultLocked": "The folder is locked. Unlock it first.",
+  "foldersAndItems": "{folders} and {items}",
+  "@foldersAndItems": {
+    "placeholders": {
+      "folders": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "foldersN": "{count, plural, =1{1 folder} other{{count} folders}}",
+  "@foldersN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "itemsN": "{count, plural, =1{1 item} other{{count} items}}",
+  "@itemsN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importCount": "Import ({count})",
+  "@importCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lastUsed": "Last used",
+  "leavesVaultTitle": "This leaves the locked folder",
+  "leavesVaultBody": "{count, plural, =1{The decrypted photo will be} other{{count} decrypted photos will be}} written outside the locked folder and will no longer be protected by it.",
+  "@leavesVaultBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lockBgImmediately": "Immediately",
+  "lockBgOneMinute": "After 1 minute",
+  "lockBgServer": "Follow the server timeout",
+  "lockOnBackground": "Lock when the app goes to the background",
+  "lockThisFolder": "Lock this folder",
+  "lockFolderTitle": "Lock \"{name}\"",
+  "@lockFolderTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lockFolderIntro": "The folder becomes a vault: its content is encrypted on the server and only you can open it.",
+  "lockConseq1": "Photos in it disappear from the timeline, search, map, places, people, memories and favorites.",
+  "lockConseq2": "It cannot be shared, linked or added to albums. Existing shares and links must be removed first.",
+  "lockConseq3": "Administrators and full-access users cannot open it.",
+  "lockConseq4": "If you lose both the password and the recovery key, the content cannot be recovered.",
+  "lockConseq5": "Existing content is encrypted in the background; the folder is read-only until that finishes.",
+  "minutesN": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@minutesN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordsDontMatch": "Passwords don't match",
+  "recoveryKey": "Recovery key",
+  "recoveryKeyExplain": "This recovery key unlocks the folder if you forget the password. It is shown only once. Store it somewhere safe, outside this phone.",
+  "recoveryKeyFileHeader": "PhotoRack recovery key for \"{name}\"",
+  "@recoveryKeyFileHeader": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recoveryKeySavedConfirm": "I saved the recovery key",
+  "recoveryKeyTitle": "Recovery key",
+  "required": "Required",
+  "revokeAccess": "Revoke",
+  "revokeOthersAction": "Sign out all other sessions",
+  "revokeOthersBody": "Every other device and browser signed in to your account will have to sign in again.",
+  "revokeOthersTitle": "Sign out all other sessions?",
+  "revokedOthers": "{count, plural, =0{No other sessions were active} =1{1 session signed out} other{{count} sessions signed out}}",
+  "@revokedOthers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "runInBackground": "Run in background",
+  "saveFile": "Save file",
+  "sessionApiClient": "API client",
+  "sessionApp": "PhotoRack app",
+  "sessionAppOn": "PhotoRack app on {device}",
+  "@sessionAppOn": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionBrowserOn": "{browser} on {os}",
+  "@sessionBrowserOn": {
+    "placeholders": {
+      "browser": {
+        "type": "String"
+      },
+      "os": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionWeb": "Web browser",
+  "strengthEmpty": "Enter a password",
+  "strengthWeak": "Weak",
+  "strengthFair": "Fair",
+  "strengthGood": "Good",
+  "strengthStrong": "Strong",
+  "unlock": "Unlock",
+  "unlockTitle": "Unlock \"{name}\"",
+  "@unlockTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unlockWithBiometrics": "Use fingerprint / face",
+  "usePassword": "Use password",
+  "useRecoveryKey": "Use recovery key",
+  "vaultAutoLock": "Auto-lock",
+  "vaultAutoLockHint": "Locks after this much inactivity",
+  "vaultAutoLockIn": "Auto-lock in {time}",
+  "@vaultAutoLockIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultChangePassword": "Change password",
+  "vaultCreating": "Locking folder...",
+  "vaultCurrentPassword": "Current password",
+  "vaultDecryptAction": "Decrypt",
+  "vaultDecryptBody": "All content is decrypted and the folder becomes a normal folder again. It will be visible to the people it is shared with again and to indexing.",
+  "vaultDecryptHint": "Turn it back into a normal folder",
+  "vaultDecryptTitle": "Decrypt and unlock folder permanently",
+  "vaultDecrypted": "The folder is a normal folder again",
+  "vaultDecrypting": "Decrypting...",
+  "vaultDeleteConfirmBody": "Items deleted from a locked folder are NOT moved to the trash. This cannot be undone.",
+  "vaultDeleteConfirmTitle": "Permanently delete {summary}?",
+  "@vaultDeleteConfirmTitle": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultDeleteFinalBody": "\"{name}\" and ALL its content will be destroyed. There is no trash and no way back.",
+  "@vaultDeleteFinalBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultDeleteFinalTitle": "Delete the locked folder forever?",
+  "vaultDeleteHint": "Destroys the folder and everything in it",
+  "vaultDeleteNameMismatch": "The name doesn't match",
+  "vaultDeleteTitle": "Delete permanently",
+  "vaultDeleteTypeName": "Type \"{name}\" to confirm",
+  "@vaultDeleteTypeName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultDeleted": "{summary} deleted permanently",
+  "@vaultDeleted": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultDeletedForever": "The locked folder was deleted",
+  "vaultDevices": "Devices with biometric unlock",
+  "vaultEmpty": "This locked folder is empty",
+  "vaultEmptyHint": "Upload photos or import them from your library.",
+  "vaultEncrypting": "Encrypting...",
+  "vaultExportBody": "{summary} will be decrypted into {dest}. They will no longer be protected.",
+  "@vaultExportBody": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      },
+      "dest": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultExportCopy": "Copy out",
+  "vaultExportHere": "Export here",
+  "vaultExportMove": "Move out",
+  "vaultExportOut": "Export to library...",
+  "vaultExportTo": "Export to folder",
+  "vaultExportToDevice": "Save to device gallery",
+  "vaultExported": "{count, plural, =1{1 item exported} other{{count} items exported}}",
+  "@vaultExported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultExporting": "Exporting...",
+  "vaultImportCopy": "Copy (keep the original)",
+  "vaultImportCopyHint": "The unencrypted original stays in the library",
+  "vaultImportFromLibrary": "Import from library",
+  "vaultImportMove": "Move (recommended)",
+  "vaultImportMoveHint": "The original is removed from the library",
+  "vaultImportTitle": "{count, plural, =1{Import 1 item} other{Import {count} items}}",
+  "@vaultImportTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultImported": "{count, plural, =1{1 item imported} other{{count} items imported}}",
+  "@vaultImported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultImporting": "Importing...",
+  "vaultJobFailed": "The operation failed",
+  "vaultLockFolderAction": "Lock folder",
+  "vaultLockNow": "Lock now",
+  "vaultLocked": "Locked",
+  "vaultUnlocked": "Unlocked",
+  "vaultNewPassword": "New password",
+  "vaultNoDevices": "No devices enrolled",
+  "vaultOwnerOnly": "Only the owner can open this locked folder",
+  "vaultPassword": "Password",
+  "vaultPasswordChanged": "Password changed",
+  "vaultPasswordConfirm": "Confirm password",
+  "vaultPasswordHint": "Choose a strong password of at least {min} characters. You will need it to open the folder.",
+  "@vaultPasswordHint": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultPlaintextFound": "{count, plural, =1{1 unencrypted file was found in this folder} other{{count} unencrypted files were found in this folder}}",
+  "@vaultPlaintextFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultReadOnlyDuringJob": "The folder is read-only until this finishes.",
+  "vaultRevokeDeviceBody": "This device will no longer be able to unlock the folder with biometrics.",
+  "vaultRevokeDeviceTitle": "Revoke \"{name}\"?",
+  "@vaultRevokeDeviceTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultRootName": "Locked folder",
+  "vaultRotateKey": "Rotate recovery key",
+  "vaultRotateKeyAction": "Create new key",
+  "vaultRotateKeyHint": "The old recovery key stops working",
+  "vaultSetPassword": "Set a password",
+  "vaultSettings": "Locked folder settings",
+  "errInsufficientStorage": "The server is out of storage space. Free up space on the server and try again.",
+  "errVaultCorrupt": "This folder is damaged and cannot be read. Contact the administrator.",
+  "vaultPasswordNeededTitle": "Enter the folder password to continue",
+  "mapTruncated": "Only the newest 50,000 places are shown"
+}

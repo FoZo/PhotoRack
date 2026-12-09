@@ -1,0 +1,472 @@
+export type Right = 'read' | 'create' | 'edit' | 'move' | 'delete' | 'share'
+
+/** Effective rights of the caller on a folder or media item. */
+export type RightsObj = Record<Right, boolean>
+
+export interface GroupRef {
+  id: number
+  name: string
+}
+
+export interface User {
+  id: number
+  username: string
+  displayName: string
+  isAdmin: boolean
+  totpEnabled: boolean
+  disabled: boolean
+  createdAt: string
+  quotaBytes: number | null
+  usedBytes: number
+  groups?: GroupRef[]
+  /** Superuser flag set (see "Full access" in ARCHITECTURE.md). */
+  fullAccess?: boolean
+  /** Flag set AND TOTP enabled, i.e. actually effective. */
+  fullAccessActive?: boolean
+}
+
+export interface PrivacyInfo {
+  fullAccessUsers: { id: number; username: string; displayName: string; active: boolean }[]
+}
+
+export interface VaultRef {
+  id: number
+  locked: boolean
+}
+
+export interface VaultJob {
+  type: 'encrypt' | 'decrypt'
+  progress: number
+  error: string | null
+}
+
+export interface VaultDevice {
+  id: string
+  name: string
+  createdAt: string
+  lastUsedAt: string | null
+}
+
+export interface Vault {
+  id: number
+  path: string
+  name: string
+  locked: boolean
+  autoLockMinutes: number
+  createdAt: string
+  itemCount: number | null
+  job: VaultJob | null
+  plaintextFound?: number
+  devices?: VaultDevice[]
+}
+
+export interface VaultItem {
+  id: string
+  vaultId: number
+  path: string
+  name: string
+  type: MediaType
+  ext: string
+  category: MediaCategory
+  mime: string
+  size: number
+  width: number | null
+  height: number | null
+  durationMs: number | null
+  takenAt: string
+  modifiedAt: string
+  thumbVersion: string
+}
+
+export interface VaultFolder {
+  path: string
+  name: string
+  itemCount: number
+  coverId: string | null
+  coverThumbVersion: string | null
+}
+
+export interface VaultBrowse {
+  path: string
+  name: string
+  breadcrumbs: Breadcrumb[]
+  folders: VaultFolder[]
+  media: VaultItem[]
+  total: number
+}
+
+export interface Group {
+  id: number
+  name: string
+  builtin: boolean
+  memberCount: number
+  members: UserRef[]
+}
+
+export type MediaType = 'image' | 'video'
+export type MediaCategory = 'image' | 'raw' | 'video'
+export type Permission = 'read' | 'write' | 'none'
+
+export interface Media {
+  id: number
+  /** null when the item is reachable only through an album shared with the caller. */
+  path: string | null
+  name: string
+  type: MediaType
+  ext: string
+  category: MediaCategory
+  mime: string
+  size: number
+  width: number | null
+  height: number | null
+  durationMs: number | null
+  takenAt: string
+  modifiedAt: string
+  favorite: boolean
+  hasRaw: boolean
+  rawId: number | null
+  thumbVersion: string
+  permission: Permission
+  rights?: RightsObj
+}
+
+export interface Exif {
+  make?: string | null
+  model?: string | null
+  lens?: string | null
+  iso?: number | null
+  exposureTime?: string | null
+  fNumber?: number | null
+  focalLength?: number | null
+  latitude?: number | null
+  longitude?: number | null
+  videoCodec?: string | null
+  orientation?: number | null
+}
+
+export interface Place {
+  country: string | null
+  countryCode: string | null
+  region: string | null
+  city: string | null
+}
+
+export interface FaceBox {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+export interface Face {
+  faceId: number
+  box: FaceBox
+  personId: number | null
+  personName: string | null
+}
+
+export interface MediaDetail extends Media {
+  exif: Exif
+  place?: Place | null
+  folderPath: string | null
+  albums?: { id: number; name: string }[]
+  faces?: Face[]
+}
+
+export interface Folder {
+  path: string
+  name: string
+  itemCount: number
+  folderCount: number
+  coverId: number | null
+  coverThumbVersion: string | null
+  modifiedAt: string
+  permission: Permission
+  shared: boolean
+  rights?: RightsObj
+  /** Set on the root folder of a vault. */
+  vault?: VaultRef | null
+}
+
+export interface Breadcrumb {
+  name: string
+  path: string
+}
+
+export interface BrowseResult {
+  path: string
+  name: string
+  permission: Permission
+  rights?: RightsObj
+  breadcrumbs: Breadcrumb[]
+  folders: Folder[]
+  media: Media[]
+  total: number
+}
+
+export interface Settings {
+  visibleExtensions: string[] | null
+  hideRawDuplicates: boolean
+  language: 'bg' | 'en'
+  backupFolder: string
+  defaultView: 'timeline' | 'folders'
+}
+
+export interface MeResponse {
+  user: User
+  enrollmentRequired: boolean
+  settings: Settings
+}
+
+export interface LoginResponse {
+  mfaRequired?: boolean
+  mfaToken?: string
+  user?: User
+  enrollmentRequired?: boolean
+}
+
+export interface SessionInfo {
+  id: string | number
+  client: string
+  deviceName: string
+  ip: string
+  userAgent: string
+  createdAt: string
+  lastSeenAt: string
+  current: boolean
+}
+
+export interface FormatsResponse {
+  categories: { key: MediaCategory; extensions: string[] }[]
+}
+
+export interface Bucket {
+  month: string
+  count: number
+}
+
+export interface Memory {
+  yearsAgo: number
+  date: string
+  media: Media[]
+}
+
+export interface MapPoint {
+  id: number
+  lat: number
+  lon: number
+  thumbVersion: string
+}
+
+export interface TrashItem {
+  id: string
+  name: string
+  originalPath: string
+  isDir: boolean
+  size: number
+  deletedAt: string
+  mediaType: MediaType | null
+}
+
+export interface UserRef {
+  id: number
+  username: string
+  displayName: string
+}
+
+export interface Share {
+  id: number | string
+  path: string
+  rights: Right[]
+  createdAt: string
+  granteeType: 'user' | 'group'
+  grantee: UserRef | null
+  granteeGroup: GroupRef | null
+}
+
+export interface ReceivedShare {
+  id: number | string
+  name: string
+  owner: UserRef
+  rights: RightsObj
+  permission: Permission
+  path: string
+  viaGroup: GroupRef | null
+}
+
+export interface PublicLink {
+  id: number | string
+  path: string | null
+  albumId?: number | null
+  token: string
+  url: string
+  expiresAt: string | null
+  hasPassword: boolean
+  allowDownload: boolean
+  createdAt: string
+  views: number
+}
+
+export interface PublicInfo {
+  name: string
+  isFolder: boolean
+  isAlbum?: boolean
+  requiresPassword: boolean
+  allowDownload: boolean
+  expiresAt: string | null
+  browse?: BrowseResult
+}
+
+export interface PlaybackInfo {
+  status: 'ready' | 'processing' | 'failed'
+  url?: string
+  mime?: string
+  progress?: number
+}
+
+export interface MoveResult {
+  results: { path: string; newPath?: string; error?: string; errorCode?: string }[]
+}
+
+export type ConflictPolicy = 'rename' | 'skip' | 'overwrite'
+
+export type EditOp =
+  | { op: 'rotate'; degrees: 90 | 180 | 270 }
+  | { op: 'flip'; direction: 'horizontal' | 'vertical' }
+  | { op: 'crop'; x: number; y: number; width: number; height: number }
+  | { op: 'adjust'; brightness: number; contrast: number; saturation: number }
+  | { op: 'resize'; maxEdge: number }
+  | { op: 'trim'; startMs: number; endMs: number }
+  | { op: 'mute' }
+
+export interface AclSubject {
+  type: 'user' | 'group'
+  id: number
+  name?: string
+}
+
+export interface AclEntry {
+  id: number
+  path: string
+  subject: AclSubject
+  rights: Right[]
+  missing: boolean
+}
+
+export interface AclRuleInput {
+  subject: { type: 'user' | 'group'; id: number }
+  rights: Right[]
+}
+
+export interface EffectiveUser {
+  id: number
+  username: string
+  displayName: string
+  rights: Right[]
+  traverseOnly: boolean
+  source: { path: string; subject: AclSubject } | null
+}
+
+export interface EffectiveAccess {
+  path: string
+  users: EffectiveUser[]
+}
+
+export interface Album {
+  id: number
+  name: string
+  description: string
+  owner: UserRef
+  coverId: number | null
+  coverThumbVersion: string | null
+  itemCount: number
+  startDate: string | null
+  endDate: string | null
+  createdAt: string
+  updatedAt: string
+  permission: 'owner' | 'write' | 'read'
+  shared: boolean
+}
+
+export interface AlbumShare {
+  id: number
+  permission: 'read' | 'write'
+  granteeType: 'user' | 'group'
+  grantee: UserRef | null
+  granteeGroup: GroupRef | null
+  createdAt: string
+}
+
+export interface Person {
+  id: number
+  name: string
+  faceCount: number
+  hidden: boolean
+  coverFaceId: number | null
+  thumbVersion: string
+}
+
+export interface PlaceCity {
+  city: string
+  region: string | null
+  count: number
+  coverId: number | null
+  coverThumbVersion: string | null
+  lat: number
+  lon: number
+}
+
+export interface PlaceCountry {
+  countryCode: string
+  country: string
+  count: number
+  coverId: number | null
+  coverThumbVersion: string | null
+  lat: number
+  lon: number
+  cities: PlaceCity[]
+}
+
+export interface AppInfo {
+  android: { available: boolean; version?: string; versionCode?: number; size?: number; sha256?: string; url?: string }
+  ios: { url: string | null }
+}
+
+export interface MetaInfo {
+  name: string
+  version: string
+  require2fa: boolean
+  features?: { faces?: boolean }
+}
+
+export interface AdminStatus {
+  version: string
+  uptimeSec: number
+  media: { images: number; videos: number; raw: number; totalBytes: number }
+  queue: { metadata: number; thumbnails: number; hash: number; transcode: number }
+  scan: { running: boolean; lastFullScanAt: string | null; lastDurationMs: number | null }
+  tools: Record<string, string>
+  disk: { dataFreeBytes: number; dataTotalBytes: number }
+  faces?: { enabled: boolean; mlReachable: boolean; detected: number; queue: number }
+}
+
+export interface AuditEntry {
+  id: number
+  time: string
+  userId: number | null
+  username: string
+  ip: string
+  action: string
+  target: string
+  details: string
+}
+
+export interface UploadInit {
+  status: 'created' | 'exists' | 'skipped'
+  uploadId?: string
+  chunkSize?: number
+  offset?: number
+  media?: Media
+}
+
+export type ExifDetail = Exif

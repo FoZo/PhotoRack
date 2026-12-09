@@ -757,7 +757,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get favoritesEmpty => 'No favorites yet';
 
   @override
-  String get favoritesEmptyHint => 'Tap the heart on a photo to add it here.';
+  String get favoritesEmptyHint =>
+      'Tap the heart on a photo or a folder to add it here.';
 
   @override
   String get searchFieldHint => 'File name, folder or camera';
@@ -2095,4 +2096,69 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mapTruncated => 'Only the newest 50,000 places are shown';
+
+  @override
+  String get addToFavorites => 'Add to favorites';
+
+  @override
+  String get removeFromFavorites => 'Remove from favorites';
+
+  @override
+  String get favoritesFolders => 'Folders';
+
+  @override
+  String get favoritesCardHint => 'Photos, videos and folders you marked';
+
+  @override
+  String get linkedFolders => 'Linked folders';
+
+  @override
+  String get folderMissing => 'Missing';
+
+  @override
+  String get folderMissingHint => 'This folder no longer exists.';
+
+  @override
+  String get removeLink => 'Remove link';
+
+  @override
+  String get removeLinkConfirm =>
+      'The folder stays where it is; only the link to this album is removed. Photos added individually stay in the album.';
+
+  @override
+  String get linkRemoved => 'Link removed';
+
+  @override
+  String get albumFolderModeTitle => 'How to add the folders';
+
+  @override
+  String get albumFolderLink =>
+      'Link the folder (new photos appear automatically)';
+
+  @override
+  String get albumFolderSnapshot => 'Only current photos';
+
+  @override
+  String get albumIncludeSubfolders => 'Include subfolders';
+
+  @override
+  String folderLinkedToAlbum(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count folders linked to the album',
+      one: '1 folder linked to the album',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get favoritesAddedFolders => 'Added to favorites';
+
+  @override
+  String get favoritesRemovedFolders => 'Removed from favorites';
+
+  @override
+  String get favoritesFoldersEmptyHint =>
+      'Tap the heart on a photo or a folder to add it here.';
 }

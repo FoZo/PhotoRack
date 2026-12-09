@@ -760,7 +760,7 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get favoritesEmptyHint =>
-      'Докоснете сърцето на снимка, за да я добавите тук.';
+      'Докоснете сърцето на снимка или папка, за да я добавите тук.';
 
   @override
   String get searchFieldHint => 'Име на файл, папка или камера';
@@ -2105,4 +2105,69 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get mapTruncated => 'Показани са само най-новите 50 000 места';
+
+  @override
+  String get addToFavorites => 'Добави в любими';
+
+  @override
+  String get removeFromFavorites => 'Премахни от любими';
+
+  @override
+  String get favoritesFolders => 'Папки';
+
+  @override
+  String get favoritesCardHint => 'Снимки, видеа и папки, които сте отбелязали';
+
+  @override
+  String get linkedFolders => 'Свързани папки';
+
+  @override
+  String get folderMissing => 'Липсва';
+
+  @override
+  String get folderMissingHint => 'Тази папка вече не съществува.';
+
+  @override
+  String get removeLink => 'Премахни връзката';
+
+  @override
+  String get removeLinkConfirm =>
+      'Папката остава на мястото си; премахва се само връзката с албума. Снимките, добавени поотделно, остават в албума.';
+
+  @override
+  String get linkRemoved => 'Връзката е премахната';
+
+  @override
+  String get albumFolderModeTitle => 'Как да се добавят папките';
+
+  @override
+  String get albumFolderLink =>
+      'Свържи папката (новите снимки се появяват автоматично)';
+
+  @override
+  String get albumFolderSnapshot => 'Само сегашните снимки';
+
+  @override
+  String get albumIncludeSubfolders => 'Включи подпапките';
+
+  @override
+  String folderLinkedToAlbum(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count папки са свързани с албума',
+      one: '1 папка е свързана с албума',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get favoritesAddedFolders => 'Добавено в любими';
+
+  @override
+  String get favoritesRemovedFolders => 'Премахнато от любими';
+
+  @override
+  String get favoritesFoldersEmptyHint =>
+      'Докоснете сърцето на снимка или папка, за да я добавите тук.';
 }

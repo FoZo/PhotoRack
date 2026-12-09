@@ -30,11 +30,25 @@ Future<Album?> createAlbumDialog(BuildContext context, WidgetRef ref, {List<int>
   }
 }
 
-/// Bottom sheet listing albums the caller can add to, plus "new album".
-/// Returns an existing album, or null when cancelled / a new album was created
-/// through [onCreate].
-Future<void> addMediaToAlbum(BuildContext context, WidgetRef ref, List<int> mediaIds) async {
-  if (mediaIds.isEmpty) return;
+/// Default of "Include subfolders": on when any selected folder has subfolders.
+bool defaultIncludeSubfolders(List<Folder> folders) => folders.any((f) => f.folderCount > 0);
+
+/// What the album sheet returned: an existing [album] or null for "new album",
+/// plus how folders are added (linked or snapshot) and whether subfolders count.
+class AlbumPick {
+  const AlbumPick({this.album, this.link = true, this.recursive = false});
+  final Album? album;
+  final bool link;
+  final bool recursive;
+}
+
+Future<void> addMediaToAlbum(BuildContext context, WidgetRef ref, List<int> mediaIds) => addToAlbum(context, ref, mediaIds: mediaIds);
+
+/// Bottom sheet listing albums the caller can add to, plus "new album". When
+/// [folders] are involved it first asks whether to link them or add only their
+/// current photos. Media in [mediaIds] are always added as explicit items.
+Future<void> addToAlbum(BuildContext context, WidgetRef ref, {List<int> mediaIds = const [], List<Folder> folders = const []}) async {
+  if (mediaIds.isEmpty && folders.isEmpty) return;
   final l = context.l;
   final api = ref.read(apiProvider)!;
   List<Album> albums;
@@ -45,40 +59,110 @@ Future<void> addMediaToAlbum(BuildContext context, WidgetRef ref, List<int> medi
     return;
   }
   if (!context.mounted) return;
-  final picked = await showModalBottomSheet<Object>(
+  final picked = await showModalBottomSheet<AlbumPick>(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
-    builder: (c) => SafeArea(
+    builder: (c) => _AlbumPickerSheet(albums: albums, hasFolders: folders.isNotEmpty, folderCount: folders.length, defaultRecursive: defaultIncludeSubfolders(folders)),
+  );
+  if (picked == null || !context.mounted) return;
+  try {
+    var added = 0;
+    var linked = 0;
+    Album album;
+    if (picked.album == null) {
+      final created = await createAlbumDialog(context, ref, mediaIds: mediaIds);
+      if (created == null) return;
+      album = created;
+      added = mediaIds.length;
+    } else {
+      album = picked.album!;
+      if (mediaIds.isNotEmpty) added = await api.addToAlbum(album.id, mediaIds);
+    }
+    try {
+      if (folders.isNotEmpty) {
+        if (picked.link) {
+          for (final f in folders) {
+            await api.addAlbumFolder(album.id, f.path, recursive: picked.recursive);
+            linked++;
+          }
+        } else {
+          added += await api.addFolderItems(album.id, [for (final f in folders) f.path], recursive: picked.recursive);
+        }
+      }
+    } finally {
+      ref.read(libraryRevisionProvider.notifier).bump();
+    }
+    if (context.mounted) {
+      showSnack(context, [if (linked > 0) l.folderLinkedToAlbum(linked), if (added > 0 || linked == 0) l.addedToAlbum(added)].join('. '));
+    }
+  } catch (e) {
+    if (context.mounted) showError(context, e);
+  }
+}
+
+class _AlbumPickerSheet extends StatefulWidget {
+  const _AlbumPickerSheet({required this.albums, required this.hasFolders, required this.folderCount, required this.defaultRecursive});
+  final List<Album> albums;
+  final bool hasFolders;
+  final int folderCount;
+  final bool defaultRecursive;
+  @override
+  State<_AlbumPickerSheet> createState() => _AlbumPickerSheetState();
+}
+
+class _AlbumPickerSheetState extends State<_AlbumPickerSheet> {
+  bool _link = true;
+  late bool _recursive = widget.defaultRecursive;
+
+  @override
+  Widget build(BuildContext c) {
+    final l = c.l;
+    AlbumPick pick(Album? a) => AlbumPick(album: a, link: _link, recursive: _recursive);
+    return SafeArea(
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * 0.7),
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * 0.85),
         child: ListView(shrinkWrap: true, children: [
           ListTile(title: Text(l.chooseAlbum, style: c.tt.titleMedium)),
-          ListTile(leading: const Icon(Icons.add_circle_outline), title: Text(l.newAlbum), onTap: () => Navigator.pop(c, 'new')),
-          for (final a in albums)
+          if (widget.hasFolders) ...[
+            RadioGroup<bool>(
+              groupValue: _link,
+              onChanged: (v) => setState(() => _link = v ?? true),
+              child: Column(children: [
+                RadioListTile<bool>(value: true, title: Text(l.albumFolderLink)),
+                RadioListTile<bool>(value: false, title: Text(l.albumFolderSnapshot)),
+              ]),
+            ),
+            SwitchListTile(title: Text(l.albumIncludeSubfolders), value: _recursive, onChanged: (v) => setState(() => _recursive = v)),
+            const Divider(height: 1),
+          ],
+          ListTile(leading: const Icon(Icons.add_circle_outline), title: Text(l.newAlbum), onTap: () => Navigator.pop(c, pick(null))),
+          for (final a in widget.albums)
             ListTile(
               leading: const Icon(Icons.photo_album_outlined),
               title: Text(a.name),
               subtitle: Text(l.itemsCount(a.itemCount)),
-              onTap: () => Navigator.pop(c, a),
+              onTap: () => Navigator.pop(c, pick(a)),
             ),
         ]),
       ),
-    ),
-  );
-  if (picked == null || !context.mounted) return;
+    );
+  }
+}
+
+/// Removes a linked folder from an album after confirmation. Returns true on success.
+Future<bool> removeAlbumFolderLink(BuildContext context, WidgetRef ref, int albumId, AlbumFolder f) async {
+  final l = context.l;
+  if (!await confirm(context, l.removeLink, body: l.removeLinkConfirm, action: l.removeLink)) return false;
+  if (!context.mounted) return false;
   try {
-    if (picked == 'new') {
-      final created = await createAlbumDialog(context, ref, mediaIds: mediaIds);
-      if (created != null && context.mounted) showSnack(context, l.addedToAlbum(mediaIds.length));
-    } else {
-      final a = picked as Album;
-      final n = await api.addToAlbum(a.id, mediaIds);
-      ref.read(libraryRevisionProvider.notifier).bump();
-      if (context.mounted) showSnack(context, l.addedToAlbum(n));
-    }
+    await ref.read(apiProvider)!.removeAlbumFolder(albumId, f.id);
+    ref.read(libraryRevisionProvider.notifier).bump();
+    if (context.mounted) showSnack(context, l.linkRemoved);
+    return true;
   } catch (e) {
     if (context.mounted) showError(context, e);
+    return false;
   }
 }
 

@@ -6,6 +6,8 @@ import '../../api/models.dart';
 import '../../core/providers.dart';
 import '../../ui/actions.dart';
 import '../../ui/common.dart';
+import '../../ui/folder_tile.dart';
+import '../library/favorites_page.dart';
 import '../library/paged_media.dart';
 import 'album_actions.dart';
 
@@ -22,7 +24,7 @@ class _AlbumDetailPageState extends ConsumerState<AlbumDetailPage> {
 
   Future<MediaPage> _fetch(int offset, int limit) async {
     final p = await ref.read(apiProvider)!.album(widget.albumId, offset: offset, limit: limit);
-    if (mounted && (_album == null || _album!.name != p.album.name || _album!.permission != p.album.permission || _album!.itemCount != p.album.itemCount)) {
+    if (mounted && offset == 0) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) setState(() => _album = p.album);
       });
@@ -54,11 +56,49 @@ class _AlbumDetailPageState extends ConsumerState<AlbumDetailPage> {
     }
   }
 
+  Future<void> _linkMenu(Album a, AlbumFolder f) async {
+    final l = context.l;
+    final v = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (c) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ListTile(title: Text(f.name, style: c.tt.titleMedium)),
+          ListTile(leading: Icon(Icons.link_off, color: c.cs.error), title: Text(l.removeLink), onTap: () => Navigator.pop(c, 'remove')),
+        ]),
+      ),
+    );
+    if (v == 'remove' && mounted) await removeAlbumFolderLink(context, ref, a.id, f);
+  }
+
+  Widget? _linkedFolders(Album? a) {
+    final api = ref.watch(apiProvider);
+    if (a == null || api == null || a.folders.isEmpty) return null;
+    return FolderSection(
+      title: context.l.linkedFolders,
+      compact: ref.watch(compactProvider),
+      tiles: [
+        for (final f in a.folders)
+          if (f.missing || f.folder == null)
+            MissingFolderTile(name: f.name, onMenu: a.canWrite ? () => _linkMenu(a, f) : null)
+          else
+            FolderTile(
+              api: api,
+              folder: f.folder!,
+              linked: true,
+              onTap: () => openFolderFromTile(context, ref, f.folder!),
+              onMenu: a.canWrite ? () => _linkMenu(a, f) : null,
+            ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l;
     final a = _album;
     return PagedMediaScaffold(
+      sliverHeader: _linkedFolders(a),
       title: a?.name ?? l.albums,
       fetch: _fetch,
       fetchKey: widget.albumId,

@@ -404,7 +404,7 @@
   "backupNotifFailed": "Копирането е спряно. Ще опита отново по-късно.",
   "favorites": "Любими",
   "favoritesEmpty": "Още няма любими",
-  "favoritesEmptyHint": "Докоснете сърцето на снимка, за да я добавите тук.",
+  "favoritesEmptyHint": "Докоснете сърцето на снимка или папка, за да я добавите тук.",
   "searchFieldHint": "Име на файл, папка или камера",
   "searchHint": "Търсете по име или изберете филтър",
   "searchNoResults": "Няма резултати",
@@ -1127,5 +1127,30 @@
   "errInsufficientStorage": "Сървърът няма достатъчно място. Освободете място на сървъра и опитайте отново.",
   "errVaultCorrupt": "Тази папка е повредена и не може да бъде прочетена. Свържете се с администратора.",
   "vaultPasswordNeededTitle": "Въведете паролата на папката, за да продължите",
-  "mapTruncated": "Показани са само най-новите 50 000 места"
+  "mapTruncated": "Показани са само най-новите 50 000 места",
+  "addToFavorites": "Добави в любими",
+  "removeFromFavorites": "Премахни от любими",
+  "favoritesFolders": "Папки",
+  "favoritesCardHint": "Снимки, видеа и папки, които сте отбелязали",
+  "linkedFolders": "Свързани папки",
+  "folderMissing": "Липсва",
+  "folderMissingHint": "Тази папка вече не съществува.",
+  "removeLink": "Премахни връзката",
+  "removeLinkConfirm": "Папката остава на мястото си; премахва се само връзката с албума. Снимките, добавени поотделно, остават в албума.",
+  "linkRemoved": "Връзката е премахната",
+  "albumFolderModeTitle": "Как да се добавят папките",
+  "albumFolderLink": "Свържи папката (новите снимки се появяват автоматично)",
+  "albumFolderSnapshot": "Само сегашните снимки",
+  "albumIncludeSubfolders": "Включи подпапките",
+  "folderLinkedToAlbum": "{count, plural, =1{1 папка е свързана с албума} other{{count} папки са свързани с албума}}",
+  "@folderLinkedToAlbum": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoritesAddedFolders": "Добавено в любими",
+  "favoritesRemovedFolders": "Премахнато от любими",
+  "favoritesFoldersEmptyHint": "Докоснете сърцето на снимка или папка, за да я добавите тук."
 }

@@ -6,6 +6,7 @@ import { startDownload } from '../lib/clipboard'
 import { toLocalInput } from '../lib/format'
 import { actionsFor, rightsOf } from '../lib/rights'
 import { useDialogs } from '../state/confirm'
+import { canAlbumFolder, canFavoriteFolder, toAlbumSource } from '../lib/folderActions'
 import { useItemActions } from '../state/itemActions'
 import { useVaults } from '../state/vaults'
 import { VaultSelectionBar } from './VaultSelectionBar'
@@ -68,7 +69,10 @@ export function SelectionBar() {
     remove: hasPaths && entries.every((e) => e.canDelete),
   }
   const albumCtx = sel.context
-  const allFav = items.every((m) => m.favorite)
+  const favFolders = sel.folders.filter(canFavoriteFolder)
+  const albumFolders = sel.folders.filter(canAlbumFolder)
+  const canFav = items.length + favFolders.length > 0
+  const allFav = canFav && items.every((m) => m.favorite) && favFolders.every((f) => f.favorite)
 
   const guard = async (fn: () => Promise<void>) => {
     setBusy(true)
@@ -118,8 +122,10 @@ export function SelectionBar() {
 
   const favorite = () =>
     guard(async () => {
-      const targets = allFav ? items : items.filter((m) => !m.favorite)
-      await Promise.all(targets.map((m) => api.setFavorite(m.id, !allFav)))
+      await Promise.all([
+        ...items.filter((m) => !!m.favorite === allFav).map((m) => api.setFavorite(m.id, !allFav)),
+        ...favFolders.filter((f) => !!f.favorite === allFav).map((f) => api.setFolderFavorite(f.path, !allFav)),
+      ])
       toast.success(allFav ? t('bulk.unfavorited') : t('bulk.favorited'))
       sel.api.clear()
       await refresh()
@@ -157,7 +163,7 @@ export function SelectionBar() {
       <strong className="sel-count">{tn('selected', sel.count)}</strong>
       <button className="btn small ghost sel-all" onClick={() => sel.api.selectAllLoaded()}>{t('bulk.selectAll')}</button>
       <span className="grow" />
-      {mediaOnly && (
+      {canFav && (
       <button className="icon-btn" disabled={busy} onClick={() => void favorite()} aria-label={allFav ? t('bulk.unfavorite') : t('bulk.favorite')} title={allFav ? t('bulk.unfavorite') : t('bulk.favorite')}>
         <Icon name="heart" filled={allFav} />
       </button>
@@ -165,7 +171,7 @@ export function SelectionBar() {
       <button className="icon-btn" disabled={busy} onClick={() => void download()} aria-label={t('common.download')} title={t('common.download')}>
         <Icon name="download" />
       </button>
-      {mediaOnly && (
+      {(items.length > 0 || albumFolders.length > 0) && (
       <button className="icon-btn" disabled={busy} onClick={() => setAlbumOpen(true)} aria-label={t('albums.addTo')} title={t('albums.addTo')}>
         <Icon name="plus" />
       </button>
@@ -204,7 +210,7 @@ export function SelectionBar() {
           <Icon name="trash" />
         </button>
       )}
-      {albumOpen && <AddToAlbumDialog mediaIds={items.map((m) => m.id)} onClose={() => setAlbumOpen(false)} onDone={() => sel.api.clear()} />}
+      {albumOpen && <AddToAlbumDialog mediaIds={items.map((m) => m.id)} folders={albumFolders.map(toAlbumSource)} onClose={() => setAlbumOpen(false)} onDone={() => sel.api.clear()} />}
       {picker && (
         <FolderPicker
           title={picker === 'move' ? t('bulk.moveTo') : t('bulk.copyTo')}

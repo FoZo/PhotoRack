@@ -7,6 +7,8 @@ import '../../api/models.dart';
 import '../../core/providers.dart';
 import '../../ui/actions.dart';
 import '../../ui/common.dart';
+import '../../ui/folder_tile.dart';
+import '../albums/album_actions.dart';
 import '../../vault/vault_actions.dart';
 import '../upload/upload_flow.dart';
 import '../viewer/viewer_page.dart';
@@ -139,6 +141,8 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
         child: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             ListTile(title: Text(f.name, style: c.tt.titleMedium)),
+            if (folderCanFavorite(f)) ListTile(leading: Icon(f.favorite ? Icons.favorite : Icons.favorite_border), title: Text(f.favorite ? l.removeFromFavorites : l.addToFavorites), onTap: () => Navigator.pop(c, 'favorite')),
+            if (folderCanAlbum(f)) ListTile(leading: const Icon(Icons.photo_album_outlined), title: Text(l.addToAlbum), onTap: () => Navigator.pop(c, 'album')),
             if (isOwnPersonalPath(f.path) && editable) ListTile(leading: const Icon(Icons.lock_outline), title: Text(l.lockThisFolder), onTap: () => Navigator.pop(c, 'vault')),
             if (editable && fr.move) ListTile(leading: const Icon(Icons.drive_file_rename_outline), title: Text(l.rename), onTap: () => Navigator.pop(c, 'rename')),
             if (editable && fr.move) ListTile(leading: const Icon(Icons.drive_file_move_outline), title: Text(l.moveTo), onTap: () => Navigator.pop(c, 'move')),
@@ -154,6 +158,10 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
     );
     if (v == null || !mounted) return;
     switch (v) {
+      case 'favorite':
+        await setFavorites(context, ref, const [], !f.favorite, folders: [f]);
+      case 'album':
+        await addToAlbum(context, ref, folders: [f]);
       case 'vault':
         await startLockFolder(context, ref, f.path, f.name);
       case 'rename':
@@ -331,7 +339,7 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
                   (c, i) {
                     final f = r.folders[i];
                     final selectable = !_isRoot && !f.traverseOnly && !f.isVault && !isShareRoot(f.path);
-                    return _FolderTile(
+                    return FolderTile(
                       api: api,
                       folder: f,
                       selecting: _selection.active,
@@ -372,71 +380,6 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
           if (_media.length < r.total) const SliverToBoxAdapter(child: Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator()))),
           const SliverToBoxAdapter(child: SizedBox(height: 88)),
         ],
-      ),
-    );
-  }
-}
-
-class _FolderTile extends StatelessWidget {
-  const _FolderTile({required this.api, required this.folder, required this.onTap, this.onMenu, this.onLongPress, this.selecting = false, this.selected = false});
-  final ApiClient api;
-  final Folder folder;
-  final VoidCallback onTap;
-  final VoidCallback? onMenu;
-  final VoidCallback? onLongPress;
-  final bool selecting;
-  final bool selected;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = context.cs;
-    return Semantics(
-      button: true,
-      label: folder.name,
-      child: KeyboardActivatable(
-        onActivate: onTap,
-        onLongPress: onLongPress ?? onMenu,
-        radius: 18,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(18),
-          child: Stack(fit: StackFit.expand, children: [
-            ColoredBox(color: cs.surfaceContainerHighest),
-            if (folder.isVault) Center(child: Icon(folder.vault!.locked ? Icons.lock_rounded : Icons.lock_open_rounded, size: 56, color: cs.primary.withValues(alpha: 0.7)))
-            else if (folder.coverId != null && !folder.traverseOnly) PhotoThumb(api: api, id: folder.coverId!, version: folder.coverThumbVersion, cacheWidth: 400)
-            else Center(child: Icon(folder.path == '/users' ? Icons.groups_rounded : (folder.traverseOnly ? Icons.folder_off_outlined : Icons.folder_rounded), size: 56, color: cs.primary.withValues(alpha: 0.6))),
-            const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.center, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black87]))),
-            if (folder.shared) const Positioned(top: 8, left: 8, child: Icon(Icons.people_alt, size: 18, color: Colors.white)),
-            if (folder.traverseOnly) const Positioned(top: 8, left: 8, child: Icon(Icons.lock_outline, size: 18, color: Colors.white)),
-            if (folder.isVault) Positioned(top: 8, left: 8, child: Icon(folder.vault!.locked ? Icons.lock : Icons.lock_open, size: 18, color: Colors.white)),
-            if (selecting && !folder.isVault && !folder.traverseOnly)
-              Positioned(
-                left: 8,
-                top: 8,
-                child: Container(
-                  width: 22,
-                  height: 22,
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: selected ? cs.primary : Colors.black26, border: Border.all(color: Colors.white, width: 1.5)),
-                  child: selected ? Icon(Icons.check, size: 15, color: cs.onPrimary) : null,
-                ),
-              ),
-            if (selected) Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: cs.primary, width: 3)))),
-            if (onMenu != null)
-              Positioned(
-                top: 0,
-                right: 0,
-                child: IconButton(icon: const Icon(Icons.more_vert, color: Colors.white), tooltip: context.l.more, onPressed: onMenu),
-              ),
-            Positioned(
-              left: 10,
-              right: 10,
-              bottom: 8,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text(localFolderName(context, folder.path, folder.name), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-                Text(folder.path == '/users' ? context.l.allUsersHint : (folder.isVault ? (folder.vault!.locked ? context.l.vaultLocked : context.l.vaultUnlocked) : (folder.traverseOnly ? context.l.traverseOnlyTitle : context.l.itemsCount(folder.itemCount))), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 12)),
-              ]),
-            ),
-          ]),
-        ),
       ),
     );
   }

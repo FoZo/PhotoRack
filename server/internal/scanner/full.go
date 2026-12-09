@@ -176,6 +176,38 @@ func (s *Scanner) gc(ctx context.Context) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.DB.W.ExecContext(ctx, `DELETE FROM favorites WHERE media_id NOT IN (SELECT id FROM media)`)
+	s.pruneFolderFavorites(ctx)
+}
+
+// pruneFolderFavorites drops favorite folders whose directory no longer exists on disk. A
+// favorite is only pruned when the directory is definitely gone (ENOENT) while the library
+// root itself is readable, so an unmounted data volume never wipes the favorites.
+func (s *Scanner) pruneFolderFavorites(ctx context.Context) {
+	if st, err := os.Stat(s.Root); err != nil || !st.IsDir() {
+		return
+	}
+	rows, err := s.DB.R.QueryContext(ctx, `SELECT DISTINCT path FROM folder_favorites`)
+	if err != nil {
+		return
+	}
+	var gone []string
+	for rows.Next() {
+		var p string
+		if rows.Scan(&p) != nil {
+			continue
+		}
+		top := strings.SplitN(p, "/", 2)[0]
+		if st, err := os.Stat(s.abs(top)); err != nil || !st.IsDir() {
+			continue // the whole top-level space is unreadable: do not guess
+		}
+		if st, err := os.Stat(s.abs(p)); os.IsNotExist(err) || (err == nil && !st.IsDir()) {
+			gone = append(gone, p)
+		}
+	}
+	rows.Close()
+	for _, p := range gone {
+		s.DB.W.ExecContext(ctx, `DELETE FROM folder_favorites WHERE path=?`, p)
+	}
 }
 
 // Run performs the initial scan, starts the watcher and repeats scans periodically.

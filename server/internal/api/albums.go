@@ -84,19 +84,87 @@ func (s *Server) albumScope(ctx context.Context, ownerID int64, forOthers bool) 
 	return vfs.Scope{}
 }
 
-func albumQuery(alb *albumRow, sc vfs.Scope, order string, limit, offset int) library.Query {
-	return library.Query{Scope: &sc, Where: "m.id IN (SELECT media_id FROM album_items WHERE album_id=?)", Args: []any{alb.ID},
-		Order: order, Limit: limit, Offset: offset}
+// maxAlbumFolders bounds the linked folder sources of one album.
+const maxAlbumFolders = 200
+
+type albumSrc struct {
+	ID        int64
+	Path      string // real root-relative path
+	Recursive bool
+}
+
+// albumSources lists the linked folder sources of an album.
+func (s *Server) albumSources(ctx context.Context, albumID int64) []albumSrc {
+	rows, err := s.DB.R.QueryContext(ctx, `SELECT id, path, recursive FROM album_folders WHERE album_id=? ORDER BY id`, albumID)
+	if err != nil {
+		return nil
+	}
+	defer rows.Close()
+	var out []albumSrc
+	for rows.Next() {
+		var x albumSrc
+		var rec int
+		if rows.Scan(&x.ID, &x.Path, &rec) == nil {
+			x.Recursive = rec != 0
+			out = append(out, x)
+		}
+	}
+	return out
+}
+
+// albumContentWhere is the SQL condition (alias m, always parenthesised) selecting the media of
+// an album: explicit items UNION media currently in the linked folders. It does NOT apply any
+// read scope; callers always combine it with albumScope (owner or share scope) and the filter.
+// Media inside vaults are never indexed, and sources at or inside a vault are skipped anyway.
+func (s *Server) albumContentWhere(ctx context.Context, alb *albumRow) (string, []any) {
+	parts := []string{"m.id IN (SELECT media_id FROM album_items WHERE album_id=?)"}
+	args := []any{alb.ID}
+	for _, src := range s.albumSources(ctx, alb.ID) {
+		if s.vaults.byPath(src.Path) != nil || s.vaults.containing(src.Path) != nil {
+			continue
+		}
+		if src.Recursive {
+			parts = append(parts, "(m.path >= ? AND m.path < ?)")
+			args = append(args, src.Path+"/", src.Path+"0")
+		} else {
+			parts = append(parts, "m.dir = ?")
+			args = append(args, src.Path)
+		}
+	}
+	return "(" + strings.Join(parts, " OR ") + ")", args
+}
+
+func (s *Server) albumQuery(ctx context.Context, alb *albumRow, sc vfs.Scope, order string, limit, offset int) library.Query {
+	w, a := s.albumContentWhere(ctx, alb)
+	return library.Query{Scope: &sc, Where: w, Args: a, Order: order, Limit: limit, Offset: offset}
+}
+
+// albumContainsSQL is a condition on one media item (args: id, dir, path, path) that holds when
+// the album whose id is the SQL expression col has the item explicitly or through a linked
+// folder. It ignores read rights: callers check the album owner's rights separately.
+func albumContainsSQL(col string) string {
+	return `(EXISTS(SELECT 1 FROM album_items ai WHERE ai.album_id=` + col + ` AND ai.media_id=?)
+		OR EXISTS(SELECT 1 FROM album_folders af WHERE af.album_id=` + col + ` AND (af.path=? OR (af.recursive=1 AND ?>=af.path||'/' AND ?<af.path||'0'))))`
+}
+
+func albumContainsArgs(it *library.Item) []any { return []any{it.ID, it.Dir, it.Path, it.Path} }
+
+// albumContains reports whether the album holds the item (explicitly or through a linked folder).
+func (s *Server) albumContains(ctx context.Context, albumID int64, it *library.Item) bool {
+	var x int
+	args := append([]any{albumID}, albumContainsArgs(it)...)
+	return s.DB.R.QueryRowContext(ctx, `SELECT 1 FROM albums al WHERE al.id=? AND `+albumContainsSQL("al.id"), args...).Scan(&x) == nil
 }
 
 // albumGrant reports whether the caller reaches the item through an album shared with
 // them whose owner can still read it.
 func (s *Server) albumGrant(ctx context.Context, a *vfs.Access, it *library.Item) bool {
 	ph, ids := groupArgs(a)
-	args := append([]any{it.ID, a.UserID, a.UserID}, ids...)
-	rows, err := s.DB.R.QueryContext(ctx, `SELECT DISTINCT al.owner_id FROM album_items ai JOIN albums al ON al.id=ai.album_id
+	args := append(albumContainsArgs(it), a.UserID, a.UserID)
+	args = append(args, ids...)
+	rows, err := s.DB.R.QueryContext(ctx, `SELECT DISTINCT al.owner_id FROM albums al
 		JOIN album_shares sh ON sh.album_id=al.id
-		WHERE ai.media_id=? AND al.owner_id<>? AND (sh.grantee_user_id=? OR sh.grantee_group_id IN (`+ph+`))`, args...)
+		WHERE `+albumContainsSQL("al.id")+` AND al.owner_id<>? AND (sh.grantee_user_id=? OR sh.grantee_group_id IN (`+ph+`))`, args...)
 	if err != nil {
 		return false
 	}
@@ -120,9 +188,10 @@ func (s *Server) albumGrant(ctx context.Context, a *vfs.Access, it *library.Item
 func (s *Server) albumRefsFor(ctx context.Context, uid int64, a *vfs.Access, it *library.Item) []albumRef {
 	out := []albumRef{}
 	ph, ids := groupArgs(a)
-	args := append([]any{it.ID, uid, uid}, ids...)
-	rows, err := s.DB.R.QueryContext(ctx, `SELECT al.id, al.name, al.owner_id FROM album_items ai JOIN albums al ON al.id=ai.album_id
-		WHERE ai.media_id=? AND (al.owner_id=? OR EXISTS(SELECT 1 FROM album_shares sh WHERE sh.album_id=al.id AND (sh.grantee_user_id=? OR sh.grantee_group_id IN (`+ph+`))))
+	args := append(albumContainsArgs(it), uid, uid)
+	args = append(args, ids...)
+	rows, err := s.DB.R.QueryContext(ctx, `SELECT al.id, al.name, al.owner_id FROM albums al
+		WHERE `+albumContainsSQL("al.id")+` AND (al.owner_id=? OR EXISTS(SELECT 1 FROM album_shares sh WHERE sh.album_id=al.id AND (sh.grantee_user_id=? OR sh.grantee_group_id IN (`+ph+`))))
 		ORDER BY al.name COLLATE NOCASE`, args...)
 	if err != nil {
 		return out
@@ -141,7 +210,8 @@ func (s *Server) albumRefsFor(ctx context.Context, uid int64, a *vfs.Access, it 
 	rows.Close()
 	for _, x := range cands {
 		if x.owner != uid {
-			if oa := s.ownerAccess(ctx, x.owner); oa == nil || !oa.RightsFor(it.Dir).Has(vfs.RRead) {
+			// Other viewers only see the item in the album where the owner may share it.
+			if oa := s.ownerAccess(ctx, x.owner); oa == nil || !oa.RightsFor(it.Dir).Has(vfs.RShare) {
 				continue
 			}
 		}
@@ -151,30 +221,34 @@ func (s *Server) albumRefsFor(ctx context.Context, uid int64, a *vfs.Access, it 
 }
 
 type albumJSON struct {
-	ID                int64       `json:"id"`
-	Name              string      `json:"name"`
-	Description       string      `json:"description"`
-	Owner             userRefJSON `json:"owner"`
-	CoverID           *int64      `json:"coverId"`
-	CoverThumbVersion *string     `json:"coverThumbVersion"`
-	ItemCount         int         `json:"itemCount"`
-	StartDate         *string     `json:"startDate"`
-	EndDate           *string     `json:"endDate"`
-	CreatedAt         string      `json:"createdAt"`
-	UpdatedAt         string      `json:"updatedAt"`
-	Permission        string      `json:"permission"`
-	Shared            bool        `json:"shared"`
+	ID                int64             `json:"id"`
+	Name              string            `json:"name"`
+	Description       string            `json:"description"`
+	Owner             userRefJSON       `json:"owner"`
+	CoverID           *int64            `json:"coverId"`
+	CoverThumbVersion *string           `json:"coverThumbVersion"`
+	ItemCount         int               `json:"itemCount"`
+	StartDate         *string           `json:"startDate"`
+	EndDate           *string           `json:"endDate"`
+	CreatedAt         string            `json:"createdAt"`
+	UpdatedAt         string            `json:"updatedAt"`
+	Permission        string            `json:"permission"`
+	Shared            bool              `json:"shared"`
+	Folders           []albumFolderJSON `json:"folders"`
 }
 
-func (s *Server) albumOut(ctx context.Context, f library.Filter, perm string, alb *albumRow) (albumJSON, error) {
+// albumOut describes an album as seen by access a. cards additionally fills the Folder object
+// of every linked folder source (GET /albums/{id} only).
+func (s *Server) albumOut(ctx context.Context, a *vfs.Access, f library.Filter, perm string, alb *albumRow, cards bool) (albumJSON, error) {
 	out := albumJSON{ID: alb.ID, Name: alb.Name, Description: alb.Desc, CreatedAt: rfc3339(time.Unix(alb.Created, 0)),
 		UpdatedAt: rfc3339(time.Unix(alb.Updated, 0)), Permission: perm}
 	s.DB.R.QueryRowContext(ctx, `SELECT id, username, display_name FROM users WHERE id=?`, alb.OwnerID).Scan(&out.Owner.ID, &out.Owner.Username, &out.Owner.DisplayName)
 	sc := s.albumScope(ctx, alb.OwnerID, perm != "owner")
 	sclause, sargs := library.ScopeClause(sc)
 	fclause, fargs := f.Clause()
-	where := sclause + " AND " + fclause + " AND m.id IN (SELECT media_id FROM album_items WHERE album_id=?)"
-	args := append(append(append([]any{}, sargs...), fargs...), alb.ID)
+	cwhere, cargs := s.albumContentWhere(ctx, alb)
+	where := sclause + " AND " + fclause + " AND " + cwhere
+	args := append(append(append([]any{}, sargs...), fargs...), cargs...)
 	var n int
 	var mn, mx sql.NullInt64
 	if err := s.DB.R.QueryRowContext(ctx, `SELECT COUNT(*), MIN(m.taken_at), MAX(m.taken_at) FROM media m WHERE `+where, args...).Scan(&n, &mn, &mx); err != nil {
@@ -203,6 +277,7 @@ func (s *Server) albumOut(ctx context.Context, f library.Filter, perm string, al
 	var x int
 	s.DB.R.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM album_shares WHERE album_id=?) OR EXISTS(SELECT 1 FROM links WHERE album_id=?)`, alb.ID, alb.ID).Scan(&x)
 	out.Shared = x != 0
+	out.Folders = s.albumFoldersOut(ctx, a, f, alb, perm, cards)
 	return out, nil
 }
 
@@ -284,7 +359,7 @@ func (s *Server) albumsList(w http.ResponseWriter, r *http.Request) error {
 		if alb.OwnerID != a.UserID && s.ownerAccess(r.Context(), alb.OwnerID) == nil {
 			continue
 		}
-		o, err := s.albumOut(r.Context(), f, perm, alb)
+		o, err := s.albumOut(r.Context(), a, f, perm, alb, false)
 		if err != nil {
 			return err
 		}
@@ -367,7 +442,7 @@ func (s *Server) albumsCreate(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	o, err := s.albumOut(r.Context(), filterFor(rq.User), "owner", alb)
+	o, err := s.albumOut(r.Context(), a, filterFor(rq.User), "owner", alb, false)
 	if err != nil {
 		return err
 	}
@@ -388,7 +463,7 @@ func (s *Server) albumGet(w http.ResponseWriter, r *http.Request) error {
 		dir = "DESC"
 	}
 	sc := s.albumScope(r.Context(), alb.OwnerID, perm != "owner")
-	q := albumQuery(alb, sc, "m.taken_at "+dir+", m.id "+dir, lim, off)
+	q := s.albumQuery(r.Context(), alb, sc, "m.taken_at "+dir+", m.id "+dir, lim, off)
 	items, err := s.Lib.List(r.Context(), f, q)
 	if err != nil {
 		return err
@@ -401,7 +476,7 @@ func (s *Server) albumGet(w http.ResponseWriter, r *http.Request) error {
 	for i := range items {
 		media = append(media, toMediaAlbum(a, &items[i]))
 	}
-	o, err := s.albumOut(r.Context(), f, perm, alb)
+	o, err := s.albumOut(r.Context(), a, f, perm, alb, true)
 	if err != nil {
 		return err
 	}
@@ -410,7 +485,7 @@ func (s *Server) albumGet(w http.ResponseWriter, r *http.Request) error {
 }
 
 func (s *Server) albumPatch(w http.ResponseWriter, r *http.Request) error {
-	alb, perm, _, err := s.albumFromRequest(r)
+	alb, perm, a, err := s.albumFromRequest(r)
 	if err != nil {
 		return err
 	}
@@ -444,8 +519,8 @@ func (s *Server) albumPatch(w http.ResponseWriter, r *http.Request) error {
 			if jsonUnmarshal(v, &c) != nil {
 				return errBad("invalid coverId")
 			}
-			var x int
-			if s.DB.R.QueryRowContext(r.Context(), `SELECT 1 FROM album_items WHERE album_id=? AND media_id=?`, alb.ID, c).Scan(&x) != nil {
+			it, gerr := s.Lib.Get(r.Context(), filterFor(getReq(r).User), c)
+			if gerr != nil || !s.albumContains(r.Context(), alb.ID, it) {
 				return errBad("coverId must be an item of the album")
 			}
 			cover = &c
@@ -458,7 +533,7 @@ func (s *Server) albumPatch(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	o, err := s.albumOut(r.Context(), filterFor(getReq(r).User), perm, alb)
+	o, err := s.albumOut(r.Context(), a, filterFor(getReq(r).User), perm, alb, true)
 	if err != nil {
 		return err
 	}
@@ -737,7 +812,7 @@ func (s *Server) albumSharesDelete(w http.ResponseWriter, r *http.Request) error
 // albumDownloadTargets lists the files of an album (flat zip) as the viewer may see them.
 func (s *Server) albumFiles(ctx context.Context, alb *albumRow, f library.Filter, forOthers bool) ([]library.Item, error) {
 	sc := s.albumScope(ctx, alb.OwnerID, forOthers)
-	return s.Lib.List(ctx, f, albumQuery(alb, sc, "m.taken_at ASC, m.id ASC", 50000, 0))
+	return s.Lib.List(ctx, f, s.albumQuery(ctx, alb, sc, "m.taken_at ASC, m.id ASC", 50000, 0))
 }
 
 func (s *Server) albumDownload(w http.ResponseWriter, r *http.Request, albumID int64) error {

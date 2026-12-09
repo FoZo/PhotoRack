@@ -447,9 +447,13 @@ class Folder {
     this.shared = false,
     this.rights = Rights.readOnly,
     this.vault,
+    this.favorite = false,
   });
   final String path;
   final String name;
+
+  /// The caller marked this folder as favorite.
+  final bool favorite;
 
   /// Present for the root folder of a vault.
   final VaultRef? vault;
@@ -480,8 +484,24 @@ class Folder {
       shared: _bool(j['shared']),
       rights: Rights.fromJson(j['rights'], perm),
       vault: j['vault'] is Map ? VaultRef.fromJson((j['vault'] as Map).cast<String, dynamic>()) : null,
+      favorite: _bool(j['favorite']),
     );
   }
+
+  Folder copyWith({bool? favorite}) => Folder(
+        path: path,
+        name: name,
+        itemCount: itemCount,
+        folderCount: folderCount,
+        coverId: coverId,
+        coverThumbVersion: coverThumbVersion,
+        modifiedAt: modifiedAt,
+        permission: permission,
+        shared: shared,
+        rights: rights,
+        vault: vault,
+        favorite: favorite ?? this.favorite,
+      );
 }
 
 class Breadcrumb {
@@ -536,12 +556,15 @@ class TimelineBucket {
 }
 
 class MediaPage {
-  const MediaPage(this.media, this.total);
+  const MediaPage(this.media, this.total, [this.folders = const []]);
   final List<Media> media;
   final int total;
+
+  /// Favorite folders (only filled by GET /favorites).
+  final List<Folder> folders;
   factory MediaPage.fromJson(Map<String, dynamic> j) {
     final m = _list(j['media']).map(Media.fromJson).toList();
-    return MediaPage(m, _int(j['total']) ?? m.length);
+    return MediaPage(m, _int(j['total']) ?? m.length, _list(j['folders']).map(Folder.fromJson).toList());
   }
 }
 
@@ -776,10 +799,14 @@ class Album {
     this.updatedAt,
     this.permission = 'read',
     this.shared = false,
+    this.folders = const [],
   });
   final int id;
   final String name;
   final String description;
+
+  /// Linked folder sources visible to the caller.
+  final List<AlbumFolder> folders;
   final UserRef? owner;
   final int? coverId;
   final String coverThumbVersion;
@@ -808,6 +835,26 @@ class Album {
         updatedAt: _dt(j['updatedAt']),
         permission: _str(j['permission'], 'read'),
         shared: _bool(j['shared']),
+        folders: _list(j['folders']).map(AlbumFolder.fromJson).toList(),
+      );
+}
+
+/// A folder linked to an album. [folder] is only filled by GET /albums/{id} and when not missing.
+class AlbumFolder {
+  const AlbumFolder({required this.id, required this.name, required this.path, this.recursive = false, this.missing = false, this.folder});
+  final int id;
+  final String name;
+  final String path;
+  final bool recursive;
+  final bool missing;
+  final Folder? folder;
+  factory AlbumFolder.fromJson(Map<String, dynamic> j) => AlbumFolder(
+        id: _int(j['id']) ?? 0,
+        name: _str(j['name']),
+        path: _str(j['path']),
+        recursive: _bool(j['recursive']),
+        missing: _bool(j['missing']),
+        folder: j['folder'] is Map ? Folder.fromJson((j['folder'] as Map).cast<String, dynamic>()) : null,
       );
 }
 

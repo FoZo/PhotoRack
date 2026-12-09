@@ -166,7 +166,7 @@ func (s *Server) pubBrowse(r *http.Request, pc *pubCtx, rel string, o browseOpts
 		}
 		res := &browseResult{Path: "/", Name: pc.name, Permission: "read", Rights: vfs.RRead.Object(), Breadcrumbs: []breadcrumb{}, Folders: []folderJSON{}, Media: []mediaJSON{}}
 		where, args := typeCond(o.typ)
-		q := albumQuery(pc.album, s.albumScope(r.Context(), pc.album.OwnerID, true), sortOrder(o.sort, o.order), o.limit, o.offset)
+		q := s.albumQuery(r.Context(), pc.album, s.albumScope(r.Context(), pc.album.OwnerID, true), sortOrder(o.sort, o.order), o.limit, o.offset)
 		if where != "" {
 			q.Where += " AND " + where
 			q.Args = append(q.Args, args...)
@@ -319,8 +319,7 @@ func (s *Server) pubItem(r *http.Request, pc *pubCtx) (*library.Item, string, er
 		return nil, "", errNotFound()
 	}
 	if pc.album != nil {
-		var x int
-		if s.DB.R.QueryRowContext(r.Context(), `SELECT 1 FROM album_items WHERE album_id=? AND media_id=?`, pc.album.ID, id).Scan(&x) != nil {
+		if !s.albumContains(r.Context(), pc.album.ID, it) {
 			return nil, "", errNotFound()
 		}
 		if !pc.owner.RightsFor(it.Dir).Has(vfs.RShare) {

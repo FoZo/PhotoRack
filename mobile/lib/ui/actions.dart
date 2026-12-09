@@ -123,11 +123,31 @@ Future<void> saveToDevice(BuildContext context, ApiClient api, List<Media> items
   if (lastError != null && saved < files.length) showError(context, lastError);
 }
 
-/// Sets favorite for all [items]. Returns true when something changed.
-Future<bool> setFavorites(BuildContext context, WidgetRef ref, List<Media> items, bool value) async {
+/// Folders that can be favorites: real readable folders, never vaults or virtual roots.
+bool folderCanFavorite(Folder f) => !f.isVault && !isVirtualRoot(f.path) && !f.traverseOnly && f.rights.read;
+
+/// Favorite state of a mixed selection: whether the action is offered and whether
+/// everything eligible is already favorite (then the action removes the favorite).
+class FavoriteState {
+  const FavoriteState({required this.can, required this.all});
+  final bool can;
+  final bool all;
+
+  factory FavoriteState.of(List<Media> items, List<Folder> folders) {
+    final fs = folders.where(folderCanFavorite).toList();
+    final can = items.isNotEmpty || fs.isNotEmpty;
+    return FavoriteState(can: can, all: can && items.every((m) => m.favorite) && fs.every((f) => f.favorite));
+  }
+}
+
+/// Sets favorite for all [items] and eligible [folders]. Returns true when the call succeeded.
+Future<bool> setFavorites(BuildContext context, WidgetRef ref, List<Media> items, bool value, {List<Folder> folders = const []}) async {
   final api = ref.read(apiProvider)!;
   try {
-    await Future.wait(items.where((m) => m.favorite != value).map((m) => api.setFavorite(m.id, value)));
+    await Future.wait([
+      ...items.where((m) => m.favorite != value).map((m) => api.setFavorite(m.id, value)),
+      ...folders.where((f) => folderCanFavorite(f) && f.favorite != value).map((f) => api.setFolderFavorite(f.path, value)),
+    ]);
     ref.read(libraryRevisionProvider.notifier).bump();
     return true;
   } catch (e) {
@@ -247,7 +267,8 @@ class SelectionBar extends ConsumerWidget implements PreferredSizeWidget {
         final items = selection.items;
         final folders = selection.folders;
         final caps = SelectionCaps.ofSelection(items, folders);
-        final allFav = items.isNotEmpty && items.every((m) => m.favorite);
+        final fav = FavoriteState.of(items, folders);
+        final allFav = fav.all;
         final api = ref.read(apiProvider);
         final ids = items.map((m) => m.id).toList();
         final hasMedia = items.isNotEmpty;
@@ -255,12 +276,12 @@ class SelectionBar extends ConsumerWidget implements PreferredSizeWidget {
           leading: IconButton(icon: const Icon(Icons.close), tooltip: l.cancel, onPressed: selection.clear),
           title: Text(l.selectedCount(selection.count)),
           actions: [
-            if (hasMedia)
+            if (fav.can)
               IconButton(
                 icon: Icon(allFav ? Icons.favorite : Icons.favorite_border),
-                tooltip: l.favorite,
+                tooltip: allFav ? l.removeFromFavorites : l.addToFavorites,
                 onPressed: () async {
-                  if (await setFavorites(context, ref, items, !allFav)) selection.clear();
+                  if (await setFavorites(context, ref, items, !allFav, folders: folders)) selection.clear();
                 },
               ),
             if (hasMedia && folders.isEmpty)
@@ -286,7 +307,7 @@ class SelectionBar extends ConsumerWidget implements PreferredSizeWidget {
                   case 'save':
                     await saveToDevice(context, api!, items);
                   case 'album':
-                    await addMediaToAlbum(context, ref, ids);
+                    await addToAlbum(context, ref, mediaIds: ids, folders: folders);
                     selection.clear();
                   case 'unalbum':
                     if (await removeFromAlbum(context, ref, albumId!, ids)) selection.clear();
@@ -295,7 +316,7 @@ class SelectionBar extends ConsumerWidget implements PreferredSizeWidget {
               itemBuilder: (c) => [
                 if (caps.rename) PopupMenuItem(value: 'rename', child: Text(l.rename)),
                 if (hasMedia) PopupMenuItem(value: 'save', child: Text(l.saveToDevice)),
-                if (hasMedia) PopupMenuItem(value: 'album', child: Text(l.addToAlbum)),
+                if (caps.album) PopupMenuItem(value: 'album', child: Text(l.addToAlbum)),
                 if (albumId != null && albumCanWrite && hasMedia) PopupMenuItem(value: 'unalbum', child: Text(l.removeFromAlbum)),
               ],
             ),
@@ -310,13 +331,16 @@ class SelectionBar extends ConsumerWidget implements PreferredSizeWidget {
 /// media must have a folder path, album-only items cannot be moved/copied/deleted;
 /// vault roots and virtual roots are never offered for any action).
 class SelectionCaps {
-  const SelectionCaps({required this.copy, required this.move, required this.delete, this.rename = false});
+  const SelectionCaps({required this.copy, required this.move, required this.delete, this.rename = false, this.album = false});
   final bool copy;
   final bool move;
   final bool delete;
 
   /// Exactly one entry selected and it may be renamed.
   final bool rename;
+
+  /// "Add to album" is offered: media always, folders only when they are readable non-vault folders.
+  final bool album;
 
   List<String> paths(List<Media> items, List<Folder> folders) => [...folders.map((f) => f.path), ...items.map((m) => m.path)];
 
@@ -333,9 +357,13 @@ class SelectionCaps {
       move: move,
       delete: base && items.every((m) => m.rights.delete) && folders.every((f) => f.rights.delete),
       rename: move && items.length + folders.length == 1,
+      album: any && folders.every(folderCanAlbum),
     );
   }
 }
+
+/// Folders whose media may be added to an album: readable real folders, no vaults.
+bool folderCanAlbum(Folder f) => !f.isVault && !isVirtualRoot(f.path) && !f.traverseOnly && f.rights.read;
 
 /// True for virtual roots that cannot be renamed, moved or deleted (`/personal`, `/shared`,
 /// `/users`, a user's space below it, a received share root).

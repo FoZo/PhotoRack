@@ -521,7 +521,7 @@ func (s *Server) favorites(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	writeJSON(w, 200, map[string]any{"media": toMediaList(a, items), "total": total})
+	writeJSON(w, 200, map[string]any{"media": toMediaList(a, items), "total": total, "folders": s.favoriteFolders(r.Context(), f, a)})
 	return nil
 }
 

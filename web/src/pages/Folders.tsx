@@ -227,12 +227,14 @@ export function FoldersPage() {
           { label: t('vault.open'), icon: 'lock' as const, onClick: () => (own ? vaults.open(own) : toast.info(t('vault.foreignHint'))) },
           { label: t('vault.lockNow'), icon: 'lock' as const, onClick: () => void vaults.lock(f.vault!.id).catch((e) => toast.error(errorMessage(e))), hidden: !own || own.locked },
           { label: t('vault.settings'), icon: 'settings' as const, onClick: () => vaults.settingsFor(f.vault!.id), hidden: !own || own.locked },
+          ...actions.folderItems(f),
         ],
         rest: [],
       }
     }
     return {
       extras: [
+        ...actions.folderItems(f),
         { label: t('common.share'), icon: 'share' as const, onClick: () => setSharing({ path: f.path, name: f.name }), hidden: !fr.share || !real },
         { label: t('common.rename'), icon: 'edit' as const, onClick: () => void renameFolder(f), hidden: !myRights.move || !real },
         { label: t('vault.lockFolder'), icon: 'lock' as const, onClick: () => vaults.createFor(f.path, f.name), hidden: !canLock(f) },

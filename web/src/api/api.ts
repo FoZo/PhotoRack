@@ -1,7 +1,7 @@
 import { request } from './client'
 import type { Scope } from '../lib/scope'
 import type {
-  AclEntry, AclRuleInput, AdminStatus, Album, AlbumShare, AppInfo, AuditEntry, Bucket, BrowseResult, ConflictPolicy,
+  AclEntry, AclRuleInput, AdminStatus, Album, AlbumFolder, AlbumShare, Folder, AppInfo, AuditEntry, Bucket, BrowseResult, ConflictPolicy,
   EditOp, EffectiveAccess, Face, FormatsResponse, Group, GroupRef, LoginResponse, MapPoint, Media, MediaDetail, MetaInfo,
   MeResponse, Memory, MoveResult, Person, PlaceCountry, PlaybackInfo, PublicInfo, PublicLink, ReceivedShare, Right,
   PrivacyInfo, SessionInfo, Settings, Share, TrashItem, User, UserRef, Vault, VaultBrowse, VaultItem, ExifDetail,
@@ -66,7 +66,8 @@ export const api = {
   search: (p: { q?: string; from?: string; to?: string; type?: TypeFilter; favorite?: boolean; scope?: Scope; offset?: number; limit?: number; personId?: number | string; countryCode?: string; city?: string }) =>
     request<{ media: Media[]; total: number }>('/search', { query: { ...p, favorite: p.favorite ? 'true' : undefined } }),
   favorites: (offset: number, limit: number) =>
-    request<{ media: Media[]; total: number }>('/favorites', { query: { offset, limit } }),
+    request<{ media: Media[]; total: number; folders: Folder[] }>('/favorites', { query: { offset, limit } }),
+  setFolderFavorite: (path: string, fav: boolean) => j<void>(fav ? 'PUT' : 'DELETE', '/folders/favorite', { path }),
   memories: () => request<{ memories: Memory[] }>('/memories'),
   map: (scope: Scope) => request<{ points: MapPoint[] }>('/map', { query: { scope } }),
   places: (scope: Scope) => request<{ countries: PlaceCountry[] }>('/places', { query: { scope } }),
@@ -121,6 +122,11 @@ export const api = {
     request<Album>(`/albums/${id}`, { method: 'PATCH', body: b }),
   deleteAlbum: (id: number) => j<void>('DELETE', `/albums/${id}`),
   albumAdd: (id: number, mediaIds: number[]) => request<{ added: number }>(`/albums/${id}/items`, { method: 'POST', body: { mediaIds } }),
+  albumLinkFolder: (id: number, path: string, recursive: boolean) =>
+    request<AlbumFolder>(`/albums/${id}/folders`, { method: 'POST', body: { path, recursive } }),
+  albumUnlinkFolder: (id: number, sourceId: number) => j<void>('DELETE', `/albums/${id}/folders/${sourceId}`),
+  albumAddFolderItems: (id: number, paths: string[], recursive: boolean) =>
+    request<{ added: number }>(`/albums/${id}/folder-items`, { method: 'POST', body: { paths, recursive } }),
   albumRemove: (id: number, mediaIds: number[]) => request<{ removed: number }>(`/albums/${id}/items/remove`, { method: 'POST', body: { mediaIds } }),
   albumShares: (id: number) => request<AlbumShare[]>(`/albums/${id}/shares`),
   createAlbumShare: (id: number, to: { username: string } | { groupId: number }, permission: 'read' | 'write') =>

@@ -74,6 +74,7 @@ actions to offer; the server enforces them on every request (403 `forbidden`).
  "coverId": 123, "coverThumbVersion": "a1b2c3d4", "modifiedAt": "...",
  "permission": "write", "shared": false,   // shared: has user shares or public links on it
  "rights": {"read":true,"create":true,"edit":true,"move":true,"delete":true,"share":true},
+ "favorite": false,   // the caller marked this folder as favorite
  "vault": null}   // for a vault root folder: {"id": 3, "locked": true}; its counts/cover are hidden while locked
 // permission "none" = traverse-only folder (caller has no access here but has access to
 // something below it); browsing it lists only the subfolders leading there, no media.
@@ -143,7 +144,7 @@ except `/auth/*` and `/meta/*` returns 403 `mfa_enrollment_required`.
 | GET | `/timeline/buckets` | `scope`=`all`\|`personal`\|`shared` (default `all`), `type` | `{"buckets":[{"month":"2024-07","count":120}]}` newest first |
 | GET | `/timeline` | `month`=`2024-07`, `scope`, `type`, `offset` (default 0), `limit` (default and max 20000) | `{"media":[Media],"total":N,"nextOffset":N\|null}` sorted by takenAt desc; `nextOffset` is non-null while more items of the month follow (request it as `offset`). Without paging parameters the first 20000 items are returned, so old clients keep working; the web UI pages with `limit=5000` |
 | GET | `/search` | `q` (filename/folder substring, camera model, city/country name), `countryCode`, `city` (exact, with countryCode), `from`,`to` (dates), `type`, `favorite`=`true`, `scope`, `offset`, `limit` | `{"media":[Media],"total":N}` |
-| GET | `/favorites` | `offset`,`limit` | `{"media":[Media],"total":N}` |
+| GET | `/favorites` | `offset`,`limit` | `{"media":[Media],"total":N,"folders":[Folder]}` (`media`/`total` unchanged; `folders` are the caller's favorite folders that still exist and that the caller can currently read or, for a vault root, own; newest favorite first; not paginated) |
 | GET | `/memories` | - | `{"memories":[{"yearsAgo":3,"date":"2021-12-08","media":[Media]}]}` (same day/month in previous years, max 20 media each) |
 | GET | `/map` | `scope` | `{"points":[{"id":123,"lat":42.6,"lon":23.3,"thumbVersion":"..."}],"truncated":bool}` at most 50000 points (newest first); `truncated` is true when more geotagged items exist |
 | GET | `/places` | `scope` | `{"countries":[{"countryCode":"BG","country":"Bulgaria","count":120,"coverId":5,"coverThumbVersion":"..","lat":42.7,"lon":25.4,"cities":[{"city":"Sofia","region":"Sofia-Capital","count":80,"coverId":7,"coverThumbVersion":"..","lat":42.69,"lon":23.32}]}]}` countries and cities sorted by count desc; lat/lon = centroid for map fly-to. Names follow the caller's `language` setting: `bg` returns Bulgarian names where the optional GeoNames alternate-names file is installed, otherwise English; `city=` in `/search` accepts either spelling. A country-only match (no city within 50 km, nearest city within 250 km) counts for the country but has no city entry |
@@ -200,6 +201,8 @@ Video edits are slow; the request may take minutes (server timeout 30 min for th
 | Method | Path | Body | Response |
 |---|---|---|---|
 | POST | `/fs/mkdir` | `{"path":"/personal/New Album"}` | Folder (HTTP 201; 409 if it exists) |
+| PUT | `/folders/favorite` | `{"path":"/personal/Trips"}` | 204; marks the folder as favorite for the caller. Needs `read` (virtual nodes like `/`, `/with-me`, `/users` -> 400; a vault root is allowed for its owner only; anything inside a vault -> 404). Idempotent |
+| DELETE | `/folders/favorite` | `{"path":...}` (JSON body, or `?path=`) | 204; idempotent. Also works for a folder the caller can no longer read (resolvable path) so stale entries can be cleared |
 | POST | `/fs/rename` | `{"path","newName"}` (file or folder) | `{"path": newPath}` |
 | POST | `/fs/move` | `{"paths":[...],"destination":"/personal/X","conflict":"rename"\|"skip"\|"overwrite"}` (`overwrite` trashes the existing target, so it needs `edit` AND `delete` on the destination folder, `read` on the target and no nested folder the caller cannot read; otherwise that entry fails with `forbidden`) | `{"results":[{"path","newPath"?,"error"?,"errorCode"?}]}` |
 | POST | `/fs/copy` | same as move | same |
@@ -321,9 +324,17 @@ to the link root (`/`, `/sub/x.jpg`), never real or `/shared/...` paths. The vis
 Album links and album shares: only items in folders where the album **owner currently holds the
 `share` right** (their own personal space, or shared folders with `share`) are visible to anyone but
 the owner (grantees and public links); read-only items stay in the owner's private album view. Adding
-an item to an album still only requires read.
+an item to an album still only requires read. The same holds for media reached through folders linked to the album.
 
 ## Albums
+
+Folder sources (linked folders): an album may link folders. Its content is the explicit items
+UNION the media currently in the linked folders (recursive or not), deduplicated. All aggregates
+(`itemCount`, dates, cover), `GET /albums/{id}`, zip download, public links and album shares use the
+same rules as explicit items (see above): the owner's view shows what the owner can currently read;
+everyone else only sees items in folders where the owner holds `share`. Vault folders (and
+anything inside) cannot be linked (403 `forbidden`; 404 for non-owners) and are skipped by the snapshot endpoint. Linked folders follow renames and moves made
+through the API; a source whose folder disappeared stays with `"missing":true`.
 
 ```jsonc
 // Album
@@ -333,7 +344,13 @@ an item to an album still only requires read.
  "startDate": "2024-01-02T...", "endDate": "2024-12-30T...",   // takenAt range, null if empty
  "createdAt": "...", "updatedAt": "...",
  "permission": "owner",      // "owner" | "write" | "read"
- "shared": false}            // has shares or public links
+ "shared": false,           // has shares or public links
+ "folders": [{"id": 7, "name": "Trips", "path": "/personal/Trips", "recursive": true, "missing": false,
+              "folder": Folder | null}]}
+// folders: linked folder sources visible to the caller. The owner sees all; other viewers only the
+// ones they can read AND whose owner holds share on (never a path they cannot open). "path" is the
+// caller's virtual path. "folder" (a full Folder object, for rendering a card) is only filled by
+// GET /albums/{id}; it is null in lists and when missing. Public links never expose folders.
 // AlbumShare
 {"id": 3, "permission": "read", "granteeType": "user",
  "grantee": {"id","username","displayName"} | null, "granteeGroup": {"id","name"} | null, "createdAt": "..."}
@@ -348,6 +365,9 @@ items, rename the album). Album owners only can share albums.
 | POST | `/albums` | `{"name","description"?,"mediaIds"?:[...]}` | Album (201) |
 | GET | `/albums/{id}` | `?offset&limit&order=asc\|desc` (by takenAt, default asc) | `{"album":Album,"media":[Media],"total":N}` (visibility filter applied) |
 | PATCH | `/albums/{id}` | `{"name"?,"description"?,"coverId"?}` | Album (owner or write) |
+| POST | `/albums/{id}/folders` | `{"path","recursive"?:bool}` | AlbumFolder `{"id","name","path","recursive","missing","folder":null}` (201; 200 and the flag updated when the folder is already linked). owner/write; the caller and the owner need `read` on the folder; vault folders -> 403; max 200 sources per album (409 `conflict`) |
+| DELETE | `/albums/{id}/folders/{sourceId}` | - | 204 (owner/write); explicit items are untouched |
+| POST | `/albums/{id}/folder-items` | `{"paths":["/personal/Trips"],"recursive"?:bool}` | `{"added":N}`; snapshot: adds the media currently in these folders (and subfolders when `recursive`) that the caller AND the owner can read (nested denies and the visibility filter respected; vaults never). Later changes in the folder are not followed. owner/write |
 | DELETE | `/albums/{id}` | - | 204, owner only, files untouched |
 | POST | `/albums/{id}/items` | `{"mediaIds":[...]}` | `{"added":N}` (owner/write; caller must be able to read each media) |
 | POST | `/albums/{id}/items/remove` | `{"mediaIds":[...]}` | `{"removed":N}` (owner/write) |

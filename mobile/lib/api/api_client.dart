@@ -298,6 +298,8 @@ class ApiClient {
 
   Future<void> setFavorite(int id, bool fav) => _send(fav ? 'PUT' : 'DELETE', '/media/$id/favorite');
 
+  Future<void> setFolderFavorite(String path, bool fav) => _send(fav ? 'PUT' : 'DELETE', '/folders/favorite', data: {'path': path});
+
   Future<Media> editMedia(int id, List<Map<String, dynamic>> ops, {required String saveMode}) async =>
       Media.fromJson(_map(await _send('POST', '/media/$id/edit',
           data: {'saveMode': saveMode, 'ops': ops},
@@ -500,6 +502,15 @@ class ApiClient {
 
   Future<int> addToAlbum(int id, List<int> mediaIds) async =>
       (_map(await _send('POST', '/albums/$id/items', data: {'mediaIds': mediaIds}))['added'] as num?)?.toInt() ?? 0;
+
+  Future<AlbumFolder> addAlbumFolder(int id, String path, {bool recursive = false}) async =>
+      AlbumFolder.fromJson(_map(await _send('POST', '/albums/$id/folders', data: {'path': path, 'recursive': recursive})));
+
+  Future<void> removeAlbumFolder(int id, int sourceId) => _send('DELETE', '/albums/$id/folders/$sourceId');
+
+  /// Snapshot: adds the media currently in [paths] as explicit items. Returns the number added.
+  Future<int> addFolderItems(int id, List<String> paths, {bool recursive = false}) async =>
+      (_map(await _send('POST', '/albums/$id/folder-items', data: {'paths': paths, 'recursive': recursive}))['added'] as num?)?.toInt() ?? 0;
 
   Future<int> removeFromAlbum(int id, List<int> mediaIds) async =>
       (_map(await _send('POST', '/albums/$id/items/remove', data: {'mediaIds': mediaIds}))['removed'] as num?)?.toInt() ?? 0;

@@ -1298,7 +1298,7 @@ abstract class AppLocalizations {
   /// No description provided for @favoritesEmptyHint.
   ///
   /// In bg, this message translates to:
-  /// **'Докоснете сърцето на снимка, за да я добавите тук.'**
+  /// **'Докоснете сърцето на снимка или папка, за да я добавите тук.'**
   String get favoritesEmptyHint;
 
   /// No description provided for @searchFieldHint.
@@ -3454,6 +3454,114 @@ abstract class AppLocalizations {
   /// In bg, this message translates to:
   /// **'Показани са само най-новите 50 000 места'**
   String get mapTruncated;
+
+  /// No description provided for @addToFavorites.
+  ///
+  /// In bg, this message translates to:
+  /// **'Добави в любими'**
+  String get addToFavorites;
+
+  /// No description provided for @removeFromFavorites.
+  ///
+  /// In bg, this message translates to:
+  /// **'Премахни от любими'**
+  String get removeFromFavorites;
+
+  /// No description provided for @favoritesFolders.
+  ///
+  /// In bg, this message translates to:
+  /// **'Папки'**
+  String get favoritesFolders;
+
+  /// No description provided for @favoritesCardHint.
+  ///
+  /// In bg, this message translates to:
+  /// **'Снимки, видеа и папки, които сте отбелязали'**
+  String get favoritesCardHint;
+
+  /// No description provided for @linkedFolders.
+  ///
+  /// In bg, this message translates to:
+  /// **'Свързани папки'**
+  String get linkedFolders;
+
+  /// No description provided for @folderMissing.
+  ///
+  /// In bg, this message translates to:
+  /// **'Липсва'**
+  String get folderMissing;
+
+  /// No description provided for @folderMissingHint.
+  ///
+  /// In bg, this message translates to:
+  /// **'Тази папка вече не съществува.'**
+  String get folderMissingHint;
+
+  /// No description provided for @removeLink.
+  ///
+  /// In bg, this message translates to:
+  /// **'Премахни връзката'**
+  String get removeLink;
+
+  /// No description provided for @removeLinkConfirm.
+  ///
+  /// In bg, this message translates to:
+  /// **'Папката остава на мястото си; премахва се само връзката с албума. Снимките, добавени поотделно, остават в албума.'**
+  String get removeLinkConfirm;
+
+  /// No description provided for @linkRemoved.
+  ///
+  /// In bg, this message translates to:
+  /// **'Връзката е премахната'**
+  String get linkRemoved;
+
+  /// No description provided for @albumFolderModeTitle.
+  ///
+  /// In bg, this message translates to:
+  /// **'Как да се добавят папките'**
+  String get albumFolderModeTitle;
+
+  /// No description provided for @albumFolderLink.
+  ///
+  /// In bg, this message translates to:
+  /// **'Свържи папката (новите снимки се появяват автоматично)'**
+  String get albumFolderLink;
+
+  /// No description provided for @albumFolderSnapshot.
+  ///
+  /// In bg, this message translates to:
+  /// **'Само сегашните снимки'**
+  String get albumFolderSnapshot;
+
+  /// No description provided for @albumIncludeSubfolders.
+  ///
+  /// In bg, this message translates to:
+  /// **'Включи подпапките'**
+  String get albumIncludeSubfolders;
+
+  /// No description provided for @folderLinkedToAlbum.
+  ///
+  /// In bg, this message translates to:
+  /// **'{count, plural, =1{1 папка е свързана с албума} other{{count} папки са свързани с албума}}'**
+  String folderLinkedToAlbum(int count);
+
+  /// No description provided for @favoritesAddedFolders.
+  ///
+  /// In bg, this message translates to:
+  /// **'Добавено в любими'**
+  String get favoritesAddedFolders;
+
+  /// No description provided for @favoritesRemovedFolders.
+  ///
+  /// In bg, this message translates to:
+  /// **'Премахнато от любими'**
+  String get favoritesRemovedFolders;
+
+  /// No description provided for @favoritesFoldersEmptyHint.
+  ///
+  /// In bg, this message translates to:
+  /// **'Докоснете сърцето на снимка или папка, за да я добавите тук.'**
+  String get favoritesFoldersEmptyHint;
 }
 
 class _AppLocalizationsDelegate

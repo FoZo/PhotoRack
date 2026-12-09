@@ -3,7 +3,7 @@
 Self-hosted photo and video library in the spirit of Synology Photos and Immich, but the
 **filesystem is the source of truth**: folders are albums, and files are picked up no matter
 how they arrive (web upload, mobile backup, SMB/NFS share, rsync, `cp` on the server).
-The database is only an index/cache plus users, settings, shares and favorites. Deleting the
+The database is only an index/cache plus users, settings, shares and favorites (media and folders). Deleting the
 database and restarting must rebuild the whole library index from disk (users/shares/settings
 excepted).
 
@@ -183,6 +183,29 @@ the **share** right (personal space, or shared folders with `share`); read-only 
 album never leaks through sharing. Adding an item requires that both the acting user and the owner can
 read it. Album access never extends to folder operations
 (`path`/`folderPath` are null).
+
+**Linked folders (live albums).** Besides explicit media ids an album can store *folder sources*
+(`album_folders`: real root-relative path + `recursive` flag). Album content = explicit items UNION
+media currently in the linked folders (the folder itself, or its whole subtree when recursive),
+deduplicated, ordered as usual. Every read applies the same scope as for explicit items: the owner's
+own view uses the owner's current read scope (nested denies and the full-access scope clause are
+respected); everyone else (album shares, public links) only sees media in folders where the OWNER
+currently holds `share`. Counts, covers, date ranges, zip downloads and per-item access checks use
+the same predicate, so denied content never leaks through aggregates. Adding a source requires read
+on the folder for the actor and for the owner. Vault folders and anything inside a vault cannot be
+linked (403). Sources follow renames/moves done through the API (paths rewritten with the other
+path references, `retargetTx`); when the folder is gone (deleted, trashed, vanished on disk) the
+source stays and is reported `missing: true` (a restore from trash brings it back automatically since
+the path is the same). A source folder that later becomes a vault is reported missing and
+contributes nothing. A source is shown to a non-owner viewer only if that viewer can read the folder
+and the owner holds `share` on it; other viewers just see the (filtered) photos.
+
+**Favorite folders.** `folder_favorites(user_id, path)` stores per-user favorite folders by real
+path. A favorite never grants access: every read re-checks the caller's rights (folders the caller
+cannot read, or that are gone, are not listed). Renames/moves through the API rewrite the paths
+(descendants included); trashing or deleting a folder through the API drops the favorites of it and
+its descendants (a restore does not re-add them); the scanner prunes favorites whose folder vanished
+on disk. A vault root may be favorited by its owner (shown locked); nothing inside a vault is exposed.
 
 ## Locked & encrypted folders (vaults)
 

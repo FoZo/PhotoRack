@@ -2,13 +2,17 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useNavigate } from 'react-router-dom'
 import { api } from '../api/api'
 import { errorMessage } from '../api/client'
+import { AddToAlbumDialog } from '../components/AddToAlbumDialog'
+import type { AlbumFolderSource } from '../lib/folderActions'
 import { FolderPicker } from '../components/FolderPicker'
 import { Icon } from '../components/Icon'
 import type { MenuItem } from '../components/Menu'
+import type { Folder, Media } from '../api/types'
 import { useI18n } from '../i18n'
 import { startDownload } from '../lib/clipboard'
 import { countEntries } from '../lib/deleteText'
 import type { DragItem } from '../lib/dropTargets'
+import { canAlbumFolder, canFavoriteFolder, toAlbumSource } from '../lib/folderActions'
 import { useDialogs } from './confirm'
 import { useRefreshAll } from './refresh'
 import { selection } from './selection'
@@ -27,6 +31,12 @@ interface Api {
    */
   menu: (e: React.MouseEvent, target: DragItem | null, extra?: MenuItem[]) => void
   showMenu: (e: { clientX: number; clientY: number; preventDefault: () => void }, items: MenuItem[]) => void
+  /** Marks or unmarks folders as favorites (skips folders that cannot be favorites). */
+  favoriteFolders: (folders: Folder[], on: boolean) => Promise<void>
+  /** Opens the "add to album" dialog for media ids and/or folders. */
+  addToAlbum: (mediaIds: number[], folders: Folder[]) => void
+  /** Favorite and "add to album" entries of a folder's menu. */
+  folderItems: (f: Folder) => MenuItem[]
 }
 
 const Ctx = createContext<Api | null>(null)
@@ -47,6 +57,34 @@ export function ItemActionsProvider({ children }: { children: ReactNode }) {
   const transfer = useTransfer()
   const [picking, setPicking] = useState<{ mode: 'move' | 'copy'; entries: DragItem[] } | null>(null)
   const [menu, setMenu] = useState<MenuState | null>(null)
+  const [albumTarget, setAlbumTarget] = useState<{ mediaIds: number[]; folders: AlbumFolderSource[] } | null>(null)
+
+  const favoriteFolders = useCallback<Api['favoriteFolders']>(
+    async (folders, on) => {
+      const targets = folders.filter(canFavoriteFolder)
+      if (targets.length === 0) return
+      try {
+        await Promise.all(targets.map((f) => api.setFolderFavorite(f.path, on)))
+        toast.success(targets.length === 1 ? t(on ? 'favorites.folderFavorited' : 'favorites.folderUnfavorited') : t(on ? 'favorites.foldersFavorited' : 'favorites.foldersUnfavorited', { n: targets.length }))
+        await refresh()
+      } catch (e) {
+        toast.error(errorMessage(e))
+      }
+    },
+    [refresh, t, toast],
+  )
+  const addToAlbum = useCallback<Api['addToAlbum']>((mediaIds, folders) => {
+    const fs = folders.filter(canAlbumFolder).map(toAlbumSource)
+    if (mediaIds.length === 0 && fs.length === 0) return
+    setAlbumTarget({ mediaIds, folders: fs })
+  }, [])
+  const folderItems = useCallback<Api['folderItems']>(
+    (f) => [
+      { label: f.favorite ? t('favorites.folderRemove') : t('favorites.folderAdd'), icon: 'heart', onClick: () => void favoriteFolders([f], !f.favorite), hidden: !canFavoriteFolder(f) },
+      { label: t('albums.addTo'), icon: 'plus', onClick: () => addToAlbum([], [f]), hidden: !canAlbumFolder(f) },
+    ],
+    [addToAlbum, favoriteFolders, t],
+  )
 
   const remove = useCallback(
     async (entries: DragItem[]) => {
@@ -91,6 +129,23 @@ export function ItemActionsProvider({ children }: { children: ReactNode }) {
     [t, toast],
   )
 
+  const favoriteSelection = useCallback(
+    async (media: Media[], folders: Folder[], on: boolean) => {
+      try {
+        await Promise.all([
+          ...media.filter((m) => !!m.favorite !== on).map((m) => api.setFavorite(m.id, on)),
+          ...folders.filter((f) => !!f.favorite !== on).map((f) => api.setFolderFavorite(f.path, on)),
+        ])
+        toast.success(t(on ? 'bulk.favorited' : 'bulk.unfavorited'))
+        selection.clear()
+        await refresh()
+      } catch (e) {
+        toast.error(errorMessage(e))
+      }
+    },
+    [refresh, t, toast],
+  )
+
   const showMenu = useCallback<Api['showMenu']>((e, items) => {
     if (items.every((i) => i.hidden)) return
     e.preventDefault()
@@ -103,8 +158,29 @@ export function ItemActionsProvider({ children }: { children: ReactNode }) {
       const entries = inSel ? selection.dragItems() : target ? [target] : []
       if (entries.length === 0) return
       const many = entries.length > 1
+      const selMedia = inSel ? selection.items : []
+      const selFolders = inSel ? selection.folders : []
+      const favTargets = selFolders.filter(canFavoriteFolder)
+      const allFav = favTargets.every((f) => f.favorite) && selMedia.every((m) => m.favorite)
+      const albumFolders = selFolders.filter(canAlbumFolder)
       const items: MenuItem[] = [
         ...(many ? [] : extra),
+        ...(many
+          ? [
+              {
+                label: allFav ? t('favorites.unfavoriteN', { n: selMedia.length + favTargets.length }) : t('favorites.favoriteN', { n: selMedia.length + favTargets.length }),
+                icon: 'heart' as const,
+                onClick: () => void favoriteSelection(selMedia, favTargets, !allFav),
+                hidden: selMedia.length + favTargets.length === 0,
+              },
+              {
+                label: t('favorites.addToAlbumN', { n: selMedia.length + albumFolders.length }),
+                icon: 'plus' as const,
+                onClick: () => addToAlbum(selMedia.map((m) => m.id), albumFolders),
+                hidden: selMedia.length + albumFolders.length === 0,
+              },
+            ]
+          : []),
         { label: many ? t('ctx.downloadN', { n: entries.length }) : t('common.download'), icon: 'download', onClick: () => void download(entries), hidden: !entries.every((x) => x.canRead) },
         { label: many ? t('ctx.moveN', { n: entries.length }) : t('folders.moveTo'), icon: 'move', onClick: () => setPicking({ mode: 'move', entries }), hidden: !entries.every((x) => x.canMove) },
         { label: many ? t('ctx.copyN', { n: entries.length }) : t('folders.copyTo'), icon: 'copy', onClick: () => setPicking({ mode: 'copy', entries }), hidden: !entries.every((x) => x.canRead) },
@@ -112,14 +188,18 @@ export function ItemActionsProvider({ children }: { children: ReactNode }) {
       ]
       showMenu(e, items)
     },
-    [download, remove, showMenu, t],
+    [addToAlbum, download, favoriteSelection, remove, showMenu, t],
   )
 
-  const value = useMemo<Api>(() => ({ remove, pick: (mode, entries) => setPicking({ mode, entries }), download, menu: ctxMenu, showMenu }), [remove, download, ctxMenu, showMenu])
+  const value = useMemo<Api>(
+    () => ({ remove, pick: (mode, entries) => setPicking({ mode, entries }), download, menu: ctxMenu, showMenu, favoriteFolders, addToAlbum, folderItems }),
+    [remove, download, ctxMenu, showMenu, favoriteFolders, addToAlbum, folderItems],
+  )
 
   return (
     <Ctx.Provider value={value}>
       {children}
+      {albumTarget && <AddToAlbumDialog mediaIds={albumTarget.mediaIds} folders={albumTarget.folders} onClose={() => setAlbumTarget(null)} onDone={() => selection.clear()} />}
       {menu && <ContextMenu {...menu} onClose={() => setMenu(null)} />}
       {picking && (
         <FolderPicker

@@ -6,6 +6,9 @@ import { groupByYear, monthRange, monthsOfYear, yearRange, zoomIn, zoomOut } fro
 import { actionsFor, canDropInto, normalizeRights, objToRights, presetOf, presetRights, rightsOf, rightsToObj, toggleRight, ALL_RIGHTS, NO_RIGHTS } from './rights'
 import { undoPlan } from '../state/transfer'
 import { contentRange, filterSupported, planChunks } from './chunks'
+import { canAlbumFolder, canFavoriteFolder, toAlbumSource } from './folderActions'
+
+const ALL_RIGHTS_OBJ = { read: true, create: true, edit: true, move: true, delete: true, share: true }
 
 describe('justify', () => {
   it('fills full rows exactly to the width', () => {
@@ -202,5 +205,27 @@ describe('move undo plan', () => {
     ])
     expect(plan.get('/personal/A')).toEqual(['/personal/B/1.jpg', '/personal/B/2.jpg'])
     expect(plan.get('/personal/C')).toEqual(['/personal/B/3.jpg'])
+  })
+})
+
+describe('folder favorite / album predicates', () => {
+  const base = { name: 'X', itemCount: 1, folderCount: 0, coverId: null, coverThumbVersion: null, modifiedAt: '', shared: false }
+  const folder = (over: Record<string, unknown>) => ({ ...base, path: '/personal/Trips', permission: 'write', rights: ALL_RIGHTS_OBJ, ...over }) as unknown as Parameters<typeof canFavoriteFolder>[0]
+  it('allows real readable folders', () => {
+    expect(canFavoriteFolder(folder({}))).toBe(true)
+    expect(canAlbumFolder(folder({}))).toBe(true)
+  })
+  it('refuses virtual roots and traverse-only folders', () => {
+    expect(canFavoriteFolder(folder({ path: '/personal' }))).toBe(false)
+    expect(canFavoriteFolder(folder({ path: '/shared/Locked', permission: 'none', rights: undefined }))).toBe(false)
+    expect(canAlbumFolder(folder({ path: '/with-me/3' }))).toBe(false)
+  })
+  it('vault roots can be favorites (owner only) but never album sources', () => {
+    expect(canFavoriteFolder(folder({ vault: { id: 4, locked: true } }))).toBe(true)
+    expect(canFavoriteFolder(folder({ vault: { locked: true } }))).toBe(false)
+    expect(canAlbumFolder(folder({ vault: { id: 4, locked: true } }))).toBe(false)
+  })
+  it('maps a folder to an album source', () => {
+    expect(toAlbumSource(folder({ folderCount: 2 }))).toEqual({ path: '/personal/Trips', name: 'X', hasSubfolders: true })
   })
 })

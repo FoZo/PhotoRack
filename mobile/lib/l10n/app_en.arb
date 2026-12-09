@@ -404,7 +404,7 @@
   "backupNotifFailed": "Backup stopped. It will retry later.",
   "favorites": "Favorites",
   "favoritesEmpty": "No favorites yet",
-  "favoritesEmptyHint": "Tap the heart on a photo to add it here.",
+  "favoritesEmptyHint": "Tap the heart on a photo or a folder to add it here.",
   "searchFieldHint": "File name, folder or camera",
   "searchHint": "Search by name or pick a filter",
   "searchNoResults": "Nothing found",
@@ -1127,5 +1127,30 @@
   "errInsufficientStorage": "The server is out of storage space. Free up space on the server and try again.",
   "errVaultCorrupt": "This folder is damaged and cannot be read. Contact the administrator.",
   "vaultPasswordNeededTitle": "Enter the folder password to continue",
-  "mapTruncated": "Only the newest 50,000 places are shown"
+  "mapTruncated": "Only the newest 50,000 places are shown",
+  "addToFavorites": "Add to favorites",
+  "removeFromFavorites": "Remove from favorites",
+  "favoritesFolders": "Folders",
+  "favoritesCardHint": "Photos, videos and folders you marked",
+  "linkedFolders": "Linked folders",
+  "folderMissing": "Missing",
+  "folderMissingHint": "This folder no longer exists.",
+  "removeLink": "Remove link",
+  "removeLinkConfirm": "The folder stays where it is; only the link to this album is removed. Photos added individually stay in the album.",
+  "linkRemoved": "Link removed",
+  "albumFolderModeTitle": "How to add the folders",
+  "albumFolderLink": "Link the folder (new photos appear automatically)",
+  "albumFolderSnapshot": "Only current photos",
+  "albumIncludeSubfolders": "Include subfolders",
+  "folderLinkedToAlbum": "{count, plural, =1{1 folder linked to the album} other{{count} folders linked to the album}}",
+  "@folderLinkedToAlbum": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoritesAddedFolders": "Added to favorites",
+  "favoritesRemovedFolders": "Removed from favorites",
+  "favoritesFoldersEmptyHint": "Tap the heart on a photo or a folder to add it here."
 }

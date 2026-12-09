@@ -392,6 +392,7 @@ type folderJSON struct {
 	ModifiedAt        string           `json:"modifiedAt"`
 	Permission        string           `json:"permission"`
 	Shared            bool             `json:"shared"`
+	Favorite          bool             `json:"favorite"`
 	Rights            vfs.RightsObject `json:"rights"`
 	Vault             *vaultRef        `json:"vault"`
 }
@@ -444,7 +445,7 @@ func (s *Server) visibleSubdirs(a *vfs.Access, rel, abs string) int {
 // folderFor describes the folder at real path rel with virtual path vp.
 func (s *Server) folderFor(ctx context.Context, f library.Filter, a *vfs.Access, rel, vp, name string, marks map[string]bool, root string) (folderJSON, error) {
 	rights := a.RightsFor(rel)
-	fj := folderJSON{Path: vp, Name: name, Permission: rights.Summary(), Rights: rights.Object(), Shared: marks[rel]}
+	fj := folderJSON{Path: vp, Name: name, Permission: rights.Summary(), Rights: rights.Object(), Shared: marks[rel], Favorite: !a.Public && s.isFolderFavorite(ctx, a.UserID, rel)}
 	abs, err := s.Res.Abs(rel, root)
 	if err != nil {
 		return fj, err

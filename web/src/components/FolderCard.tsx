@@ -8,6 +8,8 @@ import { NO_RIGHTS, rightsOf } from '../lib/rights'
 import { dnd, useDragState, useDropZone, type DropHandler, type FilesHandler } from '../state/dnd'
 import { selection } from '../state/selection'
 import { useToast } from '../state/toast'
+import { canFavoriteFolder } from '../lib/folderActions'
+import { useItemActionsOptional } from '../state/itemActions'
 import { useVaults } from '../state/vaults'
 import { Icon } from './Icon'
 import { useLongPress } from './useLongPress'
@@ -24,11 +26,16 @@ interface CardProps {
   onFiles: FilesHandler
   /** Right-click menu. */
   onContextMenu?: (e: React.MouseEvent) => void
+  /** Shows a link badge (folder linked to an album). */
+  linked?: boolean
+  /** Presentation only: not a drop target (lists that are not a folder listing). */
+  noDrop?: boolean
   children: React.ReactNode
 }
 
 /** Folder card: link, drop target (media, folders, OS files), drag source and selectable. */
-export function FolderCard({ f, parentRights, selected, selecting, cut, onDrop, onFiles, onContextMenu, children }: CardProps) {
+export function FolderCard({ f, parentRights, selected, selecting, cut, onDrop, onFiles, onContextMenu, linked, noDrop, children }: CardProps) {
+  const actions = useItemActionsOptional()
   const { t, tn } = useI18n()
   const toast = useToast()
   const vaults = useVaults()
@@ -51,7 +58,7 @@ export function FolderCard({ f, parentRights, selected, selecting, cut, onDrop, 
   return (
     <div
       className={`folder-card${locked ? ' locked' : ''}${f.vault ? ` vault${vaultLocked ? ' vault-locked' : ''}` : ''}${selected ? ' selected' : ''}${selecting ? ' selecting' : ''}${cut ? ' cut' : ''}${zone.over ? ` drop-${zone.over.state}` : ''}`}
-      data-dropzone={f.path}
+      data-dropzone={noDrop ? undefined : f.path}
       data-path={f.path}
       draggable={draggable || undefined}
       onDragStart={
@@ -76,7 +83,7 @@ export function FolderCard({ f, parentRights, selected, selecting, cut, onDrop, 
         if (!e.defaultPrevented && !press.touching) onContextMenu?.(e)
       }}
       onClickCapture={press.handlers.onClickCapture}
-      {...zone.handlers}
+      {...(noDrop ? {} : zone.handlers)}
     >
       <Link
         to={f.vault && ownVault ? `/vault/${ownVault.id}` : `/folders?path=${encodeURIComponent(f.path)}`}
@@ -146,6 +153,23 @@ export function FolderCard({ f, parentRights, selected, selecting, cut, onDrop, 
         </button>
       )}
       {f.shared && <span className="shared-dot" title={t('folders.shared')}><Icon name="users" size={14} /></span>}
+      {linked && <span className="link-dot" title={t('albums.folderLinked')}><Icon name="link" size={14} /></span>}
+      {actions && canFavoriteFolder(f) && !foreignVault && (
+        <button
+          type="button"
+          className={`folder-fav${f.favorite ? ' on' : ''}`}
+          aria-pressed={!!f.favorite}
+          aria-label={f.favorite ? t('favorites.folderRemove') : t('favorites.folderAdd')}
+          title={f.favorite ? t('favorites.folderRemove') : t('favorites.folderAdd')}
+          onClick={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            void actions.favoriteFolders([f], !f.favorite)
+          }}
+        >
+          <Icon name="heart" size={16} filled={!!f.favorite} />
+        </button>
+      )}
       {hint && <span className={`drop-hint${zone.over?.state === 'no' ? ' no' : ''}`}>{hint}</span>}
       {children}
     </div>

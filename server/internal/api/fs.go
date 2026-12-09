@@ -75,6 +75,13 @@ func (s *Server) moveToTrash(ctx context.Context, ownerID int64, rel, abs string
 			id, ownerID, name, rel, b2i(st.IsDir()), size, time.Now().Unix(), mtype, fp); err != nil {
 			return err
 		}
+		if st.IsDir() {
+			// Favorite folders disappear with the folder (restore does not re-add them);
+			// album folder sources stay and are reported missing until it is restored.
+			if _, err := tx.ExecContext(ctx, `DELETE FROM folder_favorites WHERE path = ? OR (path >= ? AND path < ?)`, rel, rel+"/", rel+"0"); err != nil {
+				return err
+			}
+		}
 		if rel != vfs.SharedRoot && !strings.HasPrefix(rel, vfs.SharedRoot+"/") {
 			return nil
 		}

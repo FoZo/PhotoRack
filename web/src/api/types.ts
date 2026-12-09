@@ -183,6 +183,8 @@ export interface Folder {
   modifiedAt: string
   permission: Permission
   shared: boolean
+  /** The caller marked this folder as favorite. */
+  favorite?: boolean
   rights?: RightsObj
   /** Set on the root folder of a vault. */
   vault?: VaultRef | null
@@ -386,6 +388,21 @@ export interface Album {
   updatedAt: string
   permission: 'owner' | 'write' | 'read'
   shared: boolean
+  /** Linked folder sources visible to the caller (live content). */
+  folders?: AlbumFolder[]
+}
+
+/** A folder linked to an album: its media are part of the album while the link exists. */
+export interface AlbumFolder {
+  id: number
+  name: string
+  /** The caller's virtual path ("" when it cannot be addressed). */
+  path: string
+  recursive: boolean
+  /** The folder is gone (or no longer usable); the link stays until removed. */
+  missing: boolean
+  /** Full folder object for rendering a card; only set by GET /albums/{id}. */
+  folder: Folder | null
 }
 
 export interface AlbumShare {

@@ -21,6 +21,8 @@ class PagedMediaScaffold extends ConsumerStatefulWidget {
     required this.emptyTitle,
     this.emptySubtitle,
     this.header,
+    this.sliverHeader,
+    this.hideEmpty = false,
     this.appBarActions = const [],
     this.waiting = false,
     this.albumId,
@@ -35,6 +37,11 @@ class PagedMediaScaffold extends ConsumerStatefulWidget {
   final String emptyTitle;
   final String? emptySubtitle;
   final Widget? header;
+
+  /// Scrolls with the grid (folder rows). When there are no media it is shown on its own
+  /// above the empty state, or without it when [hideEmpty] is set.
+  final Widget? sliverHeader;
+  final bool hideEmpty;
   final List<Widget> appBarActions;
 
   /// When true nothing is fetched and the empty state is replaced by a hint (search without query).
@@ -146,12 +153,16 @@ class _PagedMediaScaffoldState extends ConsumerState<PagedMediaScaffold> {
                   ? const LoadingView()
                   : _error != null && _items.isEmpty
                       ? ErrorView(error: _error!, onRetry: _reload)
-                      : _items.isEmpty
+                      : _items.isEmpty && widget.sliverHeader == null
                           ? EmptyView(icon: widget.emptyIcon, title: widget.emptyTitle, subtitle: widget.emptySubtitle)
                           : RefreshIndicator(
                               onRefresh: _reload,
                               child: CustomScrollView(controller: _scroll, physics: const AlwaysScrollableScrollPhysics(), slivers: [
-                                MediaSliverGrid(
+                                if (widget.sliverHeader != null) SliverToBoxAdapter(child: widget.sliverHeader),
+                                if (_items.isEmpty && !widget.hideEmpty)
+                                  SliverFillRemaining(hasScrollBody: false, child: EmptyView(icon: widget.emptyIcon, title: widget.emptyTitle, subtitle: widget.emptySubtitle))
+                                else
+                                  MediaSliverGrid(
                                   api: api,
                                   items: _items,
                                   columns: cols,

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { api, appUrls } from '../api/api'
 import { errorMessage } from '../api/client'
 import { useI18n } from '../i18n'
+import type { AlbumFolderSource } from '../lib/folderActions'
 import { useToast } from '../state/toast'
 import { Dialog } from './Dialog'
 import { ErrorState, Spinner } from './common'
@@ -10,18 +11,49 @@ import { Icon } from './Icon'
 
 interface Props {
   mediaIds: number[]
+  /** Folders to add as well; the dialog then asks whether to link them or copy their current photos. */
+  folders?: AlbumFolderSource[]
   onClose: () => void
   onDone?: () => void
 }
 
+export type FolderMode = 'link' | 'snapshot'
+
+/** Adds the folders to an existing album; returns the number of failures and the first error message. */
+export async function addFoldersToAlbum(albumId: number, folders: AlbumFolderSource[], mode: FolderMode, recursive: boolean): Promise<{ added: number; linked: number; failed: number; reason: string }> {
+  const out = { added: 0, linked: 0, failed: 0, reason: '' }
+  if (mode === 'snapshot') {
+    try {
+      out.added = (await api.albumAddFolderItems(albumId, folders.map((f) => f.path), recursive)).added
+    } catch (e) {
+      out.failed = folders.length
+      out.reason = errorMessage(e)
+    }
+    return out
+  }
+  for (const f of folders) {
+    try {
+      await api.albumLinkFolder(albumId, f.path, recursive)
+      out.linked++
+    } catch (e) {
+      out.failed++
+      out.reason ||= errorMessage(e)
+    }
+  }
+  return out
+}
+
 /** Picks an existing album (own or shared with write access) or creates a new one, then adds the items. */
-export function AddToAlbumDialog({ mediaIds, onClose, onDone }: Props) {
+export function AddToAlbumDialog({ mediaIds, folders = [], onClose, onDone }: Props) {
   const { t, tn } = useI18n()
   const toast = useToast()
   const qc = useQueryClient()
   const [filter, setFilter] = useState('')
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
+  const [mode, setMode] = useState<FolderMode>('link')
+  const [recursive, setRecursive] = useState(() => folders.some((f) => f.hasSubfolders))
+  const hasFolders = folders.length > 0
   const q = useQuery({ queryKey: ['albums', 'all'], queryFn: () => api.albums('all') })
   const writable = (q.data ?? []).filter((a) => a.permission === 'owner' || a.permission === 'write')
   const shown = writable.filter((a) => a.name.toLowerCase().includes(filter.trim().toLowerCase()))
@@ -33,11 +65,18 @@ export function AddToAlbumDialog({ mediaIds, onClose, onDone }: Props) {
     onDone?.()
     onClose()
   }
+  const report = (added: number, fr: { linked: number; failed: number; reason: string }, albumName: string) => {
+    if (fr.failed > 0) toast.error(t('albums.linkFailed', { n: fr.failed, reason: fr.reason }))
+    else if (fr.linked > 0) toast.success(t('albums.linkedN', { n: fr.linked, name: albumName }))
+    else toast.success(added > 0 ? t('albums.addedTo', { n: added, name: albumName }) : t('albums.alreadyIn', { name: albumName }))
+  }
   const addTo = async (id: number, albumName: string) => {
     setBusy(true)
     try {
-      const r = await api.albumAdd(id, mediaIds)
-      toast.success(r.added > 0 ? t('albums.addedTo', { n: r.added, name: albumName }) : t('albums.alreadyIn', { name: albumName }))
+      let added = mediaIds.length > 0 ? (await api.albumAdd(id, mediaIds)).added : 0
+      const fr = hasFolders ? await addFoldersToAlbum(id, folders, mode, recursive) : { added: 0, linked: 0, failed: 0, reason: '' }
+      added += fr.added
+      report(added, fr, albumName)
       await finish()
     } catch (e) {
       toast.error(errorMessage(e))
@@ -50,8 +89,10 @@ export function AddToAlbumDialog({ mediaIds, onClose, onDone }: Props) {
     if (!n) return
     setBusy(true)
     try {
-      await api.createAlbum({ name: n, mediaIds })
-      toast.success(t('albums.createdWith', { name: n }))
+      const alb = await api.createAlbum({ name: n, mediaIds })
+      const fr = hasFolders ? await addFoldersToAlbum(alb.id, folders, mode, recursive) : { added: 0, linked: 0, failed: 0, reason: '' }
+      if (fr.failed > 0) toast.error(t('albums.linkFailed', { n: fr.failed, reason: fr.reason }))
+      else toast.success(t('albums.createdWith', { name: n }))
       await finish()
     } catch (err) {
       toast.error(errorMessage(err))
@@ -60,7 +101,21 @@ export function AddToAlbumDialog({ mediaIds, onClose, onDone }: Props) {
   }
 
   return (
-    <Dialog open onClose={onClose} title={`${t('albums.addTo')} (${tn('items', mediaIds.length)})`}>
+    <Dialog open onClose={onClose} title={`${t('albums.addTo')} (${[mediaIds.length > 0 ? tn('items', mediaIds.length) : '', hasFolders ? tn('folders', folders.length) : ''].filter(Boolean).join(', ')})`}>
+      {hasFolders && (
+        <fieldset className="mode-pick">
+          <legend className="subhead">{t('albums.modeTitle')}</legend>
+          <label className="radio-row">
+            <input type="radio" name="album-folder-mode" checked={mode === 'link'} onChange={() => setMode('link')} /> <Icon name="link" size={14} /> {t('albums.modeLink')}
+          </label>
+          <label className="radio-row">
+            <input type="radio" name="album-folder-mode" checked={mode === 'snapshot'} onChange={() => setMode('snapshot')} /> {t('albums.modeSnapshot')}
+          </label>
+          <label className="radio-row indent">
+            <input type="checkbox" checked={recursive} onChange={(e) => setRecursive(e.target.checked)} /> {t('albums.includeSub')}
+          </label>
+        </fieldset>
+      )}
       <form className="row" onSubmit={create}>
         <label className="field grow">
           <span>{t('albums.newNamed')}</span>

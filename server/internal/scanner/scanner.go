@@ -23,8 +23,21 @@ import (
 
 const stableAfter = 2 * time.Second
 
+// Guard protects the index against an unavailable or replaced library (see internal/storage).
+// A nil Guard allows everything.
+type Guard interface {
+	// Refresh re-verifies the library identity; false = storage unavailable, do nothing.
+	Refresh(ctx context.Context) bool
+	// Blocked is the cached "storage unavailable" state.
+	Blocked() bool
+	// AllowRemovals decides whether a scan may remove `removed` of `total` indexed files.
+	AllowRemovals(removed, total int) bool
+}
+
 // Scanner indexes the data directory.
 type Scanner struct {
+	Guard Guard
+
 	DB   *db.DB
 	Res  *vfs.Resolver
 	Lib  *library.Lib
@@ -229,6 +242,9 @@ type dbRef struct {
 // "file still being written" rule (used for API-initiated writes).
 // It returns true when some file looked unstable and a retry is advisable.
 func (s *Scanner) SyncDir(ctx context.Context, rel string, force bool) (retry bool, err error) {
+	if s.Guard != nil && s.Guard.Blocked() {
+		return false, nil
+	}
 	if !s.indexable(ctx, rel) {
 		return false, nil
 	}

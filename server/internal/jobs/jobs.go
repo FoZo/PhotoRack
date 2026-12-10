@@ -21,14 +21,16 @@ import (
 
 // Workers is the background job runner.
 type Workers struct {
-	DB       *db.DB
-	Tools    *media.Tools
-	Exif     *media.ExifPool
-	Thumbs   *media.Thumbs
-	Trans    *media.Transcoder
-	Log      *slog.Logger
-	Root     string // real data directory
-	N        int
+	DB     *db.DB
+	Tools  *media.Tools
+	Exif   *media.ExifPool
+	Thumbs *media.Thumbs
+	Trans  *media.Transcoder
+	Log    *slog.Logger
+	Root   string // real data directory
+	N      int
+	// Blocked reports storage safe mode: nothing may be purged then.
+	Blocked  func() bool
 	Pretrans bool
 	// TrashDays is the auto purge age (0 = never).
 	TrashDays int
@@ -370,6 +372,7 @@ func (w *Workers) Maintain(ctx context.Context) {
 	// Idle sessions (14 days web, 180 days mobile) can never be used again.
 	w.DB.W.ExecContext(ctx, `DELETE FROM sessions WHERE (client='mobile' AND last_seen_at < ?) OR (client<>'mobile' AND last_seen_at < ?)`,
 		now.Add(-180*24*time.Hour).Unix(), now.Add(-14*24*time.Hour).Unix())
+	blocked := w.Blocked != nil && w.Blocked()
 	// Album items whose media row is gone.
 	w.DB.W.ExecContext(ctx, `DELETE FROM album_items WHERE media_id NOT IN (SELECT id FROM media)`)
 	// Stale uploads (24h of inactivity).
@@ -389,7 +392,7 @@ func (w *Workers) Maintain(ctx context.Context) {
 		}
 	}
 	// Trash.
-	if w.TrashDays > 0 {
+	if w.TrashDays > 0 && !blocked {
 		rows, err := w.DB.R.QueryContext(ctx, `SELECT id FROM trash WHERE deleted_at < ?`, now.Add(-time.Duration(w.TrashDays)*24*time.Hour).Unix())
 		if err == nil {
 			var ids []string
@@ -428,7 +431,7 @@ func (w *Workers) Maintain(ctx context.Context) {
 		}
 	}
 	// Orphan trash directories without a DB row (older than a day).
-	if ents, err := os.ReadDir(filepath.Join(w.Root, ".photorack", "trash")); err == nil {
+	if ents, err := os.ReadDir(filepath.Join(w.Root, ".photorack", "trash")); err == nil && !blocked {
 		for _, e := range ents {
 			var one int
 			if w.DB.R.QueryRowContext(ctx, `SELECT 1 FROM trash WHERE id=?`, e.Name()).Scan(&one) == sql.ErrNoRows && validTrashID(e.Name()) {

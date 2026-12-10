@@ -1,0 +1,142 @@
+# Upgrading PhotoRack
+
+PhotoRack follows [Semantic Versioning](https://semver.org/). The current version is in the `VERSION`
+file, shown in Settings > About and in Admin > Updates, and printed by `photorack version`. What changed is in
+[CHANGELOG.md](../CHANGELOG.md).
+
+## 1. Back up first
+
+Two things hold your data, and both need a backup:
+
+| What | Where (Docker Compose) | Notes |
+|---|---|---|
+| The photo library | `PHOTORACK_DATA_HOST_DIR` (mounted at `/photos`) | The valuable part. Back it up like any file tree. |
+| The state | the named volume `photorack_photorack-state` (mounted at `/state`) | `photorack.db` (users, shares, albums, favorites, settings, vault registry), `secret.key`, `instance.json`, `backups/`. Thumbnails and transcodes inside are disposable. |
+| `deploy/.env` | next to the compose file | holds `PHOTORACK_SECRET_KEY` if you set it |
+
+A consistent database copy while the server runs (never copy a live SQLite file with `cp`):
+
+```sh
+docker compose -f deploy/docker-compose.yml exec app photorack backup --out /state/backups/manual-$(date +%F).db
+```
+
+`photorack backup --out FILE` uses SQLite's online snapshot (safe while the server runs, mode 0600, refuses to
+overwrite). It is also the building block for regular backups, for example a daily cron job on the host that
+runs the command above and then copies `/state/backups/` and the photo directory offsite. To dump the whole
+state volume as an archive:
+
+```sh
+docker run --rm -v photorack_photorack-state:/state:ro -v "$PWD":/backup alpine \
+  tar czf /backup/photorack-state-$(date +%F).tgz --exclude=thumbs --exclude=transcode -C /state .
+```
+
+The server also takes a database backup by itself before every schema migration (see 3).
+
+## 2. Update
+
+With the published images (the default compose file):
+
+```sh
+cd photorack
+git pull                     # only needed to get a newer deploy/docker-compose.yml, see the changelog
+docker compose -f deploy/docker-compose.yml --env-file deploy/.env pull
+docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d
+docker compose -f deploy/docker-compose.yml --env-file deploy/.env logs --tail 50 app
+```
+
+`PHOTORACK_VERSION` in `deploy/.env` chooses the release (`latest` by default). Pin it (for example
+`PHOTORACK_VERSION=1.3.0`) if you want upgrades only when you decide. The app and ML containers have no internet
+access by design, so the images are pulled by Docker on the host, not by PhotoRack.
+
+**Being told about new versions.** The server cannot look for updates itself (no egress). Instead, an
+administrator's browser asks GitHub (`api.github.com`, no credentials, no referrer) for the latest release when
+Admin > Updates or any admin page is open, at most every 12 hours. When a newer version exists the Admin entry
+shows a badge and Admin > Updates shows the release notes and these commands. Switch it off with the
+"Check for updates" setting (Admin > Updates; default on).
+
+**Building from source** instead of using the images: in `deploy/docker-compose.yml` comment out the `image:`
+lines and uncomment the `build:` lines of `init-state`, `app` and `ml`, then:
+
+```sh
+git pull
+docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
+```
+
+To bundle the matching Android app, build it first (`deploy/build-apk.sh` writes `app-dist/photorack.apk` and
+`app-dist/photorack.apk.json`); `docker build` copies both into the image.
+
+**Without Docker Compose.** Stop the server, replace the binary and the web files, start it. Migrations and the
+automatic backup work the same way; set `PHOTORACK_STATE_DIR` as usual.
+
+## 3. What happens at start (migrations)
+
+1. If the database schema is newer than the program knows (you started an older version after a newer one), the
+   server **refuses to start** and does not touch the database. Run the newer version again or roll back as
+   described below.
+2. If migrations are pending, the server first writes a consistent backup (SQLite `VACUUM INTO`, correct for
+   a WAL database) to `/state/backups/photorack-<fromSchema>-to-<toSchema>-<UTC time>.db` (mode 0600; the
+   newest five are kept) and logs it. **If the backup cannot be written the server refuses to start** and says
+   why (disk full? permissions?). Only if you accept the risk, set `PHOTORACK_SKIP_MIGRATION_BACKUP=true`.
+3. The migrations run, then the library scan, then the server listens.
+
+Admin > Updates shows the schema number and the last pre-upgrade backup.
+
+## 4. Rolling back
+
+Schema migrations are one-way, so a rollback means restoring the database backup made before the upgrade:
+
+```sh
+docker compose -f deploy/docker-compose.yml --env-file deploy/.env stop app
+# put the pre-upgrade database back (pick the file from /state/backups; -to-<N> says what it was upgraded to)
+docker compose -f deploy/docker-compose.yml --env-file deploy/.env run --rm --no-deps --entrypoint sh app -c \
+  'ls -l /state/backups; rm -f /state/photorack.db-wal /state/photorack.db-shm; cp /state/backups/photorack-9-to-10-XXXX.db /state/photorack.db'
+# pin the old version in deploy/.env: PHOTORACK_VERSION=1.2.0
+docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d
+```
+
+Changes made between the backup and the rollback (new shares, albums, users) are lost; photos are never
+affected because the library is not touched by migrations.
+
+## 5. Safety checks you may meet
+
+- **Storage safe mode** (red banner in the admin UI, `storage_unavailable` errors, Storage page): the photo
+  library is not the one this installation was created with (volume not mounted, other library mounted). Nothing is
+  deleted. Mount the right directory and press Re-check, or `photorack storage adopt` if the library really is new.
+- **Refusing to create a new database**: the database file is missing but a marker shows that the installation
+  existed (state volume not mounted?). Fix the mount; to start empty on purpose set `PHOTORACK_ALLOW_NEW_DB=true`
+  or run `photorack storage init-db`.
+- **Scan waits for confirmation**: a scan would remove more than 50% of the indexed files
+  (`PHOTORACK_SCAN_MAX_MISSING_PERCENT`). Confirm in Admin > Storage or `photorack storage confirm-scan`.
+- **Not persistent** warnings: the library or the state directory is on the container's own layer or on tmpfs.
+  Fix the mounts before you upload anything you care about.
+
+`docker compose ... exec app photorack storage status` prints the full report.
+
+## 6. Upgrading from PhotoFolder
+
+See the section "Upgrading from PhotoFolder (before the rename)" in the [README](../README.md#upgrading-from-photofolder-before-the-rename).
+
+## 7. The mobile app
+
+The server image contains the Android app of the same version. After the server is updated, the app asks
+`/api/v1/meta/app` on start and offers the update when the bundled `versionCode` is higher than the installed one
+(Settings > Check for updates does the same on demand). The APK is verified against its sha256 before Android's
+installer opens. The app warns when it talks to a server older than the app's minimum (1.3.0), when the server uses
+a newer API major, and when the server's photo library is unavailable. An APK you publish into
+`PHOTORACK_APP_DIR` is used when its `versionCode` is at least that of the bundled one.
+
+iOS: set `PHOTORACK_IOS_APP_URL` to a TestFlight/App Store link.
+
+## 8. For maintainers: cutting a release
+
+1. Set the new version in `VERSION` and in `mobile/pubspec.yaml` (`X.Y.Z+build`, increase the build number);
+   `deploy/check-version.sh` must pass. Move the `[Unreleased]` notes of `CHANGELOG.md` under `## [X.Y.Z]`.
+2. One time: add the repository secrets `ANDROID_KEYSTORE_BASE64` (`base64 -w0 release.jks`),
+   `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD` (the key alias is not secret: set it as the repository
+   variable `ANDROID_KEY_ALIAS` under Settings > Secrets and variables > Actions > Variables; it defaults to `photorack`). The release fails (instead of shipping a
+   debug-signed APK) when one is missing. Keep the keystore backed up: with a different key phones cannot update.
+3. `git tag vX.Y.Z && git push origin vX.Y.Z`. The workflow builds the signed APK, pushes
+   `ghcr.io/fozo/photorack` and `ghcr.io/fozo/photorack-ml` (`X.Y.Z`, `X.Y`, `latest`, amd64 and arm64, APK bundled)
+   and creates the GitHub Release with the APK, its sha256 and the changelog notes.
+4. First time only: set the GHCR packages to public (GitHub > your profile/org > Packages > photorack and
+   photorack-ml > Package settings > Change visibility) so servers can pull without credentials.

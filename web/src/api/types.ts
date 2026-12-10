@@ -180,6 +180,8 @@ export interface Folder {
   folderCount: number
   coverId: number | null
   coverThumbVersion: string | null
+  /** The cover was chosen by hand (otherwise it is picked automatically). */
+  coverCustom?: boolean
   modifiedAt: string
   permission: Permission
   shared: boolean
@@ -188,6 +190,13 @@ export interface Folder {
   rights?: RightsObj
   /** Set on the root folder of a vault. */
   vault?: VaultRef | null
+}
+
+/** A folder on a photo's branch whose cover the caller may set to that photo. */
+export interface CoverFolder {
+  path: string
+  name: string
+  isCover: boolean
 }
 
 export interface Breadcrumb {
@@ -452,12 +461,59 @@ export interface AppInfo {
 export interface MetaInfo {
   name: string
   version: string
+  commit?: string
+  buildDate?: string
+  apiMajor?: number
+  storageOk?: boolean
   require2fa: boolean
   features?: { faces?: boolean }
 }
 
+export interface StorageWarning {
+  code: string
+  severity: 'info' | 'warning' | 'error'
+  message: string
+}
+
+export interface StorageVolume {
+  path: string
+  mountPoint: string
+  fsType: string
+  source: string
+  readOnly: boolean
+  writable: boolean
+  persistence: 'persistent' | 'not_persistent' | 'unknown'
+  persistenceReason: string | null
+  freeBytes: number
+  totalBytes: number
+  freePercent: number
+  lowSpace: boolean
+}
+
+export type MarkerState = 'ok' | 'missing' | 'mismatch' | 'unreadable'
+
+export interface StorageStatus {
+  checkedAt: string
+  level: 'ok' | 'warning' | 'error'
+  container: boolean
+  instanceId: string | null
+  safeMode: { active: boolean; reason: string | null; message: string | null }
+  scanGuard: { removed: number; total: number; percent: number; since: string } | null
+  markers: { db: string | null; data: MarkerState; state: MarkerState }
+  data: StorageVolume
+  state: StorageVolume
+  warnings: StorageWarning[]
+}
+
+export interface AdminSettings {
+  checkUpdates: boolean
+}
+
 export interface AdminStatus {
   version: string
+  commit?: string
+  buildDate?: string
+  schema?: { current: number; latest: number; lastBackup: { file: string; at: string; fromSchema: number; toSchema: number } | null }
   uptimeSec: number
   media: { images: number; videos: number; raw: number; totalBytes: number }
   queue: { metadata: number; thumbnails: number; hash: number; transcode: number }

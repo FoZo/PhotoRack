@@ -1,9 +1,28 @@
 # PhotoRack behind Caddy with automatic HTTPS.
 #
 #   cp deploy/.env.example deploy/.env   # edit it
-#   docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
+#   docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d
 #
-# Build context is the repository root (the Dockerfile builds web/ and server/).
+# Images come from GHCR (ghcr.io/fozo/photorack and ghcr.io/fozo/photorack-ml). Pin a release with
+# PHOTORACK_VERSION=1.3.0 in deploy/.env (default: latest). Update with
+#   docker compose -f deploy/docker-compose.yml --env-file deploy/.env pull
+#   docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d
+# To build from source instead, comment out the `image:` lines and uncomment the `build:` ones
+# below, then run `up -d --build`. Read docs/UPGRADING.md (backup first).
+#
+# WHERE YOUR DATA LIVES (both must be persistent, the app checks this at start and every 5 minutes
+# and shows the verdict in Admin > Storage):
+#   /photos  the photo library: a host directory bind mount (PHOTORACK_DATA_HOST_DIR below).
+#   /state   database, secret.key, thumbnails, vault registry, pre-migration backups: the named
+#            volume photorack-state below.
+# If either path were not mounted, the app would write into the container's own disposable
+# layer. It detects that (root overlay / tmpfs), refuses to treat an empty or different library as
+# the real one (storage safe mode, nothing is deleted) and refuses to create a new empty database
+# next to an existing library. Check after every change of the mounts:
+#   docker compose -f deploy/docker-compose.yml exec app photorack storage status
+#
+# Build context for the optional source build is the repository root (the Dockerfile builds web/
+# and server/ and bundles app-dist/photorack.apk when present).
 # Networks: `internal` has no route to the outside world (internal: true); the app and the ml
 # service live only there, so a compromised media parser cannot call out or exfiltrate data.
 # Caddy is attached to both `internal` and `edge` (the only network with internet access and
@@ -16,6 +35,8 @@ name: photorack
 x-build: &build
   context: ..
   dockerfile: Dockerfile
+  args:
+    COMMIT: ${PHOTORACK_COMMIT:-}
 
 x-logging: &logging
   driver: json-file
@@ -28,8 +49,8 @@ services:
   # the state volume owned by PHOTORACK_UID:PHOTORACK_GID so a custom user works too. Runs as root with only
   # the CHOWN and DAC_READ_SEARCH capabilities and exits immediately.
   init-state:
-    build: *build
-    image: photorack:latest
+    image: ghcr.io/fozo/photorack:${PHOTORACK_VERSION:-latest}
+    # build: *build
     user: "0:0"
     entrypoint: ["chown", "-R", "${PHOTORACK_UID:-1000}:${PHOTORACK_GID:-1000}", "/state"]
     volumes:
@@ -43,8 +64,8 @@ services:
     network_mode: none
 
   app:
-    build: *build
-    image: photorack:latest
+    image: ghcr.io/fozo/photorack:${PHOTORACK_VERSION:-latest}
+    # build: *build
     restart: unless-stopped
     depends_on:
       init-state:
@@ -78,7 +99,9 @@ services:
       # The library: the filesystem is the source of truth. Copy files in here directly
       # (cp, rsync, SMB) and they show up in the app.
       - ${PHOTORACK_DATA_HOST_DIR:?set PHOTORACK_DATA_HOST_DIR in deploy/.env}:/photos
-      # Database, thumbnails, transcodes, generated secret key. Back this up too.
+      # Database, thumbnails, transcodes, generated secret key, vault registry, database backups
+      # taken before upgrades (/state/backups). Back this up too. Keep it a named volume or a host
+      # directory on a local disk (never SMB/NFS): SQLite needs a real filesystem.
       - photorack-state:/state
     networks:
       internal:
@@ -106,9 +129,9 @@ services:
   # Face detection and embeddings (see ml/README.md). Reachable only from the app over the
   # private network: no published ports, no internet needed at runtime, models baked in.
   ml:
-    build:
-      context: ../ml
-    image: photorack-ml:latest
+    image: ghcr.io/fozo/photorack-ml:${PHOTORACK_VERSION:-latest}
+    # build:
+    #   context: ../ml
     restart: unless-stopped
     expose:
       - "8090"

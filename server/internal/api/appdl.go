@@ -21,6 +21,7 @@ const legacyAPKName = "photofolder.apk"
 // size or modification time changes.
 type appCache struct {
 	mu     sync.Mutex
+	path   string
 	size   int64
 	mtime  time.Time
 	sha    string
@@ -32,7 +33,31 @@ type appVersion struct {
 	VersionCode *int64
 }
 
-func (s *Server) apkPath() string { return filepath.Join(s.Cfg.AppDir, apkName) }
+// apkDir picks the directory the APK is served from: $PHOTORACK_APP_DIR or the directory bundled in
+// the image, whichever holds the APK with the higher versionCode (a tie goes to AppDir, so an
+// explicitly published APK of the same version wins). A missing file never wins.
+func (s *Server) apkDir() string {
+	b := s.Cfg.BundledAppDir
+	if b == "" || b == s.Cfg.AppDir {
+		return s.Cfg.AppDir
+	}
+	code := func(dir string) int64 {
+		st, err := os.Stat(filepath.Join(dir, apkName))
+		if err != nil || !st.Mode().IsRegular() {
+			return -2
+		}
+		if v := readVersionFile(filepath.Join(dir, apkName) + ".json"); v.VersionCode != nil {
+			return *v.VersionCode
+		}
+		return -1
+	}
+	if code(b) > code(s.Cfg.AppDir) {
+		return b
+	}
+	return s.Cfg.AppDir
+}
+
+func (s *Server) apkPath() string { return filepath.Join(s.apkDir(), apkName) }
 
 // apkInfo returns the file's stat and sha256 (ok=false when there is no APK).
 func (s *Server) apkInfo() (os.FileInfo, string, bool) {
@@ -43,7 +68,7 @@ func (s *Server) apkInfo() (os.FileInfo, string, bool) {
 	c := &s.app
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if c.loaded && c.size == st.Size() && c.mtime.Equal(st.ModTime()) {
+	if c.loaded && c.path == s.apkPath() && c.size == st.Size() && c.mtime.Equal(st.ModTime()) {
 		return st, c.sha, true
 	}
 	f, err := os.Open(s.apkPath())
@@ -55,19 +80,21 @@ func (s *Server) apkInfo() (os.FileInfo, string, bool) {
 	if _, err := io.Copy(h, f); err != nil {
 		return nil, "", false
 	}
-	c.size, c.mtime, c.sha, c.loaded = st.Size(), st.ModTime(), hex.EncodeToString(h.Sum(nil)), true
+	c.path, c.size, c.mtime, c.sha, c.loaded = s.apkPath(), st.Size(), st.ModTime(), hex.EncodeToString(h.Sum(nil)), true
 	return st, c.sha, true
 }
 
 // WarmAppInfo computes the APK hash at start so the first request is fast.
 func (s *Server) WarmAppInfo() { go s.apkInfo() }
 
-func (s *Server) readAppVersion() appVersion {
+func (s *Server) readAppVersion() appVersion { return readVersionFile(s.apkPath() + ".json") }
+
+func readVersionFile(path string) appVersion {
 	var v struct {
 		Version     *string `json:"version"`
 		VersionCode *int64  `json:"versionCode"`
 	}
-	b, err := os.ReadFile(s.apkPath() + ".json")
+	b, err := os.ReadFile(path)
 	if err != nil || len(b) > 64<<10 || json.Unmarshal(b, &v) != nil {
 		return appVersion{}
 	}

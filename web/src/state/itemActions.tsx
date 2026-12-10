@@ -13,6 +13,7 @@ import { startDownload } from '../lib/clipboard'
 import { countEntries } from '../lib/deleteText'
 import type { DragItem } from '../lib/dropTargets'
 import { canAlbumFolder, canFavoriteFolder, toAlbumSource } from '../lib/folderActions'
+import { rightsOf } from '../lib/rights'
 import { useDialogs } from './confirm'
 import { useRefreshAll } from './refresh'
 import { selection } from './selection'
@@ -78,12 +79,25 @@ export function ItemActionsProvider({ children }: { children: ReactNode }) {
     if (mediaIds.length === 0 && fs.length === 0) return
     setAlbumTarget({ mediaIds, folders: fs })
   }, [])
+  const resetCover = useCallback(
+    async (f: Folder) => {
+      try {
+        await api.clearFolderCover(f.path)
+        toast.success(t('cover.resetDone', { name: f.name }))
+        await refresh()
+      } catch (e) {
+        toast.error(errorMessage(e))
+      }
+    },
+    [refresh, t, toast],
+  )
   const folderItems = useCallback<Api['folderItems']>(
     (f) => [
       { label: f.favorite ? t('favorites.folderRemove') : t('favorites.folderAdd'), icon: 'heart', onClick: () => void favoriteFolders([f], !f.favorite), hidden: !canFavoriteFolder(f) },
       { label: t('albums.addTo'), icon: 'plus', onClick: () => addToAlbum([], [f]), hidden: !canAlbumFolder(f) },
+      { label: t('cover.reset'), icon: 'refresh', onClick: () => void resetCover(f), hidden: !f.coverCustom || !rightsOf(f).edit || !!f.vault },
     ],
-    [addToAlbum, favoriteFolders, t],
+    [addToAlbum, favoriteFolders, resetCover, t],
   )
 
   const remove = useCallback(

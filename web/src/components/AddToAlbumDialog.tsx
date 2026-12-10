@@ -48,15 +48,19 @@ export function AddToAlbumDialog({ mediaIds, folders = [], onClose, onDone }: Pr
   const { t, tn } = useI18n()
   const toast = useToast()
   const qc = useQueryClient()
-  const [filter, setFilter] = useState('')
-  const [name, setName] = useState('')
+  const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const [mode, setMode] = useState<FolderMode>('link')
   const [recursive, setRecursive] = useState(() => folders.some((f) => f.hasSubfolders))
   const hasFolders = folders.length > 0
   const q = useQuery({ queryKey: ['albums', 'all'], queryFn: () => api.albums('all') })
-  const writable = (q.data ?? []).filter((a) => a.permission === 'owner' || a.permission === 'write')
-  const shown = writable.filter((a) => a.name.toLowerCase().includes(filter.trim().toLowerCase()))
+  // Most recently changed first: the album you are filling now is usually at the top.
+  const writable = (q.data ?? []).filter((a) => a.permission === 'owner' || a.permission === 'write').sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+  const name = text.trim()
+  const needle = name.toLowerCase()
+  const shown = writable.filter((a) => a.name.toLowerCase().includes(needle))
+  const exact = writable.some((a) => a.name.trim().toLowerCase() === needle)
+  const canCreate = name !== '' && !exact
 
   const finish = async () => {
     await qc.invalidateQueries({ queryKey: ['albums'] })
@@ -83,9 +87,8 @@ export function AddToAlbumDialog({ mediaIds, folders = [], onClose, onDone }: Pr
       setBusy(false)
     }
   }
-  const create = async (e: React.FormEvent) => {
-    e.preventDefault()
-    const n = name.trim()
+  const create = async () => {
+    const n = name
     if (!n) return
     setBusy(true)
     try {
@@ -116,27 +119,26 @@ export function AddToAlbumDialog({ mediaIds, folders = [], onClose, onDone }: Pr
           </label>
         </fieldset>
       )}
-      <form className="row" onSubmit={create}>
-        <label className="field grow">
-          <span>{t('albums.newNamed')}</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('albums.newPlaceholder')} maxLength={120} />
-        </label>
-        <button className="btn primary self-end" disabled={busy || !name.trim()}>
-          <Icon name="plus" size={16} /> {t('common.create')}
-        </button>
+      <form
+        className="album-find"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (busy) return
+          // Enter: the only match wins, otherwise create the typed name.
+          if (shown.length === 1 && name) void addTo(shown[0].id, shown[0].name)
+          else if (canCreate) void create()
+        }}
+      >
+        <Icon name="search" size={16} />
+        <input type="search" aria-label={t('albums.findOrCreate')} placeholder={t('albums.findOrCreate')} value={text} onChange={(e) => setText(e.target.value)} maxLength={120} />
       </form>
-      <h3 className="subhead">{t('albums.chooseAlbum')}</h3>
       {q.isLoading ? (
         <Spinner />
       ) : q.isError ? (
         <ErrorState error={q.error} onRetry={() => void q.refetch()} />
-      ) : writable.length === 0 ? (
-        <p className="muted">{t('albums.noWritable')}</p>
       ) : (
         <>
-          {writable.length > 6 && (
-            <input type="search" aria-label={t('albums.search')} placeholder={t('albums.search')} value={filter} onChange={(e) => setFilter(e.target.value)} />
-          )}
+          {writable.length === 0 && !canCreate && <p className="muted">{t('albums.noWritable')}</p>}
           <ul className="list album-pick">
             {shown.map((a) => (
               <li key={a.id}>
@@ -153,6 +155,16 @@ export function AddToAlbumDialog({ mediaIds, folders = [], onClose, onDone }: Pr
                 </button>
               </li>
             ))}
+            {canCreate && (
+              <li>
+                <button className="list-btn" disabled={busy} onClick={() => void create()}>
+                  <span className="album-pick-cover new"><Icon name="plus" size={20} /></span>
+                  <span className="grow">
+                    <strong>{t('albums.createNamed', { name })}</strong>
+                  </span>
+                </button>
+              </li>
+            )}
           </ul>
         </>
       )}

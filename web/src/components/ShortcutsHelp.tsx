@@ -21,6 +21,7 @@ export function ShortcutsHelp({ open, onClose }: { open: boolean; onClose: () =>
             ['T', t('lb.keyStrip')],
             ['Delete', t('lb.keyDelete')],
             ['Esc', t('lb.keyClose')],
+            [t('lb.click'), t('lb.keyToggleBar')],
           ] as [string, string][]).map(([k, d]) => (
             <div key={k}>
               <dt><kbd>{k}</kbd></dt>

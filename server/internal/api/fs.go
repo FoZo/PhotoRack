@@ -76,10 +76,12 @@ func (s *Server) moveToTrash(ctx context.Context, ownerID int64, rel, abs string
 			return err
 		}
 		if st.IsDir() {
-			// Favorite folders disappear with the folder (restore does not re-add them);
+			// Favorite folders and folder covers disappear with the folder (restore does not re-add them);
 			// album folder sources stay and are reported missing until it is restored.
-			if _, err := tx.ExecContext(ctx, `DELETE FROM folder_favorites WHERE path = ? OR (path >= ? AND path < ?)`, rel, rel+"/", rel+"0"); err != nil {
-				return err
+			for _, table := range []string{"folder_favorites", "folder_covers"} {
+				if _, err := tx.ExecContext(ctx, `DELETE FROM `+table+` WHERE path = ? OR (path >= ? AND path < ?)`, rel, rel+"/", rel+"0"); err != nil {
+					return err
+				}
 			}
 		}
 		if rel != vfs.SharedRoot && !strings.HasPrefix(rel, vfs.SharedRoot+"/") {

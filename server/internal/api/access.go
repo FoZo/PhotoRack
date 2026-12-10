@@ -389,6 +389,7 @@ type folderJSON struct {
 	FolderCount       int              `json:"folderCount"`
 	CoverID           *int64           `json:"coverId"`
 	CoverThumbVersion *string          `json:"coverThumbVersion"`
+	CoverCustom       bool             `json:"coverCustom"`
 	ModifiedAt        string           `json:"modifiedAt"`
 	Permission        string           `json:"permission"`
 	Shared            bool             `json:"shared"`
@@ -487,6 +488,7 @@ func (s *Server) folderFor(ctx context.Context, f library.Filter, a *vfs.Access,
 		id := fi.CoverID
 		v := thumbVersion(fi.CoverFP)
 		fj.CoverID, fj.CoverThumbVersion = &id, &v
+		fj.CoverCustom = fi.CoverCustom
 	}
 	return fj, nil
 }

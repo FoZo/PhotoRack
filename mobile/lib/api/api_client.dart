@@ -300,6 +300,12 @@ class ApiClient {
 
   Future<void> setFolderFavorite(String path, bool fav) => _send(fav ? 'PUT' : 'DELETE', '/folders/favorite', data: {'path': path});
 
+  /// Folders on the item's branch (nearest first) whose cover the caller may set to it.
+  Future<List<CoverFolder>> coverFolders(int mediaId) async =>
+      _arr(_map(await _send('GET', '/media/$mediaId/cover-folders'))['folders']).map((e) => CoverFolder.fromJson((e as Map).cast<String, dynamic>())).toList();
+  Future<void> setFolderCover(String path, int mediaId) => _send('PUT', '/folders/cover', data: {'path': path, 'mediaId': mediaId});
+  Future<void> clearFolderCover(String path) => _send('DELETE', '/folders/cover', query: {'path': path});
+
   Future<Media> editMedia(int id, List<Map<String, dynamic>> ops, {required String saveMode}) async =>
       Media.fromJson(_map(await _send('POST', '/media/$id/edit',
           data: {'saveMode': saveMode, 'ops': ops},

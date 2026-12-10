@@ -12,14 +12,46 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"runtime/debug"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
 )
 
-// Version is the server version reported by /meta/info.
-const Version = "1.0.0"
+// Build information, set at link time (see the Dockerfile):
+//
+//	-X photorack/internal/config.Version=1.3.0 -X photorack/internal/config.Commit=abc1234 -X photorack/internal/config.BuildDate=2026-01-31T12:00:00Z
+//
+// The single source of truth for the version is the VERSION file at the repository root. A plain
+// `go build` reports "dev".
+var (
+	Version   = "dev"
+	Commit    = ""
+	BuildDate = ""
+)
+
+// APIMajor is the major version of the HTTP API (docs/API.md); bumped only for breaking changes.
+const APIMajor = 1
+
+// BuildInfo returns version, commit and build date. When the commit was not set at link time it is
+// taken from the VCS data the Go toolchain embeds (short hash), if any.
+func BuildInfo() (version, commit, buildDate string) {
+	commit = Commit
+	if commit == "" {
+		if bi, ok := debug.ReadBuildInfo(); ok {
+			for _, s := range bi.Settings {
+				if s.Key == "vcs.revision" && s.Value != "" {
+					commit = s.Value
+					if len(commit) > 7 {
+						commit = commit[:7]
+					}
+				}
+			}
+		}
+	}
+	return Version, commit, BuildDate
+}
 
 // Config holds all runtime settings.
 type Config struct {
@@ -54,6 +86,16 @@ type Config struct {
 	GeodataBundledDir string
 	AppDir            string // directory with the Android APK and its .json version file
 	IOSAppURL         string // optional TestFlight/App Store link
+
+	// BundledAppDir holds the APK shipped inside the image (preferred over AppDir when newer).
+	BundledAppDir string
+
+	// Upgrade and storage safety.
+	SkipMigrationBackup  bool    // start even when the pre-migration backup fails
+	AllowNewDB           bool    // allow creating an empty DB although markers show one existed
+	StorageWarnFreePct   float64 // warn below this free percentage
+	StorageWarnFreeBytes int64   // warn below this many free bytes
+	ScanMaxMissingPct    int     // a scan removing more than this percent of the index needs confirmation (0 = off)
 
 	// Vaults: plaintext scratch directory (recommended tmpfs) and Argon2id memory in MiB.
 	VaultTmp          string
@@ -247,6 +289,21 @@ func Load() (*Config, error) {
 	c.FaceMinCluster, err = strconv.Atoi(env("PHOTORACK_FACE_MIN_CLUSTER", "3"))
 	if err != nil || c.FaceMinCluster < 1 || c.FaceMinCluster > 1000 {
 		return nil, fmt.Errorf("PHOTORACK_FACE_MIN_CLUSTER must be 1..1000")
+	}
+	c.BundledAppDir = env("PHOTORACK_BUNDLED_APP_DIR", "/usr/share/photorack/app")
+	c.SkipMigrationBackup = envBool("PHOTORACK_SKIP_MIGRATION_BACKUP", false)
+	c.AllowNewDB = envBool("PHOTORACK_ALLOW_NEW_DB", false)
+	c.StorageWarnFreePct, err = strconv.ParseFloat(env("PHOTORACK_STORAGE_WARN_FREE_PERCENT", "5"), 64)
+	if err != nil || c.StorageWarnFreePct < 0 || c.StorageWarnFreePct > 100 {
+		return nil, fmt.Errorf("PHOTORACK_STORAGE_WARN_FREE_PERCENT must be 0..100")
+	}
+	c.StorageWarnFreeBytes, err = strconv.ParseInt(env("PHOTORACK_STORAGE_WARN_FREE_BYTES", "2147483648"), 10, 64)
+	if err != nil || c.StorageWarnFreeBytes < 0 {
+		return nil, fmt.Errorf("PHOTORACK_STORAGE_WARN_FREE_BYTES invalid")
+	}
+	c.ScanMaxMissingPct, err = strconv.Atoi(env("PHOTORACK_SCAN_MAX_MISSING_PERCENT", "50"))
+	if err != nil || c.ScanMaxMissingPct < 0 || c.ScanMaxMissingPct > 100 {
+		return nil, fmt.Errorf("PHOTORACK_SCAN_MAX_MISSING_PERCENT must be 0..100")
 	}
 	c.GeodataBundledDir = env("PHOTORACK_GEODATA_BUNDLED_DIR", "/usr/share/photorack/geonames")
 	c.VaultKDFMemoryMiB, err = strconv.Atoi(env("PHOTORACK_VAULT_KDF_MEMORY_MIB", "256"))

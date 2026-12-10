@@ -2161,4 +2161,53 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get favoritesFoldersEmptyHint =>
       'Tap the heart on a photo or a folder to add it here.';
+
+  @override
+  String serverTooOldWarning(String version, String min) {
+    return 'This server runs PhotoRack $version, older than the $min this app needs. Some features may not work. Ask the administrator to update the server.';
+  }
+
+  @override
+  String get serverApiNewerWarning =>
+      'This server uses a newer API than this app understands. Please update the app.';
+
+  @override
+  String get storageUnavailableWarning =>
+      'The server cannot access the photo library right now. Browsing may fail and nothing can be changed until an administrator fixes it.';
+
+  @override
+  String get serverBuildLabel => 'Server build';
+
+  @override
+  String get folderCoverMenu => 'Use as folder cover';
+
+  @override
+  String get folderCoverTitle => 'Use as folder cover';
+
+  @override
+  String get folderCoverHint =>
+      'Choose the folder this photo should represent. Every folder on its branch can use it, up to the top of the space.';
+
+  @override
+  String get folderCoverCurrent => 'current';
+
+  @override
+  String get folderCoverNone =>
+      'You cannot change the cover of any folder on this branch.';
+
+  @override
+  String folderCoverSet(String name) {
+    return 'This photo is now the cover of \"$name\"';
+  }
+
+  @override
+  String get folderCoverReset => 'Use automatic cover';
+
+  @override
+  String folderCoverResetDone(String name) {
+    return '\"$name\" uses its automatic cover again';
+  }
+
+  @override
+  String get findAlbum => 'Find an album';
 }

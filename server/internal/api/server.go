@@ -30,30 +30,32 @@ import (
 	"photorack/internal/library"
 	"photorack/internal/media"
 	"photorack/internal/scanner"
+	"photorack/internal/storage"
 	"photorack/internal/vault"
 	"photorack/internal/vfs"
 )
 
 // Server wires all dependencies for the HTTP handlers.
 type Server struct {
-	Cfg    *config.Config
-	DB     *db.DB
-	Auth   *auth.Service
-	Audit  *audit.Logger
-	Res    *vfs.Resolver
-	Lib    *library.Lib
-	Scan   *scanner.Scanner
-	Tools  *media.Tools
-	Exif   *media.ExifPool
-	Thumbs *media.Thumbs
-	Trans  *media.Transcoder
-	Jobs   *jobs.Workers
-	Faces  *faces.Service // nil when PHOTORACK_ML_URL is not set
-	Geo    *geo.Service   // nil only in tests
-	Hub    *Hub
-	Log    *slog.Logger
-	Rescan chan string
-	Quit   chan struct{}
+	Cfg     *config.Config
+	DB      *db.DB
+	Auth    *auth.Service
+	Audit   *audit.Logger
+	Res     *vfs.Resolver
+	Lib     *library.Lib
+	Scan    *scanner.Scanner
+	Tools   *media.Tools
+	Exif    *media.ExifPool
+	Thumbs  *media.Thumbs
+	Trans   *media.Transcoder
+	Jobs    *jobs.Workers
+	Faces   *faces.Service   // nil when PHOTORACK_ML_URL is not set
+	Geo     *geo.Service     // nil only in tests
+	Storage *storage.Manager // nil only in tests
+	Hub     *Hub
+	Log     *slog.Logger
+	Rescan  chan string
+	Quit    chan struct{}
 
 	started   time.Time
 	loginRL   *auth.Limiter
@@ -280,7 +282,7 @@ func (s *Server) clientIP(r *http.Request) string {
 
 // ---- middleware ----
 
-const csp = "default-src 'self'; img-src 'self' data: blob: https://tile.openstreetmap.org; media-src 'self' blob:; object-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+const csp = "default-src 'self'; img-src 'self' data: blob: https://tile.openstreetmap.org; media-src 'self' blob:; object-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://api.github.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 
 func (s *Server) secureHeaders(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -443,7 +445,7 @@ func (s *Server) Handler() http.Handler {
 	r := chi.NewRouter()
 	r.Use(s.secureHeaders, s.logging)
 	r.Route("/api/v1", func(api chi.Router) {
-		api.Use(s.rateLimitAPI, s.csrf, noStore)
+		api.Use(s.rateLimitAPI, s.csrf, noStore, s.storageGate)
 		s.routes(api)
 		api.NotFound(func(w http.ResponseWriter, r *http.Request) { s.writeErr(w, r, errNotFound()) })
 		api.MethodNotAllowed(func(w http.ResponseWriter, r *http.Request) {
@@ -469,6 +471,7 @@ func noStore(next http.Handler) http.Handler {
 func (s *Server) routes(r chi.Router) {
 	// meta
 	r.Get("/meta/info", s.h(s.metaInfo))
+	r.Get("/meta/health", s.metaHealth)
 	r.Get("/meta/formats", s.h(s.metaFormats))
 	r.Get("/meta/app", s.h(s.metaApp))
 	r.Get("/meta/privacy", s.authed(s.metaPrivacy))
@@ -496,6 +499,8 @@ func (s *Server) routes(r chi.Router) {
 	r.Get("/favorites", s.authed(s.favorites))
 	r.Put("/folders/favorite", s.authed(s.folderFavoriteSet(true)))
 	r.Delete("/folders/favorite", s.authed(s.folderFavoriteSet(false)))
+	r.Put("/folders/cover", s.authed(s.folderCoverSet))
+	r.Delete("/folders/cover", s.authed(s.folderCoverClear))
 	r.Get("/memories", s.authed(s.memories))
 	r.Get("/map", s.authed(s.mapPoints))
 	r.Get("/events", s.authed(s.events))
@@ -507,6 +512,7 @@ func (s *Server) routes(r chi.Router) {
 	r.Patch("/people/{id}", s.authed(s.personPatch))
 	r.Post("/people/{id}/merge", s.authed(s.personMerge))
 	r.Get("/media/{id}/faces", s.authed(s.mediaFaces))
+	r.Get("/media/{id}/cover-folders", s.authed(s.mediaCoverFolders))
 	r.Patch("/faces/{faceId}", s.authed(s.facePatch))
 	r.Post("/admin/faces/reindex", s.adminOnly(s.adminFacesReindex))
 	// media
@@ -610,6 +616,12 @@ func (s *Server) routes(r chi.Router) {
 		p.Post("/download", s.h(s.publicDownload))
 	})
 	// admin
+	r.Get("/admin/settings", s.adminOnly(s.adminSettingsGet))
+	r.Patch("/admin/settings", s.adminOnly(s.adminSettingsPatch))
+	r.Get("/admin/storage", s.adminOnly(s.adminStorage))
+	r.Post("/admin/storage/check", s.adminOnly(s.adminStorageCheck))
+	r.Post("/admin/storage/adopt", s.adminOnly(s.adminStorageAdopt))
+	r.Post("/admin/storage/confirm-scan", s.adminOnly(s.adminStorageConfirmScan))
 	r.Get("/admin/users", s.adminOnly(s.adminUsersList))
 	r.Post("/admin/users", s.adminOnly(s.adminUsersCreate))
 	r.Patch("/admin/users/{id}", s.adminOnly(s.adminUsersPatch))
@@ -689,7 +701,9 @@ func (s *Server) spa(w http.ResponseWriter, r *http.Request) {
 // ---- misc helpers ----
 
 func (s *Server) metaInfo(w http.ResponseWriter, r *http.Request) error {
-	writeJSON(w, 200, map[string]any{"name": "PhotoRack", "version": config.Version, "require2fa": s.Cfg.Require2FA, "features": s.featureFlags(), "geodataAttribution": geo.Attribution})
+	v, commit, built := config.BuildInfo()
+	writeJSON(w, 200, map[string]any{"name": "PhotoRack", "version": v, "commit": commit, "buildDate": built, "apiMajor": config.APIMajor,
+		"storageOk": s.Storage == nil || !s.Storage.Blocked(), "require2fa": s.Cfg.Require2FA, "features": s.featureFlags(), "geodataAttribution": geo.Attribution})
 	return nil
 }
 

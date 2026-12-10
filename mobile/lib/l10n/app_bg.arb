@@ -1152,5 +1152,42 @@
   },
   "favoritesAddedFolders": "Добавено в любими",
   "favoritesRemovedFolders": "Премахнато от любими",
-  "favoritesFoldersEmptyHint": "Докоснете сърцето на снимка или папка, за да я добавите тук."
+  "favoritesFoldersEmptyHint": "Докоснете сърцето на снимка или папка, за да я добавите тук.",
+  "serverTooOldWarning": "Този сървър работи с PhotoRack {version}, по-стара от {min}, която приложението изисква. Някои функции може да не работят. Помолете администратора да обнови сървъра.",
+  "@serverTooOldWarning": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "serverApiNewerWarning": "Този сървър използва по-нов API, който приложението не разбира. Моля, обновете приложението.",
+  "storageUnavailableWarning": "Сървърът в момента няма достъп до библиотеката със снимки. Разглеждането може да не работи и нищо не може да се променя, докато администратор не го поправи.",
+  "serverBuildLabel": "Компилация на сървъра",
+  "folderCoverMenu": "Корица на папка",
+  "folderCoverTitle": "Корица на папка",
+  "folderCoverHint": "Избери на коя папка снимката да е корица. Може да е всяка папка по клона ѝ, чак до началото на пространството.",
+  "folderCoverCurrent": "текуща",
+  "folderCoverNone": "Нямаш право да сменяш корицата на папките по този клон.",
+  "folderCoverSet": "Снимката вече е корица на „{name}“",
+  "@folderCoverSet": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "folderCoverReset": "Автоматична корица",
+  "folderCoverResetDone": "„{name}“ отново е с автоматична корица",
+  "@folderCoverResetDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "findAlbum": "Намерете албум"
 }

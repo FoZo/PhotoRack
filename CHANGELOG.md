@@ -1,0 +1,121 @@
+# Changelog
+
+All notable changes to PhotoRack are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/). The version lives in the `VERSION` file; the mobile app
+(`mobile/pubspec.yaml`) always carries the same `X.Y.Z`.
+
+## [Unreleased]
+
+### Added
+- Single version source (`VERSION`), build information (commit, build date) in `/api/v1/meta/info`,
+  `photorack version`, and `deploy/check-version.sh` in CI.
+- Release pipeline: signed APK, multi-arch images on GHCR (`ghcr.io/fozo/photorack`,
+  `ghcr.io/fozo/photorack-ml`) and GitHub Releases with checksums.
+- The server image bundles the APK of the same version, so updating the server offers the matching
+  app update to phones. The higher `versionCode` of the bundled and the `PHOTORACK_APP_DIR` APK is served.
+- New-version detection in the admin's browser (Admin > Updates, setting "Check for updates", default
+  on), an update badge on the Admin entry, and release notes with the exact update commands. The CSP
+  allows `https://api.github.com` for `connect-src` only.
+- Automatic consistent database backup before schema migrations (`<state>/backups`, last 5 kept,
+  start refused if it fails), refusal to start on a database from a newer release, and
+  `photorack backup --out FILE` for online backups.
+- Storage health: mount/persistence detection (container root overlay, tmpfs), free space,
+  identity markers for the library and the state directory, storage safe mode that suspends scanning
+  and all removals when the library volume is missing or replaced, scanner guard against mass
+  removal, refusal to create a new empty database next to an existing library, `/admin/storage`,
+  `/meta/health`, the Admin > Storage page and `photorack storage status|adopt|confirm-scan|init-db`.
+- Mobile: server version in Settings, warnings for a too old server, a newer API major, and an
+  unavailable photo library.
+- `docs/UPGRADING.md`.
+- Project logo (`docs/brand`): web favicon and apple-touch icon, brand mark in the web UI and on the
+  mobile login screen, Android adaptive and themed (monochrome) launcher icons in place of the default
+  Flutter icon, iOS app icons; `deploy/make-icons.sh` regenerates all of them. The product name is set
+  in DM Sans Bold (SIL OFL 1.1, self-hosted Basic Latin subset; `docs/brand/make-wordmark.py`).
+
+### Changed
+- The automatic folder cover prefers photos directly in the folder; only a folder without its own
+  photos takes one from its subfolders (previously the first item by path in the whole tree).
+- Page headers: every button, dropdown and switch has the same height; album and person pages
+  get a back arrow next to the title, and an album keeps only sorting and Share in view (edit,
+  download and delete are under "More").
+- "Add to album" is one field that finds an album or creates one with the typed name (Enter adds to
+  the only match); albums are listed most recently changed first and the list scrolls on its own.
+  The mobile sheet gets a search field with more than six albums.
+- Photo viewer: a favorite shows a filled heart; other active toggles (filmstrip, info, slideshow)
+  are highlighted instead of turning pink.
+- `deploy/docker-compose.yml` uses the published images (`PHOTORACK_VERSION`), with the source build
+  kept as a commented alternative.
+- Photo viewer: a click on the photo or the dark area around it shows or hides the toolbar instead of
+  closing the viewer (Esc and the close button still close it); the toolbar no longer hides by itself
+  while browsing, only during a slideshow; while hidden, the top edge and a small button bring it back.
+- Folder covers: any photo can become the cover of its folder or of any folder above it, up to the
+  top of its space ("Use as folder cover" in the photo viewer, web and mobile); "Use automatic cover"
+  in the folder menu undoes it. The choice is shared by everybody who can open the folder and needs
+  the edit right.
+- Settings are split into tabs (Profile, Display, File types, Security, App and version); the selected
+  tab is kept in the address (`/settings?tab=security`).
+- Slideshow transitions: fade with a slow zoom (default), fade, or none, chosen next to the interval.
+  A running slideshow only shows: favorite, rotate, edit, share, delete and the More menu are hidden,
+  their keys (Delete, F) do nothing and the info panel is read-only; zooming in pauses the slideshow.
+- Redesigned sign-in page: brand and tagline at the top of the panel, an illustration of prints on
+  shelves in the style of the logo below, and the logo above the form on phones.
+- `deploy/build-apk.sh` in Docker mode installs the pinned official Flutter SDK (checksum-verified,
+  cached in a Docker volume) on an Android SDK image and mounts a keystore that lives outside the
+  repository; `deploy/check-version.sh` checks that CI and the script pin the same Flutter version.
+
+### Fixed
+- A portrait photo as album or folder cover showed only its top part instead of being centered.
+- The theme button (login page, top bar, public links, app page) always switches to the opposite of
+  what is on screen and shows the matching icon; with a dark OS theme it previously showed a sun and
+  every third click did nothing. Theme changes now reach every open view and other tabs.
+- After rotating or editing a photo that was zoomed to full resolution, the viewer kept showing the old
+  image from the browser cache; original-file URLs now carry the file version.
+
+## [1.3.0]
+
+### Added
+- Favorite folders next to favorite photos (web and mobile), shown in the Favorites view.
+- Folders can be linked into albums (folder albums): the album follows the folder's content.
+
+## [1.2.0]
+
+### Added
+- Vaults: locked and encrypted folders with Argon2id password, recovery key and per-device keys,
+  idle auto-lock, plaintext scratch space on tmpfs.
+- Full-access accounts (superuser flag that only works with two-factor authentication).
+- Places: offline reverse geocoding with the GeoNames dataset, country and city browsing, map.
+
+### Security
+- Hardening after a review: stricter login and API rate limits, lockout handling, CSRF checks,
+  download-token handling, sandboxed media responses, ImageMagick and ffmpeg argument hardening,
+  limits on uploads and SSE streams.
+
+## [1.1.0]
+
+### Changed
+- The project was renamed from PhotoFolder to PhotoRack (environment `PF_*` to `PHOTORACK_*` with a
+  fallback, `.photofolder` to `.photorack`, database and APK file names, Android application id
+  `com.photorack.app`). Existing data is migrated automatically; see README "Upgrading from PhotoFolder".
+
+### Added
+- Android app update flow through the server (`/meta/app`, `/download/photorack.apk`).
+
+## [1.0.0]
+
+### Added
+- Filesystem-first photo and video library: the directory tree is the source of truth, a scanner
+  and watcher keep the index in sync, direct drops into the library appear in the app.
+- Web UI (Bulgarian and English): timeline, folders, search, map, memories, albums, trash,
+  chunked resumable uploads, photo editing, video transcoding.
+- Users, groups, sharing between users, shared space with folder ACLs, public links, two-factor
+  authentication and an audit log.
+- Optional local face recognition (ML service) with people and clusters.
+- Android app with background backup of the camera roll.
+- Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
+
+[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.3.0
+[1.2.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.2.0
+[1.1.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.1.0
+[1.0.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.0.0

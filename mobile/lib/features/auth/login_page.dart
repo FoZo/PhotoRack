@@ -222,19 +222,10 @@ class _Logo extends StatelessWidget {
   const _Logo();
   @override
   Widget build(BuildContext context) {
-    final cs = context.cs;
     return Column(children: [
-      Container(
-        width: 84,
-        height: 84,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(26),
-          gradient: LinearGradient(colors: [cs.primary, cs.tertiary], begin: Alignment.topLeft, end: Alignment.bottomRight),
-        ),
-        child: Icon(Icons.photo_library_rounded, size: 44, color: cs.onPrimary),
-      ),
+      Image.asset('assets/logo.png', width: 84, height: 84, filterQuality: FilterQuality.medium, semanticLabel: 'PhotoRack logo'),
       const SizedBox(height: 14),
-      Text('PhotoRack', style: context.tt.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
+      Text('PhotoRack', style: context.tt.headlineMedium?.copyWith(fontFamily: 'PhotoRackWordmark', fontWeight: FontWeight.w700, letterSpacing: -0.6)),
     ]);
   }
 }

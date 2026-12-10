@@ -13,6 +13,7 @@ import '../../core/providers.dart';
 import '../../ui/actions.dart';
 import '../../ui/common.dart';
 import '../auth/totp_flow.dart';
+import '../update/update_logic.dart';
 import '../update/update_service.dart';
 import 'session_names.dart';
 import 'visibility_page.dart';
@@ -230,7 +231,16 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       appBar: AppBar(title: Text(l.settings)),
       body: ListView(children: [
         header(l.settingsServer),
-        ListTile(leading: const Icon(Icons.dns_outlined), title: Text(_info?.name ?? 'PhotoRack'), subtitle: Text('${auth.serverUrl ?? ''}\n${l.version}: ${_info?.version ?? '-'}'), isThreeLine: true),
+        ListTile(leading: const Icon(Icons.dns_outlined), title: Text(_info?.name ?? 'PhotoRack'), subtitle: Text('${auth.serverUrl ?? ''}\n${l.version}: ${_info?.version ?? '-'}${(_info?.commit ?? '').isEmpty ? '' : ' (${_info!.commit})'}'), isThreeLine: true),
+        if (_info != null && checkServerCompat(_info!.version, _info!.apiMajor) != ServerCompat.ok)
+          ListTile(
+            leading: Icon(Icons.warning_amber_rounded, color: context.cs.error),
+            title: Text(checkServerCompat(_info!.version, _info!.apiMajor) == ServerCompat.apiNewer
+                ? l.serverApiNewerWarning
+                : l.serverTooOldWarning(_info!.version, kMinServerVersion)),
+          ),
+        if (_info != null && !_info!.storageOk)
+          ListTile(leading: Icon(Icons.warning_amber_rounded, color: context.cs.error), title: Text(l.storageUnavailableWarning)),
         ListTile(
           leading: const Icon(Icons.system_update_outlined),
           title: Text(l.checkUpdates),

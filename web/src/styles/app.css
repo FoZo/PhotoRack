@@ -1,3 +1,12 @@
+/* DM Sans Bold (SIL OFL 1.1, see assets/fonts/OFL-DMSans.txt), Basic Latin only: the product
+   name. Built by docs/brand/make-wordmark.py; the rest of the UI uses the system font. */
+@font-face {
+  font-family: 'PhotoRack Wordmark';
+  src: url('../assets/fonts/dmsans-wordmark.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
 :root {
   --bg: #f5f3ee;
   --surface: #ffffff;
@@ -138,7 +147,7 @@ input[type='checkbox'] { accent-color: var(--accent); width: 16px; height: 16px;
 /* shell */
 .shell { display: flex; height: 100%; }
 .sidebar { width: var(--sidebar-w); flex: none; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 12px 10px; gap: 8px; z-index: 40; }
-.brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.1rem; padding: 8px 10px 14px; color: var(--accent); letter-spacing: -0.01em; }
+.brand { font-family: 'PhotoRack Wordmark', var(--font); display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.1rem; padding: 8px 10px 14px; color: var(--accent); letter-spacing: -0.01em; }
 .sidebar nav { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; }
 .nav-link { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 8px; color: var(--text); text-decoration: none; }
 .nav-link:hover { background: var(--surface-2); }
@@ -166,9 +175,17 @@ input[type='checkbox'] { accent-color: var(--accent); width: 16px; height: 16px;
 .page { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .page.scroll { overflow-y: auto; }
 .page-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px 10px; flex-wrap: wrap; }
+.page-head { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.page-back { margin-left: -8px; flex: none; }
 .page-title { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
 .page-title h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.page-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.page-tools { --tool-h: 34px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+/* Every control in a page bar has the same height: buttons, dropdowns, segmented switches, icons. */
+.page-tools > .btn, .page-tools > select, .page-tools > .segmented, .page-tools .icon-btn { height: var(--tool-h); }
+.page-tools > .btn { padding-top: 0; padding-bottom: 0; font-size: 0.85rem; }
+.page-tools > select { padding: 0 6px 0 10px; font-size: 0.85rem; }
+.page-tools > .segmented button { height: 100%; padding: 0 12px; font-size: 0.85rem; }
+.page-tools .icon-btn { min-width: var(--tool-h); }
 .filters { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; padding: 0 20px 12px; }
 .settings { display: flex; flex-direction: column; gap: 16px; padding: 0 20px 32px; max-width: 760px; }
 .ext-group { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin: 0; }
@@ -185,12 +202,18 @@ input[type='checkbox'] { accent-color: var(--accent); width: 16px; height: 16px;
 .stat-grid h3 { margin-bottom: 10px; }
 
 /* auth */
-.auth-page { min-height: 100%; display: grid; grid-template-columns: 1fr 1fr; }
-.auth-art { background: linear-gradient(150deg, #2e5650, #3f6e66 55%, #7aa79d); color: #f3f1ea; display: flex; flex-direction: column; justify-content: flex-end; padding: 48px; gap: 12px; }
-.auth-art .auth-brand { display: flex; align-items: center; gap: 10px; font-size: 1.8rem; font-weight: 700; letter-spacing: -0.02em; }
-.auth-art p { font-size: 1.1rem; opacity: 0.9; max-width: 360px; margin: 0; }
-.auth-card { padding: 32px; display: flex; flex-direction: column; justify-content: center; gap: 16px; max-width: 460px; width: 100%; margin: 0 auto; }
+.auth-page { min-height: 100%; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+.auth-art { position: relative; overflow: hidden; background: #2e5650; color: #f6f4f0; display: flex; flex-direction: column; padding: 48px 56px 32px; gap: 14px; }
+.brand-logo { flex: none; display: block; border-radius: 22%; }
+.auth-art .brand-logo { box-shadow: 0 0 0 1px rgba(246, 244, 240, 0.18); }
+.auth-brand, .auth-brand-compact { font-family: 'PhotoRack Wordmark', var(--font); display: flex; align-items: center; font-weight: 700; }
+.auth-art .auth-brand { gap: 14px; font-size: 2rem; letter-spacing: -0.02em; }
+.auth-tagline { font-size: 1.2rem; line-height: 1.4; color: rgba(246, 244, 240, 0.82); max-width: 22em; margin: 0 0 24px; text-wrap: balance; }
+.auth-rack { display: block; width: calc(100% + 112px); max-height: 62vh; margin: auto -56px 0; }
+.auth-side { display: flex; flex-direction: column; padding: 20px 24px 32px; min-width: 0; }
 .auth-tools { display: flex; justify-content: flex-end; gap: 6px; }
+.auth-card { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; max-width: 400px; width: 100%; margin: 0 auto; padding: 24px 0; }
+.auth-brand-compact { display: none; gap: 10px; font-size: 1.35rem; color: var(--accent); letter-spacing: -0.015em; }
 
 /* dialogs / toasts */
 .dialog { border: 0; padding: 0; border-radius: 14px; background: var(--surface); color: var(--text); box-shadow: var(--shadow); width: min(480px, calc(100vw - 24px)); max-height: calc(100vh - 32px); }
@@ -200,6 +223,9 @@ input[type='checkbox'] { accent-color: var(--accent); width: 16px; height: 16px;
 .dialog-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 6px 20px; gap: 8px; }
 .dialog-body { padding: 8px 20px 16px; overflow-y: auto; }
 .dialog-foot { display: flex; gap: 8px; justify-content: flex-end; align-items: center; padding: 12px 20px; border-top: 1px solid var(--border); }
+.cover-pick-head { display: flex; gap: 12px; align-items: center; }
+.cover-pick-head img { flex: none; width: 56px; height: 56px; object-fit: cover; border-radius: 8px; }
+.cover-pick-head p { margin: 0; }
 .picker-list { max-height: 300px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; margin: 8px 0; }
 .target-path { padding: 8px 10px; background: var(--surface-2); border-radius: 8px; overflow: hidden; text-overflow: ellipsis; }
 .toasts { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 2000; align-items: center; pointer-events: none; }
@@ -216,8 +242,9 @@ a.crumb:hover, button.crumb:hover { background: var(--surface-2); }
 .folder-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; margin-bottom: 14px; }
 .folder-card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
 .folder-link { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; text-align: left; text-decoration: none; color: inherit; }
-.folder-cover { aspect-ratio: 4 / 3; background: var(--surface-2); display: grid; place-items: center; color: var(--muted); overflow: hidden; }
-.folder-cover img { width: 100%; height: 100%; object-fit: cover; }
+.folder-cover { position: relative; aspect-ratio: 4 / 3; background: var(--surface-2); display: grid; place-items: center; color: var(--muted); overflow: hidden; }
+/* Absolute: a percentage height does not resolve against an aspect-ratio box, so a portrait image would overflow and show only its top. */
+.folder-cover > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .folder-meta { padding: 8px 10px; display: flex; flex-direction: column; min-width: 0; }
 .folder-meta strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .shared-dot { position: absolute; left: 8px; top: 8px; background: rgba(0, 0, 0, 0.55); color: #fff; border-radius: 6px; padding: 3px 5px; display: grid; }
@@ -305,8 +332,15 @@ a.crumb:hover, button.crumb:hover { background: var(--surface-2); }
 .info-close { position: absolute; top: 10px; right: 10px; }
 .info-panel { position: relative; }
 .lb-bar.faded { opacity: 0; pointer-events: none; }
+/* While the toolbar is hidden: the top edge brings it back on hover, the button on click or tap. */
+.lb-reveal { position: absolute; left: 0; right: 0; top: 0; height: 56px; z-index: 3; display: flex; justify-content: flex-end; align-items: flex-start; padding: 8px 12px; }
+.lightbox.info-open .lb-reveal { right: 340px; }
+.lb-reveal .icon-btn { background: rgba(20, 24, 22, 0.72); color: #fff; border: 1px solid rgba(255, 255, 255, 0.28); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35); opacity: 0.85; }
+.lb-reveal .icon-btn:hover, .lb-reveal .icon-btn:focus-visible { opacity: 1; }
 .lb-bar .icon-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); }
-.lb-bar .icon-btn.on { color: #f27d8c; }
+/* Pink means favorite only (filled heart); other toggles (filmstrip, info, slideshow) are highlighted. */
+.lb-bar .icon-btn.fav-on { color: #f27d8c; }
+.lb-bar .icon-btn.on { color: #fff; background: rgba(255, 255, 255, 0.18); }
 .lb-title { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.2; }
 .lb-title strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.95rem; }
 .lb-title .muted { color: #aab3af; font-size: 0.8rem; }
@@ -331,6 +365,11 @@ kbd { font-family: inherit; font-size: 0.8rem; border: 1px solid var(--border); 
 .lb-nav:hover { background: rgba(0, 0, 0, 0.6); }
 .lb-nav.prev { left: 12px; }
 .lb-nav.next { right: 12px; }
+/* Slideshow: the outgoing slide fades out over the incoming one; Ken Burns adds a slow zoom. */
+.lb-xfade { position: absolute; z-index: 1; pointer-events: none; animation: lb-xfade 0.9s ease-in-out forwards; }
+@keyframes lb-xfade { from { opacity: 1; } to { opacity: 0; } }
+.lb-stage.kb .zoom-img { animation: lb-kb var(--kb-dur, 6s) linear forwards; transform-origin: var(--kb-origin, 50% 50%); }
+@keyframes lb-kb { from { transform: scale(1); } to { transform: scale(1.08); } }
 .zoom-stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; touch-action: none; overflow: hidden; cursor: zoom-in; }
 .zoom-stage.zoomed { cursor: grab; }
 .zoom-stage.dragging.zoomed { cursor: grabbing; }
@@ -416,6 +455,8 @@ kbd { font-family: inherit; font-size: 0.8rem; border: 1px solid var(--border); 
   .filters, .settings, .trash-grid { padding-left: 12px; padding-right: 12px; }
   .auth-page { grid-template-columns: 1fr; }
   .auth-art { display: none; }
+  .auth-brand-compact { display: flex; }
+  .auth-card { justify-content: flex-start; padding-top: 8vh; }
   .info-panel { position: absolute; right: 0; top: 0; bottom: 0; width: min(340px, 90vw); z-index: 6; }
   .lb-bar { flex-wrap: wrap; background: rgba(0, 0, 0, 0.75); }
   .lb-title { flex: 1 1 60%; }
@@ -427,7 +468,7 @@ kbd { font-family: inherit; font-size: 0.8rem; border: 1px solid var(--border); 
   .shortcuts dt { min-width: 0; }
   .lb-nav.prev { left: 4px; }
   .lb-nav.next { right: 4px; }
-  .lightbox.info-open .lb-bar { right: 0; }
+  .lightbox.info-open .lb-bar, .lightbox.info-open .lb-reveal { right: 0; }
   .editor-body { flex-direction: column; }
   .editor-side { width: auto; height: 42%; border-left: 0; border-top: 1px solid var(--border); }
   .lb-actions .icon-btn { min-width: 32px; }

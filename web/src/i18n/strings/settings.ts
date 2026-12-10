@@ -3,6 +3,11 @@ import { defineArea } from '../defineArea'
 export const settings = defineArea({
   en: {
     'settings.profile': 'Profile',
+    'settings.tab.account': 'Profile',
+    'settings.tab.display': 'Display',
+    'settings.tab.formats': 'File types',
+    'settings.tab.security': 'Security',
+    'settings.tab.app': 'App and version',
     'settings.displayName': 'Display name',
     'settings.role': 'Role',
     'settings.admin': 'Administrator',
@@ -48,6 +53,11 @@ export const settings = defineArea({
   },
   bg: {
     'settings.profile': 'Профил',
+    'settings.tab.account': 'Профил',
+    'settings.tab.display': 'Изглед',
+    'settings.tab.formats': 'Формати',
+    'settings.tab.security': 'Сигурност',
+    'settings.tab.app': 'Приложение и версия',
     'settings.displayName': 'Показвано име',
     'settings.role': 'Роля',
     'settings.admin': 'Администратор',

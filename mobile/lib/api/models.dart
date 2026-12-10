@@ -148,10 +148,19 @@ class MeResult {
 }
 
 class ServerInfo {
-  const ServerInfo(this.name, this.version, this.require2fa, {this.faces = false});
+  const ServerInfo(this.name, this.version, this.require2fa,
+      {this.faces = false, this.commit = '', this.buildDate = '', this.apiMajor = 1, this.storageOk = true});
   final String name;
   final String version;
   final bool require2fa;
+
+  /// Build details and API major version (absent on servers older than 1.3.x: apiMajor 1).
+  final String commit;
+  final String buildDate;
+  final int apiMajor;
+
+  /// False while the server's photo library is unavailable (storage safe mode).
+  final bool storageOk;
 
   /// `features.faces`: the ML service is configured on the server.
   final bool faces;
@@ -159,7 +168,11 @@ class ServerInfo {
   factory ServerInfo.fromJson(Map<String, dynamic> j) {
     final f = j['features'];
     return ServerInfo(_str(j['name'], 'PhotoRack'), _str(j['version']), _bool(j['require2fa']),
-        faces: f is Map && f['faces'] == true);
+        faces: f is Map && f['faces'] == true,
+        commit: _str(j['commit']),
+        buildDate: _str(j['buildDate']),
+        apiMajor: j['apiMajor'] is int ? j['apiMajor'] as int : 1,
+        storageOk: j['storageOk'] != false);
   }
 }
 
@@ -448,12 +461,16 @@ class Folder {
     this.rights = Rights.readOnly,
     this.vault,
     this.favorite = false,
+    this.coverCustom = false,
   });
   final String path;
   final String name;
 
   /// The caller marked this folder as favorite.
   final bool favorite;
+
+  /// The cover was chosen by hand (otherwise the server picks it).
+  final bool coverCustom;
 
   /// Present for the root folder of a vault.
   final VaultRef? vault;
@@ -485,6 +502,7 @@ class Folder {
       rights: Rights.fromJson(j['rights'], perm),
       vault: j['vault'] is Map ? VaultRef.fromJson((j['vault'] as Map).cast<String, dynamic>()) : null,
       favorite: _bool(j['favorite']),
+      coverCustom: _bool(j['coverCustom']),
     );
   }
 
@@ -501,7 +519,17 @@ class Folder {
         rights: rights,
         vault: vault,
         favorite: favorite ?? this.favorite,
+        coverCustom: coverCustom,
       );
+}
+
+/// A folder on a photo's branch whose cover the caller may set to that photo.
+class CoverFolder {
+  const CoverFolder({required this.path, required this.name, this.isCover = false});
+  final String path;
+  final String name;
+  final bool isCover;
+  factory CoverFolder.fromJson(Map<String, dynamic> j) => CoverFolder(path: _str(j['path']), name: _str(j['name']), isCover: _bool(j['isCover']));
 }
 
 class Breadcrumb {

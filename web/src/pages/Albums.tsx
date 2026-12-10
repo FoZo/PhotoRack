@@ -247,16 +247,23 @@ export function AlbumPage() {
       <PageBar
         title={album?.name ?? t('nav.albums')}
         subtitle={album ? `${tn('items', album.itemCount)}${range ? ` - ${range}` : ''}${album.permission !== 'owner' ? ` - ${t('albums.by', { user: album.owner.displayName || album.owner.username })}` : ''}` : undefined}
+        back={{ to: '/albums', label: t('nav.albums') }}
       >
-        <Link className="btn small" to="/albums"><Icon name="left" size={16} /> {t('nav.albums')}</Link>
         <select aria-label={t('folders.sortBy')} value={order} onChange={(e) => setOrder(e.target.value as Order)}>
           <option value="asc">{t('albums.sortOldest')}</option>
           <option value="desc">{t('albums.sortNewest')}</option>
         </select>
-        {album && <button className="btn small" onClick={() => void zip()}><Icon name="download" size={16} /> {t('albums.downloadZip')}</button>}
-        {canWrite && <button className="btn small" onClick={() => setEditing(true)}><Icon name="edit" size={16} /> {t('common.edit')}</button>}
         {isOwner && <button className="btn small" onClick={() => setSharing(true)}><Icon name="share" size={16} /> {t('common.share')}</button>}
-        {isOwner && <button className="btn small danger" onClick={() => void del()}><Icon name="trash" size={16} /> {t('common.delete')}</button>}
+        {album && (
+          <Menu
+            label={t('lb.more')}
+            items={[
+              { label: t('common.edit'), icon: 'edit', onClick: () => setEditing(true), hidden: !canWrite },
+              { label: t('albums.downloadZip'), icon: 'download', onClick: () => void zip() },
+              { label: t('common.delete'), icon: 'trash', danger: true, onClick: () => void del(), hidden: !isOwner },
+            ]}
+          />
+        )}
       </PageBar>
       {res.isLoading ? (
         <Spinner />

@@ -143,6 +143,7 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
             ListTile(title: Text(f.name, style: c.tt.titleMedium)),
             if (folderCanFavorite(f)) ListTile(leading: Icon(f.favorite ? Icons.favorite : Icons.favorite_border), title: Text(f.favorite ? l.removeFromFavorites : l.addToFavorites), onTap: () => Navigator.pop(c, 'favorite')),
             if (folderCanAlbum(f)) ListTile(leading: const Icon(Icons.photo_album_outlined), title: Text(l.addToAlbum), onTap: () => Navigator.pop(c, 'album')),
+            if (f.coverCustom && fr.edit) ListTile(leading: const Icon(Icons.auto_awesome_outlined), title: Text(l.folderCoverReset), onTap: () => Navigator.pop(c, 'cover')),
             if (isOwnPersonalPath(f.path) && editable) ListTile(leading: const Icon(Icons.lock_outline), title: Text(l.lockThisFolder), onTap: () => Navigator.pop(c, 'vault')),
             if (editable && fr.move) ListTile(leading: const Icon(Icons.drive_file_rename_outline), title: Text(l.rename), onTap: () => Navigator.pop(c, 'rename')),
             if (editable && fr.move) ListTile(leading: const Icon(Icons.drive_file_move_outline), title: Text(l.moveTo), onTap: () => Navigator.pop(c, 'move')),
@@ -162,6 +163,14 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
         await setFavorites(context, ref, const [], !f.favorite, folders: [f]);
       case 'album':
         await addToAlbum(context, ref, folders: [f]);
+      case 'cover':
+        try {
+          await ref.read(apiProvider)!.clearFolderCover(f.path);
+          ref.read(libraryRevisionProvider.notifier).bump();
+          if (mounted) showSnack(context, l.folderCoverResetDone(f.name));
+        } catch (e) {
+          if (mounted) showError(context, e);
+        }
       case 'vault':
         await startLockFolder(context, ref, f.path, f.name);
       case 'rename':

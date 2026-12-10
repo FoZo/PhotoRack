@@ -10,27 +10,93 @@ import { useI18n } from '../i18n'
 import { ME_KEY, useMe } from '../state/auth'
 import { useTheme } from '../state/theme'
 
+type Print = { x: number; w: number; h: number; tone?: 'mist' | 'paper' | 'photo'; o?: number; lean?: number }
+
+// Two shelves of prints, drawn in the language of the logo (docs/brand/mark.svg).
+const SHELVES: { y: number; prints: Print[] }[] = [
+  {
+    y: 190,
+    prints: [
+      { x: 24, w: 54, h: 150, o: 0.16 },
+      { x: 86, w: 42, h: 118, tone: 'mist', o: 0.55 },
+      { x: 138, w: 118, h: 156, tone: 'photo' },
+      { x: 268, w: 40, h: 104, o: 0.3 },
+      { x: 316, w: 44, h: 134, o: 0.14 },
+      { x: 376, w: 46, h: 128, tone: 'mist', o: 0.35, lean: 9 },
+      { x: 452, w: 124, h: 92, tone: 'photo' },
+    ],
+  },
+  {
+    y: 404,
+    prints: [
+      { x: 16, w: 150, h: 112, tone: 'photo' },
+      { x: 180, w: 46, h: 164, o: 0.22 },
+      { x: 234, w: 46, h: 140, tone: 'mist', o: 0.5 },
+      { x: 288, w: 46, h: 176, o: 0.12 },
+      { x: 346, w: 96, h: 124, o: 0.3 },
+      { x: 456, w: 70, h: 160, tone: 'photo' },
+      { x: 536, w: 40, h: 112, o: 0.18 },
+    ],
+  },
+]
+
+function PrintShape({ p, base }: { p: Print; base: number }) {
+  const y = base - p.h
+  const lean = p.lean ? `rotate(${p.lean} ${p.x} ${base})` : undefined
+  if (p.tone !== 'photo') {
+    return <rect x={p.x} y={y} width={p.w} height={p.h} rx={8} fill={p.tone === 'mist' ? '#a8cdc3' : '#f6f4f0'} fillOpacity={p.o ?? 1} transform={lean} />
+  }
+  const m = 8
+  const ix = p.x + m, iy = y + m, iw = p.w - 2 * m, ih = p.h - 2 * m
+  const peak1 = ix + iw * 0.38, peak2 = ix + iw * 0.8
+  return (
+    <g transform={lean}>
+      <rect x={p.x} y={y} width={p.w} height={p.h} rx={9} fill="#f6f4f0" />
+      <rect x={ix} y={iy} width={iw} height={ih} rx={5} fill="#3f6e66" />
+      <path d={`M${ix} ${iy + ih * 0.86} L${peak1} ${iy + ih * 0.5} L${ix + iw * 0.6} ${iy + ih * 0.7} L${peak2} ${iy + ih * 0.42} L${ix + iw} ${iy + ih * 0.62} V${iy + ih - 5} a5 5 0 0 1 -5 5 H${ix + 5} a5 5 0 0 1 -5 -5 Z`} fill="#a8cdc3" />
+      <circle cx={ix + iw * 0.74} cy={iy + ih * 0.24} r={Math.min(iw, ih) * 0.1} fill="#f2c46d" />
+    </g>
+  )
+}
+
+function RackArt() {
+  return (
+    <svg className="auth-rack" viewBox="0 0 600 430" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
+      {SHELVES.map((s) => (
+        <g key={s.y}>
+          {s.prints.map((p) => <PrintShape key={p.x} p={p} base={s.y} />)}
+          <rect x={-40} y={s.y} width={680} height={14} rx={7} fill="#f6f4f0" fillOpacity={0.9} />
+        </g>
+      ))}
+    </svg>
+  )
+}
+
 function AuthFrame({ children, title }: { children: React.ReactNode; title: string }) {
   const { t, lang, setLang } = useI18n()
   const theme = useTheme()
   return (
     <div className="auth-page">
-      <div className="auth-art" aria-hidden="true">
-        <div className="auth-brand"><Icon name="folder" size={28} /> {t('app.name')}</div>
-        <p>{t('auth.tagline')}</p>
-      </div>
-      <main className="auth-card">
+      <aside className="auth-art">
+        <div className="auth-brand"><img className="brand-logo" src="/logo.svg" alt="" width={48} height={48} /> {t('app.name')}</div>
+        <p className="auth-tagline">{t('auth.tagline')}</p>
+        <RackArt />
+      </aside>
+      <div className="auth-side">
         <div className="auth-tools">
           <button className="btn small ghost" onClick={() => setLang(lang === 'bg' ? 'en' : 'bg')} aria-label={t('settings.language')}>
             <Icon name="globe" size={16} /> {lang === 'bg' ? 'English' : 'Български'}
           </button>
-          <button className="icon-btn" onClick={theme.cycle} aria-label={t('theme.toggle')} title={t(`theme.${theme.mode}`)}>
-            <Icon name={theme.mode === 'dark' ? 'moon' : 'sun'} />
+          <button className="icon-btn" onClick={theme.toggle} aria-label={t('theme.toggle')} title={t(`theme.${theme.mode}`)}>
+            <Icon name={theme.appearance === 'dark' ? 'moon' : 'sun'} />
           </button>
         </div>
-        <h1>{title}</h1>
-        {children}
-      </main>
+        <main className="auth-card">
+          <div className="auth-brand-compact" aria-hidden="true"><img className="brand-logo" src="/logo.svg" alt="" width={36} height={36} /> {t('app.name')}</div>
+          <h1>{title}</h1>
+          {children}
+        </main>
+      </div>
     </div>
   )
 }

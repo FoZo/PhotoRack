@@ -269,8 +269,8 @@ export function PersonPage() {
           </span>
         }
         subtitle={person ? tn('people.photos', res.data?.pages[0].total ?? 0) : undefined}
+        back={{ to: '/people', label: t('people.title') }}
       >
-        <Link className="btn small" to="/people"><Icon name="left" size={16} /> {t('people.title')}</Link>
         {person && <button className="btn small" onClick={() => void hide()}>{person.hidden ? t('people.unhide') : t('people.hide')}</button>}
         {person && <button className="btn small" onClick={() => setTargetOpen(true)}>{t('people.mergeInto')}</button>}
       </PageBar>

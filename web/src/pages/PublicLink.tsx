@@ -126,11 +126,11 @@ export function PublicLinkPage() {
   return (
     <div className="public-page">
       <header className="public-bar">
-        <span className="brand"><Icon name="folder" size={20} /> {t('app.name')}</span>
+        <span className="brand"><img className="brand-logo" src="/logo.svg" alt="" width={24} height={24} /> {t('app.name')}</span>
         <strong className="grow public-title">{info.data?.name}</strong>
         {unlocked && allow && <button className="btn small" onClick={() => void zip()}><Icon name="download" size={16} /> {t('public.downloadAll')}</button>}
         <button className="btn small ghost" onClick={() => setLang(lang === 'bg' ? 'en' : 'bg')}>{lang === 'bg' ? 'EN' : 'BG'}</button>
-        <button className="icon-btn" onClick={theme.cycle} aria-label={t('theme.toggle')}><Icon name={theme.mode === 'dark' ? 'moon' : 'sun'} /></button>
+        <button className="icon-btn" onClick={theme.toggle} aria-label={t('theme.toggle')}><Icon name={theme.appearance === 'dark' ? 'moon' : 'sun'} /></button>
       </header>
       <div className="public-body">{body}</div>
     </div>

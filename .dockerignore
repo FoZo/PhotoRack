@@ -1,6 +1,9 @@
 # Allowlist: nothing is sent to the build context unless it is listed here.
 *
 !Dockerfile
+!VERSION
+!app-dist/photorack.apk
+!app-dist/photorack.apk.json
 !web/
 !server/
 !deploy/imagemagick-policy.xml

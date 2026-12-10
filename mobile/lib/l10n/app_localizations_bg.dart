@@ -2170,4 +2170,53 @@ class AppLocalizationsBg extends AppLocalizations {
   @override
   String get favoritesFoldersEmptyHint =>
       'Докоснете сърцето на снимка или папка, за да я добавите тук.';
+
+  @override
+  String serverTooOldWarning(String version, String min) {
+    return 'Този сървър работи с PhotoRack $version, по-стара от $min, която приложението изисква. Някои функции може да не работят. Помолете администратора да обнови сървъра.';
+  }
+
+  @override
+  String get serverApiNewerWarning =>
+      'Този сървър използва по-нов API, който приложението не разбира. Моля, обновете приложението.';
+
+  @override
+  String get storageUnavailableWarning =>
+      'Сървърът в момента няма достъп до библиотеката със снимки. Разглеждането може да не работи и нищо не може да се променя, докато администратор не го поправи.';
+
+  @override
+  String get serverBuildLabel => 'Компилация на сървъра';
+
+  @override
+  String get folderCoverMenu => 'Корица на папка';
+
+  @override
+  String get folderCoverTitle => 'Корица на папка';
+
+  @override
+  String get folderCoverHint =>
+      'Избери на коя папка снимката да е корица. Може да е всяка папка по клона ѝ, чак до началото на пространството.';
+
+  @override
+  String get folderCoverCurrent => 'текуща';
+
+  @override
+  String get folderCoverNone =>
+      'Нямаш право да сменяш корицата на папките по този клон.';
+
+  @override
+  String folderCoverSet(String name) {
+    return 'Снимката вече е корица на „$name“';
+  }
+
+  @override
+  String get folderCoverReset => 'Автоматична корица';
+
+  @override
+  String folderCoverResetDone(String name) {
+    return '„$name“ отново е с автоматична корица';
+  }
+
+  @override
+  String get findAlbum => 'Намерете албум';
 }

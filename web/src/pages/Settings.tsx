@@ -1,6 +1,8 @@
+import { useMetaInfo } from '../state/features'
+import { REPO_URL } from '../lib/release'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Icon } from '../components/Icon'
 import { api } from '../api/api'
 import { errorMessage } from '../api/client'
@@ -16,21 +18,66 @@ import { useTheme } from '../state/theme'
 import { useToast } from '../state/toast'
 import type { Settings } from '../api/types'
 
+const TABS = [
+  { key: 'account', icon: 'user' },
+  { key: 'display', icon: 'sliders' },
+  { key: 'formats', icon: 'camera' },
+  { key: 'security', icon: 'shield' },
+  { key: 'app', icon: 'info' },
+] as const
+type TabKey = (typeof TABS)[number]['key']
+
 export function SettingsPage() {
   const { t } = useI18n()
+  const [params, setParams] = useSearchParams()
+  const tab: TabKey = TABS.find((x) => x.key === params.get('tab'))?.key ?? 'account'
+  const select = (k: TabKey) => setParams((p) => {
+    const n = new URLSearchParams(p)
+    if (k === 'account') n.delete('tab')
+    else n.set('tab', k)
+    return n
+  }, { replace: true })
   return (
     <div className="page scroll">
       <PageBar title={t('nav.settings')} />
-      <div className="settings">
-        <ProfileSection />
-        <AppearanceSection />
-        <PreferencesSection />
-        <VisibilitySection />
-        <PasswordSection />
-        <TwoFactorSection />
-        <PrivacySection />
-        <AppSection />
-        <SessionsSection />
+      <div className="tabs" role="tablist" aria-label={t('nav.settings')}>
+        {TABS.map((x) => (
+          <button
+            key={x.key}
+            id={`settings-tab-${x.key}`}
+            role="tab"
+            aria-selected={tab === x.key}
+            aria-controls="settings-panel"
+            className={tab === x.key ? 'active' : ''}
+            onClick={() => select(x.key)}
+          >
+            <Icon name={x.icon} size={16} /> {t(`settings.tab.${x.key}`)}
+          </button>
+        ))}
+      </div>
+      <div className="settings" id="settings-panel" role="tabpanel" aria-labelledby={`settings-tab-${tab}`}>
+        {tab === 'account' && <ProfileSection />}
+        {tab === 'display' && (
+          <>
+            <AppearanceSection />
+            <PreferencesSection />
+          </>
+        )}
+        {tab === 'formats' && <VisibilitySection />}
+        {tab === 'security' && (
+          <>
+            <PasswordSection />
+            <TwoFactorSection />
+            <SessionsSection />
+            <PrivacySection />
+          </>
+        )}
+        {tab === 'app' && (
+          <>
+            <AboutSection />
+            <AppSection />
+          </>
+        )}
       </div>
     </div>
   )
@@ -315,6 +362,24 @@ function AppSection() {
       <h2>{t('app.page.title')}</h2>
       <p className="muted">{t('app.page.intro')}</p>
       <div><Link className="btn" to="/app"><Icon name="download" size={16} /> {t('nav.getApp')}</Link></div>
+    </section>
+  )
+}
+
+function AboutSection() {
+  const { t, dateTime } = useI18n()
+  const info = useMetaInfo()
+  const i = info.data
+  return (
+    <section className="card stack">
+      <h2>{t('settings.about')}</h2>
+      <p>{t('settings.aboutText', { v: i?.version ?? '...' })}</p>
+      <dl className="kv">
+        <dt>{t('upd.installed')}</dt><dd>{i?.version ?? '-'}</dd>
+        <dt>{t('upd.commit')}</dt><dd>{i?.commit || '-'}</dd>
+        <dt>{t('upd.built')}</dt><dd>{i?.buildDate ? dateTime(i.buildDate) : '-'}</dd>
+      </dl>
+      <p className="muted small-text"><a href={REPO_URL} target="_blank" rel="noopener noreferrer">{REPO_URL}</a> - AGPL-3.0</p>
     </section>
   )
 }

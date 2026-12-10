@@ -3562,6 +3562,84 @@ abstract class AppLocalizations {
   /// In bg, this message translates to:
   /// **'Докоснете сърцето на снимка или папка, за да я добавите тук.'**
   String get favoritesFoldersEmptyHint;
+
+  /// No description provided for @serverTooOldWarning.
+  ///
+  /// In bg, this message translates to:
+  /// **'Този сървър работи с PhotoRack {version}, по-стара от {min}, която приложението изисква. Някои функции може да не работят. Помолете администратора да обнови сървъра.'**
+  String serverTooOldWarning(String version, String min);
+
+  /// No description provided for @serverApiNewerWarning.
+  ///
+  /// In bg, this message translates to:
+  /// **'Този сървър използва по-нов API, който приложението не разбира. Моля, обновете приложението.'**
+  String get serverApiNewerWarning;
+
+  /// No description provided for @storageUnavailableWarning.
+  ///
+  /// In bg, this message translates to:
+  /// **'Сървърът в момента няма достъп до библиотеката със снимки. Разглеждането може да не работи и нищо не може да се променя, докато администратор не го поправи.'**
+  String get storageUnavailableWarning;
+
+  /// No description provided for @serverBuildLabel.
+  ///
+  /// In bg, this message translates to:
+  /// **'Компилация на сървъра'**
+  String get serverBuildLabel;
+
+  /// No description provided for @folderCoverMenu.
+  ///
+  /// In bg, this message translates to:
+  /// **'Корица на папка'**
+  String get folderCoverMenu;
+
+  /// No description provided for @folderCoverTitle.
+  ///
+  /// In bg, this message translates to:
+  /// **'Корица на папка'**
+  String get folderCoverTitle;
+
+  /// No description provided for @folderCoverHint.
+  ///
+  /// In bg, this message translates to:
+  /// **'Избери на коя папка снимката да е корица. Може да е всяка папка по клона ѝ, чак до началото на пространството.'**
+  String get folderCoverHint;
+
+  /// No description provided for @folderCoverCurrent.
+  ///
+  /// In bg, this message translates to:
+  /// **'текуща'**
+  String get folderCoverCurrent;
+
+  /// No description provided for @folderCoverNone.
+  ///
+  /// In bg, this message translates to:
+  /// **'Нямаш право да сменяш корицата на папките по този клон.'**
+  String get folderCoverNone;
+
+  /// No description provided for @folderCoverSet.
+  ///
+  /// In bg, this message translates to:
+  /// **'Снимката вече е корица на „{name}“'**
+  String folderCoverSet(String name);
+
+  /// No description provided for @folderCoverReset.
+  ///
+  /// In bg, this message translates to:
+  /// **'Автоматична корица'**
+  String get folderCoverReset;
+
+  /// No description provided for @folderCoverResetDone.
+  ///
+  /// In bg, this message translates to:
+  /// **'„{name}“ отново е с автоматична корица'**
+  String folderCoverResetDone(String name);
+
+  /// No description provided for @findAlbum.
+  ///
+  /// In bg, this message translates to:
+  /// **'Намерете албум'**
+  String get findAlbum;
 }
 
 class _AppLocalizationsDelegate

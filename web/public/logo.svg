@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- PhotoRack logo (app icon shape). Source of web/public/logo.svg and the mobile icons: deploy/make-icons.sh -->
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2e5650"/><stop offset="1" stop-color="#4f8479"/></linearGradient></defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g id="mark">
+    <rect x="96" y="116" width="72" height="232" rx="14" fill="#f6f4f0" fill-opacity=".55"/>
+    <rect x="184" y="148" width="72" height="200" rx="14" fill="#f6f4f0" fill-opacity=".75"/>
+    <rect x="272" y="100" width="144" height="248" rx="18" fill="#f6f4f0"/>
+    <rect x="288" y="116" width="112" height="216" rx="10" fill="#3f6e66"/>
+    <path d="M288 296 L332 244 L364 280 L400 240 V322 a10 10 0 0 1 -10 10 H298 a10 10 0 0 1 -10 -10 Z" fill="#a8cdc3"/>
+    <circle cx="368" cy="168" r="17" fill="#f2c46d"/>
+    <rect x="80" y="364" width="352" height="22" rx="11" fill="#f6f4f0"/>
+    <rect x="104" y="386" width="18" height="34" rx="6" fill="#f6f4f0"/>
+    <rect x="390" y="386" width="18" height="34" rx="6" fill="#f6f4f0"/>
+  </g>
+</svg>

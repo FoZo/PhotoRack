@@ -72,6 +72,7 @@ actions to offer; the server enforces them on every request (403 `forbidden`).
 // Folder
 {"path": "/personal/Trips", "name": "Trips", "itemCount": 42, "folderCount": 3,
  "coverId": 123, "coverThumbVersion": "a1b2c3d4", "modifiedAt": "...",
+ "coverCustom": false,   // true when the cover was chosen by hand (PUT /folders/cover)
  "permission": "write", "shared": false,   // shared: has user shares or public links on it
  "rights": {"read":true,"create":true,"edit":true,"move":true,"delete":true,"share":true},
  "favorite": false,   // the caller marked this folder as favorite
@@ -131,10 +132,11 @@ except `/auth/*` and `/meta/*` returns 403 `mfa_enrollment_required`.
 | GET | `/me/settings` | - | Settings |
 | PUT | `/me/settings` | Settings (partial allowed) | Settings |
 | GET | `/meta/app` | - (no auth) | `{"android":{"available":bool,"version":"1.2.0","versionCode":12,"size":N,"sha256":"..","url":"/download/photorack.apk"},"ios":{"url":null\|"https://testflight.apple.com/..."}}` |
-| GET | `/download/photorack.apk` | (not under /api/v1; no auth) | the APK from `$PHOTORACK_APP_DIR/photorack.apk` with `Content-Type: application/vnd.android.package-archive`, `Content-Disposition: attachment`; 404 if absent. Version info is read from `$PHOTORACK_APP_DIR/photorack.apk.json` (`{"version","versionCode"}`), sha256 computed at start/on change |
+| GET | `/download/photorack.apk` | (not under /api/v1; no auth) | the APK from `$PHOTORACK_APP_DIR/photorack.apk` (or, when that has none or an older `versionCode`, the APK bundled in the image at `$PHOTORACK_BUNDLED_APP_DIR`, default `/usr/share/photorack/app`; the higher `versionCode` wins, a tie goes to `$PHOTORACK_APP_DIR`) with `Content-Type: application/vnd.android.package-archive`, `Content-Disposition: attachment`; 404 if absent. Version info is read from `$PHOTORACK_APP_DIR/photorack.apk.json` (`{"version","versionCode"}`), sha256 computed at start/on change |
 | GET | `/meta/privacy` | - (auth) | `{"fullAccessUsers":[{"id","username","displayName","active":bool}]}` accounts that can see every user's private space |
 | GET | `/meta/formats` | - (no auth) | `{"categories":[{"key":"image","extensions":[...]},{"key":"raw",...},{"key":"video",...}]}` |
-| GET | `/meta/info` | - (no auth) | `{"name":"PhotoRack","version":"x.y.z","require2fa":bool,"features":{"faces":bool,"places":bool},"geodataAttribution":"..."}` (`faces` = ML service configured; `places` = GeoNames dataset loaded; `geodataAttribution` is the text the UI must show wherever place names appear, CC BY 4.0) |
+| GET | `/meta/info` | - (no auth) | `{"name":"PhotoRack","version":"x.y.z","commit":"abc1234","buildDate":"2026-01-31T12:00:00Z","apiMajor":1,"require2fa":bool,"storageOk":bool,"features":{"faces":bool,"places":bool},"geodataAttribution":"..."}` (`version` = contents of the repository `VERSION` file, `"dev"` for an unversioned build; `commit`/`buildDate` are `""` when unknown; `apiMajor` = major version of this API, bumped only for breaking changes; `storageOk` = false while the library is in storage safe mode (see "Storage health"), a bare flag without any path or detail; `faces` = ML service configured; `places` = GeoNames dataset loaded; `geodataAttribution` is the text the UI must show wherever place names appear, CC BY 4.0) |
+| GET | `/meta/health` | - (no auth) | `{"status":"ok"\|"degraded"}`, HTTP 200 when ok and 503 when degraded (storage safe mode, scanner removal guard waiting for confirmation, state directory not writable, or a not-persistent verdict). No details; for uptime monitors. The container HEALTHCHECK deliberately does not use it (it stays healthy so admins can reach the UI) |
 
 ## Browsing
 
@@ -203,6 +205,8 @@ Video edits are slow; the request may take minutes (server timeout 30 min for th
 | POST | `/fs/mkdir` | `{"path":"/personal/New Album"}` | Folder (HTTP 201; 409 if it exists) |
 | PUT | `/folders/favorite` | `{"path":"/personal/Trips"}` | 204; marks the folder as favorite for the caller. Needs `read` (virtual nodes like `/`, `/with-me`, `/users` -> 400; a vault root is allowed for its owner only; anything inside a vault -> 404). Idempotent |
 | DELETE | `/folders/favorite` | `{"path":...}` (JSON body, or `?path=`) | 204; idempotent. Also works for a folder the caller can no longer read (resolvable path) so stale entries can be cleared |
+| PUT | `/folders/cover` | `{"path":"/personal/Trips","mediaId":123}` | 204; makes the item the cover of the folder, for everybody who can open it. Needs `edit` on the folder and `read` on the item, which must be inside the folder's tree (a subfolder item is fine; otherwise 400). Virtual nodes, vault roots and anything inside a vault -> 403; missing folder -> 404. Replaces an earlier choice |
+| DELETE | `/folders/cover` | `?path=` | 204; the folder goes back to its automatic cover. Needs `edit` |
 | POST | `/fs/rename` | `{"path","newName"}` (file or folder) | `{"path": newPath}` |
 | POST | `/fs/move` | `{"paths":[...],"destination":"/personal/X","conflict":"rename"\|"skip"\|"overwrite"}` (`overwrite` trashes the existing target, so it needs `edit` AND `delete` on the destination folder, `read` on the target and no nested folder the caller cannot read; otherwise that entry fails with `forbidden`) | `{"results":[{"path","newPath"?,"error"?,"errorCode"?}]}` |
 | POST | `/fs/copy` | same as move | same |
@@ -399,6 +403,7 @@ All endpoints return 404 `not_found` when faces are disabled. People are per use
 | PATCH | `/people/{id}` | `{"name"?,"hidden"?,"coverFaceId"?}` | Person (setting a name equal to an existing person's name does NOT merge) |
 | POST | `/people/{id}/merge` | `{"sourceIds":[...]}` | Person (sources deleted, their faces moved, become manual) |
 | GET | `/media/{id}/faces` | - | `[{"faceId","box","personId","personName"}]` |
+| GET | `/media/{id}/cover-folders` | - | `{"folders":[{"path","name","isCover"}]}`: the folders on the item's branch, from its own folder up to the root of its space (nearest first), whose cover the caller may set to it (`edit`, no vaults); `isCover` = the item is that folder's cover now. Empty for items reachable only through an album |
 | PATCH | `/faces/{faceId}` | `{"personId":12}` or `{"newPersonName":"Ivan"}` or `{"personId":null}` | `{"faceId","box","personId","personName"}` (manual assignment) |
 | GET | `/search` | additionally `personId=` | media of that person |
 | POST | `/admin/faces/reindex` | - | 202, re-detect faces in all images |
@@ -487,8 +492,51 @@ the vault endpoints for everything inside a vault.
 
 | Method | Path | Body | Response |
 |---|---|---|---|
-| GET | `/admin/status` | - | `{"version","uptimeSec","media":{"images","videos","raw","totalBytes"},"queue":{"metadata","thumbnails","hash","transcode"},"scan":{"running":bool,"lastFullScanAt","lastDurationMs"},"tools":{"ffmpeg":"8.1","imagemagick":"7.1","exiftool":"13.0"},"disk":{"dataFreeBytes","dataTotalBytes"}}` |
+| GET | `/admin/status` | - | `{"version","commit","buildDate","schema":{"current":N,"latest":N,"lastBackup":null\|{"file","at","fromSchema","toSchema"}},"uptimeSec","media":{"images","videos","raw","totalBytes"},"queue":{"metadata","thumbnails","hash","transcode"},"scan":{"running":bool,"lastFullScanAt","lastDurationMs"},"tools":{"ffmpeg":"8.1","imagemagick":"7.1","exiftool":"13.0"},"disk":{"dataFreeBytes","dataTotalBytes"}}` |
+| GET | `/admin/settings` | - | `{"checkUpdates":bool}` (default true) |
+| PATCH | `/admin/settings` | `{"checkUpdates"?:bool}` | the same object. When on, the admin's browser (never the server) asks `https://api.github.com/repos/FoZo/PhotoRack/releases/latest` for the newest release; see "Update check" in ARCHITECTURE.md |
+| GET | `/admin/storage` | - | StorageStatus (below) |
+| POST | `/admin/storage/check` | - | StorageStatus after an immediate re-check |
+| POST | `/admin/storage/adopt` | `{"confirm":true}` | StorageStatus. Accepts the library that is mounted now as the library of this instance: (re)writes `<data>/.photorack/instance.json` with this instance's id and leaves safe mode. 409 when the data directory is not usable |
+| POST | `/admin/storage/confirm-scan` | - | 202. Confirms the pending mass-removal of the scanner (see below) and starts a rescan; 409 when nothing is pending |
 | POST | `/admin/rescan` | `{"path"?}` virtual path, optional | 202 |
 | GET | `/admin/audit` | `?offset&limit&userId` | `{"entries":[{"id","time","userId","username","ip","action","target","details"}],"total"}` |
 
 Usernames: `^[a-z0-9][a-z0-9._-]{1,31}$`. Username is the folder name under `users/` and is immutable.
+
+## Storage health
+
+Run at start and every 5 minutes; `/admin/storage` returns the last result. All paths are admin-only.
+
+```jsonc
+// StorageStatus
+{"checkedAt": "2026-01-31T12:00:00Z", "level": "ok",     // "ok" | "warning" | "error" (worst of everything below)
+ "container": true,                                      // running inside a container
+ "instanceId": "b3f1...",                                // random id of this installation (null before the first run finished)
+ "safeMode": {"active": false, "reason": null, "message": null},
+   // reason: "data_marker_missing" | "data_marker_mismatch" | "data_marker_unreadable" | "index_without_library"
+ "scanGuard": null,                                      // or {"removed": 900, "total": 1000, "percent": 90, "since": "..."} while a scan is held back
+ "markers": {"db": "b3f1...", "data": "ok", "state": "ok"},   // data/state: "ok" | "missing" | "mismatch" | "unreadable"
+ "data":  Volume, "state": Volume,
+ "warnings": [{"code": "data_not_persistent", "severity": "error", "message": "english text"}]}
+// Volume
+{"path": "/photos", "mountPoint": "/photos", "fsType": "ext4", "source": "/dev/sda1", "readOnly": false,
+ "writable": true, "persistence": "persistent",           // "persistent" | "not_persistent" | "unknown"
+ "persistenceReason": null,                              // e.g. "container_root_overlay", "tmpfs"
+ "freeBytes": 1, "totalBytes": 2, "freePercent": 41.5, "lowSpace": false}
+```
+
+Warning codes: `data_not_persistent`, `state_not_persistent`, `data_read_only`, `state_read_only`,
+`data_not_writable`, `state_not_writable`, `data_low_space`, `state_low_space`, `safe_mode`,
+`scan_guard`, `state_marker_mismatch`, `mount_unknown`.
+
+Identity markers: the first start writes the same random instance id to
+`$PHOTORACK_DATA_DIR/.photorack/instance.json`, `$PHOTORACK_STATE_DIR/instance.json` and the database
+(`kv.instance_id`). When the database knows the id but the data marker is missing or different (volume not mounted,
+another library mounted) the server enters **storage safe mode**: the scanner and watcher do nothing, no index row,
+favorite, album link or trash entry is removed, writes that would change the library (uploads, folder operations,
+trash, edits, ... every non-GET request outside `/auth`, `/me`, `/meta`, `/admin`) fail with 503
+`{"error":{"code":"storage_unavailable"}}` and `storageOk` is false in `/meta/info`. The mode ends when the
+marker matches again (checked every 5 minutes and by `POST /admin/storage/check`) or after `adopt`.
+Independently of markers, a full scan that would mark more than `PHOTORACK_SCAN_MAX_MISSING_PERCENT` (default 50) percent of
+at least 10 indexed files as missing applies nothing destructive until an admin confirms (`confirm-scan`, or the CLI).

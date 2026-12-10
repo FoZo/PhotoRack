@@ -1,0 +1,198 @@
+name: Release
+
+# Push a tag vX.Y.Z (X.Y.Z must equal the VERSION file and have a CHANGELOG.md section).
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify version and notes
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: |
+          deploy/check-version.sh "${GITHUB_REF_NAME}"
+          echo "version=$(tr -d '[:space:]' < VERSION)" >> "$GITHUB_OUTPUT"
+      - name: Release notes exist in CHANGELOG.md
+        run: deploy/changelog-notes.sh "$(cat VERSION)" > /dev/null
+
+  apk:
+    name: Signed release APK
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require the signing secrets
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KSP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KA: ${{ vars.ANDROID_KEY_ALIAS || 'photorack' }}
+          KP: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          missing=""
+          [ -n "$KS" ]  || missing="$missing ANDROID_KEYSTORE_BASE64"
+          [ -n "$KSP" ] || missing="$missing ANDROID_KEYSTORE_PASSWORD"
+          [ -n "$KP" ]  || missing="$missing ANDROID_KEY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error title=Signing secrets missing::Repository secrets not set:$missing. Refusing to build a debug-signed release APK (see docs/UPGRADING.md, Releases)."
+            exit 1
+          fi
+      - name: Write the keystore
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KSP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KA: ${{ vars.ANDROID_KEY_ALIAS || 'photorack' }}
+          KP: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          umask 077
+          printf '%s' "$KS" | base64 -d > "$RUNNER_TEMP/release.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/release.jks"
+            echo "storePassword=$KSP"
+            echo "keyAlias=$KA"
+            echo "keyPassword=$KP"
+          } > mobile/android/key.properties
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+          cache: true
+      - name: Build
+        working-directory: mobile
+        run: |
+          flutter pub get
+          flutter build apk --release
+      - name: Verify the APK is release-signed and name it
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          APK=mobile/build/app/outputs/flutter-apk/app-release.apk
+          APKSIGNER="$(ls "${ANDROID_HOME}"/build-tools/*/apksigner | sort -V | tail -1)"
+          "$APKSIGNER" verify --print-certs "$APK" | tee "$RUNNER_TEMP/certs.txt"
+          if grep -qi "Android Debug" "$RUNNER_TEMP/certs.txt"; then
+            echo "::error::The APK is signed with the Android debug key"; exit 1
+          fi
+          line="$(grep -E '^version:' mobile/pubspec.yaml | head -1 | sed -E 's/^version:[[:space:]]*//')"
+          mkdir -p dist
+          cp "$APK" dist/photorack.apk
+          printf '{"version":"%s","versionCode":%s}\n' "${line%%+*}" "${line##*+}" > dist/photorack.apk.json
+          (cd dist && sha256sum photorack.apk > photorack.apk.sha256)
+          cat dist/photorack.apk.json dist/photorack.apk.sha256
+      - name: Remove the keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks" mobile/android/key.properties
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: dist/
+          if-no-files-found: error
+
+  images:
+    name: Images (amd64, arm64) to GHCR
+    needs: [verify, apk]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: app-dist
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Tags (app)
+        id: meta-app
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/fozo/photorack
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable=${{ !contains(github.ref_name, '-') }}
+      - name: Tags (ml)
+        id: meta-ml
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/fozo/photorack-ml
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable=${{ !contains(github.ref_name, '-') }}
+      - name: Build date
+        id: date
+        run: echo "now=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+      - name: Build and push the server image (with the APK bundled)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta-app.outputs.tags }}
+          labels: ${{ steps.meta-app.outputs.labels }}
+          build-args: |
+            VERSION=${{ needs.verify.outputs.version }}
+            COMMIT=${{ github.sha }}
+            BUILD_DATE=${{ steps.date.outputs.now }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Build and push the ML image
+        uses: docker/build-push-action@v6
+        with:
+          context: ml
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta-ml.outputs.tags }}
+          labels: ${{ steps.meta-ml.outputs.labels }}
+          cache-from: type=gha,scope=ml
+          cache-to: type=gha,mode=max,scope=ml
+
+  release:
+    name: GitHub Release
+    needs: [verify, apk, images]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: dist
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          deploy/changelog-notes.sh "$VERSION" > notes.md
+          {
+            echo
+            echo "Images: \`ghcr.io/fozo/photorack:$VERSION\`, \`ghcr.io/fozo/photorack-ml:$VERSION\`. Upgrade guide: docs/UPGRADING.md"
+            echo
+            echo "APK sha256: \`$(cut -d' ' -f1 dist/photorack.apk.sha256)\`"
+          } >> notes.md
+          pre=""
+          case "$GITHUB_REF_NAME" in *-*) pre="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" $pre --title "PhotoRack $VERSION" --notes-file notes.md \
+            dist/photorack.apk dist/photorack.apk.sha256

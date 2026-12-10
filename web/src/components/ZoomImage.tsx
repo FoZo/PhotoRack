@@ -23,6 +23,8 @@ interface Props {
   onSwipe: (dir: -1 | 1) => void
   onDismiss: () => void
   onZoomed: (zoomed: boolean) => void
+  /** A single click or tap that is not part of a drag or a double click. */
+  onTap?: () => void
   /** Face boxes drawn over the image (normalized coordinates). */
   faces?: { faces: Face[]; active: number | null; onPick: (f: Face) => void; label: (f: Face) => string }
 }
@@ -36,7 +38,7 @@ interface View {
 const MAX_SCALE = 8
 
 /** Image with wheel/pinch/double-click zoom, drag to pan, and swipe navigation at scale 1. */
-export const ZoomImage = forwardRef<ZoomHandle, Props>(function ZoomImage({ src, hiSrc, resetKey, onScale, placeholder, alt, onSwipe, onDismiss, onZoomed, faces }, handle) {
+export const ZoomImage = forwardRef<ZoomHandle, Props>(function ZoomImage({ src, hiSrc, resetKey, onScale, placeholder, alt, onSwipe, onDismiss, onZoomed, onTap, faces }, handle) {
   const stage = useRef<HTMLDivElement>(null)
   const img = useRef<HTMLImageElement>(null)
   const [view, setViewState] = useState<View>({ s: 1, x: 0, y: 0 })
@@ -48,6 +50,10 @@ export const ZoomImage = forwardRef<ZoomHandle, Props>(function ZoomImage({ src,
   const pointers = useRef(new Map<number, { x: number; y: number }>())
   const pinch = useRef<{ dist: number; scale: number } | null>(null)
   const gesture = useRef({ moved: 0, startX: 0, startY: 0, lastTap: 0 })
+  const tapTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => {
+    if (tapTimer.current) clearTimeout(tapTimer.current)
+  }, [])
 
   const setView = useCallback(
     (v: View) => {
@@ -221,15 +227,24 @@ export const ZoomImage = forwardRef<ZoomHandle, Props>(function ZoomImage({ src,
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
       onDoubleClick={(e) => {
+        if (tapTimer.current) clearTimeout(tapTimer.current)
+        tapTimer.current = null
         if (viewRef.current.s > 1.05) setView({ s: 1, x: 0, y: 0 })
         else zoomAt(2.5, e.clientX, e.clientY)
       }}
-      onClick={(e) => {
-        // Click on the empty backdrop closes only when not zoomed and not a drag. Pointer capture
-        // retargets clicks to the stage, so hit-test against the image rectangle instead of e.target.
-        const r = img.current?.getBoundingClientRect()
-        const onImage = !!r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom
-        if (!onImage && gesture.current.moved < 6 && viewRef.current.s <= 1.02) onDismiss()
+      onClick={() => {
+        // A click that is not a drag is a tap; it waits briefly so that a double click (zoom)
+        // does not also count as two taps.
+        if (gesture.current.moved >= 6 || !onTap) return
+        if (tapTimer.current) {
+          clearTimeout(tapTimer.current)
+          tapTimer.current = null
+          return
+        }
+        tapTimer.current = setTimeout(() => {
+          tapTimer.current = null
+          onTap()
+        }, 260)
       }}
     >
       {placeholder && !loaded && <img className="zoom-img ph" src={placeholder} alt="" draggable={false} />}

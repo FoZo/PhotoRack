@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { api } from '../api/api'
 import { errorMessage } from '../api/client'
 import type { User } from '../api/types'
@@ -15,17 +16,29 @@ import { useDialogs } from '../state/confirm'
 import { useToast } from '../state/toast'
 import { AclTab } from './AdminAcl'
 import { GroupsTab } from './AdminGroups'
+import { StorageTab, UpdatesTab } from './AdminSystem'
+import { useMetaInfo } from '../state/features'
+import { useStorageAlert, useUpdateState } from '../state/updates'
 
 export function AdminPage() {
   const { t } = useI18n()
-  const [tab, setTab] = useState<'users' | 'groups' | 'acl' | 'status' | 'audit'>('users')
-  const tabs = ['users', 'groups', 'acl', 'status', 'audit'] as const
+  const tabs = ['users', 'groups', 'acl', 'status', 'storage', 'updates', 'audit'] as const
+  const [params] = useSearchParams()
+  const wanted = params.get('tab')
+  const [tab, setTab] = useState<(typeof tabs)[number]>(tabs.find((x) => x === wanted) ?? 'users')
+  const upd = useUpdateState()
+  const stor = useStorageAlert()
+  const info = useMetaInfo()
   return (
     <div className="page scroll">
       <PageBar title={t('nav.admin')} />
       <div className="tabs" role="tablist">
         {tabs.map((k) => (
-          <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{t(`admin.tab.${k}`)}</button>
+          <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>
+            {t(`admin.tab.${k}`)}
+            {k === 'updates' && upd.available && <span className="badge fa" title={t('upd.badge')}>{upd.latest?.version}</span>}
+            {k === 'storage' && stor.data && stor.data.level !== 'ok' && <span className={`dot ${stor.data.level}`} aria-label={t(`stor.level.${stor.data.level}` as TKey)} />}
+          </button>
         ))}
       </div>
       <div className="pad-x">
@@ -33,7 +46,10 @@ export function AdminPage() {
         {tab === 'groups' && <GroupsTab />}
         {tab === 'acl' && <AclTab />}
         {tab === 'status' && <StatusTab />}
+        {tab === 'storage' && <StorageTab />}
+        {tab === 'updates' && <UpdatesTab />}
         {tab === 'audit' && <AuditTab />}
+        <footer className="admin-footer muted small-text">{t('admin.footerVersion', { v: info.data?.version ?? '' })}{info.data?.commit ? ` (${info.data.commit})` : ''}</footer>
       </div>
     </div>
   )

@@ -1,4 +1,9 @@
-# PhotoRack
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/wordmark-dark.svg">
+    <img src="docs/brand/wordmark.svg" alt="PhotoRack" height="64">
+  </picture>
+</h1>
 
 A self-hosted photo and video library in the spirit of Synology Photos and Immich, where the
 **filesystem is the source of truth**: folders are albums, and files are picked up no matter
@@ -45,9 +50,11 @@ all capabilities dropped, `no-new-privileges` and a read-only root filesystem.
    its ownership).
 4. **Start.**
    ```sh
-   docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
+   docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d
    docker compose -f deploy/docker-compose.yml --env-file deploy/.env logs -f
    ```
+   (The images come from GHCR. To build from source use the commented `build:` lines in the compose
+   file and add `--build`.) Check the storage verdict once: `docker compose -f deploy/docker-compose.yml exec app photorack storage status`.
    Wait for Caddy to log `certificate obtained successfully`, then open `https://<PHOTORACK_DOMAIN>`.
 5. **First admin.** Log in with the bootstrap admin from `.env`. The bootstrap account is only
    created while there are no users. Afterwards delete `PHOTORACK_ADMIN_PASSWORD` (and optionally
@@ -104,14 +111,48 @@ starts the stack (systemd `RequiresMountsFor=docker.service` or `x-systemd.autom
 
 ### Updating
 
+Back up first, then pull the new images (details, rollback and the safety checks are in
+[docs/UPGRADING.md](docs/UPGRADING.md)):
+
 ```sh
-cd photorack && git pull
-docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
-docker image prune -f
+docker compose -f deploy/docker-compose.yml --env-file deploy/.env pull
+docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d
 ```
 
-The database is migrated on start. Take a backup first (see Backup advice). Roll back by checking
-out the previous revision and running the same command.
+- Images are `ghcr.io/fozo/photorack` and `ghcr.io/fozo/photorack-ml`; pin a release with
+  `PHOTORACK_VERSION=X.Y.Z` in `deploy/.env` (default `latest`). To build from source instead, switch the
+  commented `build:` lines in the compose file and use `up -d --build`.
+- Before applying schema migrations the server takes a consistent database backup to `/state/backups`
+  (last 5 kept) and refuses to start when that fails, and it refuses to start on a database from a newer
+  release. `photorack backup --out FILE` makes a backup at any time, also while the server runs.
+- **New versions** are detected in the administrator's browser (Admin > Updates, can be switched off), because the
+  containers have no internet access. The server image bundles the Android app of the same version, so phones are
+  offered the matching update after the server is updated.
+
+### Where is my data stored and is it persistent?
+
+| Data | Location in the container | Persistent when |
+|---|---|---|
+| Photos and videos (the library) | `/photos` | `PHOTORACK_DATA_HOST_DIR` is bind-mounted there (the default compose file does this) |
+| Database, `secret.key`, thumbnails, vault registry, DB backups | `/state` | the named volume `photorack-state` (or a host directory) is mounted there |
+
+If either were missing, PhotoRack would write to the container's own layer and lose everything on the next
+`up`. It therefore checks at start and every 5 minutes (Admin > Storage, `photorack storage status`):
+
+- which filesystem each directory is on, whether it is the container's root overlay or tmpfs (flagged
+  **NOT persistent**), read-only, and free space (warning below 5% or 2 GiB);
+- identity markers (`/photos/.photorack/instance.json`, `/state/instance.json`, and the database share one random
+  instance id). If the database knows the library but the marker is missing or different, the server enters
+  **storage safe mode**: it stops scanning, deletes nothing, rejects library writes and shows a red banner to
+  administrators (and a warning in the mobile app) until you fix the mount or accept the library
+  (`photorack storage adopt`);
+- a missing database next to an existing library is **not** silently replaced by a new empty one (override:
+  `PHOTORACK_ALLOW_NEW_DB=true` or `photorack storage init-db`);
+- a scan that would remove more than half of the indexed files waits for an administrator's confirmation.
+
+A first install with both directories empty needs no configuration. `GET /api/v1/meta/health` returns
+`ok`/`degraded` for monitoring without details; the container healthcheck stays healthy so that you can still
+open the UI to fix the problem.
 
 ### Upgrading from PhotoFolder (before the rename)
 
@@ -235,6 +276,9 @@ photorack vault resync [ID]                       repair the vault registry afte
 photorack healthcheck                             exit 0 if the local server answers
 photorack rescan                                  index the library once and exit
 photorack geodata update [--dir D] [--no-alt]     download the GeoNames place dataset
+photorack version                                 print version, commit and build date
+photorack backup --out FILE                       consistent online backup of the database
+photorack storage status|adopt|confirm-scan|init-db   storage health and recovery (see "Where is my data stored")
 ```
 
 In Docker: `docker compose -f deploy/docker-compose.yml exec app photorack user reset-2fa alice`.
@@ -344,7 +388,8 @@ get a 415 on their thumbnail and stay downloadable.
 2. Back up the **state volume** as well: it has users, shares, favorites, settings and the
    generated secret key. Thumbnails and transcodes inside it are disposable caches (the `thumbs/`
    and `transcode/` folders can be excluded and will be regenerated).
-   For a consistent database copy use `sqlite3 /state/photorack.db ".backup /backup/photorack.db"`.
+   For a consistent database copy use `photorack backup --out FILE` (works while the server runs) or
+   `sqlite3 /state/photorack.db ".backup /backup/photorack.db"`; never copy a live `photorack.db` file.
 3. Test a restore occasionally, including starting the server on the restored data.
 
 ## License

@@ -18,6 +18,7 @@ import { useStored } from '../state/prefs'
 import { useToast } from '../state/toast'
 import { AddToAlbumDialog } from './AddToAlbumDialog'
 import { Dialog } from './Dialog'
+import { FolderCoverDialog } from './FolderCoverDialog'
 import { FaceAssignDialog } from './FaceAssignDialog'
 import { FolderPicker } from './FolderPicker'
 import { Menu } from './Menu'
@@ -37,6 +38,10 @@ interface Props {
   onClose: () => void
 }
 
+type SlideTransition = 'kenburns' | 'fade' | 'none'
+// Ken Burns: each slide drifts towards a different point.
+const KB_ORIGINS = ['30% 35%', '70% 40%', '45% 70%', '60% 25%']
+
 export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
   const { t } = useI18n()
   const toast = useToast()
@@ -55,11 +60,15 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
   const [scale, setScale] = useState(1)
   const [playing, setPlaying] = useState(false)
   const [interval, setIntervalSec] = useStored<number>('lb_interval', 5)
+  const [transition, setTransition] = useStored<SlideTransition>('lb_transition', 'kenburns')
+  // The outgoing slide, drawn over the incoming one while it fades out.
+  const [xfade, setXfade] = useState<{ src: string; box: { left: number; top: number; width: number; height: number }; n: number } | null>(null)
   const [strip, setStrip] = useStored<boolean>('lb_strip', false)
   const [isFs, setIsFs] = useState(false)
   const [help, setHelp] = useState(false)
   const [picker, setPicker] = useState<'move' | 'copy' | null>(null)
   const [albumDlg, setAlbumDlg] = useState(false)
+  const [coverDlg, setCoverDlg] = useState(false)
   const [showFaces, setShowFaces] = useState(false)
   const doTransfer = useTransfer()
   const features = useFeatures()
@@ -285,33 +294,64 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
     }
   }, [])
 
-  // toolbar auto-hide after 3 s without pointer or key activity
+  // Toolbar: stays visible while browsing; a click on the photo or the dark area around it toggles
+  // it, and while hidden the top edge and a small button bring it back. Only the slideshow hides it
+  // by itself, after 3 s without pointer or key activity.
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const playingRef = useRef(playing)
+  playingRef.current = playing
   const poke = useCallback(() => {
+    if (!playingRef.current) return
     setChrome(true)
     if (hideTimer.current) clearTimeout(hideTimer.current)
     hideTimer.current = setTimeout(() => {
       if (document.querySelector('.lb-bar [aria-expanded=true], dialog[open]')) return poke()
-      setChrome(false)
+      if (playingRef.current) setChrome(false)
     }, 3000)
   }, [])
   useEffect(() => {
-    poke()
-    return () => {
+    if (playing) poke()
+    else {
       if (hideTimer.current) clearTimeout(hideTimer.current)
+      setChrome(true)
     }
-  }, [poke])
+  }, [playing, poke])
+  useEffect(() => () => {
+    if (hideTimer.current) clearTimeout(hideTimer.current)
+  }, [])
+  const toggleChrome = useCallback(() => {
+    if (hideTimer.current) clearTimeout(hideTimer.current)
+    setChrome((v) => !v)
+  }, [])
 
   // slideshow: images advance on a timer, videos advance when they end
   const atEnd = index >= items.length - 1
+  const advance = useCallback(() => {
+    const im = document.querySelector<HTMLImageElement>('.lb-stage .zoom-img:not(.hidden):not(.ph)')
+    const stage = document.querySelector<HTMLElement>('.lb-stage')
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (transition !== 'none' && !reduced && im?.complete && im.currentSrc && stage) {
+      const a = stage.getBoundingClientRect()
+      const b = im.getBoundingClientRect()
+      setXfade((x) => ({ src: im.currentSrc, box: { left: b.left - a.left, top: b.top - a.top, width: b.width, height: b.height }, n: (x?.n ?? 0) + 1 }))
+    }
+    go(1)
+  }, [go, transition])
+  useEffect(() => {
+    if (!playing) setXfade(null)
+  }, [playing])
+  // Zooming in (wheel, pinch, double click) means a closer look: the slideshow pauses.
+  useEffect(() => {
+    if (zoomed) setPlaying(false)
+  }, [zoomed])
   useEffect(() => {
     if (!playing || !media || media.type === 'video') return
     const id = setTimeout(() => {
-      if (!atEnd) go(1)
+      if (!atEnd) advance()
       else if (exhausted.current) setPlaying(false)
     }, interval * 1000)
     return () => clearTimeout(id)
-  }, [playing, media, atEnd, interval, go, items.length])
+  }, [playing, media, atEnd, interval, advance, items.length])
   const onVideoEnded = useCallback(() => {
     if (!playing) return
     if (!atEnd) go(1)
@@ -319,7 +359,7 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
   }, [playing, atEnd, go])
 
   const quickRotate = async (degrees: 90 | 270 = 90) => {
-    if (!media || media.type !== 'image') return
+    if (!media || media.type !== 'image' || playing) return
     if (!(media.category === 'raw' ? act.editCopy : act.editOverwrite) || !vaultWritable) return
     try {
       const mode = media.category === 'raw' ? 'copy' : 'overwrite'
@@ -374,8 +414,9 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
           else if (info) setInfo(false)
           else onClose()
           break
-        case 'Delete': void remove(); break
-        case 'f': void setFavorite(); break
+        // The slideshow only shows: no key changes a file or its metadata while it runs.
+        case 'Delete': if (playingRef.current) return; void remove(); break
+        case 'f': if (playingRef.current) return; void setFavorite(); break
         case 'F': toggleFullscreen(); break
         case 's': case 'S': setPlaying((v) => !v); break
         case 't': case 'T': setStrip(!strip); break
@@ -412,11 +453,12 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
         alt={media.name}
         onSwipe={go}
         onDismiss={onClose}
+        onTap={toggleChrome}
         onZoomed={setZoomed}
-        faces={showFaces && features.faces && detail.data?.faces?.length ? { faces: detail.data.faces, active: hoverFace, onPick: setAssign, label: (f) => f.personName || t('people.faceUnknown') } : undefined}
+        faces={showFaces && !playing && features.faces && detail.data?.faces?.length ? { faces: detail.data.faces, active: hoverFace, onPick: setAssign, label: (f) => f.personName || t('people.faceUnknown') } : undefined}
       />
     )
-  }, [media, urls, go, onClose, onVideoEnded, showFaces, features.faces, detail.data, hoverFace, t])
+  }, [media, urls, go, onClose, toggleChrome, onVideoEnded, showFaces, playing, features.faces, detail.data, hoverFace, t])
 
   if (!media) return null
 
@@ -427,15 +469,22 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
     const w = media.width
     return im && w ? Math.round(scale * (im.clientWidth / w) * 100) : Math.round(scale * 100)
   })()
-  const btn = (label: string, icon: Parameters<typeof Icon>[0]['name'], onClick: () => void, extra?: { on?: boolean; hideSm?: boolean; disabled?: boolean }) => (
-    <button className={`icon-btn${extra?.on ? ' on' : ''}${extra?.hideSm ? ' hide-sm' : ''}`} onClick={onClick} aria-label={label} title={label} aria-pressed={extra?.on} disabled={extra?.disabled}>
-      <Icon name={icon} />
+  const btn = (label: string, icon: Parameters<typeof Icon>[0]['name'], onClick: () => void, extra?: { on?: boolean; fav?: boolean; hideSm?: boolean; disabled?: boolean }) => (
+    <button className={`icon-btn${extra?.on ? (extra.fav ? ' fav-on' : ' on') : ''}${extra?.hideSm ? ' hide-sm' : ''}`} onClick={onClick} aria-label={label} title={label} aria-pressed={extra?.on} disabled={extra?.disabled}>
+      <Icon name={icon} filled={!!extra?.fav && !!extra.on} />
     </button>
   )
 
   return (
-    <div className={`lightbox${info ? ' info-open' : ''}`} ref={root} tabIndex={-1} role="dialog" aria-modal="true" aria-label={media.name} onMouseMove={poke} onPointerDown={poke}>
-      <header className={`lb-bar${chrome && !zoomed ? '' : ' faded'}`}>
+    <div className={`lightbox${info ? ' info-open' : ''}`} ref={root} tabIndex={-1} role="dialog" aria-modal="true" aria-label={media.name} onMouseMove={poke}>
+      {!chrome && (
+        <div className="lb-reveal" onMouseEnter={() => setChrome(true)}>
+          <button className="icon-btn" onClick={() => setChrome(true)} aria-label={t('lb.showControls')} title={t('lb.showControls')}>
+            <Icon name="down" />
+          </button>
+        </div>
+      )}
+      <header className={`lb-bar${chrome ? '' : ' faded'}`} aria-hidden={!chrome || undefined}>
         <button className="icon-btn" onClick={onClose} aria-label={t('common.close')} title={`${t('common.close')} (Esc)`}>
           <Icon name="close" />
         </button>
@@ -447,7 +496,7 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
         </div>
         {rawBadge && <span className="badge raw" title={t('lb.rawHint')}>RAW</span>}
         <div className="lb-actions">
-          {isImage && (
+          {isImage && !playing && (
             <div className="lb-zoom" role="group" aria-label={t('lb.zoomLevel')}>
               {btn(t('lb.zoomOut'), 'minus', () => zoomRef.current?.zoomOut())}
               <output className="lb-zoom-pct" title={t('lb.zoomLevel')}>{pct}%</output>
@@ -456,10 +505,17 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
               <button className="icon-btn txt" onClick={() => zoomRef.current?.actual()} aria-label={t('lb.zoomActual')} title={t('lb.zoomActual')}>1:1</button>
             </div>
           )}
-          {!readOnly && !vault && btn(t('lb.favorite') + ' (F)', 'heart', () => void setFavorite(), { on: media.favorite })}
-          {canRotate && btn(t('lb.rotateLeft'), 'rotateCcw', () => void quickRotate(270))}
-          {canRotate && btn(t('lb.rotateRight'), 'rotateCw', () => void quickRotate(90))}
+          {!readOnly && !vault && !playing && btn(t('lb.favorite') + ' (F)', 'heart', () => void setFavorite(), { on: media.favorite, fav: true })}
+          {canRotate && !playing && btn(t('lb.rotateLeft'), 'rotateCcw', () => void quickRotate(270))}
+          {canRotate && !playing && btn(t('lb.rotateRight'), 'rotateCw', () => void quickRotate(90))}
           {btn(playing ? t('lb.slideshowPause') : t('lb.slideshowPlay'), playing ? 'pause' : 'play', () => setPlaying(!playing), { on: playing })}
+          {playing && (
+            <select className="lb-interval" value={transition} onChange={(e) => setTransition(e.target.value as SlideTransition)} aria-label={t('lb.transition')} title={t('lb.transition')}>
+              <option value="kenburns">{t('lb.trKenBurns')}</option>
+              <option value="fade">{t('lb.trFade')}</option>
+              <option value="none">{t('lb.trNone')}</option>
+            </select>
+          )}
           {playing && (
             <select className="lb-interval" value={interval} onChange={(e) => setIntervalSec(Number(e.target.value))} aria-label={t('lb.slideshowInterval')} title={t('lb.slideshowInterval')}>
               {[3, 5, 10].map((n) => (
@@ -470,9 +526,9 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
           {btn(t('lb.filmstrip'), 'timeline', () => setStrip(!strip), { on: strip })}
           {btn(isFs ? t('lb.exitFullscreen') : t('lb.fullscreen'), 'expand', toggleFullscreen, { on: isFs, hideSm: true })}
           {btn(`${t('lb.info')} (I)`, 'info', () => setInfo((v) => { localStorage.setItem('photorack_info', v ? '0' : '1'); return !v }), { on: info })}
-          {!readOnly && vaultWritable && (act.editOverwrite || act.editCopy) && btn(t('lb.edit'), 'edit', () => setEditing(true))}
-          {!readOnly && !vault && act.share && hasPath && btn(t('common.share'), 'share', () => setSharing(true))}
-          {!readOnly && vaultWritable && act.remove && hasPath && btn(vault ? `${t('vault.deleteForever')} (Del)` : `${t('common.delete')} (Del)`, 'trash', () => void remove())}
+          {!playing && !readOnly && vaultWritable && (act.editOverwrite || act.editCopy) && btn(t('lb.edit'), 'edit', () => setEditing(true))}
+          {!playing && !readOnly && !vault && act.share && hasPath && btn(t('common.share'), 'share', () => setSharing(true))}
+          {!playing && !readOnly && vaultWritable && act.remove && hasPath && btn(vault ? `${t('vault.deleteForever')} (Del)` : `${t('common.delete')} (Del)`, 'trash', () => void remove())}
           {opts.allowDownload && (
             <a className="icon-btn" href={urls.original(media, true)} aria-label={t('lb.downloadOriginal')} title={t('lb.downloadOriginal')}>
               <Icon name="download" />
@@ -483,11 +539,12 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
               <Icon name="raw" />
             </a>
           )}
-          <Menu
+          {!playing && <Menu
             label={t('lb.more')}
             items={[
               { label: t('albums.addTo'), icon: 'plus', onClick: () => setAlbumDlg(true), hidden: readOnly || !!vault },
               { label: t('albums.setCover'), icon: 'timeline', onClick: () => void setCover(), hidden: readOnly || !opts.album?.canWrite },
+              { label: t('cover.menu'), icon: 'folder', onClick: () => setCoverDlg(true), hidden: readOnly || !!vault || !hasPath },
               { label: t('albums.removeFrom'), icon: 'close', onClick: () => void removeFromAlbum(), hidden: readOnly || !opts.album?.canWrite },
               { label: vault ? t('vault.moveOut') : t('lb.move'), icon: 'move', onClick: () => setPicker('move'), hidden: readOnly || !act.move || !hasPath || !vaultWritable },
               { label: vault ? t('vault.copyOut') : t('lb.copyTo'), icon: 'copy', onClick: () => setPicker('copy'), hidden: readOnly || !act.copy || !hasPath || !vaultWritable },
@@ -504,13 +561,18 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
                 },
               },
             ]}
-          />
+          />}
           {btn(t('lb.help'), 'help', () => setHelp(true))}
         </div>
       </header>
       <div className="lb-main">
-        <div className="lb-stage" onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
+        <div
+          className={`lb-stage${playing && transition === 'kenburns' && media.type === 'image' ? ' kb' : ''}`}
+          style={{ '--kb-dur': `${interval + 1.5}s`, '--kb-origin': KB_ORIGINS[index % KB_ORIGINS.length] } as React.CSSProperties}
+          onClick={(e) => { if (e.target === e.currentTarget) toggleChrome() }}
+        >
           {mediaView}
+          {xfade && <img key={xfade.n} className="lb-xfade" src={xfade.src} alt="" style={xfade.box} onAnimationEnd={() => setXfade(null)} />}
           {index > 0 && (
             <button className="lb-nav prev" onClick={() => go(-1)} aria-label={t('lb.prevItem')} title={t('lb.prevItem')}>
               <Icon name="left" size={28} />
@@ -530,7 +592,7 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
             onToggleFaces={() => setShowFaces((v) => !v)}
             onPickFace={setAssign}
             onHoverFace={setHoverFace}
-            readOnly={readOnly || !!vault}
+            readOnly={readOnly || !!vault || playing}
             hideMap={!!vault}
             onClose={() => { localStorage.setItem('photorack_info', '0'); setInfo(false) }}
             onUpdated={(m) => setItems((l) => l.map((x) => (x.id === m.id ? m : x)))}
@@ -559,6 +621,17 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
             }}
           />
         </Suspense>
+      )}
+      {coverDlg && (
+        <FolderCoverDialog
+          media={media}
+          urls={urls}
+          onClose={() => setCoverDlg(false)}
+          onDone={() => {
+            setCoverDlg(false)
+            void invalidate()
+          }}
+        />
       )}
       {sharing && media.path && <ShareDialog path={media.path} name={media.name} isDir={false} onClose={() => setSharing(false)} />}
       {picker && (

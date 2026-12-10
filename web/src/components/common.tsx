@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { errorMessage } from '../api/client'
 import { useI18n } from '../i18n'
 import { Icon, type IconName } from './Icon'
@@ -53,12 +54,20 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
   )
 }
 
-export function PageBar({ title, children, subtitle }: { title: ReactNode; subtitle?: ReactNode; children?: ReactNode }) {
+/** Page header: optional back arrow, title and subtitle on the left, tools on the right. */
+export function PageBar({ title, children, subtitle, back }: { title: ReactNode; subtitle?: ReactNode; children?: ReactNode; back?: { to: string; label: string } }) {
   return (
     <div className="page-bar">
-      <div className="page-title">
-        <h1>{title}</h1>
-        {subtitle && <span className="muted">{subtitle}</span>}
+      <div className="page-head">
+        {back && (
+          <Link className="icon-btn page-back" to={back.to} aria-label={back.label} title={back.label}>
+            <Icon name="left" />
+          </Link>
+        )}
+        <div className="page-title">
+          <h1>{title}</h1>
+          {subtitle && <span className="muted">{subtitle}</span>}
+        </div>
       </div>
       <div className="page-tools">{children}</div>
     </div>

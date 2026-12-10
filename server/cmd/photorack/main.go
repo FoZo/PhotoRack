@@ -32,11 +32,16 @@ import (
 	"photorack/internal/library"
 	"photorack/internal/media"
 	"photorack/internal/scanner"
+	"photorack/internal/storage"
 	"photorack/internal/vault"
 	"photorack/internal/vfs"
 )
 
+// forceNewDB is set by `storage init-db`: create a new empty database even though markers exist.
+var forceNewDB bool
+
 type app struct {
+	stor *storage.Manager
 	cfg  *config.Config
 	db   *db.DB
 	auth *auth.Service
@@ -66,19 +71,24 @@ func setup(isServer bool) (*app, error) {
 			return nil, fmt.Errorf("create %s: %w", d, err)
 		}
 	}
+	dbPath := filepath.Join(cfg.StateDir, legacy.NewDBName)
+	// A missing database next to existing identity markers means the state volume is probably not
+	// mounted: never create a fresh empty database silently.
+	if err := storage.CheckNewDB(cfg.DataDir, cfg.StateDir, dbPath, cfg.AllowNewDB || forceNewDB); err != nil {
+		return nil, err
+	}
 	if err := cfg.LoadSecretKey(); err != nil {
 		return nil, err
 	}
 	// The state directory holds the database, secret key, thumbnails and vault metadata:
 	// private to the service user.
 	os.Chmod(cfg.StateDir, 0o700)
-	dbPath := filepath.Join(cfg.StateDir, legacy.NewDBName)
 	if _, err := os.Stat(dbPath); os.IsNotExist(err) {
 		if f, err := os.OpenFile(dbPath, os.O_CREATE|os.O_WRONLY, 0o600); err == nil {
 			f.Close() // SQLite creates -wal/-shm with the permissions of the main file
 		}
 	}
-	d, err := db.Open(dbPath)
+	d, err := db.OpenWith(dbPath, db.Options{BackupDir: filepath.Join(cfg.StateDir, "backups"), SkipBackupOnFailure: cfg.SkipMigrationBackup, Log: log})
 	if err != nil {
 		return nil, fmt.Errorf("open database: %w", err)
 	}
@@ -95,7 +105,9 @@ func setup(isServer bool) (*app, error) {
 	if i := strings.Index(issuer, "://"); i >= 0 {
 		issuer = issuer[i+3:]
 	}
-	return &app{cfg: cfg, db: d, auth: auth.NewService(d, cfg.SecretKey, issuer, cfg.Require2FA), log: log}, nil
+	stor := storage.New(storage.Config{DataDir: cfg.DataDir, StateDir: cfg.StateDir, WarnFreePct: cfg.StorageWarnFreePct,
+		WarnFreeBytes: cfg.StorageWarnFreeBytes, ScanMaxMissingPct: cfg.ScanMaxMissingPct, Version: config.Version, Log: log}, d)
+	return &app{stor: stor, cfg: cfg, db: d, auth: auth.NewService(d, cfg.SecretKey, issuer, cfg.Require2FA), log: log}, nil
 }
 
 func main() {
@@ -116,6 +128,13 @@ func main() {
 		err = vaultCmd(args)
 	case "healthcheck":
 		err = healthcheck()
+	case "version":
+		v, c, b := config.BuildInfo()
+		fmt.Printf("photorack %s (commit %s, built %s)\n", v, orDash(c), orDash(b))
+	case "backup":
+		err = backupCmd(args)
+	case "storage":
+		err = storageCmd(args)
 	case "geodata":
 		err = geodataCmd(args)
 	case "help", "-h", "--help":
@@ -141,6 +160,10 @@ func usage() {
   photorack user set-admin X on|off                grant or revoke the administrator role (never removes the last admin)
   photorack user unlock X                          clear the login lockout of X (also in a running server, within seconds)
   photorack vault resync [ID]                      repair vault registry entries from their descriptor after an interrupted password change
+  photorack version                                print version, commit and build date
+  photorack backup --out FILE                      consistent online backup of the database (safe while the server runs)
+  photorack storage status|adopt|confirm-scan|init-db   storage health, accept the mounted library, confirm a held-back
+                                                   mass removal, create a new empty database on purpose
   photorack healthcheck                            exit 0 when the local server answers (used by the container HEALTHCHECK)
   photorack rescan                                 index the library once and exit
   photorack geodata update [--dir D] [--no-alt]    download the GeoNames place dataset (default dir: $PHOTORACK_STATE_DIR/geonames)`)
@@ -341,6 +364,7 @@ func rescanCmd() error {
 		return err
 	}
 	sc := scanner.New(a.db, res, a.log)
+	sc.Guard = a.stor
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	if err := sc.FullScan(ctx); err != nil {
@@ -373,9 +397,12 @@ func serve() error {
 	thumbs := media.NewThumbs(tools, cfg.StateDir, cfg.Workers)
 	trans := media.NewTranscoder(tools, cfg.StateDir, thumbs.TmpDir(), 1)
 	sc := scanner.New(a.db, res, log)
+	sc.Guard = a.stor
+	a.stor.Check(context.Background())
 	sc.ThumbExists = func(fp string) bool { return thumbs.Exists(fp, "sm") }
 	wk := &jobs.Workers{DB: a.db, Tools: tools, Exif: exif, Thumbs: thumbs, Trans: trans, Log: log, Root: res.Root, N: cfg.Workers,
 		Pretrans: cfg.TranscodeOnScan, TrashDays: cfg.TrashDays}
+	wk.Blocked = a.stor.Blocked
 	wk.Init()
 	sc.Wake = wk.Wake
 
@@ -395,7 +422,13 @@ func serve() error {
 	}
 
 	srv := api.NewServer(&api.Server{Cfg: cfg, DB: a.db, Auth: a.auth, Audit: audit.New(a.db), Res: res, Lib: &library.Lib{DB: a.db}, Scan: sc,
-		Tools: tools, Exif: exif, Thumbs: thumbs, Trans: trans, Jobs: wk, Faces: fs, Geo: gs, Log: log})
+		Tools: tools, Exif: exif, Thumbs: thumbs, Trans: trans, Jobs: wk, Faces: fs, Geo: gs, Storage: a.stor, Log: log})
+	a.stor.OnRecover = func() {
+		select {
+		case srv.Rescan <- "":
+		default:
+		}
+	}
 	if fs != nil {
 		fs.Access = srv.FacesAccess
 	}
@@ -427,6 +460,7 @@ func serve() error {
 
 	rootCtx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
+	go a.stor.Run(rootCtx)
 	done := make(chan struct{})
 	go func() { sc.Run(rootCtx, cfg.ScanInterval, srv.Rescan); close(done) }()
 	wdone := make(chan struct{})
@@ -598,4 +632,85 @@ func vaultCmd(args []string) error {
 		fmt.Printf("vault %d (%s): registry updated from the descriptor\n", r.id, r.path)
 	}
 	return nil
+}
+
+func orDash(s string) string {
+	if s == "" {
+		return "-"
+	}
+	return s
+}
+
+// backupCmd writes a consistent online copy of the database. It does not use setup(): it must
+// neither migrate the database nor rename anything, and it works while the server runs.
+func backupCmd(args []string) error {
+	fs := flag.NewFlagSet("backup", flag.ContinueOnError)
+	out := fs.String("out", "", "target file (must not exist)")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if *out == "" {
+		return errors.New("usage: photorack backup --out FILE")
+	}
+	cfg, err := config.Load()
+	if err != nil {
+		return err
+	}
+	src := filepath.Join(cfg.StateDir, legacy.NewDBName)
+	if err := db.BackupFile(context.Background(), src, *out); err != nil {
+		return err
+	}
+	fmt.Printf("database backed up to %s (mode 0600)\n", *out)
+	fmt.Fprintln(os.Stderr, "note: this file is only the database. Also back up the photo library, "+filepath.Join(cfg.StateDir, "secret.key")+" (or PHOTORACK_SECRET_KEY) and the instance.json markers; see docs/UPGRADING.md")
+	return nil
+}
+
+func storageCmd(args []string) error {
+	if len(args) == 0 {
+		usage()
+		return errors.New("usage: photorack storage status|adopt|confirm-scan|init-db")
+	}
+	ctx := context.Background()
+	if args[0] == "init-db" {
+		forceNewDB = true
+	}
+	a, err := setup(false)
+	if err != nil {
+		return err
+	}
+	defer a.db.Close()
+	switch args[0] {
+	case "status":
+		st := a.stor.Check(ctx)
+		b, _ := json.MarshalIndent(st, "", "  ")
+		fmt.Println(string(b))
+		if st.Level == "error" {
+			return errors.New("storage check found problems (level error)")
+		}
+	case "adopt":
+		if err := a.stor.Adopt(ctx); err != nil {
+			return err
+		}
+		audit.New(a.db).Log(0, "cli", "local", "cli_storage_adopt", "", "")
+		fmt.Println("the library mounted at", a.cfg.DataDir, "is now accepted; a running server notices within 5 minutes (or press Re-check in the admin page)")
+	case "confirm-scan":
+		if err := storage.ConfirmScan(ctx, a.db); err != nil {
+			return err
+		}
+		audit.New(a.db).Log(0, "cli", "local", "cli_scan_confirm", "", "")
+		fmt.Println("confirmed: the next full scan may remove the missing files (valid for one hour); run `photorack rescan` or wait for the server's scan")
+	case "init-db":
+		st := a.stor.Check(ctx)
+		fmt.Println("database initialized at", filepath.Join(a.cfg.StateDir, legacy.NewDBName), "- instance id:", derefStr(st.InstanceID))
+	default:
+		return fmt.Errorf("unknown storage subcommand %q", args[0])
+	}
+	return nil
+}
+
+func derefStr(p *string) string {
+	if p == nil {
+		return "-"
+	}
+	return *p
 }

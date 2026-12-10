@@ -50,9 +50,9 @@ func retargetTx(ctx context.Context, tx *sql.Tx, oldRel, newRel string) error {
 	if err := rewrite("links"); err != nil {
 		return err
 	}
-	// Favorite folders and album folder sources follow the folder wherever it goes (access is
-	// re-checked on every read). A row that would collide with an existing one is dropped.
-	for _, table := range []string{"folder_favorites", "album_folders"} {
+	// Favorite folders, album folder sources and folder covers follow the folder wherever it goes
+	// (access is re-checked on every read). A row that would collide with an existing one is dropped.
+	for _, table := range []string{"folder_favorites", "album_folders", "folder_covers"} {
 		if _, err := tx.ExecContext(ctx, `UPDATE OR IGNORE `+table+` SET path = ? || substr(path, ?) WHERE path = ? OR (path >= ? AND path < ?)`,
 			newRel, len(oldRel)+1, oldRel, oldRel+"/", oldRel+"0"); err != nil {
 			return err

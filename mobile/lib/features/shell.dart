@@ -6,7 +6,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../backup/backup_controller.dart';
 import '../core/providers.dart';
+import '../api/models.dart';
 import '../ui/common.dart';
+import 'update/update_logic.dart';
 import 'update/update_service.dart';
 
 /// Bottom navigation scaffold; also triggers automatic foreground backup.
@@ -27,6 +29,36 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
       if (mounted) unawaited(ref.read(backupControllerProvider.notifier).autoStart());
     });
     Future.delayed(const Duration(seconds: 4), _startupUpdateCheck);
+    unawaited(_refreshServerInfo());
+  }
+
+  ServerInfo? _serverInfo;
+
+  /// Reads /meta/info to warn about an unsupported server or an unavailable photo library.
+  Future<void> _refreshServerInfo() async {
+    try {
+      final api = ref.read(apiProvider);
+      if (api == null) return;
+      final info = await api.info();
+      if (mounted) setState(() => _serverInfo = info);
+    } catch (_) {
+      // Best effort: the banner is only a hint.
+    }
+  }
+
+  String? _serverWarning() {
+    final i = _serverInfo;
+    if (i == null) return null;
+    final l = context.l;
+    if (!i.storageOk) return l.storageUnavailableWarning;
+    switch (checkServerCompat(i.version, i.apiMajor)) {
+      case ServerCompat.apiNewer:
+        return l.serverApiNewerWarning;
+      case ServerCompat.serverTooOld:
+        return l.serverTooOldWarning(i.version, kMinServerVersion);
+      case ServerCompat.ok:
+        return null;
+    }
   }
 
   Future<void> _startupUpdateCheck() async {
@@ -49,7 +81,10 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) unawaited(ref.read(backupControllerProvider.notifier).autoStart());
+    if (state == AppLifecycleState.resumed) {
+      unawaited(ref.read(backupControllerProvider.notifier).autoStart());
+      unawaited(_refreshServerInfo());
+    }
   }
 
   @override
@@ -57,7 +92,24 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
     final l = context.l;
     final backup = ref.watch(backupControllerProvider);
     return Scaffold(
-      body: widget.shell,
+      body: Column(children: [
+        if (_serverWarning() case final w?)
+          Material(
+            color: context.cs.errorContainer,
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                child: Row(children: [
+                  Icon(Icons.warning_amber_rounded, color: context.cs.onErrorContainer),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(w, style: TextStyle(color: context.cs.onErrorContainer))),
+                ]),
+              ),
+            ),
+          ),
+        Expanded(child: widget.shell),
+      ]),
       bottomNavigationBar: NavigationBar(
         selectedIndex: widget.shell.currentIndex,
         onDestinationSelected: (i) => widget.shell.goBranch(i, initialLocation: i == widget.shell.currentIndex),

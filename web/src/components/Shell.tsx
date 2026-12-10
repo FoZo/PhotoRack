@@ -1,10 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
-import { NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../api/api'
 import { useI18n, type TKey } from '../i18n'
 import { ME_KEY, useMe } from '../state/auth'
 import { useFeatures } from '../state/features'
+import { useStorageAlert, useUpdateState } from '../state/updates'
 import { useCompactNav } from '../state/layout'
 import { useRefreshAll } from '../state/refresh'
 import { vaultSession } from '../state/vaultSession'
@@ -41,6 +42,9 @@ export function Shell() {
   const theme = useTheme()
   const upload = useUploadUi()
   const features = useFeatures()
+  const upd = useUpdateState()
+  const stor = useStorageAlert()
+  const storBad = stor.data && (stor.data.safeMode.active || stor.data.scanGuard)
   const [drawer, setDrawer] = useState(false)
   const nav = useCompactNav(me.data?.user.id)
   const [query, setQuery] = useState('')
@@ -135,11 +139,12 @@ export function Shell() {
       <a className="skip-link" href="#main">{t('shell.skip')}</a>
       {drawer && <div className="scrim" onClick={() => setDrawer(false)} />}
       <aside className={`sidebar${drawer ? ' open' : ''}${nav.compact ? ' compact' : ''}`} aria-label={t('shell.navigation')}>
-        <div className="brand"><Icon name="folder" size={22} /> <span className="brand-name">{t('app.name')}</span></div>
+        <div className="brand"><img className="brand-logo" src="/logo.svg" alt="" width={26} height={26} /> <span className="brand-name">{t('app.name')}</span></div>
         <nav>
           {NAV.filter((n) => (!n.admin || user?.isAdmin) && (!n.faces || features.faces)).map((n) => (
             <NavLink key={n.to} to={n.to} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`} data-tip={t(n.label)} aria-label={nav.compact ? t(n.label) : undefined}>
               <Icon name={n.icon} /> <span className="nav-text">{t(n.label)}</span>
+              {n.admin && (upd.available || storBad) && <span className={`nav-badge${storBad ? ' danger' : ''}`} title={storBad ? t('stor.level.error') : t('upd.badge')} aria-label={storBad ? t('stor.level.error') : t('upd.badge')} />}
             </NavLink>
           ))}
         </nav>
@@ -175,8 +180,8 @@ export function Shell() {
           <button className="icon-btn" onClick={() => setLang(lang === 'bg' ? 'en' : 'bg')} aria-label={t('settings.language')} title={t('settings.language')}>
             <span className="lang-code">{lang.toUpperCase()}</span>
           </button>
-          <button className="icon-btn" onClick={theme.cycle} aria-label={t('theme.toggle')} title={t(`theme.${theme.mode}`)}>
-            <Icon name={theme.mode === 'dark' ? 'moon' : 'sun'} />
+          <button className="icon-btn" onClick={theme.toggle} aria-label={t('theme.toggle')} title={t(`theme.${theme.mode}`)}>
+            <Icon name={theme.appearance === 'dark' ? 'moon' : 'sun'} />
           </button>
           <Menu label={t('shell.account')} trigger={<Icon name="user" />} items={[
             { label: t('nav.settings'), icon: 'settings', onClick: () => navigate('/settings') },
@@ -186,6 +191,14 @@ export function Shell() {
           <SelectionBar />
         </header>
         <main id="main" className="main" tabIndex={-1}>
+          {stor.data?.safeMode.active && (
+            <div className="banner danger system-banner" role="alert"><div className="grow"><strong>{t('stor.banner.unavailable')}</strong></div>
+              <Link className="btn small" to="/admin?tab=storage">{t('stor.banner.open')}</Link></div>
+          )}
+          {stor.data?.scanGuard && !stor.data.safeMode.active && (
+            <div className="banner warn system-banner" role="alert"><div className="grow"><strong>{t('stor.banner.guard', { pct: stor.data.scanGuard.percent })}</strong></div>
+              <Link className="btn small" to="/admin?tab=storage">{t('stor.banner.open')}</Link></div>
+          )}
           <Outlet />
         </main>
       </div>

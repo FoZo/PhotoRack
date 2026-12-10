@@ -43,10 +43,10 @@ export function AppPage() {
         <button className="btn small ghost" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}>
           <Icon name="left" size={16} /> {t('app.back')}
         </button>
-        <span className="brand"><Icon name="folder" size={20} /> {t('app.name')}</span>
+        <span className="brand"><img className="brand-logo" src="/logo.svg" alt="" width={24} height={24} /> {t('app.name')}</span>
         <span className="grow" />
         <button className="btn small ghost" onClick={() => setLang(lang === 'bg' ? 'en' : 'bg')}>{lang === 'bg' ? 'EN' : 'BG'}</button>
-        <button className="icon-btn" onClick={theme.cycle} aria-label={t('theme.toggle')}><Icon name={theme.mode === 'dark' ? 'moon' : 'sun'} /></button>
+        <button className="icon-btn" onClick={theme.toggle} aria-label={t('theme.toggle')}><Icon name={theme.appearance === 'dark' ? 'moon' : 'sun'} /></button>
       </header>
       <div className="public-body app-page">
         <h1>{t('app.page.title')}</h1>

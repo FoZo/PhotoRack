@@ -55,6 +55,10 @@ func (s *Scanner) FullScan(ctx context.Context) error {
 		return nil
 	}
 	defer s.running.Store(false)
+	if s.Guard != nil && !s.Guard.Refresh(ctx) {
+		s.Log.Error("full scan skipped: storage unavailable (safe mode); nothing is changed")
+		return nil
+	}
 	start := time.Now()
 	s.Log.Info("full scan started")
 
@@ -145,6 +149,14 @@ func (s *Scanner) FullScan(ctx context.Context) error {
 		s.Log.Warn("scan found no files but index is not empty; skipping removals (is the data volume mounted?)")
 		removed = nil
 	}
+	// Mass-removal guard: a scan that would drop most of the index waits for an administrator.
+	removalsOK := true
+	if s.Guard != nil {
+		removalsOK = s.Guard.AllowRemovals(len(removed), len(have))
+		if !removalsOK {
+			removed = nil
+		}
+	}
 	const chunk = 1000
 	for i := 0; i < len(added) || i < len(changed); i += chunk {
 		a := added[min(i, len(added)):min(i+chunk, len(added))]
@@ -156,7 +168,9 @@ func (s *Scanner) FullScan(ctx context.Context) error {
 	if err := s.apply(ctx, nil, nil, removed, true); err != nil {
 		return err
 	}
-	s.gc(ctx)
+	if removalsOK {
+		s.gc(ctx)
+	}
 	dur := time.Since(start)
 	s.lastFullAt.Store(time.Now().Unix())
 	s.lastDuration.Store(dur.Milliseconds())
@@ -179,34 +193,36 @@ func (s *Scanner) gc(ctx context.Context) {
 	s.pruneFolderFavorites(ctx)
 }
 
-// pruneFolderFavorites drops favorite folders whose directory no longer exists on disk. A
-// favorite is only pruned when the directory is definitely gone (ENOENT) while the library
-// root itself is readable, so an unmounted data volume never wipes the favorites.
+// pruneFolderFavorites drops favorite folders and folder covers whose directory no longer
+// exists on disk. A row is only pruned when the directory is definitely gone (ENOENT) while the
+// library root itself is readable, so an unmounted data volume never wipes them.
 func (s *Scanner) pruneFolderFavorites(ctx context.Context) {
 	if st, err := os.Stat(s.Root); err != nil || !st.IsDir() {
 		return
 	}
-	rows, err := s.DB.R.QueryContext(ctx, `SELECT DISTINCT path FROM folder_favorites`)
-	if err != nil {
-		return
-	}
-	var gone []string
-	for rows.Next() {
-		var p string
-		if rows.Scan(&p) != nil {
+	for _, table := range []string{"folder_favorites", "folder_covers"} {
+		rows, err := s.DB.R.QueryContext(ctx, `SELECT DISTINCT path FROM `+table)
+		if err != nil {
 			continue
 		}
-		top := strings.SplitN(p, "/", 2)[0]
-		if st, err := os.Stat(s.abs(top)); err != nil || !st.IsDir() {
-			continue // the whole top-level space is unreadable: do not guess
+		var gone []string
+		for rows.Next() {
+			var p string
+			if rows.Scan(&p) != nil {
+				continue
+			}
+			top := strings.SplitN(p, "/", 2)[0]
+			if st, err := os.Stat(s.abs(top)); err != nil || !st.IsDir() {
+				continue // the whole top-level space is unreadable: do not guess
+			}
+			if st, err := os.Stat(s.abs(p)); os.IsNotExist(err) || (err == nil && !st.IsDir()) {
+				gone = append(gone, p)
+			}
 		}
-		if st, err := os.Stat(s.abs(p)); os.IsNotExist(err) || (err == nil && !st.IsDir()) {
-			gone = append(gone, p)
+		rows.Close()
+		for _, p := range gone {
+			s.DB.W.ExecContext(ctx, `DELETE FROM `+table+` WHERE path=?`, p)
 		}
-	}
-	rows.Close()
-	for _, p := range gone {
-		s.DB.W.ExecContext(ctx, `DELETE FROM folder_favorites WHERE path=?`, p)
 	}
 }
 

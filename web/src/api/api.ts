@@ -1,7 +1,7 @@
 import { request } from './client'
 import type { Scope } from '../lib/scope'
 import type {
-  AclEntry, AclRuleInput, AdminStatus, Album, AlbumFolder, AlbumShare, Folder, AppInfo, AuditEntry, Bucket, BrowseResult, ConflictPolicy,
+  AclEntry, AclRuleInput, AdminSettings, CoverFolder, AdminStatus, StorageStatus, Album, AlbumFolder, AlbumShare, Folder, AppInfo, AuditEntry, Bucket, BrowseResult, ConflictPolicy,
   EditOp, EffectiveAccess, Face, FormatsResponse, Group, GroupRef, LoginResponse, MapPoint, Media, MediaDetail, MetaInfo,
   MeResponse, Memory, MoveResult, Person, PlaceCountry, PlaybackInfo, PublicInfo, PublicLink, ReceivedShare, Right,
   PrivacyInfo, SessionInfo, Settings, Share, TrashItem, User, UserRef, Vault, VaultBrowse, VaultItem, ExifDetail,
@@ -68,6 +68,9 @@ export const api = {
   favorites: (offset: number, limit: number) =>
     request<{ media: Media[]; total: number; folders: Folder[] }>('/favorites', { query: { offset, limit } }),
   setFolderFavorite: (path: string, fav: boolean) => j<void>(fav ? 'PUT' : 'DELETE', '/folders/favorite', { path }),
+  mediaCoverFolders: (id: number) => request<{ folders: CoverFolder[] }>(`/media/${id}/cover-folders`),
+  setFolderCover: (path: string, mediaId: number) => j<void>('PUT', '/folders/cover', { path, mediaId }),
+  clearFolderCover: (path: string) => request<void>('/folders/cover', { method: 'DELETE', query: { path } }),
   memories: () => request<{ memories: Memory[] }>('/memories'),
   map: (scope: Scope) => request<{ points: MapPoint[] }>('/map', { query: { scope } }),
   places: (scope: Scope) => request<{ countries: PlaceCountry[] }>('/places', { query: { scope } }),
@@ -212,6 +215,12 @@ export const api = {
     request<{ entries: AclEntry[] }>('/admin/shared-acl/folder', { method: 'PUT', body: { path, entries } }),
   adminEffective: (path: string) => request<EffectiveAccess>('/admin/shared-acl/effective', { query: { path } }),
   adminStatus: () => request<AdminStatus>('/admin/status'),
+  adminSettings: () => request<AdminSettings>('/admin/settings'),
+  adminSaveSettings: (b: Partial<AdminSettings>) => request<AdminSettings>('/admin/settings', { method: 'PATCH', body: b }),
+  adminStorage: () => request<StorageStatus>('/admin/storage'),
+  adminStorageCheck: () => request<StorageStatus>('/admin/storage/check', { method: 'POST' }),
+  adminStorageAdopt: () => request<StorageStatus>('/admin/storage/adopt', { method: 'POST', body: { confirm: true } }),
+  adminStorageConfirmScan: () => j<void>('POST', '/admin/storage/confirm-scan'),
   adminRescan: (path?: string) => j<void>('POST', '/admin/rescan', path ? { path } : {}),
   adminReindexFaces: () => j<void>('POST', '/admin/faces/reindex'),
   adminAudit: (offset: number, limit: number) =>
@@ -221,13 +230,22 @@ export const api = {
 /** URL builders for media bytes. The public variant is used on /s/:token pages. */
 export interface MediaUrls {
   thumb(m: Pick<Media, 'id' | 'thumbVersion'>, size: 'sm' | 'md' | 'lg'): string
-  original(m: Pick<Media, 'id'>, download?: boolean): string
+  /** The version (thumbVersion) makes an edited file a new URL, so no cache serves the old bytes. */
+  original(m: Pick<Media, 'id'> & { thumbVersion?: string }, download?: boolean): string
   playback(id: number): Promise<PlaybackInfo>
+}
+
+export function originalQuery(m: { thumbVersion?: string }, download?: boolean): string {
+  const q = new URLSearchParams()
+  if (m.thumbVersion) q.set('v', m.thumbVersion)
+  if (download) q.set('download', '1')
+  const s = q.toString()
+  return s ? `?${s}` : ''
 }
 
 export const appUrls: MediaUrls = {
   thumb: (m, size) => `/api/v1/media/${m.id}/thumb/${size}?v=${encodeURIComponent(m.thumbVersion)}`,
-  original: (m, download) => `/api/v1/media/${m.id}/original${download ? '?download=1' : ''}`,
+  original: (m, download) => `/api/v1/media/${m.id}/original${originalQuery(m, download)}`,
   playback: (id) => api.playback(id),
 }
 
@@ -238,7 +256,7 @@ export function publicUrls(token: string): MediaUrls {
   const base = `/api/v1/public/${encodeURIComponent(token)}`
   return {
     thumb: (m, size) => `${base}/media/${m.id}/thumb/${size}?v=${encodeURIComponent(m.thumbVersion)}`,
-    original: (m, download) => `${base}/media/${m.id}/original${download ? '?download=1' : ''}`,
+    original: (m, download) => `${base}/media/${m.id}/original${originalQuery(m, download)}`,
     playback: (id) => api.publicPlayback(token, id),
   }
 }

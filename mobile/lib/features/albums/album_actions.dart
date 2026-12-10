@@ -53,7 +53,8 @@ Future<void> addToAlbum(BuildContext context, WidgetRef ref, {List<int> mediaIds
   final api = ref.read(apiProvider)!;
   List<Album> albums;
   try {
-    albums = (await api.albums()).where((a) => a.canWrite).toList();
+    // Most recently changed first: the album being filled now is usually on top.
+    albums = (await api.albums()).where((a) => a.canWrite).toList()..sort((a, b) => (b.updatedAt ?? DateTime(0)).compareTo(a.updatedAt ?? DateTime(0)));
   } catch (e) {
     if (context.mounted) showError(context, e);
     return;
@@ -114,12 +115,18 @@ class _AlbumPickerSheet extends StatefulWidget {
 class _AlbumPickerSheetState extends State<_AlbumPickerSheet> {
   bool _link = true;
   late bool _recursive = widget.defaultRecursive;
+  String _filter = '';
 
   @override
   Widget build(BuildContext c) {
     final l = c.l;
     AlbumPick pick(Album? a) => AlbumPick(album: a, link: _link, recursive: _recursive);
-    return SafeArea(
+    final needle = _filter.trim().toLowerCase();
+    final shown = widget.albums.where((a) => a.name.toLowerCase().contains(needle));
+    // The bottom padding keeps the list above the keyboard while searching.
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(c).bottom),
+      child: SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * 0.85),
         child: ListView(shrinkWrap: true, children: [
@@ -136,8 +143,16 @@ class _AlbumPickerSheetState extends State<_AlbumPickerSheet> {
             SwitchListTile(title: Text(l.albumIncludeSubfolders), value: _recursive, onChanged: (v) => setState(() => _recursive = v)),
             const Divider(height: 1),
           ],
+          if (widget.albums.length > 6)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              child: TextField(
+                decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: l.findAlbum, isDense: true, border: const OutlineInputBorder()),
+                onChanged: (v) => setState(() => _filter = v),
+              ),
+            ),
           ListTile(leading: const Icon(Icons.add_circle_outline), title: Text(l.newAlbum), onTap: () => Navigator.pop(c, pick(null))),
-          for (final a in widget.albums)
+          for (final a in shown)
             ListTile(
               leading: const Icon(Icons.photo_album_outlined),
               title: Text(a.name),
@@ -145,6 +160,7 @@ class _AlbumPickerSheetState extends State<_AlbumPickerSheet> {
               onTap: () => Navigator.pop(c, pick(a)),
             ),
         ]),
+      ),
       ),
     );
   }

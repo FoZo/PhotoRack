@@ -293,14 +293,19 @@ func (l *Lib) Buckets(ctx context.Context, f Filter, q Query) ([]Bucket, error) 
 
 // FolderInfo holds counts and cover for a real directory.
 type FolderInfo struct {
-	ItemCount  int
-	CoverID    int64
-	CoverFP    string
-	HasCover   bool
-	CoverThumb string
+	ItemCount   int
+	CoverID     int64
+	CoverFP     string
+	HasCover    bool
+	CoverCustom bool // the cover was chosen by hand (folder_covers) and is visible to the caller
+	CoverThumb  string
 }
 
-// FolderInfo returns the visible item count (direct children) and the cover (first item in tree by path).
+// FolderInfo returns the visible item count (direct children) and the cover.
+//
+// The cover is the item chosen by hand for the folder when it is still inside the folder's tree
+// and visible; otherwise the first item directly in the folder by name, and only when there is
+// none, the first item in its subfolders by path.
 //
 // A non-nil scope restricts both the count and the cover to rows inside it (shared
 // folders with nested denied subtrees, traverse-only folders).
@@ -311,21 +316,38 @@ func (l *Lib) FolderInfo(ctx context.Context, f Filter, dir string, scope *vfs.S
 	if scope != nil {
 		sc, sargs = ScopeClause(*scope)
 	}
-	args := append([]any{dir}, cargs...)
-	args = append(args, sargs...)
-	err := l.DB.R.QueryRowContext(ctx, "SELECT COUNT(*) FROM media m WHERE m.dir=? AND "+clause+" AND "+sc, args...).Scan(&fi.ItemCount)
+	with := func(first ...any) []any {
+		out := append([]any{}, first...)
+		out = append(out, cargs...)
+		return append(out, sargs...)
+	}
+	err := l.DB.R.QueryRowContext(ctx, "SELECT COUNT(*) FROM media m WHERE m.dir=? AND "+clause+" AND "+sc, with(dir)...).Scan(&fi.ItemCount)
 	if err != nil {
 		return fi, err
 	}
-	args = append([]any{dir + "/", dir + "0"}, cargs...)
-	args = append(args, sargs...)
-	err = l.DB.R.QueryRowContext(ctx, "SELECT m.id, m.fp FROM media m WHERE m.path >= ? AND m.path < ? AND "+clause+" AND "+sc+" ORDER BY m.path LIMIT 1", args...).Scan(&fi.CoverID, &fi.CoverFP)
-	if err == nil {
-		fi.HasCover = true
-	} else if err != sql.ErrNoRows {
+	pick := func(q string, args []any) (bool, error) {
+		err := l.DB.R.QueryRowContext(ctx, q, args...).Scan(&fi.CoverID, &fi.CoverFP)
+		if err == sql.ErrNoRows {
+			return false, nil
+		}
+		return err == nil, err
+	}
+	ok, err := pick("SELECT m.id, m.fp FROM folder_covers c JOIN media m ON m.id = c.media_id WHERE c.path = ? AND m.path >= ? AND m.path < ? AND "+clause+" AND "+sc,
+		with(dir, dir+"/", dir+"0"))
+	if err != nil {
 		return fi, err
 	}
-	return fi, nil
+	if ok {
+		fi.HasCover, fi.CoverCustom = true, true
+		return fi, nil
+	}
+	if ok, err = pick("SELECT m.id, m.fp FROM media m WHERE m.dir = ? AND "+clause+" AND "+sc+" ORDER BY m.path LIMIT 1", with(dir)); err != nil || ok {
+		fi.HasCover = ok
+		return fi, err
+	}
+	ok, err = pick("SELECT m.id, m.fp FROM media m WHERE m.path >= ? AND m.path < ? AND "+clause+" AND "+sc+" ORDER BY m.path LIMIT 1", with(dir+"/", dir+"0"))
+	fi.HasCover = ok
+	return fi, err
 }
 
 // SetFavorite adds or removes a favorite.

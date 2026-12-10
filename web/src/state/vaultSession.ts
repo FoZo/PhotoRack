@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { api, type MediaUrls } from '../api/api'
+import { api, originalQuery, type MediaUrls } from '../api/api'
 import type { Media, Vault, VaultItem } from '../api/types'
 import { ALL_RIGHTS } from '../lib/rights'
 
@@ -114,7 +114,7 @@ export function vaultUrls(vaultId: number): MediaUrls {
   const iid = (id: number) => encodeURIComponent(vaultItemId(id) ?? '')
   return {
     thumb: (m, size) => `${base}/${iid(m.id)}/thumb/${size}?v=${encodeURIComponent(m.thumbVersion)}`,
-    original: (m, download) => `${base}/${iid(m.id)}/original${download ? '?download=1' : ''}`,
+    original: (m, download) => `${base}/${iid(m.id)}/original${originalQuery(m, download)}`,
     playback: (id) => api.vaultPlayback(vaultId, vaultItemId(id) ?? ''),
   }
 }

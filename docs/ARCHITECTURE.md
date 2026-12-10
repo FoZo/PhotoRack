@@ -31,8 +31,11 @@ $PHOTORACK_DATA_DIR/                 (the photo library; can be an SMB/NFS expor
   .photorack/               app-internal, never shown, never scanned
     trash/<trashId>/          deleted items (same filesystem -> atomic rename)
     uploads/<uploadId>.part   in-progress chunked uploads
+    instance.json             identity marker of this library (see "Storage health")
 $PHOTORACK_STATE_DIR/                (app state, can be on fast local disk)
   photorack.db              SQLite (WAL)
+  instance.json             identity marker (same instance id as in the DB and in the data dir)
+  backups/                  pre-migration database backups (last 5), see "Releases and upgrades"
   thumbs/<fp[0:2]>/<fp>-<size>.webp
   transcode/<fp[0:2]>/<fp>.mp4
 ```
@@ -207,6 +210,15 @@ cannot read, or that are gone, are not listed). Renames/moves through the API re
 its descendants (a restore does not re-add them); the scanner prunes favorites whose folder vanished
 on disk. A vault root may be favorited by its owner (shown locked); nothing inside a vault is exposed.
 
+**Folder covers.** A folder's cover is, in order: the item chosen by hand in
+`folder_covers(path, media_id)` while that item is still inside the folder's tree and visible to the
+caller (rights, scope, format filter); otherwise the first item directly in the folder by name; only
+when there is none, the first item in its subfolders by path. The choice is shared by everybody who
+can open the folder and needs `edit` on it; any item of the tree qualifies, so a parent can show a
+photo from a subfolder, and every folder on a photo's branch can use it. Covers follow API
+renames/moves like favorites, disappear when the folder is trashed or vanishes on disk (scanner) and
+when the item's index row is deleted (foreign key). Vault roots never get one.
+
 ## Locked & encrypted folders (vaults)
 
 Implementation notes (server/internal/vault): `.photorack-vault` is a JSON descriptor holding
@@ -361,6 +373,58 @@ Supported extensions (lowercase):
   resource limits and a coder allowlist (in the Docker image). Container runs as non-root.
 - Audit log of logins, failed logins, 2FA changes, admin actions, shares, deletes.
 
+## Releases and upgrades
+
+- **One version.** The `VERSION` file at the repository root (`X.Y.Z`) is the single source of truth. The
+  Dockerfile passes it with `-ldflags` into `config.Version` (plus `config.Commit`, `config.BuildDate`); a plain
+  `go build` reports `dev`. `deploy/check-version.sh` (run in CI) fails when `mobile/pubspec.yaml`
+  (`X.Y.Z+build`) disagrees. `photorack version` prints version, commit and build date; `/meta/info` returns them.
+- **Images.** A `v*` tag builds the signed APK and multi-arch images `ghcr.io/fozo/photorack` and
+  `ghcr.io/fozo/photorack-ml` (tags `X.Y.Z`, `X.Y`, `latest`). The server image contains the APK of the same version
+  in `/usr/share/photorack/app` (build context `app-dist/photorack.apk` + `.json`, optional). The image path is
+  deliberately outside the state volume: a named volume would otherwise keep an old APK forever. The server serves
+  the APK with the higher `versionCode` of `$PHOTORACK_APP_DIR` and the bundled directory, so updating the server
+  offers the matching app update to phones through `/meta/app` (the app compares `versionCode`).
+- **Schema.** Migrations are embedded SQL files `NNN_name.sql`; the schema number is the highest applied `NNN`.
+  Before applying pending migrations to an existing database the server writes a consistent backup
+  (`VACUUM INTO`, never a raw copy of a WAL database) to `$PHOTORACK_STATE_DIR/backups/photorack-<from>-to-<to>-<UTC timestamp>.db`
+  (mode 0600, the newest 5 are kept) and refuses to start when that fails, unless `PHOTORACK_SKIP_MIGRATION_BACKUP=true`.
+  A database whose schema is newer than the binary knows is never opened for writing: the server refuses to start
+  (no downgrade). `photorack backup --out FILE` makes the same kind of online backup at any time (safe while the
+  server runs).
+- **Update check.** The server has no internet access by design. The admin's browser fetches
+  `https://api.github.com/repos/FoZo/PhotoRack/releases/latest` (single constant `RELEASES_API_URL` in `web/src/lib/release.ts`;
+  no credentials, `referrerPolicy: no-referrer`), caches the answer 12 h in memory and `localStorage`, compares
+  semver and shows release notes as plain text with the update commands. It is controlled by the admin setting
+  `checkUpdates` (default on). The CSP `connect-src` is `'self' https://api.github.com`, nothing else.
+- **Compatibility.** The mobile app has a minimum supported server version (`kMinServerVersion`) and warns when
+  the server is older or reports a newer `apiMajor`.
+
+## Storage health
+
+`internal/storage` runs at start and every 5 minutes and is exposed to admins as `GET /admin/storage`
+(shapes in API.md). For the data and the state directory it resolves the mount through `/proc/self/mountinfo`
+(longest mount-point match, octal escapes decoded; other platforms report `unknown`), statfs and a write probe:
+
+- **Persistence verdict.** `not_persistent` when the path lives on a tmpfs/ramfs, or on the root overlay
+  (`overlay`/`overlayfs`/`aufs` mounted at `/`) while a container is detected (`/.dockerenv`, `/run/.containerenv`,
+  `/proc/1/cgroup`): data written there is lost when the container is recreated. Both directories on the same
+  filesystem is fine. Free space below `PHOTORACK_STORAGE_WARN_FREE_PERCENT` (5) or `PHOTORACK_STORAGE_WARN_FREE_BYTES`
+  (2 GiB) is a warning; a read-only or unwritable directory is a warning (data) or an error (state).
+- **Markers.** The instance id is generated once and stored in the DB (`kv.instance_id`), `<data>/.photorack/instance.json`
+  and `<state>/instance.json`. An existing DB with a missing/different data marker puts the library into **safe mode**
+  (see API.md): scanner, watcher, trash purge and favorite pruning are suspended, library writes return 503, a red
+  banner shows in the web admin and the mobile app. `photorack storage adopt` (or the admin button) rewrites the
+  data marker to accept a new or moved library. An index that has files while the library has none and no marker
+  exists (upgrade from a release without markers) is also safe mode (`index_without_library`).
+- **Missing database.** If the DB file is missing while a data marker (or a state marker) exists, the server refuses to
+  create a new empty database and prints what is probably wrong (state volume not mounted). Override with
+  `PHOTORACK_ALLOW_NEW_DB=true` or run `photorack storage init-db`. When both directories are empty (first install) nothing is
+  required.
+- **Scan guard.** A full scan that would remove more than `PHOTORACK_SCAN_MAX_MISSING_PERCENT` (default 50) of at least
+  10 indexed files applies additions and changes but no removals and no pruning, records the pending state (visible
+  in `/admin/storage`) and waits for `confirm-scan` / `photorack storage confirm-scan`.
+
 ## Configuration (environment)
 
 | Var                    | Default                 | Meaning                                         |
@@ -382,6 +446,12 @@ Supported extensions (lowercase):
 | `PHOTORACK_MAX_UPLOAD_BYTES`  | `21474836480` (20 GiB)  | max single file size                            |
 | `PHOTORACK_LOG_LEVEL`         | `info`                  |                                                 |
 | `PHOTORACK_APP_DIR`           | `$PHOTORACK_STATE_DIR/app`     | where the Android APK (+ .json version file) is served from |
+| `PHOTORACK_BUNDLED_APP_DIR`   | `/usr/share/photorack/app` | APK shipped inside the image; used when it has a higher `versionCode` than `$PHOTORACK_APP_DIR` |
+| `PHOTORACK_SKIP_MIGRATION_BACKUP` | `false`             | start even when the pre-migration database backup fails (not recommended) |
+| `PHOTORACK_ALLOW_NEW_DB`      | `false`                 | allow creating an empty database although markers show that one existed (state volume lost on purpose) |
+| `PHOTORACK_STORAGE_WARN_FREE_PERCENT` | `5`             | storage health warns below this free percentage |
+| `PHOTORACK_STORAGE_WARN_FREE_BYTES`   | `2147483648`    | storage health warns below this many free bytes |
+| `PHOTORACK_SCAN_MAX_MISSING_PERCENT`  | `50`            | a full scan that would remove more than this percent of the index waits for confirmation (0 = off) |
 | `PHOTORACK_IOS_APP_URL`       | -                       | optional TestFlight/App Store link shown in the UI |
 | `PHOTORACK_VAULT_TMP`         | `$PHOTORACK_STATE_DIR/vault-tmp` | plaintext scratch dir for vault processing (use tmpfs; warning at startup when on the state filesystem) |
 | `PHOTORACK_MIN_FREE_BYTES`    | `1073741824` (1 GiB)    | free space on the data volume uploads must leave untouched (0 = off) |
@@ -397,7 +467,10 @@ CLI: `photorack serve` (default), `photorack user create --username X --admin`,
 `photorack user reset-password X`, `photorack user reset-2fa X`, `photorack user full-access X on|off`,
 `photorack user set-admin X on|off` (never removes the last admin), `photorack user unlock X` (clears the login lockout, also in a running server within seconds),
 `photorack vault resync [ID]` (repair vault registry KDF copy), `photorack healthcheck`, `photorack rescan`,
-`photorack geodata update [--dir D] [--no-alt]` (download GeoNames: https, size limits, zip CRC check, atomic replace).
+`photorack geodata update [--dir D] [--no-alt]` (download GeoNames: https, size limits, zip CRC check, atomic replace),
+`photorack version`, `photorack backup --out FILE` (consistent online DB backup, refuses to overwrite),
+`photorack storage status|adopt|confirm-scan|init-db` (storage health, accept the mounted library, confirm a held-back
+mass removal, explicitly create a new empty database).
 
 ## UX inspiration
 

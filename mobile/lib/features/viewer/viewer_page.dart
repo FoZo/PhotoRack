@@ -324,6 +324,52 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
     }
   }
 
+  /// Lets the user pick the folder on the photo's branch whose cover the photo becomes.
+  Future<void> _folderCover() async {
+    final m = _cur;
+    final api = ref.read(apiProvider)!;
+    final List<CoverFolder> folders;
+    try {
+      folders = (await api.coverFolders(m.id)).reversed.toList();
+    } catch (e) {
+      if (mounted) showError(context, e);
+      return;
+    }
+    if (!mounted) return;
+    final picked = await showModalBottomSheet<CoverFolder>(
+      context: context,
+      showDragHandle: true,
+      builder: (c) {
+        final l = c.l;
+        return SafeArea(
+          child: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              ListTile(title: Text(l.folderCoverTitle, style: c.tt.titleMedium), subtitle: Text(l.folderCoverHint)),
+              if (folders.isEmpty) Padding(padding: const EdgeInsets.all(16), child: Text(l.folderCoverNone)),
+              for (final (i, f) in folders.indexed)
+                ListTile(
+                  contentPadding: EdgeInsets.only(left: 16.0 + i * 16, right: 16),
+                  leading: const Icon(Icons.folder_outlined),
+                  title: Text(f.name),
+                  trailing: f.isCover ? Chip(label: Text(l.folderCoverCurrent), visualDensity: VisualDensity.compact) : null,
+                  enabled: !f.isCover,
+                  onTap: () => Navigator.pop(c, f),
+                ),
+            ]),
+          ),
+        );
+      },
+    );
+    if (picked == null || !mounted) return;
+    try {
+      await api.setFolderCover(picked.path, m.id);
+      ref.read(libraryRevisionProvider.notifier).bump();
+      if (mounted) showSnack(context, context.l.folderCoverSet(picked.name));
+    } catch (e) {
+      if (mounted) showError(context, e);
+    }
+  }
+
   Future<void> _editDate() async {
     final m = _cur;
     final initial = m.displayDate;
@@ -596,6 +642,8 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
                                 _transfer(copy: false);
                               case 'copy':
                                 _transfer(copy: true);
+                              case 'cover':
+                                _folderCover();
                             }
                           },
                           itemBuilder: (_) => [
@@ -605,6 +653,7 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
                             if (!m.isVault && m.hasPath && m.rights.edit) PopupMenuItem(value: 'date', child: Text(l.editDate)),
                             if (!m.isVault) PopupMenuItem(value: 'album', child: Text(l.addToAlbum)),
                             PopupMenuItem(value: 'save', child: Text(m.isVault ? l.vaultExportToDevice : l.saveToDevice)),
+                            if (!m.isVault && m.hasPath) PopupMenuItem(value: 'cover', child: Text(l.folderCoverMenu)),
                             if (!m.isVault && m.hasPath) PopupMenuItem(value: 'folder', child: Text(l.showInFolder)),
                           ],
                         ),

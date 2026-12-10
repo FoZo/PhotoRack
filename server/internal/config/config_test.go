@@ -40,3 +40,20 @@ func TestLoadAcceptsLegacyNames(t *testing.T) {
 		t.Fatalf("%+v", c)
 	}
 }
+
+func TestBuildInfo(t *testing.T) {
+	ov, oc, ob := Version, Commit, BuildDate
+	defer func() { Version, Commit, BuildDate = ov, oc, ob }()
+	Version, Commit, BuildDate = "1.3.0", "abc1234", "2026-01-01T00:00:00Z"
+	v, c, b := BuildInfo()
+	if v != "1.3.0" || c != "abc1234" || b != "2026-01-01T00:00:00Z" {
+		t.Fatalf("%q %q %q", v, c, b)
+	}
+	Version = "dev"
+	if v, _, _ := BuildInfo(); v != "dev" {
+		t.Fatal("unversioned build must report dev")
+	}
+	if APIMajor != 1 {
+		t.Fatal("api major")
+	}
+}

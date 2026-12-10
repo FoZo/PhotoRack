@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- One-colour mark (Android themed icons use only the alpha channel). -->
+  <g fill="#000">
+    <rect x="96" y="116" width="72" height="232" rx="14"/>
+    <rect x="184" y="148" width="72" height="200" rx="14"/>
+    <path fill-rule="evenodd" d="M290 100 h108 a18 18 0 0 1 18 18 v212 a18 18 0 0 1 -18 18 h-108 a18 18 0 0 1 -18 -18 v-212 a18 18 0 0 1 18 -18 Z M298 116 a10 10 0 0 0 -10 10 v196 a10 10 0 0 0 10 10 h92 a10 10 0 0 0 10 -10 v-196 a10 10 0 0 0 -10 -10 Z"/>
+    <path d="M288 296 L332 244 L364 280 L400 240 V322 a10 10 0 0 1 -10 10 H298 a10 10 0 0 1 -10 -10 Z"/>
+    <circle cx="368" cy="168" r="17"/>
+    <rect x="80" y="364" width="352" height="22" rx="11"/>
+    <rect x="104" y="386" width="18" height="34" rx="6"/>
+    <rect x="390" y="386" width="18" height="34" rx="6"/>
+  </g>
+</svg>

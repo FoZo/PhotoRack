@@ -37,6 +37,8 @@ x-build: &build
   dockerfile: Dockerfile
   args:
     COMMIT: ${PHOTORACK_COMMIT:-}
+    # GPU drivers for hardware video encoding: intel (default), "intel amd" or none.
+    GPU_DRIVERS: ${PHOTORACK_GPU_DRIVERS:-intel}
 
 x-logging: &logging
   driver: json-file

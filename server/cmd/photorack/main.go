@@ -392,6 +392,15 @@ func serve() error {
 			log.Warn("external tool missing, related features degrade", "tool", name)
 		}
 	}
+	if cfg.HWAccel != "" {
+		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+		if err := tools.EnableHWAccel(ctx, cfg.HWAccel, cfg.HWAccelDevice); err != nil {
+			log.Warn("hardware video encoding unavailable, using software", "hwaccel", cfg.HWAccel, "err", err)
+		} else {
+			log.Info("hardware video encoding enabled", "hwaccel", tools.HWAccel, "device", tools.HWDevice)
+		}
+		cancel()
+	}
 	exif := media.NewExifPool(tools.Exiftool, 2)
 	defer exif.Close()
 	thumbs := media.NewThumbs(tools, cfg.StateDir, cfg.Workers)

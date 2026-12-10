@@ -1,0 +1,21 @@
+# Hardware video encoding (Intel or AMD GPU through VAAPI). Add this file after the main one:
+#
+#   docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.gpu.yml --env-file deploy/.env up -d
+#
+# and set PHOTORACK_RENDER_GID in deploy/.env to the group that owns the render node on the host:
+#   stat -c '%g' /dev/dri/renderD128
+# The app then decodes, scales and encodes playback transcodes on the GPU and falls back to the
+# CPU by itself when the GPU cannot handle a file. Admin > Server shows "video encoding: VAAPI"
+# when it works; otherwise the log says why (docker compose ... logs app | grep hardware).
+# See "Hardware video encoding" in README.md (AMD needs an image built with GPU_DRIVERS="intel amd").
+
+services:
+  app:
+    devices:
+      # With several GPUs pick the one to use (ls -l /dev/dri/by-path/ shows which is which).
+      - ${PHOTORACK_GPU_DEVICE:-/dev/dri/renderD128}:/dev/dri/renderD128
+    # The container user is not in the host's render group: add its gid.
+    group_add:
+      - "${PHOTORACK_RENDER_GID:?set PHOTORACK_RENDER_GID in deploy/.env (stat -c '%g' /dev/dri/renderD128)}"
+    environment:
+      PHOTORACK_HWACCEL: vaapi

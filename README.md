@@ -258,6 +258,7 @@ Tests: `cd server && go vet ./... && go test ./...`.
 All settings are environment variables; see the table in `docs/ARCHITECTURE.md`
 (`PHOTORACK_LISTEN`, `PHOTORACK_BASE_URL`, `PHOTORACK_DATA_DIR`, `PHOTORACK_STATE_DIR`, `PHOTORACK_WEB_DIR`, `PHOTORACK_SECRET_KEY`,
 `PHOTORACK_ADMIN_USERNAME/PASSWORD`, `PHOTORACK_SCAN_INTERVAL`, `PHOTORACK_WORKERS`, `PHOTORACK_TRANSCODE_ON_SCAN`,
+`PHOTORACK_HWACCEL`, `PHOTORACK_HWACCEL_DEVICE`,
 `PHOTORACK_REQUIRE_2FA`, `PHOTORACK_TRUSTED_PROXIES`, `PHOTORACK_INSECURE_COOKIES`, `PHOTORACK_TRASH_DAYS`,
 `PHOTORACK_MAX_UPLOAD_BYTES`, `PHOTORACK_LOG_LEVEL`, plus `PHOTORACK_ALLOWED_ORIGINS`, and for faces `PHOTORACK_ML_URL`,
 `PHOTORACK_ML_TOKEN`, `PHOTORACK_FACE_THRESHOLD`, `PHOTORACK_FACE_MIN_CLUSTER`).
@@ -336,9 +337,40 @@ index; they are just not listed, counted or searched.
 
 Videos in browser-friendly formats (H.264/AAC in mp4/mov, VP8/VP9/AV1 in webm) are streamed as-is
 with HTTP Range. Anything else (HEVC, MKV, AVI, ...) is transcoded on demand to H.264/AAC MP4 and
-cached; `PHOTORACK_TRANSCODE_ON_SCAN=true` pre-transcodes. HEIC/AVIF need ImageMagick with libheif (the
-Docker image has it); RAW previews are taken from the embedded JPEG. JPEG XL thumbnails are not available in the Docker image (Debian's ImageMagick has no JXL coder). Files that cannot be decoded
-get a 415 on their thumbnail and stay downloadable.
+cached; `PHOTORACK_TRANSCODE_ON_SCAN=true` pre-transcodes. HEIC/AVIF/JPEG XL need ImageMagick with
+libheif and libjxl (the Docker image has them, for thumbnails and edits); RAW previews are taken from
+the embedded JPEG. Files that cannot be decoded get a 415 on their thumbnail and stay downloadable.
+
+### Hardware video encoding
+
+Transcoding a video for playback can use an Intel or AMD GPU (VAAPI): the GPU decodes, scales and
+encodes, which takes the CPU from fully busy to almost idle (measured on an Intel Tiger Lake laptop iGPU:
+about 2 s of CPU time instead of 66 s for 30 s of 1080p HEVC). It matters most on small servers
+(Intel N100 and similar). Edits and thumbnails stay on the CPU.
+
+1. The host needs the GPU's render node: `ls -l /dev/dri/` shows `renderD128` (with two GPUs also
+   `renderD129`; `ls -l /dev/dri/by-path/` tells which is which).
+2. In `deploy/.env` set the group that owns it: `PHOTORACK_RENDER_GID=` the output of
+   `stat -c '%g' /dev/dri/renderD128` (and `PHOTORACK_GPU_DEVICE` when it is not `renderD128`).
+3. Start with the GPU file added:
+   `docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.gpu.yml --env-file deploy/.env up -d`
+4. Check: Admin > Server shows `video encoding: VAAPI (/dev/dri/renderD128)`. If it says
+   `software`, the log tells why: `docker compose ... logs app | grep hardware`.
+
+Without Docker set `PHOTORACK_HWACCEL=vaapi` (and `PHOTORACK_HWACCEL_DEVICE` if needed); ffmpeg needs
+VAAPI support and the driver (`intel-media-driver` for Intel since Broadwell, Mesa's
+`mesa-va-drivers`/`mesa-va-gallium` for AMD).
+
+- **Intel**: works with the published images (amd64).
+- **AMD**: its driver needs Mesa with LLVM (about 220 MB), so the published images leave it out.
+  Build from source with `PHOTORACK_GPU_DRIVERS="intel amd"` in `deploy/.env` (see the `build:`
+  lines in `deploy/docker-compose.yml`).
+- **NVIDIA** (NVENC) is not supported yet; the image's ffmpeg is built without it.
+- **Raspberry Pi and other arm64 boards**: software encoding only.
+
+The server tries the GPU at start with a one-second test clip and stays on the CPU when that fails.
+A file the GPU cannot decode is encoded from a CPU decode, and if the GPU fails on a file it is
+redone on the CPU, so turning this on never costs a video.
 
 ## Security notes
 

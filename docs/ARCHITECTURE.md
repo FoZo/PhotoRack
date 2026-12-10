@@ -157,7 +157,11 @@ The API never exposes real disk paths. Everything is addressed with *virtual pat
 - **Video playback**: if container/codec is browser friendly (mp4/m4v/mov with h264/aac, webm with
   vp8/vp9/av1) the original is streamed with HTTP Range. Otherwise (HEVC, AVI, MKV, MTS, WMV, ...) a
   cached H.264/AAC MP4 (max 1080p, faststart) is produced on demand by ffmpeg; the client polls the
-  playback endpoint. `PHOTORACK_TRANSCODE_ON_SCAN=true` pre-transcodes.
+  playback endpoint. `PHOTORACK_TRANSCODE_ON_SCAN=true` pre-transcodes. With
+  `PHOTORACK_HWACCEL=vaapi` (after a one-second test encode at start) the transcode tries, in order:
+  GPU decode+scale+encode (`-hwaccel vaapi`, `scale_vaapi`, `h264_vaapi`), CPU decode with GPU
+  encode (`hwupload`), and plain libx264; the next pipeline runs only if the previous one failed.
+  Edits and thumbnails always use the CPU.
 - **Edits** (rotate, flip, crop, brightness/contrast/saturation, resize for images; rotate, trim,
   mute for videos) are applied with ImageMagick/ffmpeg. EXIF is preserved with
   `exiftool -tagsFromFile`. "Overwrite" mode moves the original to trash first (restorable),
@@ -439,6 +443,8 @@ Supported extensions (lowercase):
 | `PHOTORACK_SCAN_INTERVAL`     | `30m`                   | periodic full scan                              |
 | `PHOTORACK_WORKERS`           | `#cpu/2`                | media worker concurrency                         |
 | `PHOTORACK_TRANSCODE_ON_SCAN` | `false`                 | pre-transcode incompatible videos               |
+| `PHOTORACK_HWACCEL`           | (off)                   | `vaapi`: GPU video encoding for transcodes      |
+| `PHOTORACK_HWACCEL_DEVICE`    | `/dev/dri/renderD128`   | DRM render node used with `vaapi`               |
 | `PHOTORACK_REQUIRE_2FA`       | `false`                 | force TOTP enrollment                            |
 | `PHOTORACK_TRUSTED_PROXIES`   | `127.0.0.1/32,::1/128`  | CIDRs allowed to set X-Forwarded-For            |
 | `PHOTORACK_INSECURE_COOKIES`  | `false`                 | allow non-Secure cookies (local http dev only)   |

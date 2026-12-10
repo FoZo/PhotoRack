@@ -31,11 +31,14 @@ RUN V="${VERSION:-$(tr -d '[:space:]' < /VERSION)}"; \
 # ---- Stage 2b: the Android APK of the same version (optional) -----------------------
 # Put the release APK and its version file in the build context before building:
 #   app-dist/photorack.apk  and  app-dist/photorack.apk.json  ({"version":"1.3.0","versionCode":6})
-# (deploy/build-apk.sh writes exactly that). The VERSION file is listed only so that the COPY has
-# at least one match when app-dist/ is absent: the image then simply ships no APK.
+# (deploy/build-apk.sh writes exactly that). Without app-dist/ the image simply ships no APK: the
+# build context is mounted instead of COPYed, because COPY fails on a missing directory.
 FROM debian:13.3-slim AS apk
-COPY VERSION app-dist/photorack.apk* /in/
-RUN mkdir -p /out && for f in /in/photorack.apk*; do [ -e "$f" ] && cp "$f" /out/ || true; done
+RUN --mount=type=bind,target=/ctx \
+    mkdir -p /out \
+ && for f in /ctx/app-dist/photorack.apk /ctx/app-dist/photorack.apk.json; do \
+      if [ -e "$f" ]; then cp "$f" /out/; fi; \
+    done
 
 # ---- Stage 3: GeoNames place dataset (offline reverse geocoding) -------------------
 # Downloaded at build time with the server's own `geodata update` command: https only, size
@@ -49,29 +52,41 @@ COPY --from=server /out/photorack /usr/local/bin/photorack
 RUN photorack geodata update --dir /geonames && chmod -R a+rX /geonames
 
 # ---- Stage 4: runtime ------------------------------------------------------------
-FROM debian:13.3-slim
+# Alpine: about 300 MB against 680 MB on Debian slim, whose ffmpeg pulls in Mesa and LLVM, and its
+# ImageMagick can also write HEIC/AVIF and read/write JPEG XL.
+FROM alpine:3.23
 ARG VERSION=""
 ARG COMMIT=""
+# GPU drivers for hardware video encoding (PHOTORACK_HWACCEL=vaapi): "intel" (default, ~40 MB),
+# "intel amd" (AMD needs Mesa with LLVM, ~220 MB more) or "none". Intel's driver exists for amd64 only.
+ARG GPU_DRIVERS="intel"
 LABEL org.opencontainers.image.title="PhotoRack" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${COMMIT}" \
       org.opencontainers.image.source="https://github.com/FoZo/PhotoRack" \
       org.opencontainers.image.licenses="AGPL-3.0-only" \
       org.opencontainers.image.description="Self-hosted photo and video library"
-# ffmpeg: video thumbnails, transcoding, edits. imagemagick + libheif plugins: image
-# thumbnails/edits incl. HEIC (libde265) and AVIF (aomdec). libimage-exiftool-perl: metadata. tini: PID 1.
-RUN apt-get update \
- && apt-get install -y --no-install-recommends \
-      ca-certificates tini ffmpeg imagemagick \
-      libheif-plugin-libde265 libheif-plugin-aomdec \
-      libimage-exiftool-perl \
- && rm -rf /var/lib/apt/lists/*
+# ffmpeg: video thumbnails, transcoding, edits. imagemagick + coder modules: image thumbnails/edits
+# incl. HEIC/AVIF (libheif with libde265/aom) and JPEG XL. exiftool: metadata. tini: PID 1.
+RUN set -eux; \
+    gpu=""; \
+    for d in $GPU_DRIVERS; do \
+      case "$d" in \
+        intel) [ "$(uname -m)" = x86_64 ] && gpu="$gpu libva intel-media-driver" || true ;; \
+        amd) gpu="$gpu libva mesa-va-gallium" ;; \
+        none) ;; \
+        *) echo "unknown GPU driver: $d" >&2; exit 1 ;; \
+      esac; \
+    done; \
+    apk add --no-cache ca-certificates tini ffmpeg \
+      imagemagick imagemagick-jpeg imagemagick-heic imagemagick-webp imagemagick-tiff imagemagick-jxl \
+      libheif aom-libs exiftool $gpu
 
-# Restrictive ImageMagick policy (resource limits + coder allowlist). Debian trixie ships
-# ImageMagick 7, which reads /etc/ImageMagick-7/policy.xml (verified with `magick -list policy`).
+# Restrictive ImageMagick policy (resource limits + coder allowlist). Alpine ships ImageMagick 7,
+# which reads /etc/ImageMagick-7/policy.xml (verified with `magick -list policy`).
 COPY deploy/imagemagick-policy.xml /etc/ImageMagick-7/policy.xml
 
-RUN useradd --uid 1000 --user-group --create-home --shell /usr/sbin/nologin photorack \
+RUN adduser -D -u 1000 -s /sbin/nologin photorack \
  && mkdir -p /photos /state /app/web \
  && chown -R 1000:1000 /photos /state
 
@@ -100,5 +115,5 @@ EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD ["photorack", "healthcheck"]
 
-ENTRYPOINT ["/usr/bin/tini", "--", "photorack"]
+ENTRYPOINT ["/sbin/tini", "--", "photorack"]
 CMD ["serve"]

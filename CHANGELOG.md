@@ -8,6 +8,10 @@ All notable changes to PhotoRack are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Hardware video encoding with an Intel or AMD GPU (VAAPI) for playback transcodes:
+  `PHOTORACK_HWACCEL=vaapi`, or `deploy/docker-compose.gpu.yml` with Docker Compose (see "Hardware
+  video encoding" in the README). Tested once at start; falls back to the CPU on its own. Admin >
+  Server shows which encoder is in use.
 - Single version source (`VERSION`), build information (commit, build date) in `/api/v1/meta/info`,
   `photorack version`, and `deploy/check-version.sh` in CI.
 - Release pipeline: signed APK, multi-arch images on GHCR (`ghcr.io/fozo/photorack`,
@@ -34,6 +38,10 @@ All notable changes to PhotoRack are documented here. The format follows
   in DM Sans Bold (SIL OFL 1.1, self-hosted Basic Latin subset; `docs/brand/make-wordmark.py`).
 
 ### Changed
+- The server image is based on Alpine instead of Debian: about 300 MB instead of 680 MB. HEIC
+  and AVIF can now be edited (rotated, cropped...) and JPEG XL gets thumbnails and edits. The user
+  (uid 1000), paths and volumes are unchanged; if you run commands inside the container, the shell
+  is `sh` (no `bash`) and packages come from `apk`.
 - The automatic folder cover prefers photos directly in the folder; only a folder without its own
   photos takes one from its subfolders (previously the first item by path in the whole tree).
 - Page headers: every button, dropdown and switch has the same height; album and person pages
@@ -66,6 +74,7 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ### Fixed
 - A portrait photo as album or folder cover showed only its top part instead of being centered.
+- `docker build` from source failed when `app-dist/` (the optional bundled Android app) was absent.
 - The theme button (login page, top bar, public links, app page) always switches to the opposite of
   what is on screen and shows the matching icon; with a dark OS theme it previously showed a sun and
   every third click did nothing. Theme changes now reach every open view and other tabs.

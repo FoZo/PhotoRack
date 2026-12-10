@@ -67,6 +67,8 @@ type Config struct {
 	ScanInterval    time.Duration
 	Workers         int
 	TranscodeOnScan bool
+	HWAccel         string // "" (software) or "vaapi"
+	HWAccelDevice   string
 	Require2FA      bool
 	TrustedProxies  []*net.IPNet
 	InsecureCookies bool
@@ -217,6 +219,15 @@ func Load() (*Config, error) {
 	}
 	c.Workers = w
 	c.TranscodeOnScan = envBool("PHOTORACK_TRANSCODE_ON_SCAN", false)
+	switch v := strings.ToLower(env("PHOTORACK_HWACCEL", "")); v {
+	case "", "off", "none", "false":
+		c.HWAccel = ""
+	case "vaapi":
+		c.HWAccel = v
+	default:
+		return nil, fmt.Errorf("PHOTORACK_HWACCEL must be off or vaapi")
+	}
+	c.HWAccelDevice = env("PHOTORACK_HWACCEL_DEVICE", "/dev/dri/renderD128")
 	c.Require2FA = envBool("PHOTORACK_REQUIRE_2FA", false)
 	c.InsecureCookies = envBool("PHOTORACK_INSECURE_COOKIES", false)
 	c.TrashDays, err = strconv.Atoi(env("PHOTORACK_TRASH_DAYS", "30"))

@@ -57,3 +57,18 @@ func TestBuildInfo(t *testing.T) {
 		t.Fatal("api major")
 	}
 }
+
+func TestHWAccelSetting(t *testing.T) {
+	t.Setenv("PHOTORACK_BASE_URL", "http://127.0.0.1:9999")
+	for in, want := range map[string]string{"": "", "off": "", "VAAPI": "vaapi"} {
+		t.Setenv("PHOTORACK_HWACCEL", in)
+		c, err := Load()
+		if err != nil || c.HWAccel != want || c.HWAccelDevice != "/dev/dri/renderD128" {
+			t.Fatalf("%q: %v %+v", in, err, c)
+		}
+	}
+	t.Setenv("PHOTORACK_HWACCEL", "nvenc")
+	if _, err := Load(); err == nil {
+		t.Fatal("unsupported value accepted")
+	}
+}

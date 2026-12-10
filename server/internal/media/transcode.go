@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"fmt"
+	"log/slog"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -147,23 +148,42 @@ func (t *Transcoder) run(fp, src string, durationMs int64, j *tjob) {
 }
 
 // TranscodeFile converts src into a browser-friendly H.264/AAC MP4 at out (an existing path
-// ending in .mp4). progress, if set, is called with values in [0, 0.99].
+// ending in .mp4). progress, if set, is called with values in [0, 0.99]. With hardware
+// encoding enabled it is tried first; if the GPU run fails, the file is encoded in software.
 func TranscodeFile(parent context.Context, tools *Tools, src, out string, durationMs int64, progress func(float64)) error {
 	if tools.FFmpeg == "" {
 		return ErrToolMissing
 	}
+	levels := transcodeLevels(tools)
+	var err error
+	for i, level := range levels {
+		if err = transcodeOnce(parent, tools, src, out, durationMs, progress, level); err == nil || parent.Err() != nil || i == len(levels)-1 {
+			break
+		}
+		// Expected for codecs the GPU cannot decode; anything else is worth a look.
+		slog.Default().Info("hardware transcode failed, trying the next pipeline", "file", filepath.Base(src), "hwaccel", tools.HWAccel, "err", err)
+	}
+	return err
+}
+
+func transcodeOnce(parent context.Context, tools *Tools, src, out string, durationMs int64, progress func(float64), level hwLevel) error {
 	ctx, cancel := context.WithTimeout(parent, 6*time.Hour)
 	defer cancel()
 	in, err := FFInputArgs(src)
 	if err != nil {
 		return err
 	}
+	pre, video := transcodeVideoArgs(tools, level)
 	args := []string{"-nostdin", "-v", "error", "-y"}
+	args = append(args, pre...)
 	args = append(args, in...)
-	args = append(args, "-i", src, "-map", "0:v:0", "-map", "0:a:0?", "-sn", "-dn",
-		"-vf", "scale=-2:'min(1080,ih)',format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
-		"-c:a", "aac", "-b:a", "160k", "-ac", "2", "-movflags", "+faststart", "-progress", "pipe:1", "-nostats", out)
+	args = append(args, "-i", src, "-map", "0:v:0", "-map", "0:a:0?", "-sn", "-dn")
+	args = append(args, video...)
+	args = append(args, "-c:a", "aac", "-b:a", "160k", "-ac", "2", "-movflags", "+faststart", "-progress", "pipe:1", "-nostats", out)
 	cmd := exec.CommandContext(ctx, tools.FFmpeg, args...)
+	var stderr limitedBuffer
+	stderr.max = 4096
+	cmd.Stderr = &stderr
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
 		return err
@@ -188,7 +208,13 @@ func TranscodeFile(parent context.Context, tools *Tools, src, out string, durati
 			}
 		}
 	}
-	return cmd.Wait()
+	if err := cmd.Wait(); err != nil {
+		if msg := firstLine(stderr.buf.String()); msg != "" {
+			return fmt.Errorf("%w: %s", err, msg)
+		}
+		return err
+	}
+	return nil
 }
 
 // Sweep removes transcodes whose fingerprint is no longer referenced.

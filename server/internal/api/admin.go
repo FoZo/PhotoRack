@@ -307,6 +307,7 @@ func (s *Server) adminStatus(w http.ResponseWriter, r *http.Request) error {
 			tools[k] = nil
 		}
 	}
+	tools["video encoding"] = s.Tools.HWAccelLabel()
 	writeJSON(w, 200, map[string]any{
 		"version": config.Version, "commit": commitOnly(), "buildDate": config.BuildDate, "schema": s.schemaInfo(), "uptimeSec": int64(time.Since(s.started).Seconds()),
 		"media": map[string]any{"images": imgs, "videos": vids, "raw": raws, "totalBytes": total.Int64},

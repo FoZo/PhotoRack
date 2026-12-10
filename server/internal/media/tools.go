@@ -20,6 +20,10 @@ type Tools struct {
 	MagickPre []string // extra leading args (none for both currently)
 	Exiftool  string
 
+	// Hardware video encoding for transcodes (HWAccelOff = software); set by EnableHWAccel.
+	HWAccel  string
+	HWDevice string
+
 	Versions map[string]string
 }
 

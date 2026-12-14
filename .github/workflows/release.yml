@@ -144,7 +144,7 @@ jobs:
         id: date
         run: echo "now=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
       - name: Build and push the server image (with the APK bundled)
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           platforms: linux/amd64,linux/arm64
@@ -158,7 +158,7 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Build and push the ML image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: ml
           platforms: linux/amd64,linux/arm64

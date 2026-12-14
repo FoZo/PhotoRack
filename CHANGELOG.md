@@ -7,6 +7,22 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- Simpler installation: one compose file and a domain name. `docker-compose.yml` no longer needs the repository,
+  a separate Caddyfile or any generated secret, and `.env` is optional (values can be written into the compose
+  file). Both compose files are attached to every GitHub release.
+  With an `.env` that has only the domain the new files need the images of this release, not 1.4.0.
+- `docker-compose.gpu.yml` is now a complete file to use instead of `docker-compose.yml`. Starting with both
+  files, as in 1.4.0, still works.
+- `deploy/Caddyfile` moved into the compose file (`CADDYFILE`). If you changed yours, repeat the change there.
+- With `PHOTORACK_ADMIN_USERNAME` set but no password, the first start creates the administrator with a generated
+  password and prints it once in the log.
+- Every `PHOTORACK_*` variable in `.env` now reaches the app. `PHOTORACK_FACE_THRESHOLD`,
+  `PHOTORACK_FACE_MIN_CLUSTER` and `PHOTORACK_MIN_FREE_BYTES` were documented there but had no effect.
+
+### Added
+- `PHOTORACK_DOMAIN` (default for `PHOTORACK_BASE_URL`) and `PHOTORACK_ML_TOKEN_FILE`.
+
 ## [1.4.0]
 
 ### Added

@@ -54,7 +54,7 @@ RUN photorack geodata update --dir /geonames && chmod -R a+rX /geonames
 # ---- Stage 4: runtime ------------------------------------------------------------
 # Alpine: about 300 MB against 680 MB on Debian slim, whose ffmpeg pulls in Mesa and LLVM, and its
 # ImageMagick can also write HEIC/AVIF and read/write JPEG XL.
-FROM alpine:3.23
+FROM alpine:3.25
 ARG VERSION=""
 ARG COMMIT=""
 # GPU drivers for hardware video encoding (PHOTORACK_HWACCEL=vaapi): "intel" (default, ~40 MB),

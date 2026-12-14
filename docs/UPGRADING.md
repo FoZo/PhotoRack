@@ -149,6 +149,17 @@ iOS: set `PHOTORACK_IOS_APP_URL` to a TestFlight/App Store link.
 
 ## 8. For maintainers: cutting a release
 
+Which number to increase (`MAJOR.MINOR.PATCH`), the highest row that applies wins:
+
+| Number | When | Example |
+|---|---|---|
+| MAJOR (2.0.0) | updating needs manual work, or something existing stops working | a removed setting, an API change that breaks older apps |
+| MINOR (1.5.0) | a new feature that users or administrators see in the app | albums, notifications, a new settings page |
+| PATCH (1.4.1) | everything else | bug fixes, dependency updates, installation, documentation, small improvements |
+
+Not every merged change needs a release: collect them under `[Unreleased]` in `CHANGELOG.md`. A security fix is
+released right away, as a PATCH.
+
 1. Set the new version in `VERSION` and in `mobile/pubspec.yaml` (`X.Y.Z+build`, increase the build number);
    `deploy/check-version.sh` must pass. Move the `[Unreleased]` notes of `CHANGELOG.md` under `## [X.Y.Z]`.
 2. One time: add the repository secrets `ANDROID_KEYSTORE_BASE64` (`base64 -w0 release.jks`),

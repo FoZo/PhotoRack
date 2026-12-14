@@ -7,6 +7,8 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.4.1]
+
 ### Changed
 - Simpler installation: one compose file and a domain name. `docker-compose.yml` no longer needs the repository,
   a separate Caddyfile or any generated secret, and `.env` is optional (values can be written into the compose
@@ -17,6 +19,7 @@ All notable changes to PhotoRack are documented here. The format follows
 - `deploy/Caddyfile` moved into the compose file (`CADDYFILE`). If you changed yours, repeat the change there.
 - With `PHOTORACK_ADMIN_USERNAME` set but no password, the first start creates the administrator with a generated
   password and prints it once in the log.
+- Updated Go to 1.27, Debian 13.8 (build stages) and React Router 7.
 - Every `PHOTORACK_*` variable in `.env` now reaches the app. `PHOTORACK_FACE_THRESHOLD`,
   `PHOTORACK_FACE_MIN_CLUSTER` and `PHOTORACK_MIN_FREE_BYTES` were documented there but had no effect.
 
@@ -163,5 +166,6 @@ All notable changes to PhotoRack are documented here. The format follows
 - Android app with background backup of the camera roll.
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
-[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.4.1
 [1.4.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.4.0

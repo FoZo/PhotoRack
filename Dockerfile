@@ -9,7 +9,7 @@ COPY web/ ./
 RUN npm run build
 
 # ---- Stage 2: build the server (pure Go, no CGO) --------------------------------
-FROM golang:1.26.0-bookworm AS server
+FROM golang:1.26.12-bookworm AS server
 WORKDIR /src
 COPY server/go.mod server/go.sum ./
 RUN go mod download

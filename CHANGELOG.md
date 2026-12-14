@@ -53,6 +53,7 @@ All notable changes to PhotoRack are documented here. The format follows
   in DM Sans Bold (SIL OFL 1.1, self-hosted Basic Latin subset; `docs/brand/make-wordmark.py`).
 
 ### Changed
+- Go 1.26.12 instead of 1.26.0, which has known vulnerabilities in the standard library.
 - The server image is based on Alpine instead of Debian: about 300 MB instead of 680 MB. HEIC
   and AVIF can now be edited (rotated, cropped...) and JPEG XL gets thumbnails and edits. The user
   (uid 1000), paths and volumes are unchanged; if you run commands inside the container, the shell

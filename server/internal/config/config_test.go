@@ -3,6 +3,8 @@ package config
 import (
 	"bytes"
 	"log/slog"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -70,5 +72,38 @@ func TestHWAccelSetting(t *testing.T) {
 	t.Setenv("PHOTORACK_HWACCEL", "nvenc")
 	if _, err := Load(); err == nil {
 		t.Fatal("unsupported value accepted")
+	}
+}
+
+func TestBaseURLFromDomain(t *testing.T) {
+	t.Setenv("PHOTORACK_DOMAIN", "photos.example.com")
+	t.Setenv("PHOTORACK_BASE_URL", "")
+	c, err := Load()
+	if err != nil || c.BaseURL != "https://photos.example.com" || c.BaseOrigin != "https://photos.example.com" {
+		t.Fatalf("%+v %v", c, err)
+	}
+	t.Setenv("PHOTORACK_BASE_URL", "https://other.example.com:8443/") // an explicit URL wins
+	if c, err = Load(); err != nil || c.BaseURL != "https://other.example.com:8443" {
+		t.Fatalf("%+v %v", c, err)
+	}
+}
+
+func TestMLTokenFile(t *testing.T) {
+	f := filepath.Join(t.TempDir(), "token")
+	t.Setenv("PHOTORACK_ML_URL", "http://ml:8090")
+	t.Setenv("PHOTORACK_ML_TOKEN", "")
+	t.Setenv("PHOTORACK_ML_TOKEN_FILE", f)
+	if _, err := Load(); err == nil {
+		t.Fatal("a missing token file must be an error")
+	}
+	if err := os.WriteFile(f, []byte("0123456789abcdef-file\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if c, err := Load(); err != nil || c.MLToken != "0123456789abcdef-file" {
+		t.Fatalf("%+v %v", c, err)
+	}
+	t.Setenv("PHOTORACK_ML_TOKEN", "0123456789abcdef-env") // the variable wins
+	if c, err := Load(); err != nil || c.MLToken != "0123456789abcdef-env" {
+		t.Fatalf("%+v %v", c, err)
 	}
 }

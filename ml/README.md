@@ -33,6 +33,7 @@ token), 413 (body larger than 20 MB or image dimensions too large), 415 (not JPE
 | Var | Default | Meaning |
 |---|---|---|
 | `PHOTORACK_ML_TOKEN` | required | shared secret, at least 16 characters; the service refuses to start without it |
+| `PHOTORACK_ML_TOKEN_FILE` | - | file holding the secret, used when `PHOTORACK_ML_TOKEN` is empty |
 | `PHOTORACK_ML_HOST` / `PHOTORACK_ML_PORT` | `0.0.0.0` / `8090` | listen address |
 | `PHOTORACK_ML_MODEL_DIR` | `/models` | directory with the two ONNX files |
 | `PHOTORACK_ML_MAX_BYTES` | `20971520` | max request body |

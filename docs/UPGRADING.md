@@ -12,12 +12,12 @@ Two things hold your data, and both need a backup:
 |---|---|---|
 | The photo library | `PHOTORACK_DATA_HOST_DIR` (mounted at `/photos`) | The valuable part. Back it up like any file tree. |
 | The state | the named volume `photorack_photorack-state` (mounted at `/state`) | `photorack.db` (users, shares, albums, favorites, settings, vault registry), `secret.key`, `instance.json`, `backups/`. Thumbnails and transcodes inside are disposable. |
-| `deploy/.env` | next to the compose file | holds `PHOTORACK_SECRET_KEY` if you set it |
+| `.env` | next to the compose file | holds `PHOTORACK_SECRET_KEY` if you set it |
 
 A consistent database copy while the server runs (never copy a live SQLite file with `cp`):
 
 ```sh
-docker compose -f deploy/docker-compose.yml exec app photorack backup --out /state/backups/manual-$(date +%F).db
+docker compose exec app photorack backup --out /state/backups/manual-$(date +%F).db
 ```
 
 `photorack backup --out FILE` uses SQLite's online snapshot (safe while the server runs, mode 0600, refuses to
@@ -37,17 +37,16 @@ The server also takes a database backup by itself before every schema migration 
 With the published images (the default compose file):
 
 ```sh
-cd photorack
-git pull                     # only needed to get a newer deploy/docker-compose.yml, see the changelog
-docker compose -f deploy/docker-compose.yml --env-file deploy/.env pull
-docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d
-docker compose -f deploy/docker-compose.yml --env-file deploy/.env logs --tail 50 app
+cd photorack                 # the folder with docker-compose.yml
+docker compose pull
+docker compose up -d
+docker compose logs --tail 50 app
 ```
 
-If you use hardware video encoding, add `-f deploy/docker-compose.gpu.yml` after the main file in every
-command; without it the next `up -d` starts the app without the GPU (it keeps working, on the CPU).
+Run the commands in the folder with `docker-compose.yml` and `.env` (`deploy/` in a repository checkout; run `git pull`
+first there). The compose file itself rarely changes; the changelog says when to download a new one.
 
-`PHOTORACK_VERSION` in `deploy/.env` chooses the release (`latest` by default). Pin it (for example
+`PHOTORACK_VERSION` in `.env` chooses the release (`latest` by default). Pin it (for example
 `PHOTORACK_VERSION=1.4.0`) if you want upgrades only when you decide. The app and ML containers have no internet
 access by design, so the images are pulled by Docker on the host, not by PhotoRack.
 
@@ -63,7 +62,7 @@ To take these rebuilds automatically, run the pull once a week, for example with
 
 ```sh
 # crontab -e   (Sundays 04:30; keep PHOTORACK_VERSION pinned to the release you want to stay on)
-30 4 * * 0  cd /path/to/photorack && docker compose -f deploy/docker-compose.yml --env-file deploy/.env pull -q && docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d
+30 4 * * 0  cd /path/to/photorack && docker compose pull -q && docker compose up -d
 ```
 
 With `PHOTORACK_VERSION=latest` the same line also installs new releases, including their database
@@ -75,12 +74,12 @@ Admin > Updates or any admin page is open, at most every 12 hours. When a newer 
 shows a badge and Admin > Updates shows the release notes and these commands. Switch it off with the
 "Check for updates" setting (Admin > Updates; default on).
 
-**Building from source** instead of using the images: in `deploy/docker-compose.yml` comment out the `image:`
-lines and uncomment the `build:` lines of `init-state`, `app` and `ml`, then:
+**Building from source** instead of using the images: in `deploy/docker-compose.yml` uncomment the
+`build:` lines of `init-state`, `app` and `ml`, then:
 
 ```sh
-git pull
-docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
+git pull && cd deploy
+docker compose up -d --build
 ```
 
 To bundle the matching Android app, build it first (`deploy/build-apk.sh` writes `app-dist/photorack.apk` and
@@ -107,12 +106,12 @@ Admin > Updates shows the schema number and the last pre-upgrade backup.
 Schema migrations are one-way, so a rollback means restoring the database backup made before the upgrade:
 
 ```sh
-docker compose -f deploy/docker-compose.yml --env-file deploy/.env stop app
+docker compose stop app
 # put the pre-upgrade database back (pick the file from /state/backups; -to-<N> says what it was upgraded to)
-docker compose -f deploy/docker-compose.yml --env-file deploy/.env run --rm --no-deps --entrypoint sh app -c \
+docker compose run --rm --no-deps --entrypoint sh app -c \
   'ls -l /state/backups; rm -f /state/photorack.db-wal /state/photorack.db-shm; cp /state/backups/photorack-9-to-10-XXXX.db /state/photorack.db'
-# pin the old version in deploy/.env: PHOTORACK_VERSION=1.2.0
-docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d
+# pin the old version in .env: PHOTORACK_VERSION=1.2.0
+docker compose up -d
 ```
 
 Changes made between the backup and the rollback (new shares, albums, users) are lost; photos are never
@@ -131,7 +130,7 @@ affected because the library is not touched by migrations.
 - **Not persistent** warnings: the library or the state directory is on the container's own layer or on tmpfs.
   Fix the mounts before you upload anything you care about.
 
-`docker compose ... exec app photorack storage status` prints the full report.
+`docker compose exec app photorack storage status` prints the full report.
 
 ## 6. Upgrading from PhotoFolder
 

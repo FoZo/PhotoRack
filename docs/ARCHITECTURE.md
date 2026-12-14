@@ -459,12 +459,13 @@ Supported extensions (lowercase):
 | Var                    | Default                 | Meaning                                         |
 |------------------------|-------------------------|-------------------------------------------------|
 | `PHOTORACK_LISTEN`            | `:8080`                 | listen address                                  |
-| `PHOTORACK_BASE_URL`          | `http://localhost:8080` | public URL (cookies, origin check, links, TOTP issuer) |
+| `PHOTORACK_BASE_URL`          | `https://$PHOTORACK_DOMAIN`, else `http://localhost:8080` | public URL (cookies, origin check, links, TOTP issuer) |
+| `PHOTORACK_DOMAIN`            | -                       | public hostname; only used for the default of `PHOTORACK_BASE_URL` |
 | `PHOTORACK_DATA_DIR`          | `/photos`               | library root                                    |
 | `PHOTORACK_STATE_DIR`         | `/state`                | db, thumbs, transcodes                          |
 | `PHOTORACK_WEB_DIR`           | `/app/web`              | built SPA (served with index.html fallback)     |
 | `PHOTORACK_SECRET_KEY`        | (generated file)        | 32-byte hex/base64 key for secret encryption    |
-| `PHOTORACK_ADMIN_USERNAME` / `PHOTORACK_ADMIN_PASSWORD` | -      | bootstrap admin when there are no users         |
+| `PHOTORACK_ADMIN_USERNAME` / `PHOTORACK_ADMIN_PASSWORD` | -      | bootstrap admin when there are no users; with a username only, a password is generated and printed once to stderr |
 | `PHOTORACK_SCAN_INTERVAL`     | `30m`                   | periodic full scan                              |
 | `PHOTORACK_WORKERS`           | `#cpu/2`                | media worker concurrency                         |
 | `PHOTORACK_TRANSCODE_ON_SCAN` | `false`                 | pre-transcode incompatible videos               |
@@ -489,6 +490,7 @@ Supported extensions (lowercase):
 | `PHOTORACK_VAULT_KDF_MEMORY_MIB` | `256`                | Argon2id memory for vault passwords             |
 | `PHOTORACK_ML_URL`            | (empty = faces off)     | base URL of the ML service, e.g. `http://ml:8090` |
 | `PHOTORACK_ML_TOKEN`          | -                       | shared secret sent as `X-PhotoRack-ML-Token`            |
+| `PHOTORACK_ML_TOKEN_FILE`     | -                       | file holding the secret, used when `PHOTORACK_ML_TOKEN` is empty |
 | `PHOTORACK_FACE_THRESHOLD`    | `0.40`                  | cosine similarity to join a person               |
 | `PHOTORACK_FACE_MIN_CLUSTER`  | `3`                     | faces needed to create a new person automatically |
 | `PHOTORACK_GEODATA_BUNDLED_DIR` | `/usr/share/photorack/geonames` | GeoNames files shipped in the Docker image; used when `$PHOTORACK_STATE_DIR/geonames` has none |

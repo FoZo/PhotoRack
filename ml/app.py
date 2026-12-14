@@ -77,11 +77,21 @@ def env_float(name, default, lo, hi):
     return v
 
 
+def read_token_file(path):
+    if not path:
+        return ""
+    try:
+        with open(path, encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError as e:
+        sys.exit(f"PHOTORACK_ML_TOKEN_FILE: {e}")
+
+
 class Settings:
     def __init__(self):
-        self.token = getenv("PHOTORACK_ML_TOKEN")
+        self.token = getenv("PHOTORACK_ML_TOKEN") or read_token_file(getenv("PHOTORACK_ML_TOKEN_FILE"))
         if len(self.token) < MIN_TOKEN_LEN:
-            sys.exit(f"PHOTORACK_ML_TOKEN is required and must be at least {MIN_TOKEN_LEN} characters")
+            sys.exit(f"PHOTORACK_ML_TOKEN or PHOTORACK_ML_TOKEN_FILE is required and must be at least {MIN_TOKEN_LEN} characters")
         self.host = getenv("PHOTORACK_ML_HOST", "0.0.0.0")
         self.port = env_int("PHOTORACK_ML_PORT", 8090, 1, 65535)
         self.model_dir = getenv("PHOTORACK_ML_MODEL_DIR", "/models")

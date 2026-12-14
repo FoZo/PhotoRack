@@ -191,7 +191,12 @@ func envBool(key string, def bool) bool {
 func Load() (*Config, error) {
 	c := &Config{}
 	c.Listen = env("PHOTORACK_LISTEN", ":8080")
-	c.BaseURL = strings.TrimRight(env("PHOTORACK_BASE_URL", "http://localhost:8080"), "/")
+	// With only a hostname given (the compose file), the public URL is https:// plus that name.
+	defaultURL := "http://localhost:8080"
+	if d := env("PHOTORACK_DOMAIN", ""); d != "" {
+		defaultURL = "https://" + d
+	}
+	c.BaseURL = strings.TrimRight(env("PHOTORACK_BASE_URL", defaultURL), "/")
 	u, err := url.Parse(c.BaseURL)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
 		return nil, fmt.Errorf("PHOTORACK_BASE_URL must be an absolute http(s) URL")
@@ -289,8 +294,15 @@ func Load() (*Config, error) {
 		}
 		c.MLURL = strings.TrimRight(v, "/")
 		c.MLToken = env("PHOTORACK_ML_TOKEN", "")
+		if f := env("PHOTORACK_ML_TOKEN_FILE", ""); c.MLToken == "" && f != "" {
+			b, err := os.ReadFile(f)
+			if err != nil {
+				return nil, fmt.Errorf("PHOTORACK_ML_TOKEN_FILE: %w", err)
+			}
+			c.MLToken = strings.TrimSpace(string(b))
+		}
 		if len(c.MLToken) < 16 {
-			return nil, fmt.Errorf("PHOTORACK_ML_TOKEN (at least 16 characters) is required when PHOTORACK_ML_URL is set")
+			return nil, fmt.Errorf("PHOTORACK_ML_TOKEN or PHOTORACK_ML_TOKEN_FILE (at least 16 characters) is required when PHOTORACK_ML_URL is set")
 		}
 	}
 	c.FaceThreshold, err = strconv.ParseFloat(env("PHOTORACK_FACE_THRESHOLD", "0.40"), 64)

@@ -482,13 +482,21 @@ func serve() error {
 
 	ctx := context.Background()
 	if n, err := a.auth.CountUsers(ctx); err == nil && n == 0 {
-		if cfg.AdminUsername != "" && cfg.AdminPassword != "" {
-			if err := auth.CheckBootstrapPassword(cfg.AdminPassword); err != nil {
+		if cfg.AdminUsername != "" {
+			password, generated := cfg.AdminPassword, false
+			if password == "" {
+				password, generated = auth.RandomToken(18), true
+			}
+			if err := auth.CheckBootstrapPassword(password); err != nil {
 				return fmt.Errorf("PHOTORACK_ADMIN_PASSWORD refused: %w", err)
 			}
-			u, err := a.auth.CreateUser(ctx, strings.ToLower(cfg.AdminUsername), cfg.AdminPassword, "", true, nil)
+			u, err := a.auth.CreateUser(ctx, strings.ToLower(cfg.AdminUsername), password, "", true, nil)
 			if err != nil {
 				return fmt.Errorf("bootstrap admin: %w", err)
+			}
+			if generated {
+				// Not through the logger: it must appear at every log level. Shown only this once.
+				fmt.Fprintf(os.Stderr, "\n  First administrator created. Change this password after signing in.\n    username: %s\n    password: %s\n\n", u.Username, password)
 			}
 			if err := srv.EnsureUserDir(u.Username); err != nil {
 				return err
@@ -498,7 +506,7 @@ func serve() error {
 			}
 			log.Info("bootstrap admin created", "username", u.Username)
 		} else {
-			log.Warn("no users exist; set PHOTORACK_ADMIN_USERNAME and PHOTORACK_ADMIN_PASSWORD or run `photorack user create --admin`")
+			log.Warn("no users exist; set PHOTORACK_ADMIN_USERNAME (and optionally PHOTORACK_ADMIN_PASSWORD) or run `photorack user create --admin`")
 		}
 	}
 

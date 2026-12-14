@@ -16,67 +16,57 @@ is only an index plus users, shares and settings.
 - `deploy/` Docker Compose + Caddy, ImageMagick policy
 - `docs/ARCHITECTURE.md` design and security model, `docs/API.md` the HTTP contract
 
-## Deploying on a public server (Docker Compose + Caddy)
+## Installation
 
-The stack in `deploy/` runs PhotoRack and Caddy. Caddy gets and renews Let's Encrypt
-certificates automatically, redirects HTTP to HTTPS and is the only published service (ports
-80, 443/tcp, 443/udp). The app container has no published port, runs as a non-root user with
-all capabilities dropped, `no-new-privileges` and a read-only root filesystem.
+You need a Linux server with Docker (Compose 2.24 or newer) and a hostname whose DNS record points at it, with
+ports 80 and 443 reachable from the internet. Then:
 
-1. **Server and DNS.** Any Linux host with Docker and the compose plugin. Create an `A` (and
-   `AAAA` if you have IPv6) record for your hostname, for example `photos.example.com`, pointing
-   at the server. Open ports 80 and 443 (TCP) and 443 (UDP, HTTP/3) in the firewall and make sure
-   nothing else listens on them. Ports 80/443 must be reachable from the internet, otherwise
-   certificate issuance fails.
-2. **Get the code and configure.**
-   ```sh
-   git clone <repo-url> photorack && cd photorack
-   cp deploy/.env.example deploy/.env
-   chmod 600 deploy/.env
-   openssl rand -hex 32          # paste the output as PHOTORACK_SECRET_KEY
-   ```
-   Edit `deploy/.env`: `PHOTORACK_DOMAIN` (hostname only), `PHOTORACK_BASE_URL` (`https://` plus the same
-   hostname, no trailing slash), `PHOTORACK_DATA_HOST_DIR` (see below), the bootstrap admin username and
-   a long random `PHOTORACK_ADMIN_PASSWORD`. Keep a copy of `PHOTORACK_SECRET_KEY` outside the server: without
-   it enrolled 2FA secrets cannot be decrypted.
-3. **Prepare the photo directory.** The container user must be able to read and write it. By
-   default it runs as uid/gid 1000:
-   ```sh
-   sudo mkdir -p /srv/photos && sudo chown -R 1000:1000 /srv/photos
-   ```
-   If the folder already exists and belongs to another user, either `chown` it or set `PHOTORACK_UID`
-   and `PHOTORACK_GID` in `.env` to its owner (`stat -c '%u:%g' /srv/photos`); do not run the container
-   as root. The state volume is handled automatically (a one-shot `init-state` container fixes
-   its ownership).
-4. **Start.**
-   ```sh
-   docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d
-   docker compose -f deploy/docker-compose.yml --env-file deploy/.env logs -f
-   ```
-   (The images come from GHCR. To build from source use the commented `build:` lines in the compose
-   file and add `--build`.) Check the storage verdict once: `docker compose -f deploy/docker-compose.yml exec app photorack storage status`.
-   Wait for Caddy to log `certificate obtained successfully`, then open `https://<PHOTORACK_DOMAIN>`.
-5. **First admin.** Log in with the bootstrap admin from `.env`. The bootstrap account is only
-   created while there are no users. Afterwards delete `PHOTORACK_ADMIN_PASSWORD` (and optionally
-   `PHOTORACK_ADMIN_USERNAME`) from `deploy/.env` and run `up -d` again. Create the other users under
-   the admin settings, or with `docker compose ... exec app photorack user create --username X`.
-6. **Enable two-factor authentication.** In your account settings enable TOTP, scan the QR code
-   and store the recovery codes somewhere safe. For an internet-facing instance set
-   `PHOTORACK_REQUIRE_2FA=true` in `.env` (recommended): every user is then forced to enroll before
-   anything else works. Enroll the admin first, then enable the setting. If someone loses their
-   device: `docker compose ... exec app photorack user reset-2fa <name>`.
-7. **Check.** `https://<PHOTORACK_DOMAIN>/api/v1/meta/info` returns the version, and the admin status
-   page shows the detected `ffmpeg`, `imagemagick` and `exiftool` versions.
+```sh
+mkdir photorack && cd photorack
+curl -fLo docker-compose.yml https://github.com/FoZo/PhotoRack/releases/latest/download/docker-compose.yml
+echo "PHOTORACK_DOMAIN=photos.example.com" > .env      # your hostname
+docker compose up -d
+docker compose logs app                                # shows the administrator password
+```
 
-Compose details worth knowing: the app trusts `X-Forwarded-For` only from the Caddy container
-(fixed subnet `172.29.0.0/24`, Caddy at `172.29.0.2`, so `PHOTORACK_TRUSTED_PROXIES=172.29.0.2/32`;
-change subnet, addresses and that value together if the subnet collides with your network).
-Never publish port 8080 of the app directly. Caddy does not log requests (public-link tokens are
-part of URLs); container logs are rotated (5 x 10 MB). Caddy sets no timeouts on request bodies
-or responses, so slow chunked uploads and long video edits are not cut off, and it limits
-request bodies to 64 MB (uploads use 8 MiB chunks). For a LAN or test run without a public name
-you can put `tls internal` into the site block of `deploy/Caddyfile` (browsers will warn about
-the private CA).
+Open `https://photos.example.com`, sign in as `admin` with that password, set up two-factor authentication
+and change the password (Settings). The password is generated and printed only at the first start.
+
+**With an Intel or AMD GPU** (faster video conversion) take the other file instead, everything else is the same:
+
+```sh
+curl -fLo docker-compose.yml https://github.com/FoZo/PhotoRack/releases/latest/download/docker-compose.gpu.yml
+echo "PHOTORACK_RENDER_GID=$(stat -c '%g' /dev/dri/renderD128)" >> .env
+```
+
+AMD needs one more step, see "Hardware video encoding" below.
+
+Good to know:
+
+- **One file is enough.** Instead of using `.env` you can write the values directly into
+  `docker-compose.yml`. All optional settings are in [deploy/.env.example](deploy/.env.example).
+- **Photos** are stored in `./photos` next to the compose file. For another place set
+  `PHOTORACK_DATA_HOST_DIR=/srv/photos`. The app runs as uid/gid 1000; if an existing folder belongs to
+  somebody else, set `PHOTORACK_UID` and `PHOTORACK_GID` to its owner (`stat -c '%u:%g' /srv/photos`).
+- **Other users** are created in the admin settings. Someone lost their second factor:
+  `docker compose exec app photorack user reset-2fa <name>`.
+- **Back up** the secret key with your data: it is in the state volume (`/state/secret.key`), or in `.env` if
+  you set `PHOTORACK_SECRET_KEY`. Without it enrolled two-factor secrets cannot be decrypted.
+- **LAN or test run** without a public name: uncomment `tls internal` in the compose file (browsers will
+  warn about the private CA).
+
+### What the stack does
+
+Caddy gets and renews Let's Encrypt certificates, redirects HTTP to HTTPS and is the only published service
+(ports 80, 443/tcp, 443/udp). The app container has no published port, runs as a non-root user with all
+capabilities dropped, `no-new-privileges` and a read-only root filesystem, on a network without internet access.
+
+The app trusts `X-Forwarded-For` only from the Caddy container (fixed subnet `172.29.0.0/24`, Caddy at
+`172.29.0.2`, so `PHOTORACK_TRUSTED_PROXIES=172.29.0.2/32`; change subnet, addresses and that value together if
+the subnet collides with your network). Never publish port 8080 of the app directly. Caddy does not log
+requests (public-link tokens are part of URLs); container logs are rotated (5 x 10 MB). Caddy sets no timeouts
+on request bodies or responses, so slow chunked uploads and long video edits are not cut off, and it limits
+request bodies to 64 MB (uploads use 8 MiB chunks). Its configuration is the `CADDYFILE` block of the compose file.
 
 ### Using an existing photo folder
 
@@ -89,7 +79,7 @@ shared/<Folder>/...    shared libraries
 
 Move or copy your existing folders into `users/<username>/` (the folder is created when the user
 is created) or `shared/`, for example `rsync -a ~/Pictures/ /srv/photos/users/anna/`, then fix
-the ownership as in step 3 or let the periodic scan pick them up (`photorack rescan` forces a
+the ownership (see "Photos" above) or let the periodic scan pick them up (`photorack rescan` forces a
 scan). Files outside `users/` and `shared/` are not indexed. The library stays plain files:
 the app writes uploads, edits you save, deletions (moved to `.photorack/trash`) and its hidden
 `.photorack/` directory. Take a backup before pointing the
@@ -115,13 +105,13 @@ Back up first, then pull the new images (details, rollback and the safety checks
 [docs/UPGRADING.md](docs/UPGRADING.md)):
 
 ```sh
-docker compose -f deploy/docker-compose.yml --env-file deploy/.env pull
-docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d
+docker compose pull
+docker compose up -d
 ```
 
 - Images are `ghcr.io/fozo/photorack` and `ghcr.io/fozo/photorack-ml`; pin a release with
-  `PHOTORACK_VERSION=X.Y.Z` in `deploy/.env` (default `latest`). To build from source instead, switch the
-  commented `build:` lines in the compose file and use `up -d --build`.
+  `PHOTORACK_VERSION=X.Y.Z` in `.env` (default `latest`). To build from source instead, clone the repository,
+  uncomment the `build:` lines in `deploy/docker-compose.yml` and run `docker compose up -d --build` in `deploy/`.
 - Before applying schema migrations the server takes a consistent database backup to `/state/backups`
   (last 5 kept) and refuses to start when that fails, and it refuses to start on a database from a newer
   release. `photorack backup --out FILE` makes a backup at any time, also while the server runs.
@@ -161,7 +151,7 @@ The project was renamed from PhotoFolder to PhotoRack. Existing installations ke
 - **Environment variables.** `PF_*` is now `PHOTORACK_*` (for example `PF_DATA_DIR` is
   `PHOTORACK_DATA_DIR`, `PF_ML_TOKEN` is `PHOTORACK_ML_TOKEN`). The server and the ML service still
   accept the old `PF_*` names as a fallback and log one deprecation warning listing them; the
-  new name wins when both are set. Rename them in `deploy/.env` at your convenience, the fallback will be
+  new name wins when both are set. Rename them in `.env` at your convenience, the fallback will be
   removed in a future release.
 - **On-disk data is migrated automatically** at the first start of the server: `.photofolder` in the
   library becomes `.photorack`, vault descriptors `.photofolder-vault` become `.photorack-vault`,
@@ -175,7 +165,7 @@ The project was renamed from PhotoFolder to PhotoRack. Existing installations ke
   docker volume create photorack_photorack-state
   docker run --rm -v photofolder_pf-state:/from:ro -v photorack_photorack-state:/to alpine cp -a /from/. /to/
   ```
-  (or set the volume's `name:` in `deploy/docker-compose.yml` to the old volume name).
+  (or set the volume's `name:` in `docker-compose.yml` to the old volume name).
 - **Sessions.** The cookie names and the CSRF header changed (`X-PhotoRack-Request`), so everyone is signed
   out once; log in again. Web preferences stored in the browser are migrated automatically.
 - **Mobile app.** The Android application id changed to `com.photorack.app`, so Android installs it as a
@@ -184,7 +174,7 @@ The project was renamed from PhotoFolder to PhotoRack. Existing installations ke
 
 ### Backups
 
-Back up the photo directory (`PHOTORACK_DATA_HOST_DIR`), the state volume and `deploy/.env` (it holds
+Back up the photo directory (`PHOTORACK_DATA_HOST_DIR`), the state volume and `.env` (it holds
 the secret key). Details and a consistent SQLite copy command are in "Backup advice" below. The
 state volume lives under `/var/lib/docker/volumes/photorack_photorack-state/_data`; a simple way to
 dump it:
@@ -204,8 +194,8 @@ Also keep the `caddy-data` volume if you want to avoid re-issuing certificates a
 Face recognition runs in the small `ml/` service (OpenCV YuNet + SFace models baked into its
 image, see `ml/README.md` for sources and licenses). The compose file starts it on the internal
 network only: no published ports, no internet access needed, read-only filesystem, all
-capabilities dropped. The app talks to it with the shared secret `PHOTORACK_ML_TOKEN` (set it in
-`deploy/.env`, `openssl rand -hex 32`). Images are analysed from the already generated `md`
+capabilities dropped. The app talks to it with a shared secret that is generated at the first start
+(or set `PHOTORACK_ML_TOKEN`). Images are analysed from the already generated `md`
 thumbnails and nothing is sent to any third party; embeddings stay in the app database.
 
 - People are per user: each user's faces are grouped only over media that user can access, and
@@ -214,7 +204,7 @@ thumbnails and nothing is sent to any third party; embeddings stay in the app da
 - Tuning: `PHOTORACK_FACE_THRESHOLD` (default 0.40, higher = stricter) and `PHOTORACK_FACE_MIN_CLUSTER`
   (default 3 similar faces before a person is created).
 - To run without faces, delete the `ml` service and the `PHOTORACK_ML_*` lines of the `app` service
-  in `deploy/docker-compose.yml` (or leave `PHOTORACK_ML_URL` unset when running the server directly).
+  in `docker-compose.yml` (or leave `PHOTORACK_ML_URL` unset when running the server directly).
   The feature then disappears from the UI and all `/people` endpoints answer 404.
 - Admin: `/admin/status` shows the ML service state and queue; `POST /admin/faces/reindex`
   re-detects all images.
@@ -226,7 +216,7 @@ thumbnails and nothing is sent to any third party; embeddings stay in the app da
 GPS coordinates are resolved to country, region and city entirely offline from the GeoNames
 `cities1000` dataset (a k-d tree in memory, nearest city within 50 km). The Docker image
 contains the dataset (downloaded at build time, including Bulgarian names). Refresh it with
-`docker compose ... exec app photorack geodata update` (writes to `$PHOTORACK_STATE_DIR/geonames`,
+`docker compose exec app photorack geodata update` (writes to `$PHOTORACK_STATE_DIR/geonames`,
 which wins over the bundled copy; a running server reloads it within minutes and back-fills
 existing photos) or rebuild with `--no-cache`. Without a dataset places are simply empty.
 
@@ -284,7 +274,7 @@ photorack backup --out FILE                       consistent online backup of th
 photorack storage status|adopt|confirm-scan|init-db   storage health and recovery (see "Where is my data stored")
 ```
 
-In Docker: `docker compose -f deploy/docker-compose.yml exec app photorack user reset-2fa alice`.
+In Docker: `docker compose exec app photorack user reset-2fa alice`.
 
 ## Library layout and direct filesystem drops
 
@@ -352,12 +342,12 @@ about 2 s of CPU time instead of 66 s for 30 s of 1080p HEVC). It matters most o
 
 1. The host needs the GPU's render node: `ls -l /dev/dri/` shows `renderD128` (with two GPUs also
    `renderD129`; `ls -l /dev/dri/by-path/` tells which is which).
-2. In `deploy/.env` set the group that owns it: `PHOTORACK_RENDER_GID=` the output of
-   `stat -c '%g' /dev/dri/renderD128` (and `PHOTORACK_GPU_DEVICE` when it is not `renderD128`).
-3. Start with the GPU file added:
-   `docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.gpu.yml --env-file deploy/.env up -d`
+2. Use `docker-compose.gpu.yml` as your `docker-compose.yml` (see Installation) and set in `.env` the group that
+   owns the device: `PHOTORACK_RENDER_GID=` the output of `stat -c '%g' /dev/dri/renderD128` (and
+   `PHOTORACK_GPU_DEVICE` when it is not `renderD128`).
+3. `docker compose up -d`
 4. Check: Admin > Server shows `video encoding: VAAPI (/dev/dri/renderD128)`. If it says
-   `software`, the log tells why: `docker compose ... logs app | grep hardware`.
+   `software`, the log tells why: `docker compose logs app | grep hardware`.
 
 Without Docker set `PHOTORACK_HWACCEL=vaapi` (and `PHOTORACK_HWACCEL_DEVICE` if needed); ffmpeg needs
 VAAPI support and the driver (`intel-media-driver` for Intel since Broadwell, Mesa's
@@ -365,8 +355,9 @@ VAAPI support and the driver (`intel-media-driver` for Intel since Broadwell, Me
 
 - **Intel**: works with the published images (amd64).
 - **AMD**: its driver needs Mesa with LLVM (about 220 MB), so the published images leave it out.
-  Build from source with `PHOTORACK_GPU_DRIVERS="intel amd"` in `deploy/.env` (see the `build:`
-  lines in `deploy/docker-compose.yml`).
+  Build from source with the `build:` line of `init-state` and `app` in `deploy/docker-compose.gpu.yml`
+  written as `build: {context: .., args: {GPU_DRIVERS: "intel amd"}}`, then `docker compose -f
+  docker-compose.gpu.yml up -d --build` in `deploy/`.
 - **NVIDIA** (NVENC) is not supported yet; the image's ffmpeg is built without it.
 - **Raspberry Pi and other arm64 boards**: software encoding only.
 

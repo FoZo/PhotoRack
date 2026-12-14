@@ -1,21 +1,281 @@
-# Hardware video encoding (Intel or AMD GPU through VAAPI). Add this file after the main one:
+# PhotoRack with hardware video encoding on an Intel or AMD GPU. # gpu
+# The same as docker-compose.yml plus the lines marked "gpu". Save it as docker-compose.yml. # gpu
+# Besides the domain set PHOTORACK_RENDER_GID, see below. # gpu
+# # gpu
+# PhotoRack with automatic HTTPS. This file is all you need:
 #
-#   docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.gpu.yml --env-file deploy/.env up -d
+#   1. Set your domain: PHOTORACK_DOMAIN=photos.example.com in a file named .env next to this one,
+#      or write it below in place of the whole ${PHOTORACK_DOMAIN...}.
+#   2. docker compose up -d
+#   3. docker compose logs app      # shows the generated administrator password (first start only)
 #
-# and set PHOTORACK_RENDER_GID in deploy/.env to the group that owns the render node on the host:
-#   stat -c '%g' /dev/dri/renderD128
-# The app then decodes, scales and encodes playback transcodes on the GPU and falls back to the
-# CPU by itself when the GPU cannot handle a file. Admin > Server shows "video encoding: VAAPI"
-# when it works; otherwise the log says why (docker compose ... logs app | grep hardware).
-# See "Hardware video encoding" in README.md (AMD needs an image built with GPU_DRIVERS="intel amd").
+# With an Intel or AMD GPU use docker-compose.gpu.yml instead (saved as docker-compose.yml).
+# Update: docker compose pull && docker compose up -d   (backup first, see docs/UPGRADING.md)
+
+name: photorack
+
+# ${NAME:-value} means: NAME from .env, otherwise value. You can also write a plain value instead.
+x-settings:
+  domain: &domain ${PHOTORACK_DOMAIN:?set PHOTORACK_DOMAIN (for example photos.example.com) in .env or in docker-compose.yml}
+  # Host directory with the photo library (may be an SMB/NFS mount).
+  photos: &photos ${PHOTORACK_DATA_HOST_DIR:-./photos}
+  # uid:gid the app runs as. For an existing photo folder use its owner: stat -c '%u:%g' /srv/photos
+  user: &user "${PHOTORACK_UID:-1000}:${PHOTORACK_GID:-1000}"
+  # Group that owns the GPU device on the host: stat -c '%g' /dev/dri/renderD128 # gpu
+  gpu-group: &gpu-group "${PHOTORACK_RENDER_GID:?set PHOTORACK_RENDER_GID in .env to the output of: stat -c %g /dev/dri/renderD128}" # gpu
+  # With several GPUs pick the one to use (ls -l /dev/dri/by-path/ shows which is which). # gpu
+  gpu-device: &gpu-device "${PHOTORACK_GPU_DEVICE:-/dev/dri/renderD128}:/dev/dri/renderD128" # gpu
+
+# ---- Nothing below needs editing for a normal installation ----
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
 
 services:
-  app:
-    devices:
-      # With several GPUs pick the one to use (ls -l /dev/dri/by-path/ shows which is which).
-      - ${PHOTORACK_GPU_DEVICE:-/dev/dri/renderD128}:/dev/dri/renderD128
-    # The container user is not in the host's render group: add its gid.
-    group_add:
-      - "${PHOTORACK_RENDER_GID:?set PHOTORACK_RENDER_GID in deploy/.env (stat -c '%g' /dev/dri/renderD128)}"
+  # One-shot helper, runs before the others and exits: gives the state volume to the app's user,
+  # generates the secret shared by the app and the ml service, and on a first install gives the app
+  # a photo directory that is still empty (Docker creates a missing one as root). Runs as root with
+  # only the CHOWN and DAC_READ_SEARCH capabilities and without network.
+  init-state:
+    image: ghcr.io/fozo/photorack:${PHOTORACK_VERSION:-latest}
+    # build: ..   # from source: uncomment here and in the other services, then `up -d --build`
+    user: "0:0"
+    entrypoint: ["sh", "-euc"]
+    command:
+      - |
+        chown -R "$$OWNER" /state
+        if [ ! -s /ml-token/token ]; then
+          head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > /ml-token/token.new
+          chmod 0444 /ml-token/token.new
+          mv /ml-token/token.new /ml-token/token
+        fi
+        if [ ! -e /state/photorack.db ] && [ -z "$$(ls -A /photos)" ]; then
+          chown "$$OWNER" /photos || echo "could not change the owner of the photo directory, make it writable for $$OWNER"
+        fi
     environment:
-      PHOTORACK_HWACCEL: vaapi
+      OWNER: *user
+    volumes:
+      - photorack-state:/state
+      - ml-token:/ml-token
+      - type: bind
+        source: *photos
+        target: /photos
+        bind:
+          create_host_path: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_READ_SEARCH]
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    restart: "no"
+    network_mode: none
+
+  app:
+    image: ghcr.io/fozo/photorack:${PHOTORACK_VERSION:-latest}
+    # build: ..   # from source: uncomment here and in the other services, then `up -d --build`
+    restart: unless-stopped
+    depends_on:
+      init-state:
+        condition: service_completed_successfully
+    user: *user
+    # No ports are published: only Caddy can reach the app, over the private network.
+    expose:
+      - "8080"
+    # Every PHOTORACK_* variable in .env reaches the app (list: docs/ARCHITECTURE.md, Configuration).
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PHOTORACK_DOMAIN: *domain
+      # First administrator, created while there are no users. Without PHOTORACK_ADMIN_PASSWORD the
+      # server generates a password and prints it once in its log.
+      PHOTORACK_ADMIN_USERNAME: ${PHOTORACK_ADMIN_USERNAME:-admin}
+      PHOTORACK_REQUIRE_2FA: ${PHOTORACK_REQUIRE_2FA:-true}
+      PHOTORACK_LISTEN: ":8080"
+      # Faces: optional ML service on the internal network. To run without faces delete the `ml`
+      # service and the PHOTORACK_ML_* lines here. init-state generates the token.
+      PHOTORACK_ML_URL: http://ml:8090
+      PHOTORACK_ML_TOKEN: ${PHOTORACK_ML_TOKEN:-} # older installations have it in .env; wins over the file
+      PHOTORACK_ML_TOKEN_FILE: /ml-token/token
+      # Trust X-Forwarded-For only from the Caddy container (static address below).
+      PHOTORACK_TRUSTED_PROXIES: "172.29.0.2/32"
+      # Decrypted vault scratch space lives on RAM-backed storage, never on the state volume.
+      PHOTORACK_VAULT_TMP: /vault-tmp
+      PHOTORACK_HWACCEL: vaapi # gpu
+    volumes:
+      # The library: the filesystem is the source of truth. Copy files in here directly
+      # (cp, rsync, SMB) and they show up in the app.
+      - type: bind
+        source: *photos
+        target: /photos
+        bind:
+          create_host_path: true
+      # Database, thumbnails, transcodes, generated secret key, vault registry, database backups
+      # taken before upgrades (/state/backups). Back this up too. Keep it a named volume or a host
+      # directory on a local disk (never SMB/NFS): SQLite needs a real filesystem.
+      - photorack-state:/state
+      - ml-token:/ml-token:ro
+    networks:
+      internal:
+        ipv4_address: 172.29.0.10
+    devices: # gpu
+      - *gpu-device # gpu
+    group_add: # gpu
+      - *gpu-group # gpu
+    # Hardening: nothing here needs extra privileges or a writable root filesystem.
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:size=512m,mode=1777
+      # Plaintext of unlocked vault items (previews, exports). tmpfs so nothing decrypted is
+      # ever written to disk; size it for the largest vault item you open. The app is the only
+      # user in this container, so the mode does not have to name its uid.
+      - /vault-tmp:size=2g,mode=1777
+    healthcheck:
+      test: ["CMD", "photorack", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    pids_limit: 512
+    mem_limit: ${PHOTORACK_MEM_LIMIT:-4g}
+    logging: *logging
+
+  # Face detection and embeddings (see ml/README.md). Reachable only from the app over the
+  # private network: no published ports, no internet needed at runtime, models baked in.
+  ml:
+    image: ghcr.io/fozo/photorack-ml:${PHOTORACK_VERSION:-latest}
+    # build: ../ml
+    restart: unless-stopped
+    depends_on:
+      init-state:
+        condition: service_completed_successfully
+    expose:
+      - "8090"
+    environment:
+      PHOTORACK_ML_TOKEN: ${PHOTORACK_ML_TOKEN:-}
+      PHOTORACK_ML_TOKEN_FILE: /ml-token/token
+      PHOTORACK_ML_HOST: "0.0.0.0"
+      PHOTORACK_ML_PORT: "8090"
+      PHOTORACK_ML_WORKERS: ${PHOTORACK_ML_WORKERS:-2}
+    volumes:
+      - ml-token:/ml-token:ro
+    networks:
+      internal:
+        ipv4_address: 172.29.0.11
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    pids_limit: 128
+    mem_limit: ${PHOTORACK_ML_MEM_LIMIT:-1g}
+    logging: *logging
+
+  # Terminates TLS (automatic Let's Encrypt certificates, HTTP is redirected to HTTPS) and proxies to
+  # the app. DNS must point at this host and ports 80/443 must be reachable for certificate issuance.
+  caddy:
+    image: caddy:2.9
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp" # HTTP/3
+    # The Caddyfile is kept here so that no second file is needed. (Compose cannot create inline
+    # `configs` in a read-only container, hence the variable.) A literal $ is written $$.
+    command: ["sh", "-c", "printf '%s' \"$$CADDYFILE\" > /tmp/Caddyfile && exec caddy run --config /tmp/Caddyfile --adapter caddyfile"]
+    environment:
+      PHOTORACK_DOMAIN: *domain
+      CADDYFILE: |
+        {
+        	# Contact address for certificate expiry notices (optional):
+        	# email you@example.com
+
+        	servers {
+        		timeouts {
+        			# Drop clients that stall while sending headers (slowloris). Body and response
+        			# timeouts are deliberately left unset: chunked uploads over slow links and long
+        			# video edit/transcode requests must not be cut off by the proxy.
+        			read_header 10s
+        			idle 2m
+        		}
+        	}
+        }
+
+        {$$PHOTORACK_DOMAIN} {
+        	# LAN or test run without a public name: a private CA instead of Let's Encrypt
+        	# (browsers will warn).
+        	# tls internal
+
+        	# Security headers (CSP, X-Frame-Options, Referrer-Policy, HSTS, ...) are set by the app
+        	# itself; do not repeat them here so there is exactly one source of truth.
+        	header -Server
+
+        	# Uploads are chunked (8 MiB per request) and edits are small JSON bodies; 64 MB leaves
+        	# headroom. The app enforces its own, stricter per-endpoint limits.
+        	request_body {
+        		max_size 64MB
+        	}
+
+        	# Server-Sent Events must never be compressed or buffered, so they bypass `encode`.
+        	@sse path /api/v1/events
+        	handle @sse {
+        		reverse_proxy app:8080 {
+        			flush_interval -1
+        		}
+        	}
+
+        	handle {
+        		# Media (webp, mp4, jpeg, zip) is already compressed; only squeeze text-like content.
+        		encode zstd gzip
+        		reverse_proxy app:8080 {
+        			# Do not buffer streamed downloads (ZIP) and range responses.
+        			flush_interval -1
+        		}
+        	}
+
+        	# Caddy replaces any client-supplied X-Forwarded-* headers; the app trusts them only from
+        	# the Caddy container (PHOTORACK_TRUSTED_PROXIES above).
+        }
+    volumes:
+      - caddy-data:/data # certificates and ACME account: keep this volume
+      - caddy-config:/config
+    networks:
+      internal:
+        ipv4_address: 172.29.0.2
+      edge: {}
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE] # bind 80/443 inside the container
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+    pids_limit: 256
+    logging: *logging
+
+volumes:
+  photorack-state:
+  ml-token:
+  caddy-data:
+  caddy-config:
+
+# `internal` has no route to the outside world; the app and the ml service live only there, so a
+# compromised media parser cannot call out or exfiltrate data. Caddy is also on `edge`, the only
+# network with internet access and published ports. The fixed subnet lets PHOTORACK_TRUSTED_PROXIES
+# name exactly the Caddy container: change the subnet, the three addresses and that value together
+# if it collides with something on your host.
+networks:
+  internal:
+    internal: true # no gateway: containers on it cannot reach the internet
+    ipam:
+      config:
+        - subnet: 172.29.0.0/24
+  edge: {}

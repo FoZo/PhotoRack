@@ -272,8 +272,9 @@ export function notesToBlocks(md: string, maxBlocks = 60): NoteBlock[] {
 /** Commands shown to the admin (shell text, never translated). */
 export function updateCommands(version: string): string[] {
   return [
-    'docker compose -f deploy/docker-compose.yml --env-file deploy/.env pull',
-    'docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d',
-    `# pin or roll back: PHOTORACK_VERSION=${version} in deploy/.env`,
+    '# in the folder with docker-compose.yml',
+    'docker compose pull',
+    'docker compose up -d',
+    `# pin or roll back: PHOTORACK_VERSION=${version} in .env`,
   ]
 }

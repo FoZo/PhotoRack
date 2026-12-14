@@ -37,6 +37,7 @@ GoogleService-Info.plist
 /data/
 /state/
 /photos/
+/deploy/photos/
 
 # Server build
 /server/photofolder

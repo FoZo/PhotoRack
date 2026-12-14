@@ -16,6 +16,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -29,6 +30,7 @@ import (
 	"photorack/internal/jobs"
 	"photorack/internal/library"
 	"photorack/internal/media"
+	"photorack/internal/notify"
 	"photorack/internal/scanner"
 	"photorack/internal/storage"
 	"photorack/internal/vault"
@@ -73,6 +75,12 @@ type Server struct {
 	privMu    sync.Mutex
 	privSeen  map[string]time.Time
 	vaults    *vaultMgr
+	pow       *auth.Pow
+	notify    *notify.Service
+	sec       atomic.Pointer[securityState]
+	secMu     sync.Mutex // serialises changes of the security settings
+	ipMu      sync.Mutex
+	ipSeen    map[string]bool // session + address pairs already checked by noteSessionIP
 }
 
 // NewServer creates the API server.
@@ -82,15 +90,16 @@ func NewServer(s *Server) *Server {
 	s.apiRL = auth.NewLimiter(200, 1500)
 	s.publicRL = auth.NewLimiter(5, 120)
 	s.userLock = auth.NewLockout()
-	s.userLock.MaxFailures = userLockMax
 	s.pairLock = auth.NewLockout()
 	s.ipLock = auth.NewLockout()
-	s.ipLock.MaxFailures = 25
 	s.linkLock = auth.NewLockout()
 	s.downloads = newDownloadStore()
 	s.Hub = NewHub(s)
 	s.Rescan = make(chan string, 8)
 	s.Quit = make(chan struct{})
+	s.pow = auth.NewPow(s.Cfg.SecretKey)
+	s.notify = notify.New(s.Log, s.Quit)
+	s.initSecurity()
 	s.vaults = newVaultMgr(s)
 	s.initVaultTmp()
 	if s.Auth != nil {
@@ -421,7 +430,12 @@ func (s *Server) authenticate(r *http.Request) (*Req, error) {
 	if !bearer && sess.Client == "mobile" && false {
 		return nil, errUnauthorized()
 	}
-	return &Req{User: u, Session: sess, Bearer: bearer, IP: s.clientIP(r)}, nil
+	ip := s.clientIP(r)
+	if s.sessionIPDenied(u, sess, ip) {
+		return nil, errIPNotAllowed()
+	}
+	s.noteSessionIP(r.Context(), u, sess, ip)
+	return &Req{User: u, Session: sess, Bearer: bearer, IP: ip}, nil
 }
 
 func (s *Server) adminOnly(next handlerFn) http.HandlerFunc {
@@ -443,7 +457,7 @@ func (s *Server) setSessionCookie(w http.ResponseWriter, token string, maxAge in
 // Handler builds the full HTTP handler.
 func (s *Server) Handler() http.Handler {
 	r := chi.NewRouter()
-	r.Use(s.secureHeaders, s.logging)
+	r.Use(s.secureHeaders, s.logging, s.blockIPs)
 	r.Route("/api/v1", func(api chi.Router) {
 		api.Use(s.rateLimitAPI, s.csrf, noStore, s.storageGate)
 		s.routes(api)
@@ -488,6 +502,8 @@ func (s *Server) routes(r chi.Router) {
 	r.Get("/auth/sessions", s.authed(s.listSessions))
 	r.Post("/auth/sessions/revoke-others", s.authed(s.revokeOthers))
 	r.Delete("/auth/sessions/{id}", s.authed(s.deleteSession))
+	r.Get("/auth/allowed-ips", s.authed(s.allowedIPsGet))
+	r.Put("/auth/allowed-ips", s.authed(s.allowedIPsPut))
 	// settings
 	r.Get("/me/settings", s.authed(s.getSettings))
 	r.Put("/me/settings", s.authed(s.putSettings))
@@ -618,6 +634,11 @@ func (s *Server) routes(r chi.Router) {
 	// admin
 	r.Get("/admin/settings", s.adminOnly(s.adminSettingsGet))
 	r.Patch("/admin/settings", s.adminOnly(s.adminSettingsPatch))
+	r.Get("/admin/security", s.adminOnly(s.adminSecurityGet))
+	r.Patch("/admin/security", s.adminOnly(s.adminSecurityPatch))
+	r.Post("/admin/security/unlock", s.adminOnly(s.adminSecurityUnlock))
+	r.Put("/admin/security/notifications", s.adminOnly(s.adminNotifyPut))
+	r.Post("/admin/security/notifications/{id}/test", s.adminOnly(s.adminNotifyTest))
 	r.Get("/admin/storage", s.adminOnly(s.adminStorage))
 	r.Post("/admin/storage/check", s.adminOnly(s.adminStorageCheck))
 	r.Post("/admin/storage/adopt", s.adminOnly(s.adminStorageAdopt))

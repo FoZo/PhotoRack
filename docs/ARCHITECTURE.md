@@ -317,7 +317,10 @@ dataset appears or changes. Names are English/ASCII from GeoNames, with Bulgaria
 Each user has a list of visible extensions (default: all supported). Hidden files stay on disk,
 stay indexed and are never deleted; they are just not listed, counted, searched or played. Option
 `hideRawDuplicates`: when `IMG_1.CR2` and `IMG_1.JPG` are in the same folder, only the JPEG is
-shown (with a "RAW" badge, `hasRaw: true`). Unsupported files (pdf, txt, ...) are never listed.
+shown (with a "RAW" badge, `hasRaw: true`). A folder in which nothing is visible shows its RAW files
+even when their types are hidden, so it does not look empty; this applies to folders (listing, count,
+cover), albums and favorites, not to the timeline, search, map or people, and not when no type at all
+is selected. The filter never affects uploads: every supported type is accepted. Unsupported files (pdf, txt, ...) are never listed.
 
 Supported extensions (lowercase):
 - `image`: jpg jpeg png gif webp heic heif avif bmp tif tiff jxl
@@ -345,6 +348,28 @@ Supported extensions (lowercase):
   from `X-Forwarded-For` only when the peer is in `PHOTORACK_TRUSTED_PROXIES`, which MUST contain the
   reverse proxy (otherwise every client shares the proxy's address and one attacker can lock the
   whole site) and the proxy must overwrite, not append to, X-Forwarded-For (Caddy does).
+- Security settings (`internal/api/security.go`) live in the `kv` table as JSON and are re-read every 3 s,
+  so `photorack security reset` works on a running server. The per-IP and per-username lock limits follow
+  the configured number of attempts (5x and 6x). Blocked networks are refused in the outermost
+  middleware (except `/meta/health`); saving a list that contains the caller's address is refused.
+- Allowed addresses (`users.allowed_ips`, `internal/auth/iplist.go`) are checked on every authenticated
+  request after the session lookup and at sign-in after the password, where a refusal counts and reads
+  like a wrong password. Refusals are audited (`login_ip_denied`, `session_ip_denied`) and notified.
+  Changing the own list needs the password and must keep the current address.
+- Captcha (`internal/auth/pow.go`): HMAC-signed, stateless proof of work bound to address and username,
+  single use, 3 minutes. Asked for before the attempt is counted or the password hashed, and based only
+  on earlier failures, so it does not reveal whether an account exists. Solvers: `web/src/lib/pow.ts` (own
+  SHA-256, because WebCrypto is missing on plain http) and `mobile/lib/api/pow.dart`; all three share a
+  test vector.
+- Notifications (`internal/notify`): the audit logger hands every entry to `Server.onAudit`, which maps
+  actions to event groups; sign-ins are sent from `finishLogin` because it knows the device. Delivery runs
+  in one background worker with retries, a global rate limit (20 at once, 60 per hour) and no redirects;
+  link-local addresses are refused (cloud metadata), private ones allowed (self-hosted ntfy). Failed
+  attempts are summarised (3 from one address, 10 in total or a lock, at most one message per 15
+  minutes), and tried names that are not accounts are never sent, as they may be mistyped passwords. The
+  configuration is encrypted with the server key; secrets are write-only in the API and are only reused
+  while the channel keeps its server. A web session used from an address its user was never seen at is
+  audited as `session_new_ip`; mobile sessions are skipped because phones change address constantly.
 - Admin boundaries: only an effective full-access admin can change the password/2FA/disabled/admin
   state of, or delete, a full-access account; last-admin/last-full-access checks are transactional.
 - Streams and downloads: SSE is capped (8 per user, 16 per IP, 1 h max age, closed on session
@@ -471,7 +496,7 @@ Supported extensions (lowercase):
 
 CLI: `photorack serve` (default), `photorack user create --username X --admin`,
 `photorack user reset-password X`, `photorack user reset-2fa X`, `photorack user full-access X on|off`,
-`photorack user set-admin X on|off` (never removes the last admin), `photorack user unlock X` (clears the login lockout, also in a running server within seconds),
+`photorack user set-admin X on|off` (never removes the last admin), `photorack user unlock X` (clears the login lockout, also in a running server within seconds), `photorack user allowed-ips X any|LIST` (allowed addresses of an account), `photorack security reset` (blocked addresses, captcha and lockout settings back to the defaults),
 `photorack vault resync [ID]` (repair vault registry KDF copy), `photorack healthcheck`, `photorack rescan`,
 `photorack geodata update [--dir D] [--no-alt]` (download GeoNames: https, size limits, zip CRC check, atomic replace),
 `photorack version`, `photorack backup --out FILE` (consistent online DB backup, refuses to overwrite),

@@ -8,6 +8,21 @@ All notable changes to PhotoRack are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Admin > Security: number of wrong passwords before blocking and length of the first block, the list of
+  current blocks with "Unblock", blocked addresses and ranges, and `photorack security reset` as the way
+  back in.
+- Each user can restrict the own account to chosen addresses and ranges (Settings > Security);
+  administrators can set it for others, and `photorack user allowed-ips` lifts it from the command line.
+- Optional sign-in captcha (off, after two wrong attempts, or always): a proof of work that the browser
+  or app solves by itself, without an outside service. Older app versions cannot sign in while it is
+  asked for.
+- Optional notifications to administrators about sign-ins from new devices or addresses, browser sessions
+  used from a new address, repeated wrong passwords, and account or security changes, by e-mail, ntfy,
+  Pushover or a webhook to any address.
+- Daily security check of the published images: fixable high/critical vulnerabilities in their
+  system packages trigger a rebuild of the latest release (same tags plus a dated `X.Y.Z-YYYYMMDD`),
+  govulncheck reports Go vulnerabilities, and Dependabot proposes dependency updates weekly. See
+  "Security fixes without a new version" in docs/UPGRADING.md.
 - Hardware video encoding with an Intel or AMD GPU (VAAPI) for playback transcodes:
   `PHOTORACK_HWACCEL=vaapi`, or `deploy/docker-compose.gpu.yml` with Docker Compose (see "Hardware
   video encoding" in the README). Tested once at start; falls back to the CPU on its own. Admin >
@@ -47,6 +62,8 @@ All notable changes to PhotoRack are documented here. The format follows
 - Page headers: every button, dropdown and switch has the same height; album and person pages
   get a back arrow next to the title, and an album keeps only sorting and Share in view (edit,
   download and delete are under "More").
+- Mobile backup album picker: the camera album comes first and is suggested on first setup; "All
+  photos" comes last and says that it also holds screenshots and images saved by chat apps.
 - "Add to album" is one field that finds an album or creates one with the typed name (Enter adds to
   the only match); albums are listed most recently changed first and the list scrolls on its own.
   The mobile sheet gets a search field with more than six albums.
@@ -71,6 +88,8 @@ All notable changes to PhotoRack are documented here. The format follows
 - `deploy/build-apk.sh` in Docker mode installs the pinned official Flutter SDK (checksum-verified,
   cached in a Docker volume) on an Android SDK image and mounts a keystore that lives outside the
   repository; `deploy/check-version.sh` checks that CI and the script pin the same Flutter version.
+- A folder with nothing visible but RAW files shows them even when their types are hidden in the
+  settings (also in albums and favorites). Hidden types could and can always be uploaded.
 
 ### Fixed
 - A portrait photo as album or folder cover showed only its top part instead of being centered.
@@ -80,6 +99,8 @@ All notable changes to PhotoRack are documented here. The format follows
   every third click did nothing. Theme changes now reach every open view and other tabs.
 - After rotating or editing a photo that was zoomed to full resolution, the viewer kept showing the old
   image from the browser cache; original-file URLs now carry the file version.
+- Web: the viewer's filmstrip stayed empty when scrolled far from the current photo, did not load the
+  rest of a big folder, and its scrollbar cut off the thumbnails. The mouse wheel now scrolls it too.
 
 ## [1.3.0]
 

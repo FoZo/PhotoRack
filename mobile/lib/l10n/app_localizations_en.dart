@@ -158,6 +158,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get errIpBlocked =>
+      'This address is blocked by the administrator of the server.';
+
+  @override
+  String get errIpNotAllowed =>
+      'This account cannot be used from this address. The allowed addresses are set in the web app.';
+
+  @override
+  String get errCaptcha => 'The sign-in check failed. Please try again.';
+
+  @override
   String get errInvalidName =>
       'Invalid name. Do not use \"/\" or a leading dot.';
 
@@ -2210,4 +2221,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get findAlbum => 'Find an album';
+
+  @override
+  String get backupCameraHint =>
+      'Photos and videos taken with the camera (recommended)';
+
+  @override
+  String get backupAllPhotosHint =>
+      'Everything on the phone: also screenshots, images from Viber, WhatsApp and other apps, and downloads';
 }

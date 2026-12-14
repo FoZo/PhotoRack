@@ -101,6 +101,49 @@ func TestVisibilityFilter(t *testing.T) {
 	}
 }
 
+func TestRawFallback(t *testing.T) {
+	l := seed(t)
+	ctx := context.Background()
+	for _, x := range [][3]string{{"R1.NEF", "nef", "raw"}, {"R2.DNG", "dng", "raw"}, {"c.mp4", "mp4", "video"}} {
+		p := "users/alice/raws/" + x[0]
+		if _, err := l.DB.W.Exec(`INSERT INTO media(path,dir,name,stem,ext,category,size,mtime_ns,fp,taken_at,created_at) VALUES(?,?,?,?,?,?,1,1,?,1,0)`,
+			p, "users/alice/raws", x[0], x[0], x[1], x[2], p); err != nil {
+			t.Fatal(err)
+		}
+	}
+	list := func(f Filter, dir string) map[string]bool {
+		t.Helper()
+		items, err := l.List(ctx, f, Query{Dir: dir})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if c, _ := l.Count(ctx, f, Query{Dir: dir}); c != len(items) {
+			t.Fatalf("count %d, list %d", c, len(items))
+		}
+		return names(items)
+	}
+	jpg := Filter{Exts: []string{"jpg"}, HideRaw: true, RawFallback: true}
+	// Nothing visible in the folder: its RAWs are shown, other hidden types are not.
+	if n := list(jpg, "users/alice/raws"); len(n) != 2 || !n["R1.NEF"] || !n["R2.DNG"] {
+		t.Fatalf("raw folder: %v", n)
+	}
+	fi, err := l.FolderInfo(ctx, jpg, "users/alice/raws", nil)
+	if err != nil || fi.ItemCount != 2 || !fi.HasCover {
+		t.Fatalf("raw folder info %+v %v", fi, err)
+	}
+	// A visible file in the folder keeps the RAWs hidden.
+	if n := list(jpg, "users/alice/a"); len(n) != 1 || !n["IMG_1.jpg"] {
+		t.Fatalf("mixed folder: %v", n)
+	}
+	// Without the option (timeline, search) and with an empty list nothing changes.
+	if n := list(Filter{Exts: []string{"jpg"}}, "users/alice/raws"); len(n) != 0 {
+		t.Fatalf("no fallback: %v", n)
+	}
+	if n := list(Filter{Exts: []string{}, RawFallback: true}, "users/alice/raws"); len(n) != 0 {
+		t.Fatalf("empty list: %v", n)
+	}
+}
+
 func TestScopeQueries(t *testing.T) {
 	l := seed(t)
 	ctx := context.Background()

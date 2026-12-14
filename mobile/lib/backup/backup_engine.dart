@@ -271,7 +271,7 @@ class BackupEngine {
           await db.put(rec.copyWith(error: e.code));
           _errors.add(BackupError(a.id, name, e.code));
           // Connection / auth / quota problems affect every remaining asset.
-          if (e.isNetwork || e.isUnauthorized || e.code == 'quota_exceeded' || e.code == 'too_many_requests' || e.isInsufficientStorage) {
+          if (e.isNetwork || e.isUnauthorized || e.isAddressRefused || e.code == 'quota_exceeded' || e.code == 'too_many_requests' || e.isInsufficientStorage) {
             _emit(_p.copyWith(phase: BackupPhase.failed, message: e.code, errors: List.of(_errors), clearCurrent: true));
             await _clearCache();
             return _p;

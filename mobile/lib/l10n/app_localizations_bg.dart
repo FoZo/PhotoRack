@@ -158,6 +158,17 @@ class AppLocalizationsBg extends AppLocalizations {
   }
 
   @override
+  String get errIpBlocked =>
+      'Този адрес е блокиран от администратора на сървъра.';
+
+  @override
+  String get errIpNotAllowed =>
+      'Този профил не може да се ползва от този адрес. Разрешените адреси се сменят в уеб приложението.';
+
+  @override
+  String get errCaptcha => 'Проверката при вход не успя. Опитайте отново.';
+
+  @override
   String get errInvalidName =>
       'Невалидно име. Не използвайте \"/\" или точка в началото.';
 
@@ -2219,4 +2230,12 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get findAlbum => 'Намерете албум';
+
+  @override
+  String get backupCameraHint =>
+      'Снимките и видеата от камерата (препоръчително)';
+
+  @override
+  String get backupAllPhotosHint =>
+      'Всичко на телефона: и скрийншоти, и изображения от Viber, WhatsApp и други приложения, и изтеглени файлове';
 }

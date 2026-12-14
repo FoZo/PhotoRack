@@ -3,10 +3,11 @@ import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../api/api'
 import { ApiError, errorMessage } from '../api/client'
-import type { LoginResponse } from '../api/types'
+import type { LoginResponse, PowChallenge } from '../api/types'
 import { Icon } from '../components/Icon'
 import { TotpSetup } from '../components/TotpSetup'
 import { useI18n } from '../i18n'
+import { solvePow } from '../lib/pow'
 import { ME_KEY, useMe } from '../state/auth'
 import { useTheme } from '../state/theme'
 
@@ -112,6 +113,7 @@ export function LoginPage() {
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [checking, setChecking] = useState(false)
 
   const finish = async (r: LoginResponse) => {
     await qc.invalidateQueries({ queryKey: ME_KEY })
@@ -130,6 +132,22 @@ export function LoginPage() {
     } else setError(t('common.offline'))
   }
 
+  /** Signs in; when the server asks for the captcha it is solved here and the request repeated. */
+  const login = async () => {
+    const user = username.trim()
+    try {
+      return await api.login(user, password)
+    } catch (e) {
+      if (!(e instanceof ApiError) || e.code !== 'captcha_required' || !e.body?.captcha) throw e
+      setChecking(true)
+      try {
+        return await api.login(user, password, await solvePow(e.body.captcha as PowChallenge))
+      } finally {
+        setChecking(false)
+      }
+    }
+  }
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     setBusy(true)
@@ -137,7 +155,7 @@ export function LoginPage() {
     try {
       if (mfaToken) await finish(await api.loginTotp(mfaToken, code.trim()))
       else {
-        const r = await api.login(username.trim(), password)
+        const r = await login()
         if (r.mfaRequired && r.mfaToken) {
           setMfaToken(r.mfaToken)
           setCode('')
@@ -173,6 +191,7 @@ export function LoginPage() {
             </label>
           </>
         )}
+        {checking && <p className="auth-check" role="status"><span className="spinner small" aria-hidden="true" /> {t('auth.checking')}</p>}
         {error && <p className="form-error" role="alert">{error}</p>}
         <button className="btn primary wide" disabled={busy}>{busy ? t('common.loading') : mfaToken ? t('auth.verify') : t('auth.signIn')}</button>
         {mfaToken && (

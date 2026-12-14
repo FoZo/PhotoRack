@@ -17,12 +17,13 @@ import { places } from './strings/places'
 import { dnd } from './strings/dnd'
 import { vault } from './strings/vault'
 import { access } from './strings/access'
+import { security } from './strings/security'
 
 export type Lang = 'bg' | 'en'
 
-const en = { ...common.en, ...shell.en, ...auth.en, ...media.en, ...folders.en, ...upload.en, ...sharing.en, ...settings.en, ...admin.en, ...errors.en, ...albums.en, ...people.en, ...app.en, ...rights.en, ...places.en, ...dnd.en, ...vault.en, ...access.en }
+const en = { ...common.en, ...shell.en, ...auth.en, ...media.en, ...folders.en, ...upload.en, ...sharing.en, ...settings.en, ...admin.en, ...errors.en, ...albums.en, ...people.en, ...app.en, ...rights.en, ...places.en, ...dnd.en, ...vault.en, ...access.en, ...security.en }
 export type TKey = keyof typeof en
-const bg: Record<TKey, string> = { ...common.bg, ...shell.bg, ...auth.bg, ...media.bg, ...folders.bg, ...upload.bg, ...sharing.bg, ...settings.bg, ...admin.bg, ...errors.bg, ...albums.bg, ...people.bg, ...app.bg, ...rights.bg, ...places.bg, ...dnd.bg, ...vault.bg, ...access.bg }
+const bg: Record<TKey, string> = { ...common.bg, ...shell.bg, ...auth.bg, ...media.bg, ...folders.bg, ...upload.bg, ...sharing.bg, ...settings.bg, ...admin.bg, ...errors.bg, ...albums.bg, ...people.bg, ...app.bg, ...rights.bg, ...places.bg, ...dnd.bg, ...vault.bg, ...access.bg, ...security.bg }
 const dicts: Record<Lang, Record<TKey, string>> = { en, bg }
 
 export type PluralBase = TKey extends infer K ? (K extends `${infer B}_one` ? B : never) : never

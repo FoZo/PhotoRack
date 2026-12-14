@@ -58,6 +58,7 @@ class FakeVaultServer implements HttpClientAdapter {
   bool locked = false;
   final List<Map<String, dynamic>> pages = [];
   final List<Map> loginBodies = [];
+  bool captcha = false;
 
   ResponseBody _json(Object body, [int status = 200]) =>
       ResponseBody.fromString(jsonEncode(body), status, headers: {Headers.contentTypeHeader: ['application/json']});
@@ -91,6 +92,12 @@ class FakeVaultServer implements HttpClientAdapter {
     }
     if (o.method == 'POST' && o.path.startsWith('/auth/login')) {
       loginBodies.add(o.data as Map);
+      if (captcha && (o.data as Map)['captcha'] == null) {
+        return _json({
+          'error': {'code': 'captcha_required', 'message': 'solve'},
+          'captcha': {'salt': 'photorack-vector', 'expires': 9, 'bits': 12, 'count': 3, 'sig': 's'},
+        }, 428);
+      }
       return _json({'user': {'id': 1, 'username': 'u', 'role': 'user'}, 'token': 'T', 'knownDevice': 'KD'});
     }
     return _json({'error': {'code': 'not_found', 'message': 'no'}}, 404);
@@ -359,6 +366,14 @@ void main() {
       expect(server.loginBodies.single['knownDevice'], 'OLD');
       await api.loginTotp('m', '123456');
       expect(server.loginBodies.last.containsKey('knownDevice'), isFalse);
+    });
+
+    test('login solves the captcha when the server asks for it', () async {
+      server.captcha = true;
+      final r = await api.login('u', 'p', 'dev');
+      expect(r.token, 'T');
+      expect(server.loginBodies, hasLength(2));
+      expect(server.loginBodies.last['captcha'], {'salt': 'photorack-vector', 'expires': 9, 'bits': 12, 'count': 3, 'sig': 's', 'nonces': [5216, 721, 678]});
     });
 
     test('timelineMonth follows nextOffset', () async {

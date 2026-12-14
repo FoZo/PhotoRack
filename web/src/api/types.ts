@@ -19,6 +19,8 @@ export interface User {
   quotaBytes: number | null
   usedBytes: number
   groups?: GroupRef[]
+  /** The only addresses the account may be used from; empty = everywhere. */
+  allowedIps?: string[]
   /** Superuser flag set (see "Full access" in ARCHITECTURE.md). */
   fullAccess?: boolean
   /** Flag set AND TOTP enabled, i.e. actually effective. */
@@ -505,6 +507,67 @@ export interface StorageStatus {
   warnings: StorageWarning[]
 }
 
+/** Sign-in captcha: a proof of work, see lib/pow.ts. */
+export interface PowChallenge {
+  salt: string
+  expires: number
+  bits: number
+  count: number
+  sig: string
+}
+export interface PowAnswer extends PowChallenge {
+  nonces: number[]
+}
+
+export type CaptchaMode = 'off' | 'auto' | 'always'
+export type ChannelKind = 'email' | 'ntfy' | 'pushover' | 'webhook'
+export type ChannelSecret = 'token' | 'password' | 'header'
+export const NOTIFY_EVENTS = ['newLogin', 'sessionIp', 'failures', 'account', 'login', 'links'] as const
+export type NotifyEvent = (typeof NOTIFY_EVENTS)[number]
+
+/** Secrets are write-only: missing = keep the stored one, '' = remove it. */
+export interface NotifyChannelInput {
+  id?: string
+  kind: ChannelKind
+  enabled: boolean
+  url?: string
+  method?: 'POST' | 'GET'
+  header?: string
+  token?: string
+  user?: string
+  host?: string
+  port?: number
+  security?: 'starttls' | 'tls' | 'none'
+  username?: string
+  password?: string
+  from?: string
+  to?: string
+}
+export interface NotifyChannel extends NotifyChannelInput {
+  id: string
+  secrets: ChannelSecret[]
+  lastSentAt: string | null
+  lastError?: string
+  lastErrorAt: string | null
+}
+export interface LoginLock {
+  id: string
+  ip?: string
+  username?: string
+  until: string
+}
+export interface SecuritySettings {
+  maxFailures: number
+  lockMinutes: number
+  captcha: CaptchaMode
+  blockedIps: string[]
+}
+export interface SecurityStatus extends SecuritySettings {
+  locks: LoginLock[]
+  yourIp: string
+  notifications: { enabled: boolean; lang: 'bg' | 'en'; events: Record<NotifyEvent, boolean>; channels: NotifyChannel[] }
+}
+
 export interface AdminSettings {
   checkUpdates: boolean
 }
@@ -543,3 +606,9 @@ export interface UploadInit {
 }
 
 export type ExifDetail = Exif
+
+/** The caller's own address restriction (GET/PUT /auth/allowed-ips). */
+export interface AllowedIps {
+  allowedIps: string[]
+  yourIp: string
+}

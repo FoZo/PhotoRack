@@ -46,7 +46,7 @@ func TestLoginLockoutNotADoS(t *testing.T) {
 	}
 
 	// A distributed attack reaches the per-username cap; unknown devices are blocked, known ones are not.
-	for i := 0; i < userLockMax+5; i++ {
+	for i := 0; i < 6*defaultSecurity().MaxFailures+5; i++ {
 		c.loginAs("bob", "wrong-password-x", net.IPv4(10, 0, byte(i/200), byte(i%200+1)).String(), nil)
 	}
 	if code, _ := c.loginAs("bob", "bob-password-1", "3.3.3.3", nil); code != 429 {

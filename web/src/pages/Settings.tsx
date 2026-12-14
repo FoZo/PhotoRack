@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Icon } from '../components/Icon'
 import { api } from '../api/api'
-import { errorMessage } from '../api/client'
+import { ApiError, errorMessage } from '../api/client'
 import { Dialog } from '../components/Dialog'
 import { PageBar, Spinner } from '../components/common'
 import { RecoveryCodes, TotpSetup } from '../components/TotpSetup'
@@ -14,9 +14,10 @@ import { ME_KEY, useFormats, useMe, useSettingsUpdate } from '../state/auth'
 import { useDialogs } from '../state/confirm'
 import { describeClient, parseClient, relativeTime } from '../lib/ua'
 import { setDensity, useCompactNav, useDensity } from '../state/layout'
+import { splitIps } from '../lib/ipList'
 import { useTheme } from '../state/theme'
 import { useToast } from '../state/toast'
-import type { Settings } from '../api/types'
+import type { AllowedIps, Settings } from '../api/types'
 
 const TABS = [
   { key: 'account', icon: 'user' },
@@ -68,6 +69,7 @@ export function SettingsPage() {
           <>
             <PasswordSection />
             <TwoFactorSection />
+            <AllowedIpsSection />
             <SessionsSection />
             <PrivacySection />
           </>
@@ -293,6 +295,55 @@ function PasswordSection() {
       <label className="field"><span>{t('settings.repeatPassword')}</span><input type="password" value={rep} onChange={(e) => setRep(e.target.value)} autoComplete="new-password" required /></label>
       {err && <p className="form-error" role="alert">{err}</p>}
       <div><button className="btn primary">{t('settings.changePassword')}</button></div>
+    </form>
+  )
+}
+
+/** Restricts the own account to chosen addresses. */
+function AllowedIpsSection() {
+  const q = useQuery({ queryKey: ['allowed-ips'], queryFn: api.allowedIps, retry: false })
+  return q.data ? <AllowedIpsForm s={q.data} /> : null
+}
+
+function AllowedIpsForm({ s }: { s: AllowedIps }) {
+  const { t } = useI18n()
+  const toast = useToast()
+  const qc = useQueryClient()
+  const [text, setText] = useState(s.allowedIps.join('\n'))
+  const [pw, setPw] = useState('')
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+  const list = splitIps(text)
+  const dirty = list.join() !== s.allowedIps.join()
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setErr('')
+    setBusy(true)
+    try {
+      const r = await api.saveAllowedIps(pw, list)
+      qc.setQueryData(['allowed-ips'], r)
+      setText(r.allowedIps.join('\n'))
+      setPw('')
+      toast.success(t('common.saved'))
+    } catch (e2) {
+      setErr(e2 instanceof ApiError && e2.code === 'forbidden' ? t('public.wrongPassword') : errorMessage(e2))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <form className="card stack sec-card" onSubmit={(e) => void submit(e)}>
+      <h2>{t('ips.title')}</h2>
+      <p className="muted small-text">{t('ips.hint')}</p>
+      <textarea className="code-input" aria-label={t('ips.title')} rows={Math.min(10, Math.max(3, text.split('\n').length))} value={text} placeholder={t('ips.everywhere')} onChange={(e) => setText(e.target.value)} spellCheck={false} />
+      <div className="row wrap">
+        <span className="muted small-text">{t('sec.yourIp', { ip: s.yourIp })}</span>
+        {!list.includes(s.yourIp) && <button type="button" className="btn small" onClick={() => setText([...list, s.yourIp].join('\n'))}>{t('ips.addMine')}</button>}
+      </div>
+      <p className="muted small-text">{t('ips.dynamic')}</p>
+      {dirty && <label className="field"><span>{t('settings.currentPassword')}</span><input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" required /></label>}
+      {err && <p className="form-error" role="alert">{err}</p>}
+      <div><button className="btn primary" disabled={!dirty || busy}>{t('common.save')}</button></div>
     </form>
   )
 }

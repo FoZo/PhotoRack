@@ -171,6 +171,14 @@ func filterFor(u *auth.User) library.Filter {
 	return library.Filter{UserID: u.ID, Exts: u.Settings.VisibleExtensions, HideRaw: u.Settings.HideRawDuplicates}
 }
 
+// folderFilterFor is filterFor for folders, albums and favorites: a folder that holds nothing
+// visible but RAW files shows them even when their types are hidden.
+func folderFilterFor(u *auth.User) library.Filter {
+	f := filterFor(u)
+	f.RawFallback = true
+	return f
+}
+
 // resolve resolves a virtual path to a target and verified absolute path (if it has a disk location).
 func (s *Server) resolve(a *vfs.Access, vpath string) (*vfs.Target, string, error) {
 	t, err := a.Resolve(vpath)

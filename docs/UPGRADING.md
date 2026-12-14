@@ -51,6 +51,24 @@ command; without it the next `up -d` starts the app without the GPU (it keeps wo
 `PHOTORACK_VERSION=1.3.0`) if you want upgrades only when you decide. The app and ML containers have no internet
 access by design, so the images are pulled by Docker on the host, not by PhotoRack.
 
+**Security fixes without a new version.** Every day GitHub scans the images of the latest release. When
+a system package in them (ffmpeg, ImageMagick, OpenSSL, ...) has a published fix for a high or critical
+vulnerability, the release is rebuilt from the same source with the fixed packages and pushed again under
+`X.Y.Z`, `X.Y` and `latest`, plus a dated tag `X.Y.Z-YYYYMMDD` that never moves. Nothing in your data or
+database changes, so taking such a rebuild is just the usual `pull` and `up -d`. To roll back to the
+previous build, pin the dated tag of that build (`PHOTORACK_VERSION=1.4.0-20270105`). Vulnerabilities in
+PhotoRack's own dependencies (Go, npm, Python packages) need a code change and arrive as a normal release.
+
+To take these rebuilds automatically, run the pull once a week, for example with cron on the host:
+
+```sh
+# crontab -e   (Sundays 04:30; keep PHOTORACK_VERSION pinned to the release you want to stay on)
+30 4 * * 0  cd /path/to/photorack && docker compose -f deploy/docker-compose.yml --env-file deploy/.env pull -q && docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d
+```
+
+With `PHOTORACK_VERSION=latest` the same line also installs new releases, including their database
+migrations (a backup is taken first, see section 3); pin a version if you want to decide on those yourself.
+
 **Being told about new versions.** The server cannot look for updates itself (no egress). Instead, an
 administrator's browser asks GitHub (`api.github.com`, no credentials, no referrer) for the latest release when
 Admin > Updates or any admin page is open, at most every 12 hours. When a newer version exists the Admin entry

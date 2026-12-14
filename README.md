@@ -273,6 +273,8 @@ photorack user reset-2fa X
 photorack user full-access X on|off   # superuser flag; effective only with 2FA enabled
 photorack user set-admin X on|off                 administrator role (never removes the last admin)
 photorack user unlock X                           clear the login lockout of X
+photorack user allowed-ips X any|LIST            addresses or ranges X may be used from; "any" lifts the restriction
+photorack security reset                          undo blocked addresses, captcha and lockout settings
 photorack vault resync [ID]                       repair the vault registry after an interrupted password change
 photorack healthcheck                             exit 0 if the local server answers
 photorack rescan                                  index the library once and exit
@@ -383,7 +385,25 @@ redone on the CPU, so turning this on never costs a video.
   progressive lockout keyed by (IP, username) (5 failures lock for 15 minutes, doubling on
   repeats), so an attacker cannot lock a user out from other addresses; a looser per-username cap
   does not apply to devices that logged in before (signed known-device token). If someone is
-  locked out anyway: `photorack user unlock <name>`.
+  locked out anyway: `photorack user unlock <name>`. The number of attempts and the length of the first
+  block are settings under Admin > Security, which also lists and ends current blocks.
+- **Captcha** (Admin > Security, off by default): after two wrong attempts or at every sign-in the
+  browser or app solves a small proof of work by itself. It uses no outside service. It makes guessing
+  expensive rather than impossible, so keep 2FA on as well. App versions older than the server cannot
+  solve it and cannot sign in when it is asked for.
+- **Blocked addresses** (Admin > Security): addresses and CIDR ranges that get nothing from this
+  server, shared links included. If you block yourself: `photorack security reset`.
+- **Allowed addresses per account** (Settings > Security, or Admin > Users for somebody else): the account
+  works only from the listed addresses and ranges, for example an administrator only from home or over the
+  VPN. Elsewhere the right password looks wrong and open sessions are refused. Public links are not
+  affected. If your address changes and you are locked out: `photorack user allowed-ips <name> any`.
+  Needs a correct `PHOTORACK_TRUSTED_PROXIES` behind a proxy.
+- **Notifications** (Admin > Security, off by default) about sign-ins from new devices or addresses,
+  browser sessions that turn up at a new address, repeated wrong passwords, account and security
+  changes, and optionally every sign-in and public links. They go out by e-mail (SMTP), ntfy, Pushover
+  or a webhook to any address. Messages hold the event, user, address, device and time, never photo or
+  folder names; keep in mind that a public service such as ntfy.sh sees them. Tokens and passwords are
+  stored encrypted with `PHOTORACK_SECRET_KEY`.
 - **Trusted proxies.** `X-Forwarded-For` is only honoured from `PHOTORACK_TRUSTED_PROXIES` (default
   loopback; the compose file trusts only the Caddy container, `172.29.0.2/32`). If you run your
   own proxy, put its address or Docker network CIDR there, otherwise all clients share the proxy

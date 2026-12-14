@@ -126,6 +126,8 @@ func main() {
 		err = rescanCmd()
 	case "vault":
 		err = vaultCmd(args)
+	case "security":
+		err = securityCmd(args)
 	case "healthcheck":
 		err = healthcheck()
 	case "version":
@@ -159,6 +161,10 @@ func usage() {
   photorack user full-access X on|off              grant or revoke full access (effective only with 2FA enabled)
   photorack user set-admin X on|off                grant or revoke the administrator role (never removes the last admin)
   photorack user unlock X                          clear the login lockout of X (also in a running server, within seconds)
+  photorack user allowed-ips X any|LIST            addresses or ranges (comma separated) the account may be used from; "any"
+                                                   lifts the restriction
+  photorack security reset                         undo blocked addresses, captcha and lockout settings (also in a running server,
+                                                   within seconds); the way back in after blocking yourself
   photorack vault resync [ID]                      repair vault registry entries from their descriptor after an interrupted password change
   photorack version                                print version, commit and build date
   photorack backup --out FILE                      consistent online backup of the database (safe while the server runs)
@@ -284,6 +290,35 @@ func userCmd(args []string) error {
 		}
 		audit.New(a.db).Log(0, "cli", "local", "cli_set_admin", u.Username, args[1])
 		fmt.Printf("administrator role for %s: %s\n", u.Username, args[1])
+	case "allowed-ips":
+		if len(args) != 2 {
+			return errors.New("usage: photorack user allowed-ips <username> any|<address or range>[,...]")
+		}
+		list := []string{}
+		if args[1] != "any" {
+			var err error
+			if list, err = auth.NormalizeNets(strings.Split(args[1], ",")); err != nil {
+				return err
+			}
+		}
+		a, err := setup(false)
+		if err != nil {
+			return err
+		}
+		defer a.db.Close()
+		u, err := a.auth.GetUserByName(ctx, strings.ToLower(args[0]))
+		if err != nil {
+			return fmt.Errorf("user %q not found", args[0])
+		}
+		if err := a.auth.SetAllowedIPs(ctx, u.ID, list); err != nil {
+			return err
+		}
+		audit.New(a.db).Log(0, "cli", "local", "allowed_ips_changed", u.Username, strings.Join(list, ", "))
+		if len(list) == 0 {
+			fmt.Printf("%s can be used from any address\n", u.Username)
+		} else {
+			fmt.Printf("%s can only be used from: %s\n", u.Username, strings.Join(list, ", "))
+		}
 	case "unlock":
 		if len(args) != 1 {
 			return errors.New("usage: photorack user unlock <username>")
@@ -577,6 +612,25 @@ func healthcheck() error {
 	if resp.StatusCode != 200 {
 		return fmt.Errorf("unhealthy: HTTP %d", resp.StatusCode)
 	}
+	return nil
+}
+
+// securityCmd removes the stored security settings; a running server notices within seconds.
+// Notification settings are kept.
+func securityCmd(args []string) error {
+	if len(args) != 1 || args[0] != "reset" {
+		return errors.New("usage: photorack security reset")
+	}
+	a, err := setup(false)
+	if err != nil {
+		return err
+	}
+	defer a.db.Close()
+	if _, err := a.db.W.ExecContext(context.Background(), `DELETE FROM kv WHERE key=?`, api.KVSecurity); err != nil {
+		return err
+	}
+	audit.New(a.db).Log(0, "cli", "local", "cli_security_reset", "", "")
+	fmt.Println("blocked addresses, captcha and lockout settings are back to the defaults")
 	return nil
 }
 

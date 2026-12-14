@@ -89,10 +89,12 @@ actions to offer; the server enforces them on every request (403 `forbidden`).
 
 | Method | Path | Body | Response |
 |---|---|---|---|
-| POST | `/auth/login` | `{"username","password","client":"web"\|"mobile","deviceName"?,"knownDevice"?}` | `{"mfaRequired":true,"mfaToken":"..."}` or `{"user":User,"token"?:"...","knownDevice"?:"...","enrollmentRequired":bool}` (`token` and `knownDevice` only for mobile; web gets the session cookie and a `photorack_known` cookie) |
+| POST | `/auth/login` | `{"username","password","client":"web"\|"mobile","deviceName"?,"knownDevice"?,"captcha"?}` | `{"mfaRequired":true,"mfaToken":"..."}` or `{"user":User,"token"?:"...","knownDevice"?:"...","enrollmentRequired":bool}` (`token` and `knownDevice` only for mobile; web gets the session cookie and a `photorack_known` cookie) |
 | POST | `/auth/login/totp` | `{"mfaToken","code","knownDevice"?}` (6-digit or recovery code `xxxxx-xxxxx`) | same as successful login |
 | POST | `/auth/logout` | - | 204 |
 | GET | `/auth/me` | - | `{"user":User,"enrollmentRequired":bool,"settings":Settings}` |
+| GET | `/auth/allowed-ips` | - | `{"allowedIps":[...],"yourIp"}`; addresses and CIDR ranges the caller's account may be used from, empty = everywhere |
+| PUT | `/auth/allowed-ips` | `{"password","allowedIps":[...]}` | same. 400 `bad_ip`, 409 `own_ip_missing` when a non-empty list lacks the current address, 403 wrong password |
 | POST | `/auth/password` | `{"currentPassword","newPassword"}` | 204, revokes other sessions |
 | POST | `/auth/totp/setup` | `{"password"}` | `{"secret":"BASE32","otpauthUrl":"otpauth://...","qrPng":"data:image/png;base64,..."}` |
 | POST | `/auth/totp/enable` | `{"code"}` | `{"recoveryCodes":["abcde-fghij", ...10]}` |
@@ -471,7 +473,7 @@ the vault endpoints for everything inside a vault.
 |---|---|---|---|
 | GET | `/admin/users` | - | `[User]` |
 | POST | `/admin/users` | `{"username","password","displayName"?,"isAdmin":false,"quotaBytes"?:null,"groupIds"?:[...]}` | User (creates `users/<username>/`) |
-| PATCH | `/admin/users/{id}` | `{"displayName"?,"isAdmin"?,"disabled"?,"password"?,"quotaBytes"?,"resetTotp"?:true,"groupIds"?:[...],"fullAccess"?:bool}` (`fullAccess` only by an effective full-access caller; 403 otherwise; cannot remove the last one). A caller without effective full access gets 403 when changing `password`, `resetTotp`, `disabled` or `isAdmin` of a full-access account. `password` for the caller's own account is refused (400, use `/auth/password`). The last-administrator and last-full-access guards run in the same transaction as the update (409) | User (disable/password reset revokes sessions; password/TOTP resets are audited as `admin_password_reset` / `admin_totp_reset`) |
+| PATCH | `/admin/users/{id}` | `{"displayName"?,"isAdmin"?,"disabled"?,"password"?,"quotaBytes"?,"resetTotp"?:true,"groupIds"?:[...],"fullAccess"?:bool,"allowedIps"?:[...]}` (`allowedIps` for other accounts only, see `/auth/allowed-ips`; `fullAccess` only by an effective full-access caller; 403 otherwise; cannot remove the last one). A caller without effective full access gets 403 when changing `password`, `resetTotp`, `allowedIps`, `disabled` or `isAdmin` of a full-access account. `password` for the caller's own account is refused (400, use `/auth/password`). The last-administrator and last-full-access guards run in the same transaction as the update (409) | User (disable/password reset revokes sessions; password/TOTP resets are audited as `admin_password_reset` / `admin_totp_reset`) |
 | DELETE | `/admin/users/{id}` | `?deleteFiles=false` | 204 (files kept unless deleteFiles=true -> moved to trash dir; 403 for a full-access account unless the caller has effective full access; 409 for the last admin / last full-access account; the user's vault registry rows are removed) |
 | GET | `/admin/groups` | - | `[Group]` (Everyone first) |
 | POST | `/admin/groups` | `{"name","memberIds":[...]}` | Group (name 1-64 chars, unique, case-insensitive) |
@@ -495,6 +497,11 @@ the vault endpoints for everything inside a vault.
 | GET | `/admin/status` | - | `{"version","commit","buildDate","schema":{"current":N,"latest":N,"lastBackup":null\|{"file","at","fromSchema","toSchema"}},"uptimeSec","media":{"images","videos","raw","totalBytes"},"queue":{"metadata","thumbnails","hash","transcode"},"scan":{"running":bool,"lastFullScanAt","lastDurationMs"},"tools":{"ffmpeg":"8.1","imagemagick":"7.1","exiftool":"13.0"},"disk":{"dataFreeBytes","dataTotalBytes"}}` |
 | GET | `/admin/settings` | - | `{"checkUpdates":bool}` (default true) |
 | PATCH | `/admin/settings` | `{"checkUpdates"?:bool}` | the same object. When on, the admin's browser (never the server) asks `https://api.github.com/repos/FoZo/PhotoRack/releases/latest` for the newest release; see "Update check" in ARCHITECTURE.md |
+| GET | `/admin/security` | - | SecurityStatus (below) |
+| PATCH | `/admin/security` | `{"maxFailures"?:3-20,"lockMinutes"?:1-1440,"captcha"?:"off"\|"auto"\|"always","blockedIps"?:[...]}` | SecurityStatus. `blockedIps` is a full replace of addresses and CIDR ranges (at most 500); 400 `bad_ip` for anything else, 409 `own_ip` when an entry contains the caller's address |
+| POST | `/admin/security/unlock` | `{"id"}` from `locks` | SecurityStatus; ends that sign-in lock now |
+| PUT | `/admin/security/notifications` | `{"enabled","lang":"bg"\|"en","events":{...},"channels":[Channel]}` | SecurityStatus. Full replace, at most 10 channels. `token`, `password` and `header` are write-only: missing = keep the stored value, `""` = remove it. 400 `secret_required` when the server of a channel changes and its secret is not sent again, 400 `bad_channel` for invalid values |
+| POST | `/admin/security/notifications/{id}/test` | - | `{"ok":bool,"error"?}` sends a test message through one saved channel |
 | GET | `/admin/storage` | - | StorageStatus (below) |
 | POST | `/admin/storage/check` | - | StorageStatus after an immediate re-check |
 | POST | `/admin/storage/adopt` | `{"confirm":true}` | StorageStatus. Accepts the library that is mounted now as the library of this instance: (re)writes `<data>/.photorack/instance.json` with this instance's id and leaves safe mode. 409 when the data directory is not usable |
@@ -503,6 +510,39 @@ the vault endpoints for everything inside a vault.
 | GET | `/admin/audit` | `?offset&limit&userId` | `{"entries":[{"id","time","userId","username","ip","action","target","details"}],"total"}` |
 
 Usernames: `^[a-z0-9][a-z0-9._-]{1,31}$`. Username is the folder name under `users/` and is immutable.
+
+## Security settings
+
+```jsonc
+// SecurityStatus
+{"maxFailures": 5, "lockMinutes": 15, "captcha": "off", "blockedIps": ["203.0.113.0/24"],
+ "locks": [{"id": "p:198.51.100.7|u:bob", "ip": "198.51.100.7", "username": "bob", "until": "..."}], // ip or username missing = any
+ "yourIp": "192.168.1.20",
+ "notifications": {"enabled": true, "lang": "bg",
+   "events": {"newLogin":true,"sessionIp":true,"failures":true,"account":true,"login":false,"links":false},
+   "channels": [{"id":"a1b2...","kind":"ntfy","enabled":true,"url":"https://ntfy.sh/my-topic",
+                 "secrets":["token"],                       // stored, never returned
+                 "lastSentAt":"...","lastError":"...","lastErrorAt":"..."}]}}
+// Channel fields by kind
+// ntfy:     url (server + topic), token?
+// pushover: token (application), user (user or group key)
+// webhook:  url (placeholders {title} {message} {event} {user} {ip}), method "POST" (JSON) | "GET", header? ("Name: value")
+// email:    host, port, security "starttls" | "tls" | "none", username?, password?, from, to (comma separated)
+```
+
+A webhook receives `{"app":"PhotoRack","event","title","message","user","ip","device","time","text","content"}`;
+`text` and `content` repeat the message for Slack, Mattermost and Discord.
+
+An account with `allowedIps` gets 403 `ip_not_allowed` on every request from elsewhere; the session stays
+valid. A sign-in from elsewhere gets the same 401 as a wrong password.
+
+Requests from a blocked address get 403 `ip_blocked` everywhere except `/meta/health`.
+
+**Sign-in captcha.** When it is needed, `/auth/login` answers 428 `captcha_required` with
+`"captcha":{"salt","expires","bits","count","sig"}`. For every `i` from 0 to `count-1` the client finds
+a number `n` for which SHA-256 of the text `salt:i:n` starts with `bits` zero bits, and repeats the
+request with `"captcha":{...the challenge, "nonces":[n0,n1,...]}`. A challenge is valid for 3 minutes,
+once, for the same address and username. The 428 does not count as a failed attempt.
 
 ## Storage health
 

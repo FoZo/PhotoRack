@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 
 import 'models.dart';
+import 'pow.dart';
 
 /// Parsed error envelope `{"error":{"code","message"}}`.
 class ApiException implements Exception {
@@ -16,6 +17,9 @@ class ApiException implements Exception {
 
   bool get isUnauthorized => status == 401 || code == 'unauthorized';
   bool get isNetwork => code == 'network';
+
+  /// 403: the server refuses this network address; works again on an allowed one.
+  bool get isAddressRefused => code == 'ip_not_allowed' || code == 'ip_blocked';
   bool get isNotFound => status == 404 || code == 'not_found';
   bool get isEnrollmentRequired => code == 'mfa_enrollment_required';
 
@@ -161,14 +165,25 @@ class ApiClient {
   Future<AppInfo> appInfo() async => AppInfo.fromJson(_map(await _send('GET', '/meta/app')));
 
   // ---- auth -----------------------------------------------------------------
-  Future<LoginResult> login(String username, String password, String deviceName, {String? knownDevice}) async =>
-      LoginResult.fromJson(_map(await _send('POST', '/auth/login', data: {
-        'username': username,
-        'password': password,
-        'client': 'mobile',
-        'deviceName': deviceName,
-        if (knownDevice != null && knownDevice.isNotEmpty) 'knownDevice': knownDevice,
-      })));
+  /// Signs in; when the server asks for its captcha (428) it is solved and the request repeated once.
+  Future<LoginResult> login(String username, String password, String deviceName, {String? knownDevice}) async {
+    Future<LoginResult> go(Map<String, dynamic>? captcha) async => LoginResult.fromJson(_map(await _send('POST', '/auth/login', data: {
+          'username': username,
+          'password': password,
+          'client': 'mobile',
+          'deviceName': deviceName,
+          if (knownDevice != null && knownDevice.isNotEmpty) 'knownDevice': knownDevice,
+          'captcha': ?captcha,
+        })));
+    try {
+      return await go(null);
+    } on ApiException catch (e) {
+      if (e.code != 'captcha_required') rethrow;
+      final answer = await solveCaptcha(e.extra?['captcha']);
+      if (answer == null) rethrow;
+      return go(answer);
+    }
+  }
 
   Future<LoginResult> loginTotp(String mfaToken, String code, {String? knownDevice}) async =>
       LoginResult.fromJson(_map(await _send('POST', '/auth/login/totp', data: {

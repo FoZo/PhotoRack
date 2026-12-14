@@ -204,3 +204,43 @@ func (l *Lockout) ResetMatching(match func(key string) bool) {
 		}
 	}
 }
+
+// SetLimits changes the number of allowed failures and the length of the first lock. Locks that
+// are already running keep their end.
+func (l *Lockout) SetLimits(maxFailures int, base time.Duration) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.MaxFailures, l.BaseLock = maxFailures, base
+}
+
+// Failures returns how many attempts failed for key within the last day, earlier lock rounds
+// included.
+func (l *Lockout) Failures(key string) int {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	e, ok := l.m[key]
+	if !ok || time.Since(e.seen) > 24*time.Hour {
+		return 0
+	}
+	return e.failures + e.rounds*l.MaxFailures
+}
+
+// Lock is a key that is locked right now.
+type Lock struct {
+	Key   string
+	Until time.Time
+}
+
+// Active lists the current locks.
+func (l *Lockout) Active() []Lock {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	now := time.Now()
+	var out []Lock
+	for k, e := range l.m {
+		if e.until.After(now) {
+			out = append(out, Lock{k, e.until})
+		}
+	}
+	return out
+}

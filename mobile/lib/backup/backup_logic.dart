@@ -136,3 +136,22 @@ String ensureFilename(String? title, String id, {String? mime, bool isVideo = fa
   }
   return name;
 }
+
+/// Albums holding what the phone's camera takes (Android "Camera"/DCIM, iOS "Camera Roll").
+bool isCameraAlbumName(String name) => const {'camera', 'camera roll', 'dcim', 'камера'}.contains(name.trim().toLowerCase());
+
+/// Order of the backup album picker: camera albums first, then the rest by size, and the
+/// "all photos" album last (it also holds screenshots and images saved by chat apps).
+List<T> orderBackupAlbums<T>(Iterable<T> albums, {required String Function(T) name, required bool Function(T) isAll, required int Function(T) count}) {
+  int rank(T a) => isAll(a) ? 2 : (isCameraAlbumName(name(a)) ? 0 : 1);
+  final list = albums.toList();
+  // Stable: equal keys keep the platform's order.
+  final indexed = [for (var i = 0; i < list.length; i++) (i, list[i])];
+  indexed.sort((x, y) {
+    final r = rank(x.$2).compareTo(rank(y.$2));
+    if (r != 0) return r;
+    final c = count(y.$2).compareTo(count(x.$2));
+    return c != 0 ? c : x.$1.compareTo(y.$1);
+  });
+  return [for (final e in indexed) e.$2];
+}

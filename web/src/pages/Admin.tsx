@@ -16,13 +16,15 @@ import { useDialogs } from '../state/confirm'
 import { useToast } from '../state/toast'
 import { AclTab } from './AdminAcl'
 import { GroupsTab } from './AdminGroups'
+import { splitIps } from '../lib/ipList'
+import { SecurityTab } from './AdminSecurity'
 import { StorageTab, UpdatesTab } from './AdminSystem'
 import { useMetaInfo } from '../state/features'
 import { useStorageAlert, useUpdateState } from '../state/updates'
 
 export function AdminPage() {
   const { t } = useI18n()
-  const tabs = ['users', 'groups', 'acl', 'status', 'storage', 'updates', 'audit'] as const
+  const tabs = ['users', 'groups', 'acl', 'status', 'storage', 'updates', 'security', 'audit'] as const
   const [params] = useSearchParams()
   const wanted = params.get('tab')
   const [tab, setTab] = useState<(typeof tabs)[number]>(tabs.find((x) => x === wanted) ?? 'users')
@@ -48,6 +50,7 @@ export function AdminPage() {
         {tab === 'status' && <StatusTab />}
         {tab === 'storage' && <StorageTab />}
         {tab === 'updates' && <UpdatesTab />}
+        {tab === 'security' && <SecurityTab />}
         {tab === 'audit' && <AuditTab />}
         <footer className="admin-footer muted small-text">{t('admin.footerVersion', { v: info.data?.version ?? '' })}{info.data?.commit ? ` (${info.data.commit})` : ''}</footer>
       </div>
@@ -138,11 +141,14 @@ function UserDialog({ user, onClose, onSaved }: { user: User | null; onClose: ()
   // only an effective full-access admin may change the flag, and only on existing accounts
   const canFullAccess = !!user && !!meUser?.fullAccessActive
   const [fullAccess, setFullAccess] = useState(user?.fullAccess ?? false)
+  // the own list is changed in Settings, where it needs the password
+  const canSetIps = !!user?.allowedIps && user.id !== meUser?.id && (!user.fullAccess || !!meUser?.fullAccessActive)
+  const [ips, setIps] = useState(user?.allowedIps?.join('\n') ?? '')
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     const quotaBytes = quota.trim() ? Math.round(Number(quota) * 1073741824) : null
     try {
-      if (user) await api.adminUpdateUser(user.id, { displayName, isAdmin, quotaBytes, groupIds, ...(canFullAccess && fullAccess !== !!user.fullAccess ? { fullAccess } : {}) })
+      if (user) await api.adminUpdateUser(user.id, { displayName, isAdmin, quotaBytes, groupIds, ...(canSetIps ? { allowedIps: splitIps(ips) } : {}), ...(canFullAccess && fullAccess !== !!user.fullAccess ? { fullAccess } : {}) })
       else await api.adminCreateUser({ username, password, displayName: displayName || undefined, isAdmin, quotaBytes, groupIds })
       onSaved()
     } catch (err) {
@@ -169,6 +175,13 @@ function UserDialog({ user, onClose, onSaved }: { user: User | null; onClose: ()
           </fieldset>
         )}
         <label className="check"><input type="checkbox" checked={isAdmin} onChange={(e) => setIsAdmin(e.target.checked)} /> {t('settings.admin')}</label>
+        {canSetIps && (
+          <label className="field">
+            <span>{t('ips.title')}</span>
+            <textarea className="code-input" rows={3} value={ips} placeholder={t('ips.everywhere')} onChange={(e) => setIps(e.target.value)} spellCheck={false} />
+            <small className="muted">{t('ips.adminHint')}</small>
+          </label>
+        )}
         {canFullAccess && (
           <fieldset className="ext-group">
             <legend>{t('fa.title')}</legend>

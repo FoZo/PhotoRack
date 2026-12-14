@@ -4,6 +4,7 @@ import 'package:photo_manager/photo_manager.dart';
 
 import '../../backup/backup_controller.dart';
 import '../../backup/backup_engine.dart';
+import '../../backup/backup_logic.dart';
 import '../../core/providers.dart';
 import '../../core/storage.dart';
 import '../../ui/common.dart';
@@ -39,11 +40,14 @@ class _BackupPageState extends ConsumerState<BackupPage> with AutomaticKeepAlive
       if (mounted) showSnack(context, context.l.errGalleryPermission, error: true);
       return;
     }
-    final albums = await PhotoManager.getAssetPathList(type: RequestType.common, hasAll: true);
-    final counts = <String, int>{for (final a in albums) a.id: await a.assetCountAsync};
+    final found = await PhotoManager.getAssetPathList(type: RequestType.common, hasAll: true);
+    final counts = <String, int>{for (final a in found) a.id: await a.assetCountAsync};
+    final albums = orderBackupAlbums(found, name: (a) => a.name, isAll: (a) => a.isAll, count: (a) => counts[a.id] ?? 0);
     if (!mounted) return;
     final cfg = ref.read(backupConfigProvider);
     final selected = cfg.albumIds.toSet();
+    // First setup: suggest the camera, not everything on the phone.
+    if (selected.isEmpty) selected.addAll(albums.where((a) => !a.isAll && isCameraAlbumName(a.name)).map((a) => a.id));
     final result = await showModalBottomSheet<Set<String>>(
       context: context,
       isScrollControlled: true,
@@ -60,8 +64,12 @@ class _BackupPageState extends ConsumerState<BackupPage> with AutomaticKeepAlive
                     CheckboxListTile(
                       value: selected.contains(a.id),
                       title: Text(a.isAll ? c.l.allPhotos : a.name),
-                      subtitle: Text(c.l.itemsCount(counts[a.id] ?? 0)),
-                      secondary: const Icon(Icons.photo_album_outlined),
+                      subtitle: Text([
+                        c.l.itemsCount(counts[a.id] ?? 0),
+                        if (a.isAll) c.l.backupAllPhotosHint else if (isCameraAlbumName(a.name)) c.l.backupCameraHint,
+                      ].join('\n')),
+                      isThreeLine: a.isAll || isCameraAlbumName(a.name),
+                      secondary: Icon(a.isAll ? Icons.warning_amber_outlined : (isCameraAlbumName(a.name) ? Icons.photo_camera_outlined : Icons.photo_album_outlined)),
                       onChanged: (v) => setState(() => v == true ? selected.add(a.id) : selected.remove(a.id)),
                     ),
                 ]),

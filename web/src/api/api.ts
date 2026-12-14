@@ -1,7 +1,7 @@
 import { request } from './client'
 import type { Scope } from '../lib/scope'
 import type {
-  AclEntry, AclRuleInput, AdminSettings, CoverFolder, AdminStatus, StorageStatus, Album, AlbumFolder, AlbumShare, Folder, AppInfo, AuditEntry, Bucket, BrowseResult, ConflictPolicy,
+  AclEntry, AclRuleInput, AdminSettings, CoverFolder, AdminStatus, StorageStatus, Album, AlbumFolder, AlbumShare, Folder, AllowedIps, AppInfo, AuditEntry, NotifyChannelInput, NotifyEvent, PowAnswer, SecuritySettings, SecurityStatus, Bucket, BrowseResult, ConflictPolicy,
   EditOp, EffectiveAccess, Face, FormatsResponse, Group, GroupRef, LoginResponse, MapPoint, Media, MediaDetail, MetaInfo,
   MeResponse, Memory, MoveResult, Person, PlaceCountry, PlaybackInfo, PublicInfo, PublicLink, ReceivedShare, Right,
   PrivacyInfo, SessionInfo, Settings, Share, TrashItem, User, UserRef, Vault, VaultBrowse, VaultItem, ExifDetail,
@@ -17,14 +17,17 @@ const j = <T>(method: string, path: string, body?: unknown, quiet = false) =>
 
 export const api = {
   // auth
-  login: (username: string, password: string) =>
-    request<LoginResponse>('/auth/login', { method: 'POST', body: { username, password, client: 'web' }, quiet: true }),
+  login: (username: string, password: string, captcha?: PowAnswer) =>
+    request<LoginResponse>('/auth/login', { method: 'POST', body: { username, password, client: 'web', captcha }, quiet: true }),
   loginTotp: (mfaToken: string, code: string) =>
     request<LoginResponse>('/auth/login/totp', { method: 'POST', body: { mfaToken, code }, quiet: true }),
   logout: () => j<void>('POST', '/auth/logout', undefined, true),
   me: () => request<MeResponse>('/auth/me', { quiet: true }),
   changePassword: (currentPassword: string, newPassword: string) =>
     j<void>('POST', '/auth/password', { currentPassword, newPassword }),
+  allowedIps: () => request<AllowedIps>('/auth/allowed-ips'),
+  saveAllowedIps: (password: string, allowedIps: string[]) =>
+    request<AllowedIps>('/auth/allowed-ips', { method: 'PUT', body: { password, allowedIps } }),
   totpSetup: (password: string) =>
     request<{ secret: string; otpauthUrl: string; qrPng: string }>('/auth/totp/setup', { method: 'POST', body: { password } }),
   totpEnable: (code: string) =>
@@ -200,7 +203,7 @@ export const api = {
   adminUsers: () => request<User[]>('/admin/users'),
   adminCreateUser: (b: { username: string; password: string; displayName?: string; isAdmin: boolean; quotaBytes?: number | null; groupIds?: number[] }) =>
     request<User>('/admin/users', { method: 'POST', body: b }),
-  adminUpdateUser: (id: number, b: { displayName?: string; isAdmin?: boolean; disabled?: boolean; password?: string; quotaBytes?: number | null; resetTotp?: boolean; groupIds?: number[]; fullAccess?: boolean }) =>
+  adminUpdateUser: (id: number, b: { displayName?: string; isAdmin?: boolean; disabled?: boolean; password?: string; quotaBytes?: number | null; resetTotp?: boolean; groupIds?: number[]; fullAccess?: boolean; allowedIps?: string[] }) =>
     request<User>(`/admin/users/${id}`, { method: 'PATCH', body: b }),
   adminDeleteUser: (id: number, deleteFiles: boolean) =>
     request<void>(`/admin/users/${id}`, { method: 'DELETE', query: { deleteFiles } }),
@@ -217,6 +220,12 @@ export const api = {
   adminStatus: () => request<AdminStatus>('/admin/status'),
   adminSettings: () => request<AdminSettings>('/admin/settings'),
   adminSaveSettings: (b: Partial<AdminSettings>) => request<AdminSettings>('/admin/settings', { method: 'PATCH', body: b }),
+  adminSecurity: () => request<SecurityStatus>('/admin/security'),
+  adminSaveSecurity: (b: Partial<SecuritySettings>) => request<SecurityStatus>('/admin/security', { method: 'PATCH', body: b }),
+  adminUnlock: (id: string) => request<SecurityStatus>('/admin/security/unlock', { method: 'POST', body: { id } }),
+  adminSaveNotifications: (b: { enabled: boolean; lang: 'bg' | 'en'; events: Record<NotifyEvent, boolean>; channels: NotifyChannelInput[] }) =>
+    request<SecurityStatus>('/admin/security/notifications', { method: 'PUT', body: b }),
+  adminTestNotification: (id: string) => request<{ ok: boolean; error?: string }>(`/admin/security/notifications/${encodeURIComponent(id)}/test`, { method: 'POST' }),
   adminStorage: () => request<StorageStatus>('/admin/storage'),
   adminStorageCheck: () => request<StorageStatus>('/admin/storage/check', { method: 'POST' }),
   adminStorageAdopt: () => request<StorageStatus>('/admin/storage/adopt', { method: 'POST', body: { confirm: true } }),

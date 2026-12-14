@@ -93,6 +93,9 @@ func (s *Server) adminUsersCreate(w http.ResponseWriter, r *http.Request) error 
 	s.Scan.WatchTree("users/" + u.Username)
 	rq := getReq(r)
 	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "admin_user_create", u.Username, "")
+	if isAdmin {
+		s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "admin_granted", u.Username, "")
+	}
 	writeJSON(w, 201, s.userOut(r, u))
 	return nil
 }
@@ -171,6 +174,21 @@ func (s *Server) adminUsersPatch(w http.ResponseWriter, r *http.Request) error {
 		}
 		setGroups = true
 	}
+	var allowedIPs []string
+	setIPs := false
+	if v, ok := m["allowedIps"]; ok {
+		var in []string
+		if jsonUnmarshal(v, &in) != nil {
+			return errBad("allowedIps must be an array of addresses")
+		}
+		if allowedIPs, err = normalizeNets(in); err != nil {
+			return err
+		}
+		setIPs = strings.Join(allowedIPs, ",") != strings.Join(u.AllowedIPs, ",")
+		if setIPs && u.ID == rq.User.ID {
+			return errBad("change your own addresses with PUT /auth/allowed-ips")
+		}
+	}
 	// A non-full-access admin must not be able to take over a full-access account.
 	var newPw string
 	if v, ok := m["password"]; ok {
@@ -180,7 +198,7 @@ func (s *Server) adminUsersPatch(w http.ResponseWriter, r *http.Request) error {
 	if v, ok := m["resetTotp"]; ok {
 		jsonUnmarshal(v, &resetTotp)
 	}
-	if u.FullAccess && !rq.User.FullAccessActive() && (newPw != "" || resetTotp || p.Disabled != nil || p.IsAdmin != nil) {
+	if u.FullAccess && !rq.User.FullAccessActive() && (newPw != "" || resetTotp || setIPs || p.Disabled != nil || p.IsAdmin != nil) {
 		return errForbidden("full access required to change the credentials or state of a full-access account")
 	}
 	if newPw != "" {
@@ -202,6 +220,13 @@ func (s *Server) adminUsersPatch(w http.ResponseWriter, r *http.Request) error {
 		}
 		return err
 	}
+	if p.IsAdmin != nil && *p.IsAdmin != u.IsAdmin {
+		act := "admin_revoked"
+		if *p.IsAdmin {
+			act = "admin_granted"
+		}
+		s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, act, u.Username, "")
+	}
 	if fullAccess != nil && *fullAccess != u.FullAccess {
 		act := "full_access_revoked"
 		if *fullAccess {
@@ -210,6 +235,11 @@ func (s *Server) adminUsersPatch(w http.ResponseWriter, r *http.Request) error {
 		s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, act, u.Username, "")
 		if s.Faces != nil {
 			s.Faces.MarkUserDirty(r.Context(), u.ID)
+		}
+	}
+	if setIPs {
+		if err := s.saveAllowedIPs(r, u, allowedIPs); err != nil {
+			return err
 		}
 	}
 	if setGroups {

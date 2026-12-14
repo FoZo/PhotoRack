@@ -70,6 +70,9 @@
       }
     }
   },
+  "errIpBlocked": "This address is blocked by the administrator of the server.",
+  "errIpNotAllowed": "This account cannot be used from this address. The allowed addresses are set in the web app.",
+  "errCaptcha": "The sign-in check failed. Please try again.",
   "errInvalidName": "Invalid name. Do not use \"/\" or a leading dot.",
   "errInvalidUrl": "Enter a valid server address.",
   "errNoToken": "The server did not return a session token.",
@@ -1189,5 +1192,7 @@
       }
     }
   },
-  "findAlbum": "Find an album"
+  "findAlbum": "Find an album",
+  "backupCameraHint": "Photos and videos taken with the camera (recommended)",
+  "backupAllPhotosHint": "Everything on the phone: also screenshots, images from Viber, WhatsApp and other apps, and downloads"
 }

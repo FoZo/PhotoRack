@@ -1,0 +1,189 @@
+name: Security
+
+# Daily:
+# - scans the images of the latest release for vulnerabilities in their system packages
+#   (Alpine/Debian) that already have a fix, and if there are any, rebuilds that release from its
+#   tag with fresh packages and pushes it under the same tags plus X.Y.Z-YYYYMMDD;
+# - runs govulncheck on main: Go and Go module vulnerabilities need a version bump and a new
+#   release, not a rebuild, so this job fails (and GitHub emails) instead.
+# "Run workflow" by hand can force a rebuild.
+on:
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+    inputs:
+      rebuild:
+        description: Rebuild the latest release even without findings
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security
+  cancel-in-progress: false
+
+env:
+  TRIVY_IMAGE: aquasec/trivy:latest
+
+jobs:
+  scan:
+    name: Scan the published images
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      version: ${{ steps.tag.outputs.version }}
+      rebuild: ${{ steps.decide.outputs.rebuild }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Latest release tag
+        id: tag
+        run: |
+          tag="$(git tag --list 'v*' --sort=-v:refname | grep -v -- '-' | head -1 || true)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+          if [ -z "$tag" ]; then echo "No release yet, nothing to scan." >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Scan
+        id: scan
+        if: steps.tag.outputs.tag != ''
+        env:
+          VERSION: ${{ steps.tag.outputs.version }}
+          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          found=false
+          for img in photorack photorack-ml; do
+            ref="ghcr.io/fozo/$img:$VERSION"
+            echo "## $ref" >> "$GITHUB_STEP_SUMMARY"
+            # System packages with a published fix: a rebuild picks the fix up. Exit code 3 means
+            # findings; any other failure (image missing, registry login) must not trigger rebuilds.
+            set +e
+            docker run --rm -e TRIVY_USERNAME -e TRIVY_PASSWORD -v trivy-cache:/root/.cache "$TRIVY_IMAGE" image \
+              --quiet --pkg-types os --ignore-unfixed --severity HIGH,CRITICAL --exit-code 3 --format table "$ref" > os.txt
+            rc=$?
+            set -e
+            case $rc in
+              0) echo "System packages: nothing fixable at HIGH/CRITICAL." >> "$GITHUB_STEP_SUMMARY" ;;
+              3) found=true; echo "Fixable HIGH/CRITICAL in system packages:" >> "$GITHUB_STEP_SUMMARY" ;;
+              *) echo "::error::Scanning $ref failed (exit $rc)"; exit 1 ;;
+            esac
+            { echo '```'; cat os.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            # Libraries (Go binary, Python packages): for information, they need a new release.
+            docker run --rm -e TRIVY_USERNAME -e TRIVY_PASSWORD -v trivy-cache:/root/.cache "$TRIVY_IMAGE" image \
+              --quiet --pkg-types library --ignore-unfixed --severity HIGH,CRITICAL --format table "$ref" > lib.txt || true
+            { echo "Libraries (fixed by a dependency update and a new release):"; echo '```'; cat lib.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          done
+          echo "found=$found" >> "$GITHUB_OUTPUT"
+      - name: Decide
+        id: decide
+        env:
+          FOUND: ${{ steps.scan.outputs.found }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.rebuild }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          if [ -n "$TAG" ] && { [ "$FOUND" = true ] || [ "$FORCE" = true ]; }; then
+            echo "rebuild=true" >> "$GITHUB_OUTPUT"
+            echo "**Rebuilding $TAG.**" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "rebuild=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  rebuild:
+    name: Rebuild the release with fresh packages
+    needs: scan
+    if: needs.scan.outputs.rebuild == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      TAG: ${{ needs.scan.outputs.tag }}
+      VERSION: ${{ needs.scan.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.scan.outputs.tag }}
+      - name: The release's APK (bundled in the server image)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p app-dist
+          gh release download "$TAG" --pattern 'photorack.apk' --pattern 'photorack.apk.sha256' --dir app-dist
+          (cd app-dist && sha256sum -c photorack.apk.sha256 && rm photorack.apk.sha256)
+          line="$(grep -E '^version:' mobile/pubspec.yaml | head -1 | sed -E 's/^version:[[:space:]]*//')"
+          printf '{"version":"%s","versionCode":%s}\n' "${line%%+*}" "${line##*+}" > app-dist/photorack.apk.json
+      - name: Tags
+        id: t
+        run: |
+          echo "date=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
+          echo "now=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+          echo "minor=${VERSION%.*}" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # no-cache + pull: the newest base image and packages, the same source code.
+      - name: Server image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          pull: true
+          no-cache: true
+          tags: |
+            ghcr.io/fozo/photorack:${{ env.VERSION }}
+            ghcr.io/fozo/photorack:${{ env.VERSION }}-${{ steps.t.outputs.date }}
+            ghcr.io/fozo/photorack:${{ steps.t.outputs.minor }}
+            ghcr.io/fozo/photorack:latest
+          labels: |
+            org.opencontainers.image.version=${{ env.VERSION }}
+            org.opencontainers.image.revision=${{ steps.t.outputs.commit }}
+            org.opencontainers.image.created=${{ steps.t.outputs.now }}
+          build-args: |
+            VERSION=${{ env.VERSION }}
+            COMMIT=${{ steps.t.outputs.commit }}
+            BUILD_DATE=${{ steps.t.outputs.now }}
+      - name: ML image
+        uses: docker/build-push-action@v6
+        with:
+          context: ml
+          platforms: linux/amd64,linux/arm64
+          push: true
+          pull: true
+          no-cache: true
+          tags: |
+            ghcr.io/fozo/photorack-ml:${{ env.VERSION }}
+            ghcr.io/fozo/photorack-ml:${{ env.VERSION }}-${{ steps.t.outputs.date }}
+            ghcr.io/fozo/photorack-ml:${{ steps.t.outputs.minor }}
+            ghcr.io/fozo/photorack-ml:latest
+      - name: Summary
+        run: |
+          {
+            echo "Rebuilt $TAG with fresh system packages."
+            echo "Pushed \`$VERSION\`, \`$VERSION-${{ steps.t.outputs.date }}\`, \`${{ steps.t.outputs.minor }}\` and \`latest\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  govulncheck:
+    name: Go vulnerabilities (main)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...

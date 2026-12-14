@@ -349,7 +349,7 @@ func (s *Server) albumsList(w http.ResponseWriter, r *http.Request) error {
 		albs = append(albs, alb)
 	}
 	rows.Close()
-	f := filterFor(rq.User)
+	f := folderFilterFor(rq.User)
 	out := []albumJSON{}
 	for _, alb := range albs {
 		perm := s.albumPerm(r.Context(), a, alb)
@@ -442,7 +442,7 @@ func (s *Server) albumsCreate(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	o, err := s.albumOut(r.Context(), a, filterFor(rq.User), "owner", alb, false)
+	o, err := s.albumOut(r.Context(), a, folderFilterFor(rq.User), "owner", alb, false)
 	if err != nil {
 		return err
 	}
@@ -456,7 +456,7 @@ func (s *Server) albumGet(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	rq := getReq(r)
-	f := filterFor(rq.User)
+	f := folderFilterFor(rq.User)
 	off, lim := pageParams(r)
 	dir := "ASC"
 	if r.URL.Query().Get("order") == "desc" {
@@ -519,7 +519,7 @@ func (s *Server) albumPatch(w http.ResponseWriter, r *http.Request) error {
 			if jsonUnmarshal(v, &c) != nil {
 				return errBad("invalid coverId")
 			}
-			it, gerr := s.Lib.Get(r.Context(), filterFor(getReq(r).User), c)
+			it, gerr := s.Lib.Get(r.Context(), folderFilterFor(getReq(r).User), c)
 			if gerr != nil || !s.albumContains(r.Context(), alb.ID, it) {
 				return errBad("coverId must be an item of the album")
 			}
@@ -533,7 +533,7 @@ func (s *Server) albumPatch(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	o, err := s.albumOut(r.Context(), a, filterFor(getReq(r).User), perm, alb, true)
+	o, err := s.albumOut(r.Context(), a, folderFilterFor(getReq(r).User), perm, alb, true)
 	if err != nil {
 		return err
 	}
@@ -829,7 +829,7 @@ func (s *Server) albumDownload(w http.ResponseWriter, r *http.Request, albumID i
 		return errNotFound()
 	}
 	rq := getReq(r)
-	items, err := s.albumFiles(r.Context(), alb, filterFor(rq.User), perm != "owner")
+	items, err := s.albumFiles(r.Context(), alb, folderFilterFor(rq.User), perm != "owner")
 	if err != nil {
 		return err
 	}

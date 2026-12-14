@@ -10,7 +10,11 @@ import (
 )
 
 // Logger persists audit entries.
-type Logger struct{ db *db.DB }
+type Logger struct {
+	db *db.DB
+	// OnEvent, if set, is called after every entry; it must not block.
+	OnEvent func(userID int64, username, ip, action, target string)
+}
 
 // New creates a Logger.
 func New(d *db.DB) *Logger { return &Logger{db: d} }
@@ -33,6 +37,9 @@ func (l *Logger) Log(userID int64, username, ip, action, target, details string)
 		time.Now().Unix(), uid, username, ip, action, target, details)
 	if err != nil {
 		slog.Warn("audit write failed", "err", err)
+	}
+	if l.OnEvent != nil {
+		l.OnEvent(userID, username, ip, action, target)
 	}
 }
 

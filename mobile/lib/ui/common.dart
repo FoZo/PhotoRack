@@ -86,6 +86,12 @@ String errorCodeText(AppLocalizations l, String code, {int? status, int? retryAf
       return l.errNetwork;
     case 'too_many_requests':
       return l.errTooMany(retryAfter ?? 60);
+    case 'ip_blocked':
+      return l.errIpBlocked;
+    case 'ip_not_allowed':
+      return l.errIpNotAllowed;
+    case 'captcha_required':
+      return l.errCaptcha;
     case 'quota_exceeded':
       return l.errQuota;
     case 'forbidden':

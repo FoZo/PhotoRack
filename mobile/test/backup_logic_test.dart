@@ -61,4 +61,25 @@ void main() {
     expect(ensureFilename(null, 'a/b', isVideo: true), 'a_b.mp4');
     expect(ensureFilename('a/b.jpg', 'x'), 'a_b.jpg');
   });
+
+  test('camera albums are recognised by name', () {
+    for (final n in ['Camera', 'camera', ' DCIM ', 'Camera Roll', 'Камера']) {
+      expect(isCameraAlbumName(n), isTrue, reason: n);
+    }
+    for (final n in ['Viber', 'Screenshots', 'Recent', 'WhatsApp Images']) {
+      expect(isCameraAlbumName(n), isFalse, reason: n);
+    }
+  });
+
+  test('backup albums: camera first, then by size, all photos last', () {
+    final albums = [
+      (name: 'Recent', all: true, n: 900),
+      (name: 'Viber', all: false, n: 40),
+      (name: 'Screenshots', all: false, n: 300),
+      (name: 'Camera', all: false, n: 500),
+      (name: 'Download', all: false, n: 40),
+    ];
+    final ordered = orderBackupAlbums(albums, name: (a) => a.name, isAll: (a) => a.all, count: (a) => a.n);
+    expect(ordered.map((a) => a.name), ['Camera', 'Screenshots', 'Viber', 'Download', 'Recent']);
+  });
 }

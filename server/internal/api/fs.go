@@ -188,7 +188,7 @@ func (s *Server) fsMkdir(w http.ResponseWriter, r *http.Request) error {
 	s.Scan.WatchTree(t.Rel)
 	s.Hub.Publish([]string{parentRel(t.Rel)})
 	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "mkdir", t.Rel, "")
-	fj, err := s.folderFor(r.Context(), filterFor(rq.User), a, t.Rel, t.Virtual, name, map[string]bool{}, t.Root)
+	fj, err := s.folderFor(r.Context(), folderFilterFor(rq.User), a, t.Rel, t.Virtual, name, map[string]bool{}, t.Root)
 	if err != nil {
 		return err
 	}

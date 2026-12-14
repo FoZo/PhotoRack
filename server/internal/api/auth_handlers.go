@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"net"
 	"net/http"
 	"sort"
@@ -12,6 +13,7 @@ import (
 
 	"photorack/internal/auth"
 	"photorack/internal/media"
+	"photorack/internal/notify"
 )
 
 type userJSON struct {
@@ -28,13 +30,15 @@ type userJSON struct {
 	FullAccess  bool       `json:"fullAccess"`
 	// FullAccessActive is true when the flag is set AND two-factor is enabled (effective).
 	FullAccessActive bool `json:"fullAccessActive"`
+	// AllowedIPs are the only addresses the account may be used from; empty = everywhere.
+	AllowedIPs []string `json:"allowedIps"`
 }
 
 func (s *Server) userOut(r *http.Request, u *auth.User) userJSON {
 	used, _ := s.Lib.UsedBytes(r.Context(), "users/"+u.Username)
 	return userJSON{ID: u.ID, Username: u.Username, DisplayName: u.DisplayName, IsAdmin: u.IsAdmin, TOTPEnabled: u.TOTPEnabled,
 		Disabled: u.Disabled, CreatedAt: rfc3339(u.CreatedAt), QuotaBytes: u.QuotaBytes, UsedBytes: used, Groups: s.explicitGroups(r.Context(), u.ID),
-		FullAccess: u.FullAccess, FullAccessActive: u.FullAccessActive()}
+		FullAccess: u.FullAccess, FullAccessActive: u.FullAccessActive(), AllowedIPs: append([]string{}, u.AllowedIPs...)}
 }
 
 func (s *Server) enrollmentRequired(u *auth.User) bool { return s.Cfg.Require2FA && !u.TOTPEnabled }
@@ -54,8 +58,8 @@ func ipKey(ip string) string {
 
 // Login lockout keys. Failures are keyed by (ip bucket, username) so one attacker cannot lock
 // a victim out from everywhere; a looser per-username cap still stops distributed guessing but
-// is not applied to clients presenting a valid known-device token for that account.
-const userLockMax = 30
+// is not applied to clients presenting a valid known-device token for that account. The limits
+// come from the security settings (applySecurity).
 
 func pairKey(ip, ukey string) string { return "p:" + ipKey(ip) + "|" + ukey }
 
@@ -169,13 +173,15 @@ func (s *Server) isKnownDevice(r *http.Request, username, bodyTok string) bool {
 	return false
 }
 
-func (s *Server) finishLogin(w http.ResponseWriter, r *http.Request, u *auth.User, client, device string) error {
+func (s *Server) finishLogin(w http.ResponseWriter, r *http.Request, u *auth.User, client, device string, known bool) error {
 	ip := s.clientIP(r)
 	token, _, err := s.Auth.CreateSession(r.Context(), u.ID, client, device, ip, r.UserAgent())
 	if err != nil {
 		return err
 	}
+	fresh := !known || !s.ipKnown(r.Context(), u.ID, ip)
 	s.Audit.Log(u.ID, u.Username, ip, "login", "", client)
+	s.notifyLogin(u, ip, notify.Device(device, r.UserAgent()), fresh)
 	resp := map[string]any{"user": s.userOut(r, u), "enrollmentRequired": s.enrollmentRequired(u)}
 	kd := s.knownDeviceToken(u.Username, time.Now().Add(knownDeviceTTL).Unix())
 	if client == "mobile" {
@@ -199,11 +205,12 @@ func normClient(c string) string {
 
 func (s *Server) login(w http.ResponseWriter, r *http.Request) error {
 	var in struct {
-		Username    string `json:"username"`
-		Password    string `json:"password"`
-		Client      string `json:"client"`
-		DeviceName  string `json:"deviceName"`
-		KnownDevice string `json:"knownDevice"`
+		Username    string          `json:"username"`
+		Password    string          `json:"password"`
+		Client      string          `json:"client"`
+		DeviceName  string          `json:"deviceName"`
+		KnownDevice string          `json:"knownDevice"`
+		Captcha     *auth.PowAnswer `json:"captcha"`
 	}
 	if err := decodeJSON(w, r, &in); err != nil {
 		return err
@@ -218,6 +225,9 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) error {
 	}
 	ukey := "u:" + uname
 	known := s.isKnownDevice(r, uname, in.KnownDevice)
+	if err := s.checkCaptcha(ip, ukey, known, in.Captcha); err != nil {
+		return err
+	}
 	la, err := s.reserveLogin(ip, ukey, known)
 	if err != nil {
 		s.Audit.Log(0, uname, ip, "login_blocked", "", "")
@@ -226,6 +236,9 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) error {
 	u, err := s.Auth.Authenticate(r.Context(), uname, in.Password)
 	if err != nil {
 		s.Audit.Log(0, uname, ip, "login_failed", "", "")
+		return &apiError{Status: 401, Code: "unauthorized", Msg: "invalid username or password"}
+	}
+	if s.loginIPDenied(u, ip, notify.Device(in.DeviceName, r.UserAgent())) {
 		return &apiError{Status: 401, Code: "unauthorized", Msg: "invalid username or password"}
 	}
 	client := normClient(in.Client)
@@ -240,7 +253,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) error {
 		return nil
 	}
 	la.Success()
-	return s.finishLogin(w, r, u, client, in.DeviceName)
+	return s.finishLogin(w, r, u, client, in.DeviceName, known)
 }
 
 func (s *Server) loginTOTP(w http.ResponseWriter, r *http.Request) error {
@@ -269,9 +282,13 @@ func (s *Server) loginTOTP(w http.ResponseWriter, r *http.Request) error {
 		return &apiError{Status: 401, Code: "unauthorized", Msg: "invalid or expired code"}
 	}
 	ukey := "u:" + u.Username
-	la, err := s.reserveLogin(ip, ukey, s.isKnownDevice(r, u.Username, in.KnownDevice))
+	known := s.isKnownDevice(r, u.Username, in.KnownDevice)
+	la, err := s.reserveLogin(ip, ukey, known)
 	if err != nil {
 		return err
+	}
+	if s.loginIPDenied(u, ip, notify.Device(res.Device, r.UserAgent())) {
+		return &apiError{Status: 401, Code: "unauthorized", Msg: "invalid or expired code"}
 	}
 	if !s.Auth.VerifySecondFactor(r.Context(), u, in.Code) {
 		s.Audit.Log(u.ID, u.Username, ip, "totp_failed", "", "")
@@ -282,7 +299,7 @@ func (s *Server) loginTOTP(w http.ResponseWriter, r *http.Request) error {
 		s.Audit.Log(u.ID, u.Username, ip, "recovery_code_used", "", "")
 	}
 	s.Auth.FinishMFA(in.MFAToken)
-	return s.finishLogin(w, r, u, res.Client, res.Device)
+	return s.finishLogin(w, r, u, res.Client, res.Device, known)
 }
 
 func (s *Server) logout(w http.ResponseWriter, r *http.Request) error {
@@ -570,6 +587,7 @@ func (s *Server) unlockWatcher() {
 			return
 		case <-t.C:
 		}
+		s.loadSecurity(context.Background())
 		rows, err := s.DB.R.Query(`SELECT username FROM unlock_requests`)
 		if err != nil {
 			continue

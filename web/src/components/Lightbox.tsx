@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, type MediaUrls } from '../api/api'
@@ -11,6 +11,7 @@ import { useI18n } from '../i18n'
 import { parentPath, toLocalInput } from '../lib/format'
 import { actionsFor, rightsOf } from '../lib/rights'
 import { mediaDragItem } from '../lib/dropTargets'
+import { stripWindow } from '../lib/strip'
 import { useTransfer } from '../state/transfer'
 import { useDialogs } from '../state/confirm'
 import { useFeatures } from '../state/features'
@@ -104,10 +105,13 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
   const exhausted = useRef(!loadMore)
   const loadingMore = useRef(false)
   const [loadTick, setLoadTick] = useState(0)
+  // how far the filmstrip has been scrolled (item index), which may be far ahead of the current item
+  const [stripEnd, setStripEnd] = useState(0)
+  const reached = strip ? Math.max(index, stripEnd) : index
   const itemsRef = useRef(items)
   itemsRef.current = items
   useEffect(() => {
-    if (!loadMore || exhausted.current || loadingMore.current || index < items.length - 5) return
+    if (!loadMore || exhausted.current || loadingMore.current || reached < items.length - 5) return
     loadingMore.current = true
     void loadMore(itemsRef.current)
       .then((more) => {
@@ -127,7 +131,7 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
         // re-evaluate (an empty batch leaves the dependencies unchanged)
         setLoadTick((n) => n + 1)
       })
-  }, [index, items.length, loadMore, loadTick])
+  }, [reached, items.length, loadMore, loadTick])
   const vaultChanged = vault?.changed
   const invalidate = useCallback(
     () => {
@@ -603,7 +607,7 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
           />
         )}
       </div>
-      {strip && <Filmstrip items={items} index={index} urls={urls} label={t('lb.filmstripLabel')} onSelect={setIndex} />}
+      {strip && <Filmstrip items={items} index={index} urls={urls} label={t('lb.filmstripLabel')} onSelect={setIndex} onReach={setStripEnd} />}
       {editing && (
         <Suspense fallback={null}>
           <Editor
@@ -667,18 +671,42 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
 
 const THUMB = 68
 
-/** Windowed strip of thumbnails; the current item is kept centered. */
-function Filmstrip({ items, index, urls, label, onSelect }: { items: Media[]; index: number; urls: MediaUrls; label: string; onSelect: (i: number) => void }) {
+/**
+ * Windowed strip of thumbnails. It is centered on the current item when that changes and can be
+ * scrolled freely in between, so the window follows the scroll position, not the current item.
+ */
+function Filmstrip({ items, index, urls, label, onSelect, onReach }: { items: Media[]; index: number; urls: MediaUrls; label: string; onSelect: (i: number) => void; onReach: (end: number) => void }) {
   const box = useRef<HTMLDivElement>(null)
-  const start = Math.max(0, index - 30)
-  const end = Math.min(items.length, index + 31)
-  useEffect(() => {
+  const [view, setView] = useState({ left: 0, width: 0 })
+  const measure = useCallback(() => {
+    const el = box.current
+    if (el) setView((v) => (v.left === el.scrollLeft && v.width === el.clientWidth ? v : { left: el.scrollLeft, width: el.clientWidth }))
+  }, [])
+  useLayoutEffect(() => {
     const el = box.current
     if (el) el.scrollLeft = index * THUMB - el.clientWidth / 2 + THUMB / 2
-  }, [index])
+    measure()
+  }, [index, measure])
+  useEffect(() => {
+    const ro = new ResizeObserver(measure)
+    if (box.current) ro.observe(box.current)
+    return () => ro.disconnect()
+  }, [measure])
+  const visibleEnd = Math.ceil((view.left + view.width) / THUMB)
+  useEffect(() => onReach(visibleEnd), [visibleEnd, onReach])
+  const { start, end } = stripWindow(view.left, view.width, THUMB, items.length, 12)
   return (
-    <nav className="lb-strip" aria-label={label} ref={box}>
-      <div style={{ width: items.length * THUMB, position: 'relative', height: '100%' }}>
+    <nav
+      className="lb-strip"
+      aria-label={label}
+      ref={box}
+      onScroll={measure}
+      onWheel={(e) => {
+        // a plain mouse wheel scrolls the strip sideways
+        if (!e.shiftKey && Math.abs(e.deltaY) > Math.abs(e.deltaX)) e.currentTarget.scrollLeft += e.deltaMode === 1 ? e.deltaY * 30 : e.deltaY
+      }}
+    >
+      <div className="lb-strip-track" style={{ width: items.length * THUMB }}>
         {items.slice(start, end).map((m, k) => {
           const i = start + k
           return (

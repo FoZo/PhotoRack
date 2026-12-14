@@ -69,6 +69,7 @@ type User struct {
 	FullAccess   bool // flag set by an administrator; see FullAccessActive
 	QuotaBytes   *int64
 	Settings     Settings
+	AllowedIPs   []string // addresses the account may be used from; empty = everywhere
 	CreatedAt    time.Time
 	totpLastStep int64
 	totpSecret   []byte
@@ -103,17 +104,17 @@ func NewService(d *db.DB, key []byte, issuer string, require2FA bool) *Service {
 	return &Service{DB: d, Key: key, Issuer: issuer, Require2FA: require2FA, mfa: map[string]*mfaEntry{}}
 }
 
-const userCols = `id,username,display_name,password_hash,is_admin,disabled,totp_enabled,full_access,quota_bytes,settings,created_at,totp_last_step,totp_secret_enc`
+const userCols = `id,username,display_name,password_hash,is_admin,disabled,totp_enabled,full_access,quota_bytes,settings,created_at,totp_last_step,totp_secret_enc,allowed_ips`
 
 type rowScanner interface{ Scan(dest ...any) error }
 
 func scanUser(r rowScanner) (*User, error) {
 	var u User
 	var admin, dis, tot, fa int
-	var settings string
+	var settings, ips string
 	var created int64
 	var enc []byte
-	if err := r.Scan(&u.ID, &u.Username, &u.DisplayName, &u.PasswordHash, &admin, &dis, &tot, &fa, &u.QuotaBytes, &settings, &created, &u.totpLastStep, &enc); err != nil {
+	if err := r.Scan(&u.ID, &u.Username, &u.DisplayName, &u.PasswordHash, &admin, &dis, &tot, &fa, &u.QuotaBytes, &settings, &created, &u.totpLastStep, &enc, &ips); err != nil {
 		if err == sql.ErrNoRows {
 			return nil, ErrNotFound
 		}
@@ -124,6 +125,9 @@ func scanUser(r rowScanner) (*User, error) {
 	u.Settings = DefaultSettings()
 	json.Unmarshal([]byte(settings), &u.Settings)
 	u.totpSecret = enc
+	if ips != "" {
+		u.AllowedIPs = strings.Split(ips, ",")
+	}
 	return &u, nil
 }
 

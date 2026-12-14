@@ -347,6 +347,24 @@ abstract class AppLocalizations {
   /// **'Твърде много опити. Опитайте отново след {seconds} с.'**
   String errTooMany(int seconds);
 
+  /// No description provided for @errIpBlocked.
+  ///
+  /// In bg, this message translates to:
+  /// **'Този адрес е блокиран от администратора на сървъра.'**
+  String get errIpBlocked;
+
+  /// No description provided for @errIpNotAllowed.
+  ///
+  /// In bg, this message translates to:
+  /// **'Този профил не може да се ползва от този адрес. Разрешените адреси се сменят в уеб приложението.'**
+  String get errIpNotAllowed;
+
+  /// No description provided for @errCaptcha.
+  ///
+  /// In bg, this message translates to:
+  /// **'Проверката при вход не успя. Опитайте отново.'**
+  String get errCaptcha;
+
   /// No description provided for @errInvalidName.
   ///
   /// In bg, this message translates to:
@@ -3640,6 +3658,18 @@ abstract class AppLocalizations {
   /// In bg, this message translates to:
   /// **'Намерете албум'**
   String get findAlbum;
+
+  /// No description provided for @backupCameraHint.
+  ///
+  /// In bg, this message translates to:
+  /// **'Снимките и видеата от камерата (препоръчително)'**
+  String get backupCameraHint;
+
+  /// No description provided for @backupAllPhotosHint.
+  ///
+  /// In bg, this message translates to:
+  /// **'Всичко на телефона: и скрийншоти, и изображения от Viber, WhatsApp и други приложения, и изтеглени файлове'**
+  String get backupAllPhotosHint;
 }
 
 class _AppLocalizationsDelegate

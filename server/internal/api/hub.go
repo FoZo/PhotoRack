@@ -88,6 +88,17 @@ func (h *Hub) CloseUser(userID int64) {
 	}
 }
 
+// CloseIPs terminates the streams of the addresses for which match returns true.
+func (h *Hub) CloseIPs(match func(ip string) bool) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	for sub := range h.subs {
+		if match(sub.ip) {
+			sub.close()
+		}
+	}
+}
+
 // Stream limits.
 const (
 	maxStreamsPerUser = 8

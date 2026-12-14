@@ -79,7 +79,7 @@ func (s *Server) browse(w http.ResponseWriter, r *http.Request) error {
 		p = "/"
 	}
 	off, lim := pageParams(r)
-	res, err := s.browseCore(r.Context(), a, filterFor(rq.User), p, browseOpts{sort: q.Get("sort"), order: q.Get("order"), typ: q.Get("type"), offset: off, limit: lim})
+	res, err := s.browseCore(r.Context(), a, folderFilterFor(rq.User), p, browseOpts{sort: q.Get("sort"), order: q.Get("order"), typ: q.Get("type"), offset: off, limit: lim})
 	if err != nil {
 		return err
 	}
@@ -512,7 +512,7 @@ func (s *Server) favorites(w http.ResponseWriter, r *http.Request) error {
 	off, lim := pageParams(r)
 	qy := library.Query{Scope: &sc, Where: "EXISTS(SELECT 1 FROM favorites fv WHERE fv.user_id=? AND fv.media_id=m.id)", Args: []any{rq.User.ID},
 		Order: "m.taken_at DESC, m.id DESC", Limit: lim, Offset: off}
-	f := filterFor(rq.User)
+	f := folderFilterFor(rq.User)
 	items, err := s.Lib.List(r.Context(), f, qy)
 	if err != nil {
 		return err

@@ -185,7 +185,7 @@ func (s *Server) albumFolderAdd(w http.ResponseWriter, r *http.Request) error {
 	rq := getReq(r)
 	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "album_folder_add", strconv.FormatInt(alb.ID, 10), t.Rel)
 	var marks map[string]bool
-	e, _ := s.albumFolderEntry(r.Context(), a, oa, filterFor(rq.User), albumSrc{ID: id, Path: t.Rel, Recursive: in.Recursive}, oa == nil, false, &marks)
+	e, _ := s.albumFolderEntry(r.Context(), a, oa, folderFilterFor(rq.User), albumSrc{ID: id, Path: t.Rel, Recursive: in.Recursive}, oa == nil, false, &marks)
 	writeJSON(w, status, e)
 	return nil
 }
@@ -235,7 +235,7 @@ func (s *Server) albumFolderItems(w http.ResponseWriter, r *http.Request) error 
 		return errBad("paths required (max 200)")
 	}
 	rq := getReq(r)
-	f := filterFor(rq.User)
+	f := folderFilterFor(rq.User)
 	which := "all"
 	if a.FullAccess {
 		which = "library"

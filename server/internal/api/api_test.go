@@ -442,3 +442,36 @@ func TestSettingsFilterAPI(t *testing.T) {
 		t.Fatal("invalid extension accepted")
 	}
 }
+
+// Hidden types can still be uploaded, and a folder with nothing but RAWs shows them.
+func TestHiddenRawUploadAndFolder(t *testing.T) {
+	e := newEnv(t)
+	alice := e.login("alice")
+	if code, _ := alice.do("PUT", "/me/settings", map[string]any{"visibleExtensions": []string{"jpg"}}, nil); code != 200 {
+		t.Fatal("settings")
+	}
+	if code, b := alice.do("POST", "/fs/mkdir", map[string]any{"path": "/personal/Raws"}, nil); code >= 300 {
+		t.Fatalf("mkdir: %d %s", code, b)
+	}
+	raw := append([]byte("II*\x00"), make([]byte, 200)...)
+	if code, m := alice.upload("/personal/Raws", "x.nef", raw, nil); code >= 300 {
+		t.Fatalf("hidden type refused: %d %v", code, m)
+	}
+	browse := func() string {
+		_, b := alice.do("GET", "/browse?path=/personal/Raws", nil, nil)
+		return string(b)
+	}
+	if b := browse(); !strings.Contains(b, "x.nef") || !strings.Contains(b, `"total":1`) {
+		t.Fatalf("raw-only folder must show its RAWs: %s", b)
+	}
+	if f := folderEntry(alice, "/personal", "Raws"); f["itemCount"] != float64(1) {
+		t.Fatalf("folder card: %v", f)
+	}
+	if _, b := alice.do("GET", "/search?q=x.nef", nil, nil); strings.Contains(string(b), "x.nef") {
+		t.Fatalf("search must keep the filter: %s", b)
+	}
+	alice.upload("/personal/Raws", "y.jpg", jpegBytes(), nil)
+	if b := browse(); strings.Contains(b, "x.nef") || !strings.Contains(b, "y.jpg") {
+		t.Fatalf("mixed folder must hide RAWs: %s", b)
+	}
+}

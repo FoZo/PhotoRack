@@ -54,6 +54,11 @@ type Filter struct {
 	UserID  int64
 	Exts    []string // nil means all supported
 	HideRaw bool
+	// RawFallback also shows the RAW files of a folder in which nothing else is visible, so that
+	// a folder of RAWs does not look empty when their types are hidden. It is for views of a
+	// folder or a hand-made collection, not for library-wide ones (timeline, search, map).
+	// An explicitly empty Exts still hides everything.
+	RawFallback bool
 }
 
 const itemCols = `m.id,m.path,m.dir,m.name,m.stem,m.ext,m.category,m.size,m.mtime_ns,m.fp,m.sha1,m.width,m.height,m.duration_ms,m.taken_at,
@@ -84,7 +89,9 @@ func (f Filter) Clause() (string, []any) {
 		sub := "SELECT 1 FROM media s WHERE s.dir=m.dir AND s.stem=m.stem AND s.category='image'"
 		if f.Exts != nil && len(f.Exts) > 0 {
 			ph, a := f.extList()
-			sub += " AND s.ext IN (" + ph + ")"
+			// The unary plus keeps SQLite on the (dir, stem) index: going through (dir, ext) would
+			// read the whole folder for every RAW file.
+			sub += " AND +s.ext IN (" + ph + ")"
 			args = append(args, a...)
 		}
 		conds = append(conds, "NOT (m.category='raw' AND EXISTS ("+sub+"))")
@@ -92,7 +99,13 @@ func (f Filter) Clause() (string, []any) {
 	if len(conds) == 0 {
 		return "1", nil
 	}
-	return strings.Join(conds, " AND "), args
+	clause := strings.Join(conds, " AND ")
+	if f.RawFallback && len(f.Exts) > 0 {
+		ph, a := f.extList()
+		clause = "((" + clause + ") OR (m.category='raw' AND NOT EXISTS (SELECT 1 FROM media v WHERE v.dir=m.dir AND v.ext IN (" + ph + "))))"
+		args = append(args, a...)
+	}
+	return clause, args
 }
 
 // rangeCond returns the condition for "path is below prefix".

@@ -134,7 +134,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       # no-cache + pull: the newest base image and packages, the same source code.
       - name: Server image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           platforms: linux/amd64,linux/arm64
@@ -155,7 +155,7 @@ jobs:
             COMMIT=${{ steps.t.outputs.commit }}
             BUILD_DATE=${{ steps.t.outputs.now }}
       - name: ML image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: ml
           platforms: linux/amd64,linux/arm64

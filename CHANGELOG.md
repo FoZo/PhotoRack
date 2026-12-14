@@ -7,6 +7,8 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.4.0]
+
 ### Added
 - Admin > Security: number of wrong passwords before blocking and length of the first block, the list of
   current blocks with "Unblock", blocked addresses and ranges, and `photorack security reset` as the way
@@ -145,8 +147,5 @@ All notable changes to PhotoRack are documented here. The format follows
 - Android app with background backup of the camera roll.
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
-[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.3.0...HEAD
-[1.3.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.3.0
-[1.2.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.2.0
-[1.1.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.1.0
-[1.0.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.0.0
+[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.4.0

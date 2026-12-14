@@ -4,7 +4,7 @@
 #   docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d
 #
 # Images come from GHCR (ghcr.io/fozo/photorack and ghcr.io/fozo/photorack-ml). Pin a release with
-# PHOTORACK_VERSION=1.3.0 in deploy/.env (default: latest). Update with
+# PHOTORACK_VERSION=1.4.0 in deploy/.env (default: latest). Update with
 #   docker compose -f deploy/docker-compose.yml --env-file deploy/.env pull
 #   docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d
 # To build from source instead, comment out the `image:` lines and uncomment the `build:` ones

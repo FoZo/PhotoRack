@@ -48,7 +48,7 @@ If you use hardware video encoding, add `-f deploy/docker-compose.gpu.yml` after
 command; without it the next `up -d` starts the app without the GPU (it keeps working, on the CPU).
 
 `PHOTORACK_VERSION` in `deploy/.env` chooses the release (`latest` by default). Pin it (for example
-`PHOTORACK_VERSION=1.3.0`) if you want upgrades only when you decide. The app and ML containers have no internet
+`PHOTORACK_VERSION=1.4.0`) if you want upgrades only when you decide. The app and ML containers have no internet
 access by design, so the images are pulled by Docker on the host, not by PhotoRack.
 
 **Security fixes without a new version.** Every day GitHub scans the images of the latest release. When

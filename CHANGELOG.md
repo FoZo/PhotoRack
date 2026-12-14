@@ -10,7 +10,7 @@ All notable changes to PhotoRack are documented here. The format follows
 ### Changed
 - Simpler installation: one compose file and a domain name. `docker-compose.yml` no longer needs the repository,
   a separate Caddyfile or any generated secret, and `.env` is optional (values can be written into the compose
-  file). Both compose files are attached to every GitHub release.
+  file). Both compose files and the commented `env.example` are attached to every GitHub release.
   With an `.env` that has only the domain the new files need the images of this release, not 1.4.0.
 - `docker-compose.gpu.yml` is now a complete file to use instead of `docker-compose.yml`. Starting with both
   files, as in 1.4.0, still works.

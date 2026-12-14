@@ -32,6 +32,13 @@ docker compose logs app                                # shows the administrator
 Open `https://photos.example.com`, sign in as `admin` with that password, set up two-factor authentication
 and change the password (Settings). The password is generated and printed only at the first start.
 
+**Want to see and adjust all settings?** Download the commented example as your `.env` instead of creating
+it with `echo`, and change at least `PHOTORACK_DOMAIN`:
+
+```sh
+curl -fLo .env https://github.com/FoZo/PhotoRack/releases/latest/download/env.example
+```
+
 **With an Intel or AMD GPU** (faster video conversion) take the other file instead, everything else is the same:
 
 ```sh
@@ -44,7 +51,7 @@ AMD needs one more step, see "Hardware video encoding" below.
 Good to know:
 
 - **One file is enough.** Instead of using `.env` you can write the values directly into
-  `docker-compose.yml`. All optional settings are in [deploy/.env.example](deploy/.env.example).
+  `docker-compose.yml`. The settings are explained in [deploy/.env.example](deploy/.env.example).
 - **Photos** are stored in `./photos` next to the compose file. For another place set
   `PHOTORACK_DATA_HOST_DIR=/srv/photos`. The app runs as uid/gid 1000; if an existing folder belongs to
   somebody else, set `PHOTORACK_UID` and `PHOTORACK_GID` to its owner (`stat -c '%u:%g' /srv/photos`).

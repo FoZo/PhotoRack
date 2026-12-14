@@ -192,8 +192,9 @@ jobs:
             echo
             echo "APK sha256: \`$(cut -d' ' -f1 dist/photorack.apk.sha256)\`"
           } >> notes.md
+          cp deploy/.env.example dist/env.example   # GitHub renames assets that start with a dot
           pre=""
           case "$GITHUB_REF_NAME" in *-*) pre="--prerelease" ;; esac
           gh release create "$GITHUB_REF_NAME" $pre --title "PhotoRack $VERSION" --notes-file notes.md \
             dist/photorack.apk dist/photorack.apk.sha256 \
-            deploy/docker-compose.yml deploy/docker-compose.gpu.yml
+            deploy/docker-compose.yml deploy/docker-compose.gpu.yml dist/env.example

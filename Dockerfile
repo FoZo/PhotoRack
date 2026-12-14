@@ -33,7 +33,7 @@ RUN V="${VERSION:-$(tr -d '[:space:]' < /VERSION)}"; \
 #   app-dist/photorack.apk  and  app-dist/photorack.apk.json  ({"version":"1.3.0","versionCode":6})
 # (deploy/build-apk.sh writes exactly that). Without app-dist/ the image simply ships no APK: the
 # build context is mounted instead of COPYed, because COPY fails on a missing directory.
-FROM debian:13.3-slim AS apk
+FROM debian:13.8-slim AS apk
 RUN --mount=type=bind,target=/ctx \
     mkdir -p /out \
  && for f in /ctx/app-dist/photorack.apk /ctx/app-dist/photorack.apk.json; do \
@@ -45,7 +45,7 @@ RUN --mount=type=bind,target=/ctx \
 # limits, zip CRC verification and atomic replace. The files change upstream all the time, so
 # there is deliberately no hash pin. Rebuild with --no-cache (or run `photorack geodata
 # update` in the running container) to refresh. Data: GeoNames, CC BY 4.0.
-FROM debian:13.3-slim AS geodata
+FROM debian:13.8-slim AS geodata
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=server /out/photorack /usr/local/bin/photorack

@@ -19,13 +19,13 @@ RUN set -eux; \
     chmod 0444 *.onnx
 
 # ---- Stage 2: python dependencies ----------------------------------------------------
-FROM python:3.12-slim-bookworm AS deps
+FROM python:3.15-slim-bookworm AS deps
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 COPY requirements.txt /tmp/requirements.txt
 RUN python -m venv /opt/venv && /opt/venv/bin/pip install --require-virtualenv -r /tmp/requirements.txt
 
 # ---- Stage 3: runtime ---------------------------------------------------------------
-FROM python:3.12-slim-bookworm
+FROM python:3.15-slim-bookworm
 LABEL org.opencontainers.image.title="PhotoRack ML" \
       org.opencontainers.image.description="Face detection and embeddings for PhotoRack"
 # libglib2.0-0 and libgomp1 are the only shared libraries the headless OpenCV wheel needs.

@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---- Stage 1: build the web UI -------------------------------------------------
-FROM node:22.12-alpine3.21 AS web
+FROM node:25.2-alpine3.21 AS web
 WORKDIR /web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci

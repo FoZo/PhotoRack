@@ -43,7 +43,7 @@ dependencies:
   video_player: ^2.14.1
   chewie: ^1.18.1
   photo_manager: ^3.12.0
-  sqflite: ^2.4.6
+  sqflite: ^2.4.7
   crypto: ^3.0.8
   workmanager: ^0.10.10
   flutter_local_notifications: ^23.0.4

@@ -121,10 +121,18 @@ container's name; use `docker exec -it <name> photorack ...` instead of `docker 
 - **The generated password is lost** (it is printed only once): the same command.
 - **Locked out after wrong passwords** (15 minutes, longer on repeats):
   `docker compose exec app photorack user unlock admin`
-- **The password is right, but you land on the sign-in page again**: open PhotoRack only at
-  `https://` plus `PHOTORACK_DOMAIN`. Sign-in cookies work only over HTTPS and only on that address, so
-  `http://192.168.1.10:8080` or another name does not work. For a LAN test without a proxy use
-  `PHOTORACK_TLS=internal`.
+- **Sign-in fails with `403 Forbidden`** (browser console), or the password is right but you land on the
+  sign-in page again: PhotoRack accepts sign-ins only at its own address, `https://` plus `PHOTORACK_DOMAIN`
+  (or `PHOTORACK_BASE_URL`), and its sign-in cookie works only over HTTPS. Opening it as
+  `http://nas.home:8082` or by IP address therefore fails. Open it at that address through your reverse proxy.
+  To use it only at home over plain http, add to `.env` (passwords then cross your network unencrypted; never
+  expose such an installation to the internet):
+  ```sh
+  PHOTORACK_BASE_URL=http://nas.home:8082     # exactly the address in the browser
+  PHOTORACK_INSECURE_COOKIES=true
+  PHOTORACK_LISTEN_ADDRESS=                   # all interfaces, or this server's address
+  PHOTORACK_HTTP_PORT=8082
+  ```
 - **Start over** on a new installation that has nothing in it yet:
   ```sh
   docker compose down -v

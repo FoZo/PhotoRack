@@ -473,7 +473,7 @@ Supported extensions (lowercase):
 | `PHOTORACK_HWACCEL_DEVICE`    | `/dev/dri/renderD128`   | DRM render node used with `vaapi`               |
 | `PHOTORACK_REQUIRE_2FA`       | `false`                 | force TOTP enrollment                            |
 | `PHOTORACK_TRUSTED_PROXIES`   | `127.0.0.1/32,::1/128`  | CIDRs allowed to set X-Forwarded-For            |
-| `PHOTORACK_INSECURE_COOKIES`  | `false`                 | allow non-Secure cookies (local http dev only)   |
+| `PHOTORACK_INSECURE_COOKIES`  | `false`                 | allow non-Secure cookies (plain http: development or a home-only installation) |
 | `PHOTORACK_TRASH_DAYS`        | `30`                    | auto purge age                                  |
 | `PHOTORACK_MAX_UPLOAD_BYTES`  | `21474836480` (20 GiB)  | max single file size                            |
 | `PHOTORACK_LOG_LEVEL`         | `info`                  |                                                 |

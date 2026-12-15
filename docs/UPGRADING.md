@@ -46,6 +46,17 @@ docker compose logs --tail 50 app
 Run the commands in the folder with `docker-compose.yml` and `.env` (`deploy/` in a repository checkout; run `git pull`
 first there). The compose file itself rarely changes; the changelog says when to download a new one.
 
+**Compose files from 1.4.2 on listen only on `127.0.0.1:8080` by default**, for your own reverse proxy. If
+PhotoRack does HTTPS itself (ports 80/443, as with the compose file of 1.4.1 and earlier), add these lines to
+`.env` before you take a newer compose file or `git pull` a checkout, otherwise the site goes offline:
+
+```sh
+PHOTORACK_TLS=auto
+PHOTORACK_LISTEN_ADDRESS=
+PHOTORACK_HTTP_PORT=80
+PHOTORACK_HTTPS_PORT=443
+```
+
 `PHOTORACK_VERSION` in `.env` chooses the release (`latest` by default). Pin it (for example
 `PHOTORACK_VERSION=1.4.0`) if you want upgrades only when you decide. The app and ML containers have no internet
 access by design, so the images are pulled by Docker on the host, not by PhotoRack.

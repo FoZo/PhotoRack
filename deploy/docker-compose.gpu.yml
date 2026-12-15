@@ -2,12 +2,15 @@
 # The same as docker-compose.yml plus the lines marked "gpu". Save it as docker-compose.yml. # gpu
 # Besides the domain set PHOTORACK_RENDER_GID, see below. # gpu
 # # gpu
-# PhotoRack with automatic HTTPS. This file is all you need:
+# PhotoRack. This file is all you need:
 #
 #   1. Set your domain: PHOTORACK_DOMAIN=photos.example.com in a file named .env next to this one,
 #      or write it below in place of the whole ${PHOTORACK_DOMAIN...}.
-#   2. docker compose up -d
-#   3. docker compose logs app      # shows the generated administrator password (first start only)
+#   2. HTTPS: by default PhotoRack listens only on 127.0.0.1:8080 (plain HTTP) for a reverse proxy you
+#      already run (nginx, Apache, Traefik, ...). Without one, let PhotoRack do HTTPS itself on 80/443:
+#        PHOTORACK_TLS=auto  PHOTORACK_LISTEN_ADDRESS=  PHOTORACK_HTTP_PORT=80  PHOTORACK_HTTPS_PORT=443
+#   3. docker compose up -d
+#   4. docker compose logs app      # shows the generated administrator password (first start only)
 #
 # With an Intel or AMD GPU use docker-compose.gpu.yml instead (saved as docker-compose.yml).
 # Update: docker compose pull && docker compose up -d   (backup first, see docs/UPGRADING.md)
@@ -21,6 +24,14 @@ x-settings:
   photos: &photos ${PHOTORACK_DATA_HOST_DIR:-./photos}
   # uid:gid the app runs as. For an existing photo folder use its owner: stat -c '%u:%g' /srv/photos
   user: &user "${PHOTORACK_UID:-1000}:${PHOTORACK_GID:-1000}"
+  # Who does HTTPS: off = your own reverse proxy (PhotoRack speaks plain HTTP), auto = PhotoRack with a
+  # Let's Encrypt certificate (needs 80/443 reachable from the internet), internal = PhotoRack with its
+  # own certificate authority (LAN or test; browsers warn).
+  tls: &tls ${PHOTORACK_TLS:-off}
+  # Where Caddy listens on the host is set in the caddy service's `ports` below:
+  # PHOTORACK_LISTEN_ADDRESS, the host's interface: 127.0.0.1 (default) = only this machine, an
+  # address such as 192.168.1.10 = only that interface, empty = all interfaces (IPv4 and IPv6);
+  # PHOTORACK_HTTP_PORT (default 8080) and PHOTORACK_HTTPS_PORT (8443, used only with auto or internal).
   # Group that owns the GPU device on the host: stat -c '%g' /dev/dri/renderD128 # gpu
   gpu-group: &gpu-group "${PHOTORACK_RENDER_GID:?set PHOTORACK_RENDER_GID in .env to the output of: stat -c %g /dev/dri/renderD128}" # gpu
   # With several GPUs pick the one to use (ls -l /dev/dri/by-path/ shows which is which). # gpu
@@ -176,8 +187,10 @@ services:
     mem_limit: ${PHOTORACK_ML_MEM_LIMIT:-1g}
     logging: *logging
 
-  # Terminates TLS (automatic Let's Encrypt certificates, HTTP is redirected to HTTPS) and proxies to
-  # the app. DNS must point at this host and ports 80/443 must be reachable for certificate issuance.
+  # The only service with published ports; proxies to the app. With PHOTORACK_TLS=off it speaks plain
+  # HTTP for your reverse proxy and takes the client address from that proxy's X-Forwarded-For. With
+  # auto it gets Let's Encrypt certificates and redirects HTTP to HTTPS: DNS must point at this host and
+  # ports 80/443 must be reachable from the internet.
   caddy:
     image: caddy:2
     restart: unless-stopped
@@ -185,20 +198,38 @@ services:
       app:
         condition: service_healthy
     ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp" # HTTP/3
+      - "${PHOTORACK_LISTEN_ADDRESS-127.0.0.1}:${PHOTORACK_HTTP_PORT:-8080}:80"
+      - "${PHOTORACK_LISTEN_ADDRESS-127.0.0.1}:${PHOTORACK_HTTPS_PORT:-8443}:443"
+      - "${PHOTORACK_LISTEN_ADDRESS-127.0.0.1}:${PHOTORACK_HTTPS_PORT:-8443}:443/udp" # HTTP/3
     # The Caddyfile is kept here so that no second file is needed. (Compose cannot create inline
     # `configs` in a read-only container, hence the variable.) A literal $ is written $$.
-    command: ["sh", "-c", "printf '%s' \"$$CADDYFILE\" > /tmp/Caddyfile && exec caddy run --config /tmp/Caddyfile --adapter caddyfile"]
+    # PHOTORACK_TLS chooses the site address and the lines that differ, which Caddy reads as {$CADDY_*}.
+    command:
+      - sh
+      - -c
+      - |
+        case "$$PHOTORACK_TLS" in
+          off) export CADDY_SITE="http://" CADDY_TRUSTED="trusted_proxies static private_ranges" CADDY_TLS="" ;;
+          auto) export CADDY_SITE="$$PHOTORACK_DOMAIN" CADDY_TRUSTED="" CADDY_TLS="" ;;
+          internal) export CADDY_SITE="$$PHOTORACK_DOMAIN" CADDY_TRUSTED="" CADDY_TLS="tls internal" ;;
+          *) echo "PHOTORACK_TLS must be off, auto or internal, not '$$PHOTORACK_TLS'" >&2; exit 1 ;;
+        esac
+        printf '%s' "$$CADDYFILE" > /tmp/Caddyfile
+        exec caddy run --config /tmp/Caddyfile --adapter caddyfile
     environment:
       PHOTORACK_DOMAIN: *domain
+      PHOTORACK_TLS: *tls
       CADDYFILE: |
         {
         	# Contact address for certificate expiry notices (optional):
         	# email you@example.com
 
         	servers {
+        		# PHOTORACK_TLS=off: requests come from your reverse proxy (a private address, normally
+        		# the Docker gateway), whose X-Forwarded-For names the client. Read from the right, so a
+        		# value the client made up cannot win.
+        		{$$CADDY_TRUSTED}
+        		trusted_proxies_strict
         		timeouts {
         			# Drop clients that stall while sending headers (slowloris). Body and response
         			# timeouts are deliberately left unset: chunked uploads over slow links and long
@@ -209,10 +240,8 @@ services:
         	}
         }
 
-        {$$PHOTORACK_DOMAIN} {
-        	# LAN or test run without a public name: a private CA instead of Let's Encrypt
-        	# (browsers will warn).
-        	# tls internal
+        {$$CADDY_SITE} {
+        	{$$CADDY_TLS}
 
         	# Security headers (CSP, X-Frame-Options, Referrer-Policy, HSTS, ...) are set by the app
         	# itself; do not repeat them here so there is exactly one source of truth.
@@ -228,6 +257,7 @@ services:
         	@sse path /api/v1/events
         	handle @sse {
         		reverse_proxy app:8080 {
+        			header_up X-Forwarded-For {client_ip}
         			flush_interval -1
         		}
         	}
@@ -236,13 +266,14 @@ services:
         		# Media (webp, mp4, jpeg, zip) is already compressed; only squeeze text-like content.
         		encode zstd gzip
         		reverse_proxy app:8080 {
+        			# Exactly one address for the app: the client as Caddy determined it above.
+        			header_up X-Forwarded-For {client_ip}
         			# Do not buffer streamed downloads (ZIP) and range responses.
         			flush_interval -1
         		}
         	}
 
-        	# Caddy replaces any client-supplied X-Forwarded-* headers; the app trusts them only from
-        	# the Caddy container (PHOTORACK_TRUSTED_PROXIES above).
+        	# The app trusts X-Forwarded-For only from the Caddy container (PHOTORACK_TRUSTED_PROXIES above).
         }
     volumes:
       - caddy-data:/data # certificates and ACME account: keep this volume
@@ -252,7 +283,7 @@ services:
         ipv4_address: 172.29.0.2
       edge: {}
     cap_drop: [ALL]
-    cap_add: [NET_BIND_SERVICE] # bind 80/443 inside the container
+    cap_add: [NET_BIND_SERVICE] # bind 80/443 inside the container (the host ports are set above)
     security_opt:
       - no-new-privileges:true
     read_only: true

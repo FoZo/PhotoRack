@@ -14,6 +14,15 @@ All notable changes to PhotoRack are documented here. The format follows
   zlib and zstd for this reason.
 
 ### Changed
+- **The compose files listen only on `127.0.0.1:8080` by default**, as plain HTTP for a reverse proxy you
+  already run, instead of on ports 80/443 of every interface. New settings in `.env`: `PHOTORACK_TLS`
+  (`off`, `auto` = Let's Encrypt as before, `internal`), `PHOTORACK_LISTEN_ADDRESS`, `PHOTORACK_HTTP_PORT` and
+  `PHOTORACK_HTTPS_PORT`. **If PhotoRack does HTTPS itself, add `PHOTORACK_TLS=auto`,
+  `PHOTORACK_LISTEN_ADDRESS=` (empty), `PHOTORACK_HTTP_PORT=80` and `PHOTORACK_HTTPS_PORT=443` to `.env`
+  before taking the new compose file.** Images updated with `docker compose pull` are not affected.
+- Behind a reverse proxy Caddy takes the client's address from the proxy's `X-Forwarded-For` (read from the
+  right, so a made-up value cannot win) and passes exactly one address on to the app.
+- `tls internal` is now `PHOTORACK_TLS=internal` instead of a line to uncomment.
 - The compose files use `caddy:2` instead of `caddy:2.9`, so `docker compose pull` brings every Caddy 2.x
   release with its fixes.
 - The daily security scan also checks the Caddy image and reports its findings in a GitHub issue labelled

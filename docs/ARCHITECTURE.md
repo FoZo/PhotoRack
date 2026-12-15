@@ -16,7 +16,7 @@ The app is meant to be exposed to the public internet, so security is a first-cl
 | `server/` | API server, indexer, media workers      | Go 1.23+, chi, SQLite (modernc.org/sqlite, no CGO), fsnotify |
 | `web/`    | Web UI (SPA)                            | React 18 + TypeScript + Vite, TanStack Query, React Router |
 | `mobile/` | Android (priority) + iOS app            | Flutter 3 / Dart                                           |
-| `deploy/` | Docker image, compose, reverse proxy    | Docker, Caddy (automatic HTTPS)                            |
+| `deploy/` | Docker image, compose, reverse proxy    | Docker, Caddy (behind your proxy, or automatic HTTPS)      |
 | `docs/`   | This file and `API.md` (the contract)   |                                                            |
 
 `docs/API.md` is the single contract between server, web and mobile. Any change to it must be

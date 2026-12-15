@@ -18,8 +18,10 @@ is only an index plus users, shares and settings.
 
 ## Installation
 
-You need a Linux server with Docker (Compose 2.24 or newer) and a hostname whose DNS record points at it, with
-ports 80 and 443 reachable from the internet. Then:
+You need a Linux server with Docker (Compose 2.24 or newer) and a hostname whose DNS record points at it.
+By default PhotoRack listens only on `127.0.0.1:8080`, for the reverse proxy you already run (nginx, Apache,
+Traefik, ...) that does HTTPS. No reverse proxy? Then PhotoRack does HTTPS itself, see the
+second step below. Install:
 
 ```sh
 mkdir photorack && cd photorack
@@ -29,8 +31,44 @@ docker compose up -d
 docker compose logs app                                # shows the administrator password
 ```
 
-Open `https://photos.example.com`, sign in as `admin` with that password, set up two-factor authentication
+Then point your reverse proxy at PhotoRack (or let PhotoRack do HTTPS, below), open
+`https://photos.example.com`, sign in as `admin` with that password, set up two-factor authentication
 and change the password (Settings). The password is generated and printed only at the first start.
+
+**Your reverse proxy** forwards to `http://127.0.0.1:8080` and must send the client's address in
+`X-Forwarded-For`. For nginx:
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name photos.example.com;
+    # ssl_certificate ...; ssl_certificate_key ...;
+    client_max_body_size 64m;                 # uploads come in 8 MiB pieces
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_buffering off;                  # live updates and large downloads
+        proxy_request_buffering off;
+        proxy_read_timeout 1h;                # long video edits
+        proxy_send_timeout 1h;
+    }
+}
+```
+
+On another interface or port (for a proxy on another machine, or when 8080 is taken), set
+`PHOTORACK_LISTEN_ADDRESS` and `PHOTORACK_HTTP_PORT` in `.env`.
+
+**No reverse proxy:** PhotoRack gets a Let's Encrypt certificate itself. Ports 80 and 443 must be free on the
+server and reachable from the internet. Add to `.env`, then `docker compose up -d`:
+
+```sh
+PHOTORACK_TLS=auto
+PHOTORACK_LISTEN_ADDRESS=
+PHOTORACK_HTTP_PORT=80
+PHOTORACK_HTTPS_PORT=443
+```
 
 **Want to see and adjust all settings?** Download the commented example as your `.env` instead of creating
 it with `echo`, and change at least `PHOTORACK_DOMAIN`:
@@ -59,13 +97,15 @@ Good to know:
   `docker compose exec app photorack user reset-2fa <name>`.
 - **Back up** the secret key with your data: it is in the state volume (`/state/secret.key`), or in `.env` if
   you set `PHOTORACK_SECRET_KEY`. Without it enrolled two-factor secrets cannot be decrypted.
-- **LAN or test run** without a public name: uncomment `tls internal` in the compose file (browsers will
-  warn about the private CA).
+- **LAN or test run** without a public name and without your own proxy: `PHOTORACK_TLS=internal` with the
+  other three lines above (browsers will warn about the private CA).
 
 ### What the stack does
 
-Caddy gets and renews Let's Encrypt certificates, redirects HTTP to HTTPS and is the only published service
-(ports 80, 443/tcp, 443/udp). The app container has no published port, runs as a non-root user with all
+Caddy is the only published service. By default (`PHOTORACK_TLS=off`) it listens on `127.0.0.1:8080` for
+your reverse proxy and takes the client's address from that proxy's `X-Forwarded-For`, read from the right so
+that a made-up value cannot win. With `auto` it gets and renews Let's Encrypt certificates and redirects HTTP to
+HTTPS (ports 80, 443/tcp, 443/udp). The app container has no published port, runs as a non-root user with all
 capabilities dropped, `no-new-privileges` and a read-only root filesystem, on a network without internet access.
 
 The app trusts `X-Forwarded-For` only from the Caddy container (fixed subnet `172.29.0.0/24`, Caddy at
@@ -403,9 +443,12 @@ redone on the CPU, so turning this on never costs a video.
   folder names; keep in mind that a public service such as ntfy.sh sees them. Tokens and passwords are
   stored encrypted with `PHOTORACK_SECRET_KEY`.
 - **Trusted proxies.** `X-Forwarded-For` is only honoured from `PHOTORACK_TRUSTED_PROXIES` (default
-  loopback; the compose file trusts only the Caddy container, `172.29.0.2/32`). If you run your
-  own proxy, put its address or Docker network CIDR there, otherwise all clients share the proxy
-  address (and one attacker can trip the per-IP limits for everybody). Do not publish the app port.
+  loopback; the compose file trusts only the Caddy container, `172.29.0.2/32`). With the compose
+  file and your own proxy in front of it nothing needs changing: Caddy accepts the proxy's header
+  and passes on exactly one address, as long as the proxy sets `X-Forwarded-For $remote_addr`.
+  Without the compose file, put your proxy's address there, otherwise all clients
+  share the proxy address (and one attacker can trip the per-IP limits for everybody). Do not
+  publish the app port.
 - **2FA.** Enable `PHOTORACK_REQUIRE_2FA=true` (the compose example default). "Full access" (reading
   every user's space) is only effective for accounts with 2FA, and only a full-access admin can
   change the password, 2FA, disabled or admin state of such an account. The bootstrap

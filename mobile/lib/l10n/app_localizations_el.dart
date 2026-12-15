@@ -2287,4 +2287,48 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get backupAllPhotosHint =>
       'Όλα όσα υπάρχουν στο τηλέφωνο: και στιγμιότυπα οθόνης, εικόνες από Viber, WhatsApp και άλλες εφαρμογές, καθώς και λήψεις';
+
+  @override
+  String backupRunSummary(int uploaded, int already) {
+    return 'Ανέβηκαν: $uploaded · Ήδη στον διακομιστή: $already';
+  }
+
+  @override
+  String backupLargeTitle(int count) {
+    return 'Ανέβασμα $count αρχείων;';
+  }
+
+  @override
+  String backupLargeBody(int send, int placed) {
+    return '$send φωτογραφίες και βίντεο από αυτό το τηλέφωνο δεν υπάρχουν στον διακομιστή και θα ανέβουν. Άλλα $placed υπάρχουν ήδη στον διακομιστή· θα τοποθετηθούν μόνο στον φάκελο αντιγράφων, χωρίς ανέβασμα.\n\nΑν έχετε ήδη αντιγράψει αυτές τις φωτογραφίες στον διακομιστή με άλλο τρόπο, ακυρώστε και ελέγξτε ότι το αντίγραφο είναι στη βιβλιοθήκη.';
+  }
+
+  @override
+  String get backupLargeGo => 'Ανέβασμα';
+
+  @override
+  String get backupTargetPick => 'Φάκελος αντιγράφων';
+
+  @override
+  String get backupTargetHere => 'Αντίγραφα εδώ';
+
+  @override
+  String get backupTargetPersonalOnly =>
+      'Επιλέξτε φάκελο στον προσωπικό σας χώρο';
+
+  @override
+  String get backupLayout => 'Υποφάκελοι';
+
+  @override
+  String get backupLayoutYearMonth => 'Έτος και μήνας (2024/05)';
+
+  @override
+  String get backupLayoutYear => 'Έτος (2024)';
+
+  @override
+  String get backupLayoutNone => 'Κανένας, όλα σε έναν φάκελο';
+
+  @override
+  String get backupLayoutHint =>
+      'Ισχύει για νέα ανεβάσματα· τα αρχεία που έχουν ήδη αντίγραφο μένουν όπου είναι.';
 }

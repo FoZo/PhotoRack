@@ -3,11 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:photo_manager/photo_manager.dart';
 
 import '../../backup/backup_controller.dart';
+import '../../backup/backup_db.dart';
 import '../../backup/backup_engine.dart';
 import '../../backup/backup_logic.dart';
 import '../../core/providers.dart';
 import '../../core/storage.dart';
 import '../../ui/common.dart';
+import '../../ui/folder_picker.dart';
 
 class BackupPage extends ConsumerStatefulWidget {
   const BackupPage({super.key});
@@ -28,8 +30,7 @@ class _BackupPageState extends ConsumerState<BackupPage> with AutomaticKeepAlive
     super.initState();
     Future.microtask(() async {
       ref.read(backupControllerProvider.notifier).refreshCounts();
-      final cfg = ref.read(backupConfigProvider);
-      final d = cfg.deviceName.isNotEmpty ? cfg.deviceName : sanitizeFolderName(await deviceDisplayName());
+      final d = await backupDeviceName(ref.read(backupConfigProvider), await BackupDb.open());
       if (mounted) setState(() => _device = d);
     });
   }
@@ -96,8 +97,63 @@ class _BackupPageState extends ConsumerState<BackupPage> with AutomaticKeepAlive
       final go = await confirm(context, l.constraintsNotMet, body: '${!c.wifiOk ? '${l.notOnWifi}\n' : ''}${!c.chargingOk ? l.notCharging : ''}', action: l.runAnyway);
       if (!go) return;
     }
-    await ref.read(backupControllerProvider.notifier).start();
+    await ref.read(backupControllerProvider.notifier).start(confirmUpload: _confirmUpload);
   }
+
+  Future<bool> _confirmUpload(int send, int placed) async {
+    if (!mounted) return false;
+    final l = context.l;
+    return confirm(context, l.backupLargeTitle(send), body: l.backupLargeBody(send, placed), action: l.backupLargeGo);
+  }
+
+  Future<void> _pickTarget() async {
+    final l = context.l;
+    final v = await pickFolder(context, title: l.backupTargetPick, confirmLabel: l.backupTargetHere, start: '/personal');
+    if (v == null || !mounted) return;
+    if (v != '/personal' && !v.startsWith('/personal/')) {
+      showSnack(context, l.backupTargetPersonalOnly, error: true);
+      return;
+    }
+    final folder = v == '/personal' ? '' : v.substring('/personal/'.length);
+    final s = ref.read(authProvider).settings;
+    if (folder == s.backupFolder) return;
+    try {
+      await ref.read(authProvider.notifier).updateSettings(s.copyWith(backupFolder: folder));
+      ref.read(backupControllerProvider.notifier).refreshCounts();
+    } catch (e) {
+      if (mounted) showError(context, e);
+    }
+  }
+
+  Future<void> _pickLayout() async {
+    final l = context.l;
+    final cfg = ref.read(backupConfigProvider);
+    final labels = {BackupLayout.yearMonth: l.backupLayoutYearMonth, BackupLayout.year: l.backupLayoutYear, BackupLayout.none: l.backupLayoutNone};
+    final v = await showDialog<String>(
+      context: context,
+      builder: (c) => SimpleDialog(
+        title: Text(l.backupLayout),
+        children: [
+          RadioGroup<String>(
+            groupValue: cfg.layout,
+            onChanged: (v) => Navigator.pop(c, v),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              for (final e in labels.entries) RadioListTile<String>(value: e.key, title: Text(e.value)),
+            ]),
+          ),
+          Padding(padding: const EdgeInsets.fromLTRB(24, 8, 24, 0), child: Text(l.backupLayoutHint, style: c.tt.bodySmall)),
+        ],
+      ),
+    );
+    if (v == null || v == cfg.layout) return;
+    await ref.read(backupConfigProvider.notifier).update(cfg.copyWith(layout: v));
+  }
+
+  String _layoutText(String layout) => switch (layout) {
+        BackupLayout.year => context.l.backupLayoutYear,
+        BackupLayout.none => context.l.backupLayoutNone,
+        _ => context.l.backupLayoutYearMonth,
+      };
 
   Future<void> _toggleEnabled(bool v) async {
     final cfg = ref.read(backupConfigProvider);
@@ -177,6 +233,10 @@ class _BackupPageState extends ConsumerState<BackupPage> with AutomaticKeepAlive
                 if (p.running) const Padding(padding: EdgeInsets.only(right: 10), child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))),
                 Expanded(child: Text(_phaseText(p), style: context.tt.bodyMedium?.copyWith(color: p.phase == BackupPhase.failed ? context.cs.error : context.cs.onSurfaceVariant))),
               ]),
+              if (p.alreadyThisRun > 0 || (p.phase == BackupPhase.finished && p.uploadedThisRun > 0)) ...[
+                const SizedBox(height: 4),
+                Text(l.backupRunSummary(p.uploadedThisRun, p.alreadyThisRun), style: context.tt.bodySmall?.copyWith(color: context.cs.onSurfaceVariant)),
+              ],
               if (p.phase == BackupPhase.uploading && p.currentName != null) ...[
                 const SizedBox(height: 10),
                 Text(p.currentName!, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.labelLarge),
@@ -246,7 +306,20 @@ class _BackupPageState extends ConsumerState<BackupPage> with AutomaticKeepAlive
         ListTile(
           leading: const Icon(Icons.folder_outlined),
           title: Text(l.backupTarget),
-          subtitle: Text('/personal/${auth.settings.backupFolder}/$_device/YYYY/MM'),
+          subtitle: Text([
+            '${backupDirectory(auth.settings.backupFolder)}/$_device',
+            if (cfg.layout != BackupLayout.none) 'YYYY',
+            if (cfg.layout == BackupLayout.yearMonth) 'MM',
+          ].join('/')),
+          trailing: const Icon(Icons.edit_outlined),
+          onTap: p.running ? null : _pickTarget,
+        ),
+        ListTile(
+          leading: const Icon(Icons.account_tree_outlined),
+          title: Text(l.backupLayout),
+          subtitle: Text(_layoutText(cfg.layout)),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: p.running ? null : _pickLayout,
         ),
       ]),
     );

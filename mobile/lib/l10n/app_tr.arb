@@ -601,5 +601,17 @@
   "folderCoverResetDone": "\"{name}\" yeniden otomatik kapağını kullanıyor",
   "findAlbum": "Albüm bul",
   "backupCameraHint": "Kamerayla çekilen fotoğraflar ve videolar (önerilen)",
-  "backupAllPhotosHint": "Telefondaki her şey: ekran görüntüleri, Viber, WhatsApp ve diğer uygulamalardan gelen görüntüler ve indirilenler dahil"
+  "backupAllPhotosHint": "Telefondaki her şey: ekran görüntüleri, Viber, WhatsApp ve diğer uygulamalardan gelen görüntüler ve indirilenler dahil",
+  "backupRunSummary": "Yüklenen: {uploaded} · Zaten sunucuda: {already}",
+  "backupLargeTitle": "{count} dosya yüklensin mi?",
+  "backupLargeBody": "Bu telefondaki {send} fotoğraf ve video sunucuda yok ve yüklenecek. {placed} tanesi daha zaten sunucuda; bunlar yüklenmeden yalnızca yedek klasörüne konacak.\n\nBu fotoğrafları sunucuya başka bir yolla zaten kopyaladıysanız iptal edin ve kopyanın kitaplıkta olup olmadığını kontrol edin.",
+  "backupLargeGo": "Yükle",
+  "backupTargetPick": "Yedek klasörü",
+  "backupTargetHere": "Buraya yedekle",
+  "backupTargetPersonalOnly": "Kişisel alanınızdan bir klasör seçin",
+  "backupLayout": "Alt klasörler",
+  "backupLayoutYearMonth": "Yıl ve ay (2024/05)",
+  "backupLayoutYear": "Yıl (2024)",
+  "backupLayoutNone": "Yok, hepsi tek klasörde",
+  "backupLayoutHint": "Yeni yüklemeler için geçerlidir; zaten yedeklenmiş dosyalar yerinde kalır."
 }

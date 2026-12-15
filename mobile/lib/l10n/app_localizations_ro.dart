@@ -2311,4 +2311,48 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get backupAllPhotosHint =>
       'Tot de pe telefon: inclusiv capturi de ecran, imagini din Viber, WhatsApp și alte aplicații, precum și descărcările';
+
+  @override
+  String backupRunSummary(int uploaded, int already) {
+    return 'Încărcate: $uploaded · Deja pe server: $already';
+  }
+
+  @override
+  String backupLargeTitle(int count) {
+    return 'Încărcați $count fișiere?';
+  }
+
+  @override
+  String backupLargeBody(int send, int placed) {
+    return '$send fotografii și videoclipuri de pe acest telefon nu sunt pe server și vor fi încărcate. Alte $placed sunt deja pe server; vor fi doar puse în dosarul de backup, fără încărcare.\n\nDacă ați copiat deja aceste fotografii pe server în alt mod, anulați și verificați că copia este în bibliotecă.';
+  }
+
+  @override
+  String get backupLargeGo => 'Încarcă';
+
+  @override
+  String get backupTargetPick => 'Dosar de backup';
+
+  @override
+  String get backupTargetHere => 'Salvează aici';
+
+  @override
+  String get backupTargetPersonalOnly =>
+      'Alegeți un dosar din spațiul personal';
+
+  @override
+  String get backupLayout => 'Subdosare';
+
+  @override
+  String get backupLayoutYearMonth => 'An și lună (2024/05)';
+
+  @override
+  String get backupLayoutYear => 'An (2024)';
+
+  @override
+  String get backupLayoutNone => 'Fără, totul într-un dosar';
+
+  @override
+  String get backupLayoutHint =>
+      'Se aplică încărcărilor noi; fișierele deja salvate rămân unde sunt.';
 }

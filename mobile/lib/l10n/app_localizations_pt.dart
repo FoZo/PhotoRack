@@ -2305,4 +2305,48 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get backupAllPhotosHint =>
       'Tudo o que está no celular: também capturas de tela, imagens do Viber, WhatsApp e outros apps, e downloads';
+
+  @override
+  String backupRunSummary(int uploaded, int already) {
+    return 'Enviadas: $uploaded · Já no servidor: $already';
+  }
+
+  @override
+  String backupLargeTitle(int count) {
+    return 'Enviar $count arquivos?';
+  }
+
+  @override
+  String backupLargeBody(int send, int placed) {
+    return '$send fotos e vídeos deste celular não estão no servidor e serão enviados. Outros $placed já estão no servidor; serão apenas colocados na pasta de backup, sem envio.\n\nSe você já copiou estas fotos para o servidor de outra forma, cancele e confira se a cópia está na biblioteca.';
+  }
+
+  @override
+  String get backupLargeGo => 'Enviar';
+
+  @override
+  String get backupTargetPick => 'Pasta de backup';
+
+  @override
+  String get backupTargetHere => 'Fazer backup aqui';
+
+  @override
+  String get backupTargetPersonalOnly =>
+      'Escolha uma pasta do seu espaço pessoal';
+
+  @override
+  String get backupLayout => 'Subpastas';
+
+  @override
+  String get backupLayoutYearMonth => 'Ano e mês (2024/05)';
+
+  @override
+  String get backupLayoutYear => 'Ano (2024)';
+
+  @override
+  String get backupLayoutNone => 'Nenhuma, tudo em uma pasta';
+
+  @override
+  String get backupLayoutHint =>
+      'Vale para novos envios; os arquivos que já têm backup ficam onde estão.';
 }

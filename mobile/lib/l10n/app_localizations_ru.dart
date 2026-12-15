@@ -2333,4 +2333,48 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get backupAllPhotosHint =>
       'Всё на телефоне: также скриншоты, изображения из Viber, WhatsApp и других приложений и загрузки';
+
+  @override
+  String backupRunSummary(int uploaded, int already) {
+    return 'Загружено: $uploaded · Уже на сервере: $already';
+  }
+
+  @override
+  String backupLargeTitle(int count) {
+    return 'Загрузить файлы ($count)?';
+  }
+
+  @override
+  String backupLargeBody(int send, int placed) {
+    return 'Фото и видео с этого телефона, которых нет на сервере, будут загружены: $send. Ещё $placed уже есть на сервере; они будут только помещены в папку резервных копий, без загрузки.\n\nЕсли вы уже скопировали эти фото на сервер другим способом, отмените и проверьте, что копия есть в библиотеке.';
+  }
+
+  @override
+  String get backupLargeGo => 'Загрузить';
+
+  @override
+  String get backupTargetPick => 'Папка резервных копий';
+
+  @override
+  String get backupTargetHere => 'Сохранять сюда';
+
+  @override
+  String get backupTargetPersonalOnly =>
+      'Выберите папку в своём личном пространстве';
+
+  @override
+  String get backupLayout => 'Подпапки';
+
+  @override
+  String get backupLayoutYearMonth => 'Год и месяц (2024/05)';
+
+  @override
+  String get backupLayoutYear => 'Год (2024)';
+
+  @override
+  String get backupLayoutNone => 'Нет, всё в одной папке';
+
+  @override
+  String get backupLayoutHint =>
+      'Касается новых загрузок; уже сохранённые файлы остаются на месте.';
 }

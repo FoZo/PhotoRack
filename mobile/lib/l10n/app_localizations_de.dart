@@ -2279,4 +2279,48 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get backupAllPhotosHint =>
       'Alles auf dem Handy: auch Screenshots, Bilder aus Viber, WhatsApp und anderen Apps sowie Downloads';
+
+  @override
+  String backupRunSummary(int uploaded, int already) {
+    return 'Hochgeladen: $uploaded · Schon auf dem Server: $already';
+  }
+
+  @override
+  String backupLargeTitle(int count) {
+    return '$count Dateien hochladen?';
+  }
+
+  @override
+  String backupLargeBody(int send, int placed) {
+    return '$send Fotos und Videos von diesem Handy sind nicht auf dem Server und werden hochgeladen. Weitere $placed sind schon auf dem Server; sie werden nur in den Sicherungsordner gelegt, ohne Upload.\n\nWenn Sie diese Fotos schon auf anderem Weg auf den Server kopiert haben, brechen Sie ab und prüfen Sie, ob die Kopie in der Bibliothek ist.';
+  }
+
+  @override
+  String get backupLargeGo => 'Hochladen';
+
+  @override
+  String get backupTargetPick => 'Sicherungsordner';
+
+  @override
+  String get backupTargetHere => 'Hierhin sichern';
+
+  @override
+  String get backupTargetPersonalOnly =>
+      'Wählen Sie einen Ordner in Ihrem persönlichen Bereich';
+
+  @override
+  String get backupLayout => 'Unterordner';
+
+  @override
+  String get backupLayoutYearMonth => 'Jahr und Monat (2024/05)';
+
+  @override
+  String get backupLayoutYear => 'Jahr (2024)';
+
+  @override
+  String get backupLayoutNone => 'Keine, alles in einem Ordner';
+
+  @override
+  String get backupLayoutHint =>
+      'Gilt für neue Uploads; schon gesicherte Dateien bleiben, wo sie sind.';
 }

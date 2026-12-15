@@ -2207,4 +2207,46 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get backupAllPhotosHint =>
       'スマートフォン上のすべて: スクリーンショット、Viber や WhatsApp などのアプリの画像、ダウンロードしたファイルも含みます';
+
+  @override
+  String backupRunSummary(int uploaded, int already) {
+    return 'アップロード: $uploaded · サーバーに既にあり: $already';
+  }
+
+  @override
+  String backupLargeTitle(int count) {
+    return '$count 件のファイルをアップロードしますか？';
+  }
+
+  @override
+  String backupLargeBody(int send, int placed) {
+    return 'このスマートフォンの写真と動画 $send 件はサーバーになく、アップロードされます。ほかの $placed 件は既にサーバーにあり、アップロードせずにバックアップフォルダーに配置されるだけです。\n\nこれらの写真を別の方法で既にサーバーにコピーしている場合は、キャンセルしてそのコピーがライブラリにあるか確認してください。';
+  }
+
+  @override
+  String get backupLargeGo => 'アップロード';
+
+  @override
+  String get backupTargetPick => 'バックアップフォルダー';
+
+  @override
+  String get backupTargetHere => 'ここにバックアップ';
+
+  @override
+  String get backupTargetPersonalOnly => '個人用スペースのフォルダーを選んでください';
+
+  @override
+  String get backupLayout => 'サブフォルダー';
+
+  @override
+  String get backupLayoutYearMonth => '年と月（2024/05）';
+
+  @override
+  String get backupLayoutYear => '年（2024）';
+
+  @override
+  String get backupLayoutNone => 'なし（すべて 1 つのフォルダー）';
+
+  @override
+  String get backupLayoutHint => '新しいアップロードに適用されます。バックアップ済みのファイルはそのままです。';
 }

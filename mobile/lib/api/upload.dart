@@ -50,8 +50,9 @@ int? offsetFromConflict(ApiException e) {
 }
 
 class UploadOutcome {
-  const UploadOutcome(this.status, {this.media, this.uploadId});
+  const UploadOutcome(this.status, {this.media, this.uploadId, this.placed});
   final String status; // done | exists | skipped
+  final String? placed; // see UploadInit.placed
   final Media? media;
   final String? uploadId;
 }
@@ -101,7 +102,7 @@ class ChunkedUploader {
         conflict: conflict,
         dedupe: dedupe,
       );
-      if (init.status == 'exists') return UploadOutcome('exists', media: init.media);
+      if (init.status == 'exists') return UploadOutcome('exists', media: init.media, placed: init.placed);
       if (init.status == 'skipped') return const UploadOutcome('skipped');
       uploadId = init.uploadId;
       chunkSize = init.chunkSize;

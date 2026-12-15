@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
 
@@ -88,14 +89,20 @@ Future<bool> runBackgroundBackup() async {
   try {
     final api = ApiClient(serverUrl: url, token: token);
     final settings = await api.settings();
-    final device = cfg.deviceName.isNotEmpty ? cfg.deviceName : sanitizeFolderName(await deviceDisplayName());
     final db = await BackupDb.open();
+    final device = await backupDeviceName(cfg, db);
+    if (cfg.deviceName.isEmpty) await cfg.copyWith(deviceName: device).write(prefs);
+    String version = '';
+    try {
+      version = (await PackageInfo.fromPlatform()).version;
+    } catch (_) {}
     final engine = BackupEngine(
       api: api,
       db: db,
       config: cfg,
       backupFolder: settings.backupFolder,
       deviceName: device,
+      appVersion: version,
       isCancelled: () => cancelledByOs,
       onProgress: (p) {
         BackupLock.heartbeat(prefs);

@@ -2319,4 +2319,48 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get backupAllPhotosHint =>
       'Tout le contenu du téléphone : y compris les captures d\'écran, les images de Viber, WhatsApp et d\'autres applications, et les téléchargements';
+
+  @override
+  String backupRunSummary(int uploaded, int already) {
+    return 'Envoyées : $uploaded · Déjà sur le serveur : $already';
+  }
+
+  @override
+  String backupLargeTitle(int count) {
+    return 'Envoyer $count fichiers ?';
+  }
+
+  @override
+  String backupLargeBody(int send, int placed) {
+    return '$send photos et vidéos de ce téléphone ne sont pas sur le serveur et seront envoyées. $placed autres sont déjà sur le serveur ; elles seront seulement placées dans le dossier de sauvegarde, sans envoi.\n\nSi vous avez déjà copié ces photos sur le serveur autrement, annulez et vérifiez que la copie est dans la bibliothèque.';
+  }
+
+  @override
+  String get backupLargeGo => 'Envoyer';
+
+  @override
+  String get backupTargetPick => 'Dossier de sauvegarde';
+
+  @override
+  String get backupTargetHere => 'Sauvegarder ici';
+
+  @override
+  String get backupTargetPersonalOnly =>
+      'Choisissez un dossier de votre espace personnel';
+
+  @override
+  String get backupLayout => 'Sous-dossiers';
+
+  @override
+  String get backupLayoutYearMonth => 'Année et mois (2024/05)';
+
+  @override
+  String get backupLayoutYear => 'Année (2024)';
+
+  @override
+  String get backupLayoutNone => 'Aucun, tout dans un dossier';
+
+  @override
+  String get backupLayoutHint =>
+      'S\'applique aux nouveaux envois ; les fichiers déjà sauvegardés restent où ils sont.';
 }

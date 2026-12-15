@@ -99,6 +99,9 @@ class BackupDb {
   /// Forgets everything (used when the user changes server/account).
   Future<void> clear() => _db.delete('assets');
 
+  /// Whether anything was ever backed up from this phone.
+  Future<bool> anyUploaded() async => (await _db.query('assets', columns: ['id'], where: 'uploaded = 1', limit: 1)).isNotEmpty;
+
   /// Clears error flags so that failed assets are retried.
   Future<void> clearErrors() => _db.update('assets', {'error': null}, where: 'error IS NOT NULL');
 }

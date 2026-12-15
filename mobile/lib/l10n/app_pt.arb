@@ -601,5 +601,17 @@
   "folderCoverResetDone": "\"{name}\" voltou a usar a capa automática",
   "findAlbum": "Encontrar um álbum",
   "backupCameraHint": "Fotos e vídeos feitos com a câmera (recomendado)",
-  "backupAllPhotosHint": "Tudo o que está no celular: também capturas de tela, imagens do Viber, WhatsApp e outros apps, e downloads"
+  "backupAllPhotosHint": "Tudo o que está no celular: também capturas de tela, imagens do Viber, WhatsApp e outros apps, e downloads",
+  "backupRunSummary": "Enviadas: {uploaded} · Já no servidor: {already}",
+  "backupLargeTitle": "Enviar {count} arquivos?",
+  "backupLargeBody": "{send} fotos e vídeos deste celular não estão no servidor e serão enviados. Outros {placed} já estão no servidor; serão apenas colocados na pasta de backup, sem envio.\n\nSe você já copiou estas fotos para o servidor de outra forma, cancele e confira se a cópia está na biblioteca.",
+  "backupLargeGo": "Enviar",
+  "backupTargetPick": "Pasta de backup",
+  "backupTargetHere": "Fazer backup aqui",
+  "backupTargetPersonalOnly": "Escolha uma pasta do seu espaço pessoal",
+  "backupLayout": "Subpastas",
+  "backupLayoutYearMonth": "Ano e mês (2024/05)",
+  "backupLayoutYear": "Ano (2024)",
+  "backupLayoutNone": "Nenhuma, tudo em uma pasta",
+  "backupLayoutHint": "Vale para novos envios; os arquivos que já têm backup ficam onde estão."
 }

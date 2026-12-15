@@ -7,23 +7,25 @@ import 'common.dart';
 import 'folder_tile.dart';
 
 /// Full-screen folder browser. Returns the chosen virtual path or null.
-Future<String?> pickFolder(BuildContext context, {required String title, required String confirmLabel}) {
+/// [start] is the folder it opens in.
+Future<String?> pickFolder(BuildContext context, {required String title, required String confirmLabel, String start = '/'}) {
   return Navigator.of(context, rootNavigator: true).push<String>(
-    MaterialPageRoute(fullscreenDialog: true, builder: (_) => _FolderPickerPage(title: title, confirmLabel: confirmLabel)),
+    MaterialPageRoute(fullscreenDialog: true, builder: (_) => _FolderPickerPage(title: title, confirmLabel: confirmLabel, start: start)),
   );
 }
 
 class _FolderPickerPage extends ConsumerStatefulWidget {
-  const _FolderPickerPage({required this.title, required this.confirmLabel});
+  const _FolderPickerPage({required this.title, required this.confirmLabel, this.start = '/'});
   final String title;
   final String confirmLabel;
+  final String start;
 
   @override
   ConsumerState<_FolderPickerPage> createState() => _FolderPickerPageState();
 }
 
 class _FolderPickerPageState extends ConsumerState<_FolderPickerPage> {
-  String _path = '/';
+  late String _path = widget.start;
   late Future<BrowseResult> _future = _load();
 
   Future<BrowseResult> _load() => ref.read(apiProvider)!.browse(_path, limit: 1);

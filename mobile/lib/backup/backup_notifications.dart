@@ -99,14 +99,18 @@ class BackupNotifications {
     if (!_ready) await init();
     final l = _l(lang);
     final failed = p.phase == BackupPhase.failed;
-    if (!failed && p.uploadedThisRun == 0 && p.errors.isEmpty) {
+    if (!failed && p.uploadedThisRun == 0 && p.alreadyThisRun == 0 && p.errors.isEmpty) {
       await clear();
       return;
     }
     await _plugin.show(
       id: _id,
       title: l.backupNotifTitle,
-      body: failed ? l.backupNotifFailed : (p.errors.isEmpty ? l.backupNotifDone(p.uploadedThisRun) : l.backupNotifDoneErrors(p.uploadedThisRun, p.errors.length)),
+      body: failed
+          ? l.backupNotifFailed
+          : p.alreadyThisRun > 0
+              ? l.backupRunSummary(p.uploadedThisRun, p.alreadyThisRun) + (p.errors.isEmpty ? '' : ' · ${l.backupErrors(p.errors.length)}')
+              : (p.errors.isEmpty ? l.backupNotifDone(p.uploadedThisRun) : l.backupNotifDoneErrors(p.uploadedThisRun, p.errors.length)),
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(_channel, l.backupNotifChannel, importance: Importance.low, priority: Priority.low, silent: true),
         iOS: const DarwinNotificationDetails(presentSound: false, presentBadge: false),

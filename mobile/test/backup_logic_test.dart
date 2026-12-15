@@ -50,6 +50,9 @@ void main() {
 
   test('server path layout', () {
     expect(backupRelativePath('Pixel 8', DateTime(2024, 7, 1), 'IMG_1.HEIC'), 'Pixel 8/2024/07/IMG_1.HEIC');
+    expect(backupRelativePath('Pixel 8', DateTime(2024, 7, 1), 'IMG_1.HEIC', layout: BackupLayout.year), 'Pixel 8/2024/IMG_1.HEIC');
+    expect(backupRelativePath('Pixel 8', DateTime(2024, 7, 1), 'IMG_1.HEIC', layout: BackupLayout.none), 'Pixel 8/IMG_1.HEIC');
+    expect(BackupLayout.valid('bogus'), BackupLayout.yearMonth);
     expect(backupDirectory('Mobile Backup'), '/personal/Mobile Backup');
     expect(backupDirectory('/A//B/'), '/personal/A/B');
     expect(backupDirectory(''), '/personal');

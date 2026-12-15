@@ -2375,4 +2375,47 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get backupAllPhotosHint =>
       'كل ما على الهاتف: بما في ذلك لقطات الشاشة والصور من Viber وWhatsApp والتطبيقات الأخرى والتنزيلات';
+
+  @override
+  String backupRunSummary(int uploaded, int already) {
+    return 'المرفوعة: $uploaded · موجودة على الخادم: $already';
+  }
+
+  @override
+  String backupLargeTitle(int count) {
+    return 'رفع $count ملف؟';
+  }
+
+  @override
+  String backupLargeBody(int send, int placed) {
+    return '$send من صور هذا الهاتف ومقاطعه غير موجودة على الخادم وسيتم رفعها. و$placed أخرى موجودة على الخادم بالفعل؛ ستوضع فقط في مجلد النسخ الاحتياطي دون رفع.\n\nإذا كنت قد نسخت هذه الصور إلى الخادم بطريقة أخرى، فألغِ وتحقق من أن النسخة موجودة في المكتبة.';
+  }
+
+  @override
+  String get backupLargeGo => 'رفع';
+
+  @override
+  String get backupTargetPick => 'مجلد النسخ الاحتياطي';
+
+  @override
+  String get backupTargetHere => 'انسخ هنا';
+
+  @override
+  String get backupTargetPersonalOnly => 'اختر مجلدًا في مساحتك الشخصية';
+
+  @override
+  String get backupLayout => 'المجلدات الفرعية';
+
+  @override
+  String get backupLayoutYearMonth => 'السنة والشهر (2024/05)';
+
+  @override
+  String get backupLayoutYear => 'السنة (2024)';
+
+  @override
+  String get backupLayoutNone => 'بدون، كل شيء في مجلد واحد';
+
+  @override
+  String get backupLayoutHint =>
+      'ينطبق على عمليات الرفع الجديدة؛ تبقى الملفات المنسوخة سابقًا في مكانها.';
 }

@@ -601,5 +601,17 @@
   "folderCoverResetDone": "「{name}」は再び自動カバーを使用します",
   "findAlbum": "アルバムを検索",
   "backupCameraHint": "カメラで撮影した写真と動画 (推奨)",
-  "backupAllPhotosHint": "スマートフォン上のすべて: スクリーンショット、Viber や WhatsApp などのアプリの画像、ダウンロードしたファイルも含みます"
+  "backupAllPhotosHint": "スマートフォン上のすべて: スクリーンショット、Viber や WhatsApp などのアプリの画像、ダウンロードしたファイルも含みます",
+  "backupRunSummary": "アップロード: {uploaded} · サーバーに既にあり: {already}",
+  "backupLargeTitle": "{count} 件のファイルをアップロードしますか？",
+  "backupLargeBody": "このスマートフォンの写真と動画 {send} 件はサーバーになく、アップロードされます。ほかの {placed} 件は既にサーバーにあり、アップロードせずにバックアップフォルダーに配置されるだけです。\n\nこれらの写真を別の方法で既にサーバーにコピーしている場合は、キャンセルしてそのコピーがライブラリにあるか確認してください。",
+  "backupLargeGo": "アップロード",
+  "backupTargetPick": "バックアップフォルダー",
+  "backupTargetHere": "ここにバックアップ",
+  "backupTargetPersonalOnly": "個人用スペースのフォルダーを選んでください",
+  "backupLayout": "サブフォルダー",
+  "backupLayoutYearMonth": "年と月（2024/05）",
+  "backupLayoutYear": "年（2024）",
+  "backupLayoutNone": "なし（すべて 1 つのフォルダー）",
+  "backupLayoutHint": "新しいアップロードに適用されます。バックアップ済みのファイルはそのままです。"
 }

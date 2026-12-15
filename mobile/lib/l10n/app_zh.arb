@@ -601,5 +601,17 @@
   "folderCoverResetDone": "“{name}”已恢复使用自动封面",
   "findAlbum": "查找相册",
   "backupCameraHint": "用相机拍摄的照片和视频（推荐）",
-  "backupAllPhotosHint": "手机上的所有内容：包括截图、来自 Viber、WhatsApp 等应用的图片以及下载的文件"
+  "backupAllPhotosHint": "手机上的所有内容：包括截图、来自 Viber、WhatsApp 等应用的图片以及下载的文件",
+  "backupRunSummary": "已上传：{uploaded} · 已在服务器上：{already}",
+  "backupLargeTitle": "上传 {count} 个文件？",
+  "backupLargeBody": "此手机上有 {send} 张照片和视频不在服务器上，将会上传。另有 {placed} 个已在服务器上，只会被放入备份文件夹，无需上传。\n\n如果你已经用其他方式把这些照片复制到服务器，请取消，并确认该副本在媒体库中。",
+  "backupLargeGo": "上传",
+  "backupTargetPick": "备份文件夹",
+  "backupTargetHere": "备份到这里",
+  "backupTargetPersonalOnly": "请选择你个人空间中的文件夹",
+  "backupLayout": "子文件夹",
+  "backupLayoutYearMonth": "年和月（2024/05）",
+  "backupLayoutYear": "年（2024）",
+  "backupLayoutNone": "不用，全部放在一个文件夹",
+  "backupLayoutHint": "适用于新的上传；已备份的文件保持原位。"
 }

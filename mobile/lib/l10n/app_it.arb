@@ -601,5 +601,17 @@
   "folderCoverResetDone": "\"{name}\" usa di nuovo la copertina automatica",
   "findAlbum": "Trova un album",
   "backupCameraHint": "Foto e video scattati con la fotocamera (consigliato)",
-  "backupAllPhotosHint": "Tutto ciò che c'è sul telefono: anche screenshot, immagini da Viber, WhatsApp e altre app, e download"
+  "backupAllPhotosHint": "Tutto ciò che c'è sul telefono: anche screenshot, immagini da Viber, WhatsApp e altre app, e download",
+  "backupRunSummary": "Caricate: {uploaded} · Già sul server: {already}",
+  "backupLargeTitle": "Caricare {count} file?",
+  "backupLargeBody": "{send} foto e video di questo telefono non sono sul server e verranno caricati. Altri {placed} sono già sul server; verranno solo messi nella cartella di backup, senza caricarli.\n\nSe hai già copiato queste foto sul server in altro modo, annulla e verifica che la copia sia nella libreria.",
+  "backupLargeGo": "Carica",
+  "backupTargetPick": "Cartella di backup",
+  "backupTargetHere": "Salva qui",
+  "backupTargetPersonalOnly": "Scegli una cartella del tuo spazio personale",
+  "backupLayout": "Sottocartelle",
+  "backupLayoutYearMonth": "Anno e mese (2024/05)",
+  "backupLayoutYear": "Anno (2024)",
+  "backupLayoutNone": "Nessuna, tutto in una cartella",
+  "backupLayoutHint": "Vale per i nuovi caricamenti; i file già salvati restano dove sono."
 }

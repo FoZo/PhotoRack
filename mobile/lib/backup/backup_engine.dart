@@ -32,6 +32,8 @@ class BackupProgress {
     this.errors = const [],
     this.message,
     this.uploadedThisRun = 0,
+    this.alreadyThisRun = 0,
+    this.placedThisRun = 0,
   });
   final BackupPhase phase;
   final int total;
@@ -46,6 +48,11 @@ class BackupProgress {
   final List<BackupError> errors;
   final String? message;
   final int uploadedThisRun;
+
+  /// Found on the server in this run instead of being sent (some of them placed into the backup
+  /// folder from another copy: [placedThisRun]).
+  final int alreadyThisRun;
+  final int placedThisRun;
 
   int get remaining => total - backedUp < 0 ? 0 : total - backedUp;
   bool get running =>
@@ -64,6 +71,8 @@ class BackupProgress {
     List<BackupError>? errors,
     String? message,
     int? uploadedThisRun,
+    int? alreadyThisRun,
+    int? placedThisRun,
     bool clearCurrent = false,
   }) =>
       BackupProgress(
@@ -78,6 +87,8 @@ class BackupProgress {
         errors: errors ?? this.errors,
         message: message ?? this.message,
         uploadedThisRun: uploadedThisRun ?? this.uploadedThisRun,
+        alreadyThisRun: alreadyThisRun ?? this.alreadyThisRun,
+        placedThisRun: placedThisRun ?? this.placedThisRun,
       );
 }
 
@@ -116,6 +127,14 @@ Future<BackupCounts> countBackup(BackupConfig cfg, BackupDb db) async {
   return computeCounts(infos, recs);
 }
 
+/// The folder name of this phone in backups. Once used it is stored, so renaming the phone later
+/// does not start a new folder. Phones that backed up before 1.5.0 keep their old name (brand and
+/// model); new ones get the name set in the phone's settings.
+Future<String> backupDeviceName(BackupConfig cfg, BackupDb db) async {
+  if (cfg.deviceName.isNotEmpty) return sanitizeFolderName(cfg.deviceName);
+  return sanitizeFolderName(await db.anyUploaded() ? await deviceModelName() : await deviceDisplayName());
+}
+
 class BackupEngine {
   BackupEngine({
     required this.api,
@@ -123,6 +142,8 @@ class BackupEngine {
     required this.config,
     required this.backupFolder,
     required this.deviceName,
+    this.appVersion = '',
+    this.confirmUpload,
     this.onProgress,
     this.isCancelled,
   });
@@ -132,6 +153,12 @@ class BackupEngine {
   final BackupConfig config;
   final String backupFolder;
   final String deviceName;
+  final String appVersion;
+
+  /// Asked before sending more than [largeUpload] files (foreground runs only): `send` files to
+  /// upload, `placed` more the server will take from copies it already has. False cancels.
+  final Future<bool> Function(int send, int placed)? confirmUpload;
+  static const largeUpload = 500;
   final void Function(BackupProgress)? onProgress;
   final bool Function()? isCancelled;
 
@@ -145,8 +172,45 @@ class BackupEngine {
 
   bool get _cancelled => isCancelled?.call() ?? false;
 
-  /// Runs one full backup pass: scan, hash (cached), check, upload.
+  /// Runs one full backup pass: scan, hash (cached), check, upload; then tells the server how it
+  /// went (Admin -> Server status).
   Future<BackupProgress> run() async {
+    final started = DateTime.now();
+    final p = await _run();
+    await _report(p, started);
+    return p;
+  }
+
+  Future<void> _report(BackupProgress p, DateTime started) async {
+    final status = switch (p.phase) {
+      BackupPhase.finished => 'finished',
+      BackupPhase.failed => 'failed',
+      _ => p.message == 'cancelled' ? 'cancelled' : null,
+    };
+    if (status == null || p.message == 'locked') return;
+    try {
+      await api.backupReport({
+        'device': deviceName,
+        'folder': backupDirectory(backupFolder),
+        'appVersion': appVersion,
+        'status': status,
+        'message': status == 'failed' ? (p.message ?? '') : '',
+        'onDevice': p.total,
+        'backedUp': p.backedUp,
+        'uploaded': p.uploadedThisRun,
+        'already': p.alreadyThisRun,
+        'placed': p.placedThisRun,
+        'failed': p.errors.length,
+        'errors': [for (final e in p.errors.take(20)) {'name': e.name, 'error': e.message}],
+        'startedAt': started.toUtc().toIso8601String(),
+        'finishedAt': DateTime.now().toUtc().toIso8601String(),
+      });
+    } catch (_) {
+      // Older servers do not know reports; the backup itself is done.
+    }
+  }
+
+  Future<BackupProgress> _run() async {
     _errors.clear();
     try {
       _emit(const BackupProgress(phase: BackupPhase.scanning));
@@ -210,30 +274,40 @@ class BackupEngine {
       _emit(_p.copyWith(phase: BackupPhase.checking, step: 0, stepTotal: pending.length));
       final needUpload = <AssetEntity>[];
       var checked = 0;
+      var already = 0;
+      var elsewhere = 0;
+      final dir = backupDirectory(backupFolder);
       for (final chunk in batches(pending, 1000)) {
         if (_cancelled) return _cancel();
         final recs = chunk.map((a) => records[a.id]!).toList();
-        final existing = await api.backupCheck(recs.map((r) => r.sha1!).toList());
-        final diff = diffWithServer(recs, existing);
+        // Newer servers answer for the backup folder and put copies found elsewhere into it
+        // during the upload step without receiving the bytes again.
+        final check = await api.backupCheck(recs.map((r) => r.sha1!).toList(), directory: dir);
+        final diff = diffWithServer(recs, check.existing);
+        elsewhere += diff.toUpload.where((r) => check.elsewhere.contains(r.sha1)).length;
         final have = diff.alreadyOnServer.map((r) => r.copyWith(uploaded: true, clearError: true, clearUploadId: true)).toList();
         await db.putAll(have);
         for (final r in have) {
           records[r.id] = r;
         }
         backedUp += have.length;
+        already += have.length;
         final missingIds = diff.toUpload.map((r) => r.id).toSet();
         needUpload.addAll(chunk.where((a) => missingIds.contains(a.id)));
         checked += chunk.length;
-        _emit(_p.copyWith(step: checked, backedUp: backedUp));
+        _emit(_p.copyWith(step: checked, backedUp: backedUp, alreadyThisRun: already));
       }
+
+      final send = needUpload.length - elsewhere;
+      if (send > largeUpload && confirmUpload != null && !await confirmUpload!(send, elsewhere)) return _cancel();
 
       // 3. Upload what the server does not have.
       _emit(_p.copyWith(phase: BackupPhase.uploading, step: 0, stepTotal: needUpload.length, errors: List.of(_errors)));
       final uploader = ChunkedUploader(api);
-      final dir = backupDirectory(backupFolder);
       if (needUpload.isNotEmpty) await api.ensureFolder(dir);
       var done = 0;
       var uploaded = 0;
+      var placed = 0;
       for (final a in needUpload) {
         if (_cancelled) return _cancel();
         final rec = records[a.id]!;
@@ -249,7 +323,7 @@ class BackupEngine {
             file: file,
             directory: dir,
             filename: name,
-            relativePath: backupRelativePath(deviceName, a.createDateTime, name),
+            relativePath: backupRelativePath(deviceName, a.createDateTime, name, layout: config.layout),
             sha1: rec.sha1,
             modifiedAt: a.createDateTime,
             dedupe: true,
@@ -264,7 +338,12 @@ class BackupEngine {
             records[a.id] = r;
             await db.put(r);
             backedUp++;
-            uploaded++;
+            if (out.status == 'done') {
+              uploaded++;
+            } else {
+              already++;
+              if (out.placed != null) placed++;
+            }
           }
         } on ApiException catch (e) {
           if (e.code == 'cancelled') return _cancel();
@@ -281,11 +360,18 @@ class BackupEngine {
           _errors.add(BackupError(a.id, name, '$e'));
         }
         done++;
-        _emit(_p.copyWith(step: done, backedUp: backedUp, uploadedThisRun: uploaded, errors: List.of(_errors), clearCurrent: true));
+        _emit(_p.copyWith(
+            step: done, backedUp: backedUp, uploadedThisRun: uploaded, alreadyThisRun: already, placedThisRun: placed, errors: List.of(_errors), clearCurrent: true));
         await _clearCache();
       }
       _emit(_p.copyWith(
-          phase: BackupPhase.finished, backedUp: backedUp, uploadedThisRun: uploaded, errors: List.of(_errors), clearCurrent: true));
+          phase: BackupPhase.finished,
+          backedUp: backedUp,
+          uploadedThisRun: uploaded,
+          alreadyThisRun: already,
+          placedThisRun: placed,
+          errors: List.of(_errors),
+          clearCurrent: true));
       return _p;
     } on ApiException catch (e) {
       _emit(_p.copyWith(phase: BackupPhase.failed, message: e.code, errors: List.of(_errors), clearCurrent: true));

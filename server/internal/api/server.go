@@ -25,6 +25,7 @@ import (
 	"photorack/internal/auth"
 	"photorack/internal/config"
 	"photorack/internal/db"
+	"photorack/internal/dedupe"
 	"photorack/internal/faces"
 	"photorack/internal/geo"
 	"photorack/internal/jobs"
@@ -54,6 +55,7 @@ type Server struct {
 	Jobs    *jobs.Workers
 	Faces   *faces.Service   // nil when PHOTORACK_ML_URL is not set
 	Load    *load.Governor   // background processing limits; created from Cfg.Workers when nil
+	Dupes   *dedupe.Placer   // places and merges identical files; created from the stored settings when nil
 	Geo     *geo.Service     // nil only in tests
 	Storage *storage.Manager // nil only in tests
 	Hub     *Hub
@@ -83,6 +85,8 @@ type Server struct {
 	secMu     sync.Mutex // serialises changes of the security settings
 	ipMu      sync.Mutex
 	ipSeen    map[string]bool // session + address pairs already checked by noteSessionIP
+	dupOnce   sync.Once
+	dupJob    *dupJob
 }
 
 // NewServer creates the API server.
@@ -103,6 +107,7 @@ func NewServer(s *Server) *Server {
 	s.notify = notify.New(s.Log, s.Quit)
 	s.initSecurity()
 	s.initProcessing()
+	s.initDedupe()
 	s.vaults = newVaultMgr(s)
 	s.initVaultTmp()
 	if s.Auth != nil {
@@ -661,6 +666,11 @@ func (s *Server) routes(r chi.Router) {
 	r.Get("/admin/status", s.adminOnly(s.adminStatus))
 	r.Get("/admin/processing", s.adminOnly(s.adminProcessingGet))
 	r.Put("/admin/processing", s.adminOnly(s.adminProcessingPut))
+	r.Get("/admin/dedupe", s.adminOnly(s.adminDedupeGet))
+	r.Put("/admin/dedupe", s.adminOnly(s.adminDedupePut))
+	r.Post("/admin/dedupe/run", s.adminOnly(s.adminDedupeStart))
+	r.Get("/admin/backups", s.adminOnly(s.adminBackups))
+	r.Post("/backup/report", s.authed(s.backupReport))
 	r.Post("/admin/rescan", s.adminOnly(s.adminRescan))
 	r.Get("/admin/audit", s.adminOnly(s.adminAudit))
 }

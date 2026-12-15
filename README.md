@@ -141,6 +141,14 @@ the app writes uploads, edits you save, deletions (moved to `.photorack/trash`) 
 `.photorack/` directory. Take a backup before pointing the
 app at a library you cannot afford to lose.
 
+**Photos that are already there and the phone backup.** If the library already holds photos that a phone
+will back up (for example a backup copied over from another NAS), the phone does not upload them again:
+once the server has computed their checksums (Admin -> Server status shows the queue), it puts each of them
+into the phone's backup folder as a reflink (btrfs, XFS, bcachefs, ZFS) or a hard link (ext4 and others; only
+inside one user's space or inside the shared space), so they take no extra space. Admin -> Server status ->
+Identical files shows what the filesystem supports, can scan the library for photos stored more than once and
+make them share their space, and lists the last backup of every phone.
+
 **SMB / NFS mounts.** Mount the share on the host (for example `/mnt/nas/photos`) with write
 access for the container uid (`uid=1000,gid=1000` for CIFS, or matching ownership/`all_squash`
 options for NFS) and set `PHOTORACK_DATA_HOST_DIR=/mnt/nas/photos`. The mount must be up before Docker

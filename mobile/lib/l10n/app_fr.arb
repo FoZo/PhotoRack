@@ -601,5 +601,17 @@
   "folderCoverResetDone": "« {name} » utilise de nouveau sa couverture automatique",
   "findAlbum": "Rechercher un album",
   "backupCameraHint": "Photos et vidéos prises avec l'appareil photo (recommandé)",
-  "backupAllPhotosHint": "Tout le contenu du téléphone : y compris les captures d'écran, les images de Viber, WhatsApp et d'autres applications, et les téléchargements"
+  "backupAllPhotosHint": "Tout le contenu du téléphone : y compris les captures d'écran, les images de Viber, WhatsApp et d'autres applications, et les téléchargements",
+  "backupRunSummary": "Envoyées : {uploaded} · Déjà sur le serveur : {already}",
+  "backupLargeTitle": "Envoyer {count} fichiers ?",
+  "backupLargeBody": "{send} photos et vidéos de ce téléphone ne sont pas sur le serveur et seront envoyées. {placed} autres sont déjà sur le serveur ; elles seront seulement placées dans le dossier de sauvegarde, sans envoi.\n\nSi vous avez déjà copié ces photos sur le serveur autrement, annulez et vérifiez que la copie est dans la bibliothèque.",
+  "backupLargeGo": "Envoyer",
+  "backupTargetPick": "Dossier de sauvegarde",
+  "backupTargetHere": "Sauvegarder ici",
+  "backupTargetPersonalOnly": "Choisissez un dossier de votre espace personnel",
+  "backupLayout": "Sous-dossiers",
+  "backupLayoutYearMonth": "Année et mois (2024/05)",
+  "backupLayoutYear": "Année (2024)",
+  "backupLayoutNone": "Aucun, tout dans un dossier",
+  "backupLayoutHint": "S'applique aux nouveaux envois ; les fichiers déjà sauvegardés restent où ils sont."
 }

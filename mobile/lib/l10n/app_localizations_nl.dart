@@ -2275,4 +2275,48 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get backupAllPhotosHint =>
       'Alles op de telefoon: ook screenshots, afbeeldingen uit Viber, WhatsApp en andere apps, en downloads';
+
+  @override
+  String backupRunSummary(int uploaded, int already) {
+    return 'Geüpload: $uploaded · Al op de server: $already';
+  }
+
+  @override
+  String backupLargeTitle(int count) {
+    return '$count bestanden uploaden?';
+  }
+
+  @override
+  String backupLargeBody(int send, int placed) {
+    return '$send foto\'s en video\'s van deze telefoon staan niet op de server en worden geüpload. Nog $placed staan al op de server; die worden alleen in de back-upmap gezet, zonder upload.\n\nAls je deze foto\'s al op een andere manier naar de server hebt gekopieerd, annuleer dan en controleer of de kopie in de bibliotheek staat.';
+  }
+
+  @override
+  String get backupLargeGo => 'Uploaden';
+
+  @override
+  String get backupTargetPick => 'Back-upmap';
+
+  @override
+  String get backupTargetHere => 'Hier back-uppen';
+
+  @override
+  String get backupTargetPersonalOnly =>
+      'Kies een map in je persoonlijke ruimte';
+
+  @override
+  String get backupLayout => 'Submappen';
+
+  @override
+  String get backupLayoutYearMonth => 'Jaar en maand (2024/05)';
+
+  @override
+  String get backupLayoutYear => 'Jaar (2024)';
+
+  @override
+  String get backupLayoutNone => 'Geen, alles in één map';
+
+  @override
+  String get backupLayoutHint =>
+      'Geldt voor nieuwe uploads; al geback-upte bestanden blijven waar ze zijn.';
 }

@@ -601,5 +601,17 @@
   "folderCoverResetDone": "„{name}“ verwendet wieder das automatische Cover",
   "findAlbum": "Album suchen",
   "backupCameraHint": "Mit der Kamera aufgenommene Fotos und Videos (empfohlen)",
-  "backupAllPhotosHint": "Alles auf dem Handy: auch Screenshots, Bilder aus Viber, WhatsApp und anderen Apps sowie Downloads"
+  "backupAllPhotosHint": "Alles auf dem Handy: auch Screenshots, Bilder aus Viber, WhatsApp und anderen Apps sowie Downloads",
+  "backupRunSummary": "Hochgeladen: {uploaded} · Schon auf dem Server: {already}",
+  "backupLargeTitle": "{count} Dateien hochladen?",
+  "backupLargeBody": "{send} Fotos und Videos von diesem Handy sind nicht auf dem Server und werden hochgeladen. Weitere {placed} sind schon auf dem Server; sie werden nur in den Sicherungsordner gelegt, ohne Upload.\n\nWenn Sie diese Fotos schon auf anderem Weg auf den Server kopiert haben, brechen Sie ab und prüfen Sie, ob die Kopie in der Bibliothek ist.",
+  "backupLargeGo": "Hochladen",
+  "backupTargetPick": "Sicherungsordner",
+  "backupTargetHere": "Hierhin sichern",
+  "backupTargetPersonalOnly": "Wählen Sie einen Ordner in Ihrem persönlichen Bereich",
+  "backupLayout": "Unterordner",
+  "backupLayoutYearMonth": "Jahr und Monat (2024/05)",
+  "backupLayoutYear": "Jahr (2024)",
+  "backupLayoutNone": "Keine, alles in einem Ordner",
+  "backupLayoutHint": "Gilt für neue Uploads; schon gesicherte Dateien bleiben, wo sie sind."
 }

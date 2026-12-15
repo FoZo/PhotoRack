@@ -17,6 +17,7 @@ import { useToast } from '../state/toast'
 import { AclTab } from './AdminAcl'
 import { GroupsTab } from './AdminGroups'
 import { splitIps } from '../lib/ipList'
+import { USERNAME_PATTERN, usernameFrom } from '../lib/username'
 import { SecurityTab } from './AdminSecurity'
 import { StorageTab, UpdatesTab } from './AdminSystem'
 import { useMetaInfo } from '../state/features'
@@ -132,6 +133,12 @@ function UserDialog({ user, onClose, onSaved }: { user: User | null; onClose: ()
   const toast = useToast()
   const [username, setUsername] = useState(user?.username ?? '')
   const [displayName, setDisplayName] = useState(user?.displayName ?? '')
+  // A new user's username follows the name until it is edited by hand.
+  const [usernameEdited, setUsernameEdited] = useState(false)
+  const changeName = (v: string) => {
+    setDisplayName(v)
+    if (!user && !usernameEdited) setUsername(usernameFrom(v))
+  }
   const [password, setPassword] = useState('')
   const [isAdmin, setIsAdmin] = useState(user?.isAdmin ?? false)
   const groups = useQuery({ queryKey: ['admin', 'groups'], queryFn: api.adminGroups })
@@ -158,8 +165,14 @@ function UserDialog({ user, onClose, onSaved }: { user: User | null; onClose: ()
   return (
     <Dialog open onClose={onClose} title={user ? t('admin.editUser', { name: user.username }) : t('admin.createUser')}>
       <form className="stack" onSubmit={submit}>
-        {!user && <label className="field"><span>{t('common.username')}</span><input value={username} onChange={(e) => setUsername(e.target.value)} pattern="[a-z0-9][a-z0-9._\-]{1,31}" title={t('admin.usernameHint')} required autoFocus /></label>}
-        <label className="field"><span>{t('settings.displayName')}</span><input value={displayName} onChange={(e) => setDisplayName(e.target.value)} /></label>
+        <label className="field"><span>{t('settings.displayName')}</span><input value={displayName} onChange={(e) => changeName(e.target.value)} autoFocus={!user} /></label>
+        {!user && (
+          <label className="field">
+            <span>{t('common.username')}</span>
+            <input value={username} onChange={(e) => { setUsernameEdited(true); setUsername(e.target.value.toLowerCase()) }} pattern={USERNAME_PATTERN} title={t('admin.usernameHint')} autoCapitalize="none" autoCorrect="off" spellCheck={false} required />
+            <small className="muted">{t('admin.usernameHint')}</small>
+          </label>
+        )}
         {!user && <label className="field"><span>{t('common.password')}</span><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={10} autoComplete="new-password" required /></label>}
         <label className="field"><span>{t('admin.quotaGb')}</span><input type="number" min={0} step="any" value={quota} onChange={(e) => setQuota(e.target.value)} placeholder={t('admin.unlimited')} /></label>
         {(groups.data ?? []).filter((g) => !g.builtin).length > 0 && (

@@ -58,7 +58,7 @@ export const settings = defineArea({
     'settings.tab.formats': 'Формати',
     'settings.tab.security': 'Сигурност',
     'settings.tab.app': 'Приложение и версия',
-    'settings.displayName': 'Показвано име',
+    'settings.displayName': 'Име',
     'settings.role': 'Роля',
     'settings.admin': 'Администратор',
     'settings.user': 'Потребител',

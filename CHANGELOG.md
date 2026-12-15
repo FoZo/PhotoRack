@@ -7,6 +7,12 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- Creating a user: the name comes first and the username is filled in from it (lowercase, Cyrillic
+  transliterated, words joined with a dot, e.g. "Георги Василев" -> `georgi.vasilev`); it can still be edited,
+  capitals typed into it become lowercase, and the allowed characters are shown below it. In Bulgarian
+  "Показвано име" is now "Име".
+
 ## [1.4.2]
 
 ### Security

@@ -14,6 +14,9 @@ All notable changes to PhotoRack are documented here. The format follows
   right-to-left languages switch the page direction. `docs/TRANSLATING.md` explains how to add a language or
   correct a text, and a GitHub issue form asks for one. Every language must contain every text (the tests
   check it, `CONTRIBUTING.md` states the rule).
+- Sixteen more languages for the web interface and the app: Arabic, Chinese (Simplified), Dutch, French, German,
+  Greek, Hindi, Italian, Japanese, Polish, Portuguese, Romanian, Russian, Spanish, Turkish and Ukrainian. They are
+  machine translations; `docs/TRANSLATING.md` lists their status and corrections from speakers are welcome.
 - The language picker in headers and on the sign-in page lists every language instead of switching between two.
 
 ### Changed

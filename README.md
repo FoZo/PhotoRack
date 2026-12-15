@@ -18,7 +18,9 @@ is only an index plus users, shares and settings.
 
 ## Languages
 
-The web interface and the Android app are in English and Bulgarian. Each account picks its language in
+The web interface and the Android app are in English, Bulgarian, Arabic, Chinese (Simplified), Dutch,
+French, German, Greek, Hindi, Italian, Japanese, Polish, Portuguese, Romanian, Russian, Spanish, Turkish and
+Ukrainian. All but English and Bulgarian are machine translations waiting for a speaker's review. Each account picks its language in
 Settings; a new one starts in the language of the browser or phone. New languages and corrections are
 welcome, see [docs/TRANSLATING.md](docs/TRANSLATING.md); every text is translated into every language when
 it is added ([CONTRIBUTING.md](CONTRIBUTING.md)).

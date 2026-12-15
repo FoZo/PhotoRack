@@ -11,6 +11,33 @@ browser or phone if PhotoRack has it, otherwise in English.
 
 A new file is picked up by itself: no list to update, the language appears in Settings with its own name.
 
+## Languages
+
+| Code | Language | Status |
+|---|---|---|
+| `en` | English | source text |
+| `bg` | Български | reviewed by a native speaker |
+| `ar` | العربية | machine translation, review welcome |
+| `de` | Deutsch | machine translation, review welcome |
+| `el` | Ελληνικά | machine translation, review welcome |
+| `es` | Español | machine translation, review welcome |
+| `fr` | Français | machine translation, review welcome |
+| `hi` | हिन्दी | machine translation, review welcome |
+| `it` | Italiano | machine translation, review welcome |
+| `ja` | 日本語 | machine translation, review welcome |
+| `nl` | Nederlands | machine translation, review welcome |
+| `pl` | Polski | machine translation, review welcome |
+| `pt` | Português (Brasil) | machine translation, review welcome |
+| `ro` | Română | machine translation, review welcome |
+| `ru` | Русский | machine translation, review welcome |
+| `tr` | Türkçe | machine translation, review welcome |
+| `uk` | Українська | machine translation, review welcome |
+| `zh` | 中文 (简体) | machine translation, review welcome |
+
+The machine translations were made when the language support was added. They are complete but nobody who
+speaks the language has read them yet: if you do, corrections are very welcome (see below). When you have
+reviewed a language, change its status in this table in the same pull request.
+
 ## The rule: every text in every language
 
 Each language must be complete; the tests fail otherwise. When you add a text, or change what an English text

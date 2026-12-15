@@ -4,6 +4,8 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../l10n/languages.dart';
+
 /// Token and server URL live in the platform keystore. The same class is used
 /// from the background isolate, so it has no Flutter UI dependencies.
 class SecureStore {
@@ -67,7 +69,7 @@ class LocalPrefs {
   String get theme => p.getString('theme') ?? 'system';
   set theme(String v) => p.setString('theme', v);
 
-  String get language => p.getString('language') ?? 'bg';
+  String get language => matchLanguage(p.getString('language')) ?? deviceLanguage();
   set language(String v) => p.setString('language', v);
 
   int get columns => p.getInt('columns') ?? 4;

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../api/api_client.dart';
 import '../api/models.dart';
+import '../l10n/languages.dart';
 import '../vault/vault_session.dart';
 import 'storage.dart';
 
@@ -88,14 +89,16 @@ class AuthController extends Notifier<AuthState> {
   }
 
   void _applyMe(String url, MeResult me) {
-    ref.read(localPrefsProvider).language = me.settings.language == 'en' ? 'en' : 'bg';
+    final fromServer = matchLanguage(me.settings.language);
+    if (fromServer != null) ref.read(localPrefsProvider).language = fromServer;
     state = AuthState(
       status: me.enrollmentRequired ? AuthStatus.needsEnrollment : AuthStatus.ready,
       user: me.user,
       settings: me.settings,
       serverUrl: url,
     );
-    ref.read(languageProvider.notifier).set(ref.read(localPrefsProvider).language, persistToServer: false);
+    // A new account has no language yet: it keeps the one the app shows (the server names places in it).
+    ref.read(languageProvider.notifier).set(ref.read(localPrefsProvider).language, persistToServer: me.settings.language.isEmpty);
   }
 
   /// Called after a successful login(/totp) response that carried a token.

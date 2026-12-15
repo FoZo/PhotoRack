@@ -1,9 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:flutter/widgets.dart';
 
 import '../l10n/app_localizations.dart';
+import '../l10n/languages.dart';
 import 'backup_engine.dart';
 
 /// Progress / result notifications for backup. Safe to use from the background
@@ -40,7 +40,7 @@ class BackupNotifications {
     }
   }
 
-  AppLocalizations _l(String lang) => lookupAppLocalizations(Locale(lang == 'en' ? 'en' : 'bg'));
+  AppLocalizations _l(String lang) => stringsFor(lang);
 
   /// Shows (throttled) progress for a running backup.
   Future<void> progress(BackupProgress p, String lang) async {

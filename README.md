@@ -16,6 +16,15 @@ is only an index plus users, shares and settings.
 - `deploy/` Docker Compose + Caddy, ImageMagick policy
 - `docs/ARCHITECTURE.md` design and security model, `docs/API.md` the HTTP contract
 
+## Languages
+
+The web interface and the Android app are in English, Bulgarian, Arabic, Chinese (Simplified), Dutch,
+French, German, Greek, Hindi, Italian, Japanese, Polish, Portuguese, Romanian, Russian, Spanish, Turkish and
+Ukrainian. All but English and Bulgarian are machine translations waiting for a speaker's review. Each account picks its language in
+Settings; a new one starts in the language of the browser or phone. New languages and corrections are
+welcome, see [docs/TRANSLATING.md](docs/TRANSLATING.md); every text is translated into every language when
+it is added ([CONTRIBUTING.md](CONTRIBUTING.md)).
+
 ## Installation
 
 You need a Linux server with Docker (Compose 2.24 or newer) and a hostname whose DNS record points at it.

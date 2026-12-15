@@ -154,7 +154,8 @@ function NotifyCard({ s }: { s: SecurityStatus }) {
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     const channels = rows.map(({ key: _k, stored: _s, ...c }) => c)
-    const r = await save(() => api.adminSaveNotifications({ enabled, lang, events, channels }))
+    // Notifications are written in Bulgarian or English only (server/internal/notify/render.go).
+    const r = await save(() => api.adminSaveNotifications({ enabled, lang: lang === 'bg' ? 'bg' : 'en', events, channels }))
     if (!r) return
     setRows(r.notifications.channels.map(toRow))
     setDirty(false)

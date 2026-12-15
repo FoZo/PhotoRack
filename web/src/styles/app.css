@@ -494,3 +494,8 @@ kbd { font-family: inherit; font-size: 0.8rem; border: 1px solid var(--border); 
   .table td.actions::before { content: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* Language switch: the visible part is the button look, the native list lies invisibly on top of it. */
+.lang-select { position: relative; }
+.lang-select select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font: inherit; }
+.lang-select:has(select:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }

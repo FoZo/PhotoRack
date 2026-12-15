@@ -64,7 +64,7 @@ class Settings {
   const Settings({
     this.visibleExtensions,
     this.hideRawDuplicates = true,
-    this.language = 'bg',
+    this.language = '',
     this.backupFolder = 'Mobile Backup',
     this.defaultView = 'timeline',
   });
@@ -81,7 +81,7 @@ class Settings {
             ? (j['visibleExtensions'] as List).whereType<String>().toList()
             : null,
         hideRawDuplicates: j['hideRawDuplicates'] is bool ? j['hideRawDuplicates'] as bool : true,
-        language: _str(j['language'], 'bg'),
+        language: _str(j['language'], ''),
         backupFolder: _str(j['backupFolder'], 'Mobile Backup'),
         defaultView: _str(j['defaultView'], 'timeline'),
       );

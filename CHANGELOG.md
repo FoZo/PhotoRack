@@ -7,6 +7,29 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Translations into any language: one file per language for the web interface
+  (`web/src/i18n/locales/<code>.json`) and the app (`mobile/lib/l10n/app_<code>.arb`), picked up by
+  themselves and listed in Settings by their own names; plural forms follow each language's rules and
+  right-to-left languages switch the page direction. `docs/TRANSLATING.md` explains how to add a language or
+  correct a text, and a GitHub issue form asks for one. Every language must contain every text (the tests
+  check it, `CONTRIBUTING.md` states the rule).
+- Sixteen more languages for the web interface and the app: Arabic, Chinese (Simplified), Dutch, French, German,
+  Greek, Hindi, Italian, Japanese, Polish, Portuguese, Romanian, Russian, Spanish, Turkish and Ukrainian. They are
+  machine translations; `docs/TRANSLATING.md` lists their status and corrections from speakers are welcome.
+- The language picker in headers and on the sign-in page lists every language instead of switching between two.
+
+### Changed
+- A new account starts in the language of the browser or phone (if PhotoRack has it, else English) instead
+  of Bulgarian, and keeps it on the server after the first sign-in. Existing accounts keep their language.
+- Deleting a user asks once, in one dialog, whether the files go to the Trash or stay on disk; closing it
+  cancels. The delete button is disabled, with the reason, for yourself and for the last administrator or
+  full-access account (the server already refused these).
+- Creating a user: the name comes first and the username is filled in from it (lowercase, Cyrillic
+  transliterated, words joined with a dot, e.g. "Георги Василев" -> `georgi.vasilev`); it can still be edited,
+  capitals typed into it become lowercase, and the allowed characters are shown below it. In Bulgarian
+  "Показвано име" is now "Име".
+
 ## [1.4.2]
 
 ### Security

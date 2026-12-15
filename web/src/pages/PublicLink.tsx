@@ -5,6 +5,7 @@ import { api, publicUrls } from '../api/api'
 import { ApiError, errorMessage } from '../api/client'
 import { EmptyState, ErrorState, Spinner } from '../components/common'
 import { Icon } from '../components/Icon'
+import { LanguageSelect } from '../components/LanguageSelect'
 import { MediaSections } from '../components/MediaSections'
 import { arrowNavigate } from '../lib/gridnav'
 import { useI18n } from '../i18n'
@@ -16,7 +17,7 @@ const PAGE = 200
 
 export function PublicLinkPage() {
   const { token = '' } = useParams()
-  const { t, tn, lang, setLang } = useI18n()
+  const { t, tn } = useI18n()
   const toast = useToast()
   const qc = useQueryClient()
   const theme = useTheme()
@@ -129,7 +130,7 @@ export function PublicLinkPage() {
         <span className="brand"><img className="brand-logo" src="/logo.svg" alt="" width={24} height={24} /> {t('app.name')}</span>
         <strong className="grow public-title">{info.data?.name}</strong>
         {unlocked && allow && <button className="btn small" onClick={() => void zip()}><Icon name="download" size={16} /> {t('public.downloadAll')}</button>}
-        <button className="btn small ghost" onClick={() => setLang(lang === 'bg' ? 'en' : 'bg')}>{lang === 'bg' ? 'EN' : 'BG'}</button>
+        <LanguageSelect />
         <button className="icon-btn" onClick={theme.toggle} aria-label={t('theme.toggle')}><Icon name={theme.appearance === 'dark' ? 'moon' : 'sun'} /></button>
       </header>
       <div className="public-body">{body}</div>

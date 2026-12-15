@@ -1,5 +1,9 @@
 {
   "@@locale": "en",
+  "languageName": "English",
+  "@languageName": {
+    "description": "This language's name in itself, as shown in the list of languages"
+  },
   "ok": "OK",
   "cancel": "Cancel",
   "back": "Back",

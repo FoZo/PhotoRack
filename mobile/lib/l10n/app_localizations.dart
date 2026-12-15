@@ -5,8 +5,24 @@ import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_ar.dart';
 import 'app_localizations_bg.dart';
+import 'app_localizations_de.dart';
+import 'app_localizations_el.dart';
 import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+import 'app_localizations_fr.dart';
+import 'app_localizations_hi.dart';
+import 'app_localizations_it.dart';
+import 'app_localizations_ja.dart';
+import 'app_localizations_nl.dart';
+import 'app_localizations_pl.dart';
+import 'app_localizations_pt.dart';
+import 'app_localizations_ro.dart';
+import 'app_localizations_ru.dart';
+import 'app_localizations_tr.dart';
+import 'app_localizations_uk.dart';
+import 'app_localizations_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -91,3584 +107,3606 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
     Locale('bg'),
+    Locale('de'),
+    Locale('el'),
     Locale('en'),
+    Locale('es'),
+    Locale('fr'),
+    Locale('hi'),
+    Locale('it'),
+    Locale('ja'),
+    Locale('nl'),
+    Locale('pl'),
+    Locale('pt'),
+    Locale('ro'),
+    Locale('ru'),
+    Locale('tr'),
+    Locale('uk'),
+    Locale('zh'),
   ];
+
+  /// This language's name in itself, as shown in the list of languages
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageName;
 
   /// No description provided for @ok.
   ///
-  /// In bg, this message translates to:
-  /// **'Добре'**
+  /// In en, this message translates to:
+  /// **'OK'**
   String get ok;
 
   /// No description provided for @cancel.
   ///
-  /// In bg, this message translates to:
-  /// **'Отказ'**
+  /// In en, this message translates to:
+  /// **'Cancel'**
   String get cancel;
 
   /// No description provided for @back.
   ///
-  /// In bg, this message translates to:
-  /// **'Назад'**
+  /// In en, this message translates to:
+  /// **'Back'**
   String get back;
 
   /// No description provided for @retry.
   ///
-  /// In bg, this message translates to:
-  /// **'Опитай отново'**
+  /// In en, this message translates to:
+  /// **'Retry'**
   String get retry;
 
   /// No description provided for @save.
   ///
-  /// In bg, this message translates to:
-  /// **'Запази'**
+  /// In en, this message translates to:
+  /// **'Save'**
   String get save;
 
   /// No description provided for @delete.
   ///
-  /// In bg, this message translates to:
-  /// **'Изтрий'**
+  /// In en, this message translates to:
+  /// **'Delete'**
   String get delete;
 
   /// No description provided for @create.
   ///
-  /// In bg, this message translates to:
-  /// **'Създай'**
+  /// In en, this message translates to:
+  /// **'Create'**
   String get create;
 
   /// No description provided for @copy.
   ///
-  /// In bg, this message translates to:
-  /// **'Копирай'**
+  /// In en, this message translates to:
+  /// **'Copy'**
   String get copy;
 
   /// No description provided for @copied.
   ///
-  /// In bg, this message translates to:
-  /// **'Копирано'**
+  /// In en, this message translates to:
+  /// **'Copied'**
   String get copied;
 
   /// No description provided for @share.
   ///
-  /// In bg, this message translates to:
-  /// **'Сподели'**
+  /// In en, this message translates to:
+  /// **'Share'**
   String get share;
 
   /// No description provided for @rename.
   ///
-  /// In bg, this message translates to:
-  /// **'Преименувай'**
+  /// In en, this message translates to:
+  /// **'Rename'**
   String get rename;
 
   /// No description provided for @edit.
   ///
-  /// In bg, this message translates to:
-  /// **'Редактирай'**
+  /// In en, this message translates to:
+  /// **'Edit'**
   String get edit;
 
   /// No description provided for @more.
   ///
-  /// In bg, this message translates to:
-  /// **'Още'**
+  /// In en, this message translates to:
+  /// **'More'**
   String get more;
 
   /// No description provided for @info.
   ///
-  /// In bg, this message translates to:
-  /// **'Информация'**
+  /// In en, this message translates to:
+  /// **'Info'**
   String get info;
 
   /// No description provided for @done.
   ///
-  /// In bg, this message translates to:
-  /// **'Готово'**
+  /// In en, this message translates to:
+  /// **'Done'**
   String get done;
 
   /// No description provided for @never.
   ///
-  /// In bg, this message translates to:
-  /// **'Никога'**
+  /// In en, this message translates to:
+  /// **'Never'**
   String get never;
 
   /// No description provided for @select.
   ///
-  /// In bg, this message translates to:
-  /// **'Избери'**
+  /// In en, this message translates to:
+  /// **'Select'**
   String get select;
 
   /// No description provided for @selectAll.
   ///
-  /// In bg, this message translates to:
-  /// **'Избери всички'**
+  /// In en, this message translates to:
+  /// **'Select all'**
   String get selectAll;
 
   /// No description provided for @reset.
   ///
-  /// In bg, this message translates to:
-  /// **'Нулирай'**
+  /// In en, this message translates to:
+  /// **'Reset'**
   String get reset;
 
   /// No description provided for @discard.
   ///
-  /// In bg, this message translates to:
-  /// **'Отхвърли'**
+  /// In en, this message translates to:
+  /// **'Discard'**
   String get discard;
 
   /// No description provided for @continueLabel.
   ///
-  /// In bg, this message translates to:
-  /// **'Продължи'**
+  /// In en, this message translates to:
+  /// **'Continue'**
   String get continueLabel;
 
   /// No description provided for @verify.
   ///
-  /// In bg, this message translates to:
-  /// **'Потвърди'**
+  /// In en, this message translates to:
+  /// **'Verify'**
   String get verify;
 
   /// No description provided for @date.
   ///
-  /// In bg, this message translates to:
-  /// **'Дата'**
+  /// In en, this message translates to:
+  /// **'Date'**
   String get date;
 
   /// No description provided for @folder.
   ///
-  /// In bg, this message translates to:
-  /// **'Папка'**
+  /// In en, this message translates to:
+  /// **'Folder'**
   String get folder;
 
   /// No description provided for @location.
   ///
-  /// In bg, this message translates to:
-  /// **'Местоположение'**
+  /// In en, this message translates to:
+  /// **'Location'**
   String get location;
 
   /// No description provided for @dimensions.
   ///
-  /// In bg, this message translates to:
-  /// **'Подробности'**
+  /// In en, this message translates to:
+  /// **'Details'**
   String get dimensions;
 
   /// No description provided for @version.
   ///
-  /// In bg, this message translates to:
-  /// **'Версия'**
+  /// In en, this message translates to:
+  /// **'Version'**
   String get version;
 
   /// No description provided for @admin.
   ///
-  /// In bg, this message translates to:
-  /// **'администратор'**
+  /// In en, this message translates to:
+  /// **'administrator'**
   String get admin;
 
   /// No description provided for @selectedCount.
   ///
-  /// In bg, this message translates to:
-  /// **'{count} избрани'**
+  /// In en, this message translates to:
+  /// **'{count} selected'**
   String selectedCount(int count);
 
   /// No description provided for @itemsCount.
   ///
-  /// In bg, this message translates to:
-  /// **'{count, plural, =0{Празна} =1{1 елемент} other{{count} елемента}}'**
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Empty} =1{1 item} other{{count} items}}'**
   String itemsCount(int count);
 
   /// No description provided for @daysCount.
   ///
-  /// In bg, this message translates to:
-  /// **'{count, plural, =1{1 ден} other{{count} дни}}'**
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
   String daysCount(int count);
 
   /// No description provided for @navTimeline.
   ///
-  /// In bg, this message translates to:
-  /// **'Хронология'**
+  /// In en, this message translates to:
+  /// **'Timeline'**
   String get navTimeline;
 
   /// No description provided for @navFolders.
   ///
-  /// In bg, this message translates to:
-  /// **'Папки'**
+  /// In en, this message translates to:
+  /// **'Folders'**
   String get navFolders;
 
   /// No description provided for @navBackup.
   ///
-  /// In bg, this message translates to:
-  /// **'Резервно копие'**
+  /// In en, this message translates to:
+  /// **'Backup'**
   String get navBackup;
 
   /// No description provided for @navMore.
   ///
-  /// In bg, this message translates to:
-  /// **'Още'**
+  /// In en, this message translates to:
+  /// **'More'**
   String get navMore;
 
   /// No description provided for @errNetwork.
   ///
-  /// In bg, this message translates to:
-  /// **'Сървърът не може да бъде достигнат. Проверете връзката и адреса на сървъра.'**
+  /// In en, this message translates to:
+  /// **'Cannot reach the server. Check your connection and the server address.'**
   String get errNetwork;
 
   /// No description provided for @errGeneric.
   ///
-  /// In bg, this message translates to:
-  /// **'Нещо се обърка.'**
+  /// In en, this message translates to:
+  /// **'Something went wrong.'**
   String get errGeneric;
 
   /// No description provided for @errForbidden.
   ///
-  /// In bg, this message translates to:
-  /// **'Нямате права за това действие.'**
+  /// In en, this message translates to:
+  /// **'You do not have permission to do that.'**
   String get errForbidden;
 
   /// No description provided for @errNotFound.
   ///
-  /// In bg, this message translates to:
-  /// **'Не е намерено.'**
+  /// In en, this message translates to:
+  /// **'Not found.'**
   String get errNotFound;
 
   /// No description provided for @errQuota.
   ///
-  /// In bg, this message translates to:
-  /// **'Квотата за място е надвишена.'**
+  /// In en, this message translates to:
+  /// **'Storage quota exceeded.'**
   String get errQuota;
 
   /// No description provided for @errUnsupported.
   ///
-  /// In bg, this message translates to:
-  /// **'Този тип файл не се поддържа.'**
+  /// In en, this message translates to:
+  /// **'This file type is not supported.'**
   String get errUnsupported;
 
   /// No description provided for @errTooMany.
   ///
-  /// In bg, this message translates to:
-  /// **'Твърде много опити. Опитайте отново след {seconds} с.'**
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again in {seconds} s.'**
   String errTooMany(int seconds);
 
   /// No description provided for @errIpBlocked.
   ///
-  /// In bg, this message translates to:
-  /// **'Този адрес е блокиран от администратора на сървъра.'**
+  /// In en, this message translates to:
+  /// **'This address is blocked by the administrator of the server.'**
   String get errIpBlocked;
 
   /// No description provided for @errIpNotAllowed.
   ///
-  /// In bg, this message translates to:
-  /// **'Този профил не може да се ползва от този адрес. Разрешените адреси се сменят в уеб приложението.'**
+  /// In en, this message translates to:
+  /// **'This account cannot be used from this address. The allowed addresses are set in the web app.'**
   String get errIpNotAllowed;
 
   /// No description provided for @errCaptcha.
   ///
-  /// In bg, this message translates to:
-  /// **'Проверката при вход не успя. Опитайте отново.'**
+  /// In en, this message translates to:
+  /// **'The sign-in check failed. Please try again.'**
   String get errCaptcha;
 
   /// No description provided for @errInvalidName.
   ///
-  /// In bg, this message translates to:
-  /// **'Невалидно име. Не използвайте \"/\" или точка в началото.'**
+  /// In en, this message translates to:
+  /// **'Invalid name. Do not use \"/\" or a leading dot.'**
   String get errInvalidName;
 
   /// No description provided for @errInvalidUrl.
   ///
-  /// In bg, this message translates to:
-  /// **'Въведете валиден адрес на сървъра.'**
+  /// In en, this message translates to:
+  /// **'Enter a valid server address.'**
   String get errInvalidUrl;
 
   /// No description provided for @errNoToken.
   ///
-  /// In bg, this message translates to:
-  /// **'Сървърът не върна токен за сесия.'**
+  /// In en, this message translates to:
+  /// **'The server did not return a session token.'**
   String get errNoToken;
 
   /// No description provided for @errGalleryPermission.
   ///
-  /// In bg, this message translates to:
-  /// **'Достъпът до галерията е отказан. Разрешете го от системните настройки.'**
+  /// In en, this message translates to:
+  /// **'Access to the photo library was denied. Allow it in the system settings.'**
   String get errGalleryPermission;
 
   /// No description provided for @connectToServer.
   ///
-  /// In bg, this message translates to:
-  /// **'Свържете се със сървъра си'**
+  /// In en, this message translates to:
+  /// **'Connect to your server'**
   String get connectToServer;
 
   /// No description provided for @connectHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Въведете адреса на вашия PhotoRack сървър.'**
+  /// In en, this message translates to:
+  /// **'Enter the address of your PhotoRack server.'**
   String get connectHint;
 
   /// No description provided for @serverUrl.
   ///
-  /// In bg, this message translates to:
-  /// **'Адрес на сървъра'**
+  /// In en, this message translates to:
+  /// **'Server address'**
   String get serverUrl;
 
   /// No description provided for @httpWarning.
   ///
-  /// In bg, this message translates to:
-  /// **'Тази връзка не е криптирана (http). Паролата и снимките ви могат да бъдат прихванати. Използвайте я само в доверена локална мрежа.'**
+  /// In en, this message translates to:
+  /// **'This connection is not encrypted (http). Your password and photos can be intercepted. Use it only on a trusted local network.'**
   String get httpWarning;
 
   /// No description provided for @signIn.
   ///
-  /// In bg, this message translates to:
-  /// **'Вход'**
+  /// In en, this message translates to:
+  /// **'Sign in'**
   String get signIn;
 
   /// No description provided for @username.
   ///
-  /// In bg, this message translates to:
-  /// **'Потребителско име'**
+  /// In en, this message translates to:
+  /// **'Username'**
   String get username;
 
   /// No description provided for @password.
   ///
-  /// In bg, this message translates to:
-  /// **'Парола'**
+  /// In en, this message translates to:
+  /// **'Password'**
   String get password;
 
   /// No description provided for @showPassword.
   ///
-  /// In bg, this message translates to:
-  /// **'Покажи паролата'**
+  /// In en, this message translates to:
+  /// **'Show password'**
   String get showPassword;
 
   /// No description provided for @hidePassword.
   ///
-  /// In bg, this message translates to:
-  /// **'Скрий паролата'**
+  /// In en, this message translates to:
+  /// **'Hide password'**
   String get hidePassword;
 
   /// No description provided for @server2faNote.
   ///
-  /// In bg, this message translates to:
-  /// **'Този сървър изисква двуфакторно удостоверяване.'**
+  /// In en, this message translates to:
+  /// **'This server requires two-factor authentication.'**
   String get server2faNote;
 
   /// No description provided for @twoFaTitle.
   ///
-  /// In bg, this message translates to:
-  /// **'Двуфакторно удостоверяване'**
+  /// In en, this message translates to:
+  /// **'Two-factor authentication'**
   String get twoFaTitle;
 
   /// No description provided for @twoFaLoginHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Въведете 6-цифрения код от приложението за удостоверяване или код за възстановяване.'**
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code from your authenticator app or a recovery code.'**
   String get twoFaLoginHint;
 
   /// No description provided for @twoFaCodeOrRecovery.
   ///
-  /// In bg, this message translates to:
-  /// **'Код или код за възстановяване'**
+  /// In en, this message translates to:
+  /// **'Code or recovery code'**
   String get twoFaCodeOrRecovery;
 
   /// No description provided for @twoFaCode.
   ///
-  /// In bg, this message translates to:
-  /// **'6-цифрен код'**
+  /// In en, this message translates to:
+  /// **'6-digit code'**
   String get twoFaCode;
 
   /// No description provided for @twoFaRequiredTitle.
   ///
-  /// In bg, this message translates to:
-  /// **'Настройте двуфакторно удостоверяване'**
+  /// In en, this message translates to:
+  /// **'Set up two-factor authentication'**
   String get twoFaRequiredTitle;
 
   /// No description provided for @twoFaRequiredBody.
   ///
-  /// In bg, this message translates to:
-  /// **'Сървърът изисква двуфакторно удостоверяване. Настройте го сега, за да продължите да ползвате PhotoRack.'**
+  /// In en, this message translates to:
+  /// **'The server requires two-factor authentication. Set it up now to continue using PhotoRack.'**
   String get twoFaRequiredBody;
 
   /// No description provided for @twoFaSetupIntro.
   ///
-  /// In bg, this message translates to:
-  /// **'Потвърдете паролата си, за да генерирате тайна за приложението за удостоверяване.'**
+  /// In en, this message translates to:
+  /// **'Confirm your password to generate a secret for your authenticator app.'**
   String get twoFaSetupIntro;
 
   /// No description provided for @twoFaScanInstructions.
   ///
-  /// In bg, this message translates to:
-  /// **'Сканирайте QR кода с приложение за удостоверяване или въведете тайния ключ ръчно. След това въведете 6-цифрения код.'**
+  /// In en, this message translates to:
+  /// **'Scan the QR code with an authenticator app, or enter the secret manually. Then type the 6-digit code.'**
   String get twoFaScanInstructions;
 
   /// No description provided for @twoFaSecretLabel.
   ///
-  /// In bg, this message translates to:
-  /// **'Таен ключ'**
+  /// In en, this message translates to:
+  /// **'Secret key'**
   String get twoFaSecretLabel;
 
   /// No description provided for @verifyAndEnable.
   ///
-  /// In bg, this message translates to:
-  /// **'Потвърди и включи'**
+  /// In en, this message translates to:
+  /// **'Verify and enable'**
   String get verifyAndEnable;
 
   /// No description provided for @currentPassword.
   ///
-  /// In bg, this message translates to:
-  /// **'Текуща парола'**
+  /// In en, this message translates to:
+  /// **'Current password'**
   String get currentPassword;
 
   /// No description provided for @recoveryCodesTitle.
   ///
-  /// In bg, this message translates to:
-  /// **'Кодове за възстановяване'**
+  /// In en, this message translates to:
+  /// **'Recovery codes'**
   String get recoveryCodesTitle;
 
   /// No description provided for @recoveryCodesHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Пазете тези кодове на сигурно място. Всеки може да се ползва веднъж, ако загубите достъп до приложението за удостоверяване. Няма да бъдат показани отново.'**
+  /// In en, this message translates to:
+  /// **'Store these codes safely. Each can be used once if you lose access to your authenticator app. They will not be shown again.'**
   String get recoveryCodesHint;
 
   /// No description provided for @recoverySaved.
   ///
-  /// In bg, this message translates to:
-  /// **'Запазих кодовете'**
+  /// In en, this message translates to:
+  /// **'I have saved the codes'**
   String get recoverySaved;
 
   /// No description provided for @logout.
   ///
-  /// In bg, this message translates to:
-  /// **'Изход'**
+  /// In en, this message translates to:
+  /// **'Log out'**
   String get logout;
 
   /// No description provided for @logoutConfirm.
   ///
-  /// In bg, this message translates to:
-  /// **'Изход от това устройство?'**
+  /// In en, this message translates to:
+  /// **'Log out of this device?'**
   String get logoutConfirm;
 
   /// No description provided for @scope.
   ///
-  /// In bg, this message translates to:
-  /// **'Обхват'**
+  /// In en, this message translates to:
+  /// **'Scope'**
   String get scope;
 
   /// No description provided for @scopeAll.
   ///
-  /// In bg, this message translates to:
-  /// **'Всички снимки'**
+  /// In en, this message translates to:
+  /// **'All photos'**
   String get scopeAll;
 
   /// No description provided for @scopePersonal.
   ///
-  /// In bg, this message translates to:
-  /// **'Лични'**
+  /// In en, this message translates to:
+  /// **'Personal'**
   String get scopePersonal;
 
   /// No description provided for @scopeShared.
   ///
-  /// In bg, this message translates to:
-  /// **'Споделени'**
+  /// In en, this message translates to:
+  /// **'Shared'**
   String get scopeShared;
 
   /// No description provided for @search.
   ///
-  /// In bg, this message translates to:
-  /// **'Търсене'**
+  /// In en, this message translates to:
+  /// **'Search'**
   String get search;
 
   /// No description provided for @timelineEmpty.
   ///
-  /// In bg, this message translates to:
-  /// **'Още няма снимки'**
+  /// In en, this message translates to:
+  /// **'No photos yet'**
   String get timelineEmpty;
 
   /// No description provided for @timelineEmptyHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Качете снимки или включете резервното копиране, за да ги видите тук.'**
+  /// In en, this message translates to:
+  /// **'Upload photos or turn on backup to see them here.'**
   String get timelineEmptyHint;
 
   /// No description provided for @fastScroller.
   ///
-  /// In bg, this message translates to:
-  /// **'Бързо превъртане'**
+  /// In en, this message translates to:
+  /// **'Fast scroll'**
   String get fastScroller;
 
   /// No description provided for @yearsAgo.
   ///
-  /// In bg, this message translates to:
-  /// **'{years, plural, =1{Преди 1 година} other{Преди {years} години}}'**
+  /// In en, this message translates to:
+  /// **'{years, plural, =1{1 year ago} other{{years} years ago}}'**
   String yearsAgo(int years);
 
   /// No description provided for @rootFolder.
   ///
-  /// In bg, this message translates to:
-  /// **'Всички папки'**
+  /// In en, this message translates to:
+  /// **'All folders'**
   String get rootFolder;
 
   /// No description provided for @newFolder.
   ///
-  /// In bg, this message translates to:
-  /// **'Нова папка'**
+  /// In en, this message translates to:
+  /// **'New folder'**
   String get newFolder;
 
   /// No description provided for @folderName.
   ///
-  /// In bg, this message translates to:
-  /// **'Име на папка'**
+  /// In en, this message translates to:
+  /// **'Folder name'**
   String get folderName;
 
   /// No description provided for @noSubfolders.
   ///
-  /// In bg, this message translates to:
-  /// **'Тук няма подпапки'**
+  /// In en, this message translates to:
+  /// **'No subfolders here'**
   String get noSubfolders;
 
   /// No description provided for @folderEmpty.
   ///
-  /// In bg, this message translates to:
-  /// **'Тази папка е празна'**
+  /// In en, this message translates to:
+  /// **'This folder is empty'**
   String get folderEmpty;
 
   /// No description provided for @folderEmptyHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Качете снимки с бутона по-долу.'**
+  /// In en, this message translates to:
+  /// **'Upload photos with the button below.'**
   String get folderEmptyHint;
 
   /// No description provided for @sort.
   ///
-  /// In bg, this message translates to:
-  /// **'Подредба'**
+  /// In en, this message translates to:
+  /// **'Sort'**
   String get sort;
 
   /// No description provided for @sortDate.
   ///
-  /// In bg, this message translates to:
-  /// **'Дата'**
+  /// In en, this message translates to:
+  /// **'Date'**
   String get sortDate;
 
   /// No description provided for @sortName.
   ///
-  /// In bg, this message translates to:
-  /// **'Име'**
+  /// In en, this message translates to:
+  /// **'Name'**
   String get sortName;
 
   /// No description provided for @sortSize.
   ///
-  /// In bg, this message translates to:
-  /// **'Размер'**
+  /// In en, this message translates to:
+  /// **'Size'**
   String get sortSize;
 
   /// No description provided for @ascending.
   ///
-  /// In bg, this message translates to:
-  /// **'възходящо'**
+  /// In en, this message translates to:
+  /// **'ascending'**
   String get ascending;
 
   /// No description provided for @descending.
   ///
-  /// In bg, this message translates to:
-  /// **'низходящо'**
+  /// In en, this message translates to:
+  /// **'descending'**
   String get descending;
 
   /// No description provided for @upload.
   ///
-  /// In bg, this message translates to:
-  /// **'Качи'**
+  /// In en, this message translates to:
+  /// **'Upload'**
   String get upload;
 
   /// No description provided for @uploadHere.
   ///
-  /// In bg, this message translates to:
-  /// **'Качи тук'**
+  /// In en, this message translates to:
+  /// **'Upload here'**
   String get uploadHere;
 
   /// No description provided for @moveTo.
   ///
-  /// In bg, this message translates to:
-  /// **'Премести в...'**
+  /// In en, this message translates to:
+  /// **'Move to...'**
   String get moveTo;
 
   /// No description provided for @copyTo.
   ///
-  /// In bg, this message translates to:
-  /// **'Копирай в...'**
+  /// In en, this message translates to:
+  /// **'Copy to...'**
   String get copyTo;
 
   /// No description provided for @moveHere.
   ///
-  /// In bg, this message translates to:
-  /// **'Премести тук'**
+  /// In en, this message translates to:
+  /// **'Move here'**
   String get moveHere;
 
   /// No description provided for @copyHere.
   ///
-  /// In bg, this message translates to:
-  /// **'Копирай тук'**
+  /// In en, this message translates to:
+  /// **'Copy here'**
   String get copyHere;
 
   /// No description provided for @shareWithUser.
   ///
-  /// In bg, this message translates to:
-  /// **'Сподели с потребител'**
+  /// In en, this message translates to:
+  /// **'Share with a user'**
   String get shareWithUser;
 
   /// No description provided for @searchUsers.
   ///
-  /// In bg, this message translates to:
-  /// **'Търсене на потребители'**
+  /// In en, this message translates to:
+  /// **'Search users'**
   String get searchUsers;
 
   /// No description provided for @alreadySharedWith.
   ///
-  /// In bg, this message translates to:
-  /// **'Споделена с'**
+  /// In en, this message translates to:
+  /// **'Shared with'**
   String get alreadySharedWith;
 
   /// No description provided for @stopSharing.
   ///
-  /// In bg, this message translates to:
-  /// **'Спри споделянето'**
+  /// In en, this message translates to:
+  /// **'Stop sharing'**
   String get stopSharing;
 
   /// No description provided for @permRead.
   ///
-  /// In bg, this message translates to:
-  /// **'Само четене'**
+  /// In en, this message translates to:
+  /// **'Read only'**
   String get permRead;
 
   /// No description provided for @permWrite.
   ///
-  /// In bg, this message translates to:
-  /// **'Може да редактира'**
+  /// In en, this message translates to:
+  /// **'Can edit'**
   String get permWrite;
 
   /// No description provided for @sharedWith.
   ///
-  /// In bg, this message translates to:
-  /// **'Споделено с {name}'**
+  /// In en, this message translates to:
+  /// **'Shared with {name}'**
   String sharedWith(String name);
 
   /// No description provided for @createLink.
   ///
-  /// In bg, this message translates to:
-  /// **'Създай публична връзка'**
+  /// In en, this message translates to:
+  /// **'Create public link'**
   String get createLink;
 
   /// No description provided for @manageLinks.
   ///
-  /// In bg, this message translates to:
-  /// **'Публични връзки'**
+  /// In en, this message translates to:
+  /// **'Public links'**
   String get manageLinks;
 
   /// No description provided for @linkCreated.
   ///
-  /// In bg, this message translates to:
-  /// **'Връзката е създадена'**
+  /// In en, this message translates to:
+  /// **'Link created'**
   String get linkCreated;
 
   /// No description provided for @allowDownload.
   ///
-  /// In bg, this message translates to:
-  /// **'Позволи сваляне'**
+  /// In en, this message translates to:
+  /// **'Allow download'**
   String get allowDownload;
 
   /// No description provided for @linkExpires.
   ///
-  /// In bg, this message translates to:
-  /// **'Изтича'**
+  /// In en, this message translates to:
+  /// **'Expires'**
   String get linkExpires;
 
   /// No description provided for @linkPasswordOptional.
   ///
-  /// In bg, this message translates to:
-  /// **'Парола (по избор)'**
+  /// In en, this message translates to:
+  /// **'Password (optional)'**
   String get linkPasswordOptional;
 
   /// No description provided for @passwordProtected.
   ///
-  /// In bg, this message translates to:
-  /// **'Защитена с парола'**
+  /// In en, this message translates to:
+  /// **'Password protected'**
   String get passwordProtected;
 
   /// No description provided for @noLinks.
   ///
-  /// In bg, this message translates to:
-  /// **'Няма публични връзки за тази папка.'**
+  /// In en, this message translates to:
+  /// **'There are no public links for this folder.'**
   String get noLinks;
 
   /// No description provided for @downloadZip.
   ///
-  /// In bg, this message translates to:
-  /// **'Свали като ZIP'**
+  /// In en, this message translates to:
+  /// **'Download as ZIP'**
   String get downloadZip;
 
   /// No description provided for @preparingZip.
   ///
-  /// In bg, this message translates to:
-  /// **'Подготовка на ZIP архив...'**
+  /// In en, this message translates to:
+  /// **'Preparing ZIP archive...'**
   String get preparingZip;
 
   /// No description provided for @downloading.
   ///
-  /// In bg, this message translates to:
-  /// **'Изтегляне...'**
+  /// In en, this message translates to:
+  /// **'Downloading...'**
   String get downloading;
 
   /// No description provided for @confirmDeleteItems.
   ///
-  /// In bg, this message translates to:
-  /// **'{count, plural, =1{Да се изтрие ли 1 елемент?} other{Да се изтрият ли {count} елемента?}}'**
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Delete 1 item?} other{Delete {count} items?}}'**
   String confirmDeleteItems(int count);
 
   /// No description provided for @confirmDeleteOne.
   ///
-  /// In bg, this message translates to:
-  /// **'Да се изтрие ли \"{name}\"?'**
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"?'**
   String confirmDeleteOne(String name);
 
   /// No description provided for @deleteGoesToTrash.
   ///
-  /// In bg, this message translates to:
-  /// **'Елементите се преместват в кошчето и могат да бъдат възстановени.'**
+  /// In en, this message translates to:
+  /// **'Items are moved to the trash and can be restored.'**
   String get deleteGoesToTrash;
 
   /// No description provided for @movedToTrash.
   ///
-  /// In bg, this message translates to:
-  /// **'{count, plural, =1{1 елемент е преместен в кошчето} other{{count} елемента са преместени в кошчето}}'**
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item moved to trash} other{{count} items moved to trash}}'**
   String movedToTrash(int count);
 
   /// No description provided for @movedItems.
   ///
-  /// In bg, this message translates to:
-  /// **'{count, plural, =1{1 елемент е преместен} other{{count} елемента са преместени}}'**
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item moved} other{{count} items moved}}'**
   String movedItems(int count);
 
   /// No description provided for @copiedItems.
   ///
-  /// In bg, this message translates to:
-  /// **'{count, plural, =1{1 елемент е копиран} other{{count} елемента са копирани}}'**
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item copied} other{{count} items copied}}'**
   String copiedItems(int count);
 
   /// No description provided for @someFailed.
   ///
-  /// In bg, this message translates to:
-  /// **'{count} неуспешни'**
+  /// In en, this message translates to:
+  /// **'{count} failed'**
   String someFailed(int count);
 
   /// No description provided for @savedToDevice.
   ///
-  /// In bg, this message translates to:
-  /// **'{count, plural, =1{1 елемент е запазен в галерията} other{{count} елемента са запазени в галерията}}'**
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item saved to your gallery} other{{count} items saved to your gallery}}'**
   String savedToDevice(int count);
 
   /// No description provided for @saveToDevice.
   ///
-  /// In bg, this message translates to:
-  /// **'Запази на устройството'**
+  /// In en, this message translates to:
+  /// **'Save to device'**
   String get saveToDevice;
 
   /// No description provided for @favorite.
   ///
-  /// In bg, this message translates to:
-  /// **'Любими'**
+  /// In en, this message translates to:
+  /// **'Favorite'**
   String get favorite;
 
   /// No description provided for @showInFolder.
   ///
-  /// In bg, this message translates to:
-  /// **'Покажи в папката'**
+  /// In en, this message translates to:
+  /// **'Show in folder'**
   String get showInFolder;
 
   /// No description provided for @editDate.
   ///
-  /// In bg, this message translates to:
-  /// **'Промени датата'**
+  /// In en, this message translates to:
+  /// **'Edit date'**
   String get editDate;
 
   /// No description provided for @videoFailed.
   ///
-  /// In bg, this message translates to:
-  /// **'Видеото не може да бъде подготвено за възпроизвеждане.'**
+  /// In en, this message translates to:
+  /// **'The video could not be prepared for playback.'**
   String get videoFailed;
 
   /// No description provided for @videoProcessing.
   ///
-  /// In bg, this message translates to:
-  /// **'Подготовка на видеото... {percent}%'**
+  /// In en, this message translates to:
+  /// **'Preparing video... {percent}%'**
   String videoProcessing(int percent);
 
   /// No description provided for @saveChanges.
   ///
-  /// In bg, this message translates to:
-  /// **'Запази промените'**
+  /// In en, this message translates to:
+  /// **'Save changes'**
   String get saveChanges;
 
   /// No description provided for @saveOverwrite.
   ///
-  /// In bg, this message translates to:
-  /// **'Замени оригинала'**
+  /// In en, this message translates to:
+  /// **'Replace original'**
   String get saveOverwrite;
 
   /// No description provided for @saveOverwriteHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Оригиналът се премества в кошчето.'**
+  /// In en, this message translates to:
+  /// **'The original goes to the trash.'**
   String get saveOverwriteHint;
 
   /// No description provided for @saveCopy.
   ///
-  /// In bg, this message translates to:
-  /// **'Запази като копие'**
+  /// In en, this message translates to:
+  /// **'Save as copy'**
   String get saveCopy;
 
   /// No description provided for @saveCopyHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Създава нов файл до оригинала.'**
+  /// In en, this message translates to:
+  /// **'Creates a new file next to the original.'**
   String get saveCopyHint;
 
   /// No description provided for @saving.
   ///
-  /// In bg, this message translates to:
-  /// **'Запазване...'**
+  /// In en, this message translates to:
+  /// **'Saving...'**
   String get saving;
 
   /// No description provided for @discardChanges.
   ///
-  /// In bg, this message translates to:
-  /// **'Да се отхвърлят ли промените?'**
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
   String get discardChanges;
 
   /// No description provided for @rotateLeft.
   ///
-  /// In bg, this message translates to:
-  /// **'Завърти наляво'**
+  /// In en, this message translates to:
+  /// **'Rotate left'**
   String get rotateLeft;
 
   /// No description provided for @rotateRight.
   ///
-  /// In bg, this message translates to:
-  /// **'Завърти надясно'**
+  /// In en, this message translates to:
+  /// **'Rotate right'**
   String get rotateRight;
 
   /// No description provided for @flipHorizontal.
   ///
-  /// In bg, this message translates to:
-  /// **'Обърни хоризонтално'**
+  /// In en, this message translates to:
+  /// **'Flip horizontally'**
   String get flipHorizontal;
 
   /// No description provided for @flipVertical.
   ///
-  /// In bg, this message translates to:
-  /// **'Обърни вертикално'**
+  /// In en, this message translates to:
+  /// **'Flip vertically'**
   String get flipVertical;
 
   /// No description provided for @toolRotate.
   ///
-  /// In bg, this message translates to:
-  /// **'Завъртане'**
+  /// In en, this message translates to:
+  /// **'Rotate'**
   String get toolRotate;
 
   /// No description provided for @toolCrop.
   ///
-  /// In bg, this message translates to:
-  /// **'Изрязване'**
+  /// In en, this message translates to:
+  /// **'Crop'**
   String get toolCrop;
 
   /// No description provided for @toolAdjust.
   ///
-  /// In bg, this message translates to:
-  /// **'Корекции'**
+  /// In en, this message translates to:
+  /// **'Adjust'**
   String get toolAdjust;
 
   /// No description provided for @cropFree.
   ///
-  /// In bg, this message translates to:
-  /// **'Свободно'**
+  /// In en, this message translates to:
+  /// **'Free'**
   String get cropFree;
 
   /// No description provided for @brightness.
   ///
-  /// In bg, this message translates to:
-  /// **'Яркост'**
+  /// In en, this message translates to:
+  /// **'Brightness'**
   String get brightness;
 
   /// No description provided for @contrast.
   ///
-  /// In bg, this message translates to:
-  /// **'Контраст'**
+  /// In en, this message translates to:
+  /// **'Contrast'**
   String get contrast;
 
   /// No description provided for @saturation.
   ///
-  /// In bg, this message translates to:
-  /// **'Наситеност'**
+  /// In en, this message translates to:
+  /// **'Saturation'**
   String get saturation;
 
   /// No description provided for @mute.
   ///
-  /// In bg, this message translates to:
-  /// **'Без звук'**
+  /// In en, this message translates to:
+  /// **'Mute'**
   String get mute;
 
   /// No description provided for @trimLength.
   ///
-  /// In bg, this message translates to:
-  /// **'Дължина {duration}'**
+  /// In en, this message translates to:
+  /// **'Length {duration}'**
   String trimLength(String duration);
 
   /// No description provided for @pickMedia.
   ///
-  /// In bg, this message translates to:
-  /// **'Изберете снимки и видеа'**
+  /// In en, this message translates to:
+  /// **'Choose photos and videos'**
   String get pickMedia;
 
   /// No description provided for @allPhotos.
   ///
-  /// In bg, this message translates to:
-  /// **'Всички снимки'**
+  /// In en, this message translates to:
+  /// **'All photos'**
   String get allPhotos;
 
   /// No description provided for @noDeviceMedia.
   ///
-  /// In bg, this message translates to:
-  /// **'На устройството няма снимки или видеа'**
+  /// In en, this message translates to:
+  /// **'No photos or videos on this device'**
   String get noDeviceMedia;
 
   /// No description provided for @uploadCount.
   ///
-  /// In bg, this message translates to:
-  /// **'Качи ({count})'**
+  /// In en, this message translates to:
+  /// **'Upload ({count})'**
   String uploadCount(int count);
 
   /// No description provided for @uploading.
   ///
-  /// In bg, this message translates to:
-  /// **'Качване'**
+  /// In en, this message translates to:
+  /// **'Uploading'**
   String get uploading;
 
   /// No description provided for @uploadFinished.
   ///
-  /// In bg, this message translates to:
-  /// **'Качването приключи'**
+  /// In en, this message translates to:
+  /// **'Upload finished'**
   String get uploadFinished;
 
   /// No description provided for @uploadingFile.
   ///
-  /// In bg, this message translates to:
-  /// **'Файл {index} от {total}'**
+  /// In en, this message translates to:
+  /// **'File {index} of {total}'**
   String uploadingFile(int index, int total);
 
   /// No description provided for @uploadErrors.
   ///
-  /// In bg, this message translates to:
-  /// **'{count, plural, =1{1 грешка} other{{count} грешки}}'**
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 error} other{{count} errors}}'**
   String uploadErrors(int count);
 
   /// No description provided for @backupEnable.
   ///
-  /// In bg, this message translates to:
-  /// **'Резервно копиране на устройството'**
+  /// In en, this message translates to:
+  /// **'Back up this device'**
   String get backupEnable;
 
   /// No description provided for @backupNoAlbums.
   ///
-  /// In bg, this message translates to:
-  /// **'Изберете албуми за копиране'**
+  /// In en, this message translates to:
+  /// **'Choose albums to back up'**
   String get backupNoAlbums;
 
   /// No description provided for @backupAlbumsSelected.
   ///
-  /// In bg, this message translates to:
-  /// **'{count, plural, =0{Няма избрани албуми} =1{Избран е 1 албум} other{Избрани са {count} албума}}'**
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No albums selected} =1{1 album selected} other{{count} albums selected}}'**
   String backupAlbumsSelected(int count);
 
   /// No description provided for @chooseAlbums.
   ///
-  /// In bg, this message translates to:
-  /// **'Албуми за копиране'**
+  /// In en, this message translates to:
+  /// **'Albums to back up'**
   String get chooseAlbums;
 
   /// No description provided for @chooseAlbumsHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Снимките и видеата от избраните албуми се качват на сървъра ви.'**
+  /// In en, this message translates to:
+  /// **'Photos and videos in selected albums are uploaded to your server.'**
   String get chooseAlbumsHint;
 
   /// No description provided for @backupTotal.
   ///
-  /// In bg, this message translates to:
-  /// **'На устройството'**
+  /// In en, this message translates to:
+  /// **'On device'**
   String get backupTotal;
 
   /// No description provided for @backupDone.
   ///
-  /// In bg, this message translates to:
-  /// **'Копирани'**
+  /// In en, this message translates to:
+  /// **'Backed up'**
   String get backupDone;
 
   /// No description provided for @backupRemaining.
   ///
-  /// In bg, this message translates to:
-  /// **'Остават'**
+  /// In en, this message translates to:
+  /// **'Remaining'**
   String get backupRemaining;
 
   /// No description provided for @backupNow.
   ///
-  /// In bg, this message translates to:
-  /// **'Копирай сега'**
+  /// In en, this message translates to:
+  /// **'Back up now'**
   String get backupNow;
 
   /// No description provided for @backupIdle.
   ///
-  /// In bg, this message translates to:
-  /// **'Готово за копиране'**
+  /// In en, this message translates to:
+  /// **'Ready'**
   String get backupIdle;
 
   /// No description provided for @backupCancelled.
   ///
-  /// In bg, this message translates to:
-  /// **'Копирането е отказано'**
+  /// In en, this message translates to:
+  /// **'Backup cancelled'**
   String get backupCancelled;
 
   /// No description provided for @backupFinished.
   ///
-  /// In bg, this message translates to:
-  /// **'Всичко е копирано'**
+  /// In en, this message translates to:
+  /// **'Everything is backed up'**
   String get backupFinished;
 
   /// No description provided for @backupFinishedErrors.
   ///
-  /// In bg, this message translates to:
-  /// **'Завършено с {count, plural, =1{1 грешка} other{{count} грешки}}'**
+  /// In en, this message translates to:
+  /// **'Finished with {count, plural, =1{1 error} other{{count} errors}}'**
   String backupFinishedErrors(int count);
 
   /// No description provided for @backupFailed.
   ///
-  /// In bg, this message translates to:
-  /// **'Копирането е спряно: {reason}'**
+  /// In en, this message translates to:
+  /// **'Backup stopped: {reason}'**
   String backupFailed(String reason);
 
   /// No description provided for @backupAlreadyRunning.
   ///
-  /// In bg, this message translates to:
-  /// **'Вече тече копиране.'**
+  /// In en, this message translates to:
+  /// **'A backup is already running.'**
   String get backupAlreadyRunning;
 
   /// No description provided for @backupPhaseScanning.
   ///
-  /// In bg, this message translates to:
-  /// **'Сканиране на устройството...'**
+  /// In en, this message translates to:
+  /// **'Scanning the device...'**
   String get backupPhaseScanning;
 
   /// No description provided for @backupPhaseHashing.
   ///
-  /// In bg, this message translates to:
-  /// **'Подготовка на файлове {done} / {total}'**
+  /// In en, this message translates to:
+  /// **'Preparing files {done} / {total}'**
   String backupPhaseHashing(int done, int total);
 
   /// No description provided for @backupPhaseChecking.
   ///
-  /// In bg, this message translates to:
-  /// **'Сравняване със сървъра...'**
+  /// In en, this message translates to:
+  /// **'Comparing with the server...'**
   String get backupPhaseChecking;
 
   /// No description provided for @backupPhaseUploading.
   ///
-  /// In bg, this message translates to:
-  /// **'Качване {done} / {total}'**
+  /// In en, this message translates to:
+  /// **'Uploading {done} / {total}'**
   String backupPhaseUploading(int done, int total);
 
   /// No description provided for @backupErrors.
   ///
-  /// In bg, this message translates to:
-  /// **'{count, plural, =1{1 файл е неуспешен} other{{count} файла са неуспешни}}'**
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file failed} other{{count} files failed}}'**
   String backupErrors(int count);
 
   /// No description provided for @backupSettings.
   ///
-  /// In bg, this message translates to:
-  /// **'Настройки на копирането'**
+  /// In en, this message translates to:
+  /// **'Backup settings'**
   String get backupSettings;
 
   /// No description provided for @backupWifiOnly.
   ///
-  /// In bg, this message translates to:
-  /// **'Само през Wi-Fi'**
+  /// In en, this message translates to:
+  /// **'Wi-Fi only'**
   String get backupWifiOnly;
 
   /// No description provided for @backupChargingOnly.
   ///
-  /// In bg, this message translates to:
-  /// **'Само при зареждане'**
+  /// In en, this message translates to:
+  /// **'Only while charging'**
   String get backupChargingOnly;
 
   /// No description provided for @backupIncludeVideos.
   ///
-  /// In bg, this message translates to:
-  /// **'Включи видеата'**
+  /// In en, this message translates to:
+  /// **'Include videos'**
   String get backupIncludeVideos;
 
   /// No description provided for @backupBackground.
   ///
-  /// In bg, this message translates to:
-  /// **'Копиране във фонов режим'**
+  /// In en, this message translates to:
+  /// **'Background backup'**
   String get backupBackground;
 
   /// No description provided for @backupBackgroundHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Работи периодично и при затворено приложение. Точното време се определя от системата.'**
+  /// In en, this message translates to:
+  /// **'Runs periodically even when the app is closed. The system decides the exact timing.'**
   String get backupBackgroundHint;
 
   /// No description provided for @deviceName.
   ///
-  /// In bg, this message translates to:
-  /// **'Име на устройството'**
+  /// In en, this message translates to:
+  /// **'Device name'**
   String get deviceName;
 
   /// No description provided for @backupTarget.
   ///
-  /// In bg, this message translates to:
-  /// **'Папка на сървъра'**
+  /// In en, this message translates to:
+  /// **'Server folder'**
   String get backupTarget;
 
   /// No description provided for @backupFolderName.
   ///
-  /// In bg, this message translates to:
-  /// **'Име на папката за копия'**
+  /// In en, this message translates to:
+  /// **'Backup folder name'**
   String get backupFolderName;
 
   /// No description provided for @constraintsNotMet.
   ///
-  /// In bg, this message translates to:
-  /// **'Условията за копиране не са изпълнени'**
+  /// In en, this message translates to:
+  /// **'Backup conditions are not met'**
   String get constraintsNotMet;
 
   /// No description provided for @notOnWifi.
   ///
-  /// In bg, this message translates to:
-  /// **'Не сте свързани към Wi-Fi.'**
+  /// In en, this message translates to:
+  /// **'You are not connected to Wi-Fi.'**
   String get notOnWifi;
 
   /// No description provided for @notCharging.
   ///
-  /// In bg, this message translates to:
-  /// **'Устройството не се зарежда.'**
+  /// In en, this message translates to:
+  /// **'The device is not charging.'**
   String get notCharging;
 
   /// No description provided for @runAnyway.
   ///
-  /// In bg, this message translates to:
-  /// **'Продължи въпреки това'**
+  /// In en, this message translates to:
+  /// **'Run anyway'**
   String get runAnyway;
 
   /// No description provided for @backupNotifTitle.
   ///
-  /// In bg, this message translates to:
-  /// **'Копиране на PhotoRack'**
+  /// In en, this message translates to:
+  /// **'PhotoRack backup'**
   String get backupNotifTitle;
 
   /// No description provided for @backupNotifChannel.
   ///
-  /// In bg, this message translates to:
-  /// **'Напредък на копирането'**
+  /// In en, this message translates to:
+  /// **'Backup progress'**
   String get backupNotifChannel;
 
   /// No description provided for @backupNotifUploading.
   ///
-  /// In bg, this message translates to:
-  /// **'Качени {done} от {total}'**
+  /// In en, this message translates to:
+  /// **'Uploaded {done} of {total}'**
   String backupNotifUploading(int done, int total);
 
   /// No description provided for @backupNotifDone.
   ///
-  /// In bg, this message translates to:
-  /// **'{count, plural, =1{1 файл е копиран} other{{count} файла са копирани}}'**
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file backed up} other{{count} files backed up}}'**
   String backupNotifDone(int count);
 
   /// No description provided for @backupNotifDoneErrors.
   ///
-  /// In bg, this message translates to:
-  /// **'{count} копирани, {errors} неуспешни'**
+  /// In en, this message translates to:
+  /// **'{count} backed up, {errors} failed'**
   String backupNotifDoneErrors(int count, int errors);
 
   /// No description provided for @backupNotifFailed.
   ///
-  /// In bg, this message translates to:
-  /// **'Копирането е спряно. Ще опита отново по-късно.'**
+  /// In en, this message translates to:
+  /// **'Backup stopped. It will retry later.'**
   String get backupNotifFailed;
 
   /// No description provided for @favorites.
   ///
-  /// In bg, this message translates to:
-  /// **'Любими'**
+  /// In en, this message translates to:
+  /// **'Favorites'**
   String get favorites;
 
   /// No description provided for @favoritesEmpty.
   ///
-  /// In bg, this message translates to:
-  /// **'Още няма любими'**
+  /// In en, this message translates to:
+  /// **'No favorites yet'**
   String get favoritesEmpty;
 
   /// No description provided for @favoritesEmptyHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Докоснете сърцето на снимка или папка, за да я добавите тук.'**
+  /// In en, this message translates to:
+  /// **'Tap the heart on a photo or a folder to add it here.'**
   String get favoritesEmptyHint;
 
   /// No description provided for @searchFieldHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Име на файл, папка или камера'**
+  /// In en, this message translates to:
+  /// **'File name, folder or camera'**
   String get searchFieldHint;
 
   /// No description provided for @searchHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Търсете по име или изберете филтър'**
+  /// In en, this message translates to:
+  /// **'Search by name or pick a filter'**
   String get searchHint;
 
   /// No description provided for @searchNoResults.
   ///
-  /// In bg, this message translates to:
-  /// **'Няма резултати'**
+  /// In en, this message translates to:
+  /// **'Nothing found'**
   String get searchNoResults;
 
   /// No description provided for @typeImages.
   ///
-  /// In bg, this message translates to:
-  /// **'Снимки'**
+  /// In en, this message translates to:
+  /// **'Photos'**
   String get typeImages;
 
   /// No description provided for @typeVideos.
   ///
-  /// In bg, this message translates to:
-  /// **'Видеа'**
+  /// In en, this message translates to:
+  /// **'Videos'**
   String get typeVideos;
 
   /// No description provided for @dateRange.
   ///
-  /// In bg, this message translates to:
-  /// **'Период'**
+  /// In en, this message translates to:
+  /// **'Date range'**
   String get dateRange;
 
   /// No description provided for @memories.
   ///
-  /// In bg, this message translates to:
-  /// **'Спомени'**
+  /// In en, this message translates to:
+  /// **'Memories'**
   String get memories;
 
   /// No description provided for @memoriesEmpty.
   ///
-  /// In bg, this message translates to:
-  /// **'Днес няма спомени'**
+  /// In en, this message translates to:
+  /// **'No memories today'**
   String get memoriesEmpty;
 
   /// No description provided for @memoriesEmptyHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Снимките от този ден в предишни години се показват тук.'**
+  /// In en, this message translates to:
+  /// **'Photos taken on this day in previous years appear here.'**
   String get memoriesEmptyHint;
 
   /// No description provided for @sharedWithMe.
   ///
-  /// In bg, this message translates to:
-  /// **'Споделени с мен'**
+  /// In en, this message translates to:
+  /// **'Shared with me'**
   String get sharedWithMe;
 
   /// No description provided for @sharedByMe.
   ///
-  /// In bg, this message translates to:
-  /// **'Споделени от мен'**
+  /// In en, this message translates to:
+  /// **'Shared by me'**
   String get sharedByMe;
 
   /// No description provided for @sharedEmpty.
   ///
-  /// In bg, this message translates to:
-  /// **'Още няма споделени папки'**
+  /// In en, this message translates to:
+  /// **'Nothing is shared yet'**
   String get sharedEmpty;
 
   /// No description provided for @sharedEmptyHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Папките, споделени с вас, се показват тук.'**
+  /// In en, this message translates to:
+  /// **'Folders other people share with you appear here.'**
   String get sharedEmptyHint;
 
   /// No description provided for @trash.
   ///
-  /// In bg, this message translates to:
-  /// **'Кошче'**
+  /// In en, this message translates to:
+  /// **'Trash'**
   String get trash;
 
   /// No description provided for @trashEmpty.
   ///
-  /// In bg, this message translates to:
-  /// **'Кошчето е празно'**
+  /// In en, this message translates to:
+  /// **'The trash is empty'**
   String get trashEmpty;
 
   /// No description provided for @trashEmptyHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Изтритите елементи остават тук, докато бъдат премахнати окончателно.'**
+  /// In en, this message translates to:
+  /// **'Deleted items stay here until they are purged.'**
   String get trashEmptyHint;
 
   /// No description provided for @restore.
   ///
-  /// In bg, this message translates to:
-  /// **'Възстанови'**
+  /// In en, this message translates to:
+  /// **'Restore'**
   String get restore;
 
   /// No description provided for @restoredItems.
   ///
-  /// In bg, this message translates to:
-  /// **'{count, plural, =1{1 елемент е възстановен} other{{count} елемента са възстановени}}'**
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item restored} other{{count} items restored}}'**
   String restoredItems(int count);
 
   /// No description provided for @deleteForever.
   ///
-  /// In bg, this message translates to:
-  /// **'Изтрий окончателно'**
+  /// In en, this message translates to:
+  /// **'Delete permanently'**
   String get deleteForever;
 
   /// No description provided for @emptyTrash.
   ///
-  /// In bg, this message translates to:
-  /// **'Изпразни кошчето'**
+  /// In en, this message translates to:
+  /// **'Empty trash'**
   String get emptyTrash;
 
   /// No description provided for @emptyTrashConfirm.
   ///
-  /// In bg, this message translates to:
-  /// **'Да се изтрие ли окончателно всичко в кошчето?'**
+  /// In en, this message translates to:
+  /// **'Permanently delete everything in the trash?'**
   String get emptyTrashConfirm;
 
   /// No description provided for @purgeConfirm.
   ///
-  /// In bg, this message translates to:
-  /// **'{count, plural, =1{Да се изтрие ли окончателно 1 елемент?} other{Да се изтрият ли окончателно {count} елемента?}}'**
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Permanently delete 1 item?} other{Permanently delete {count} items?}}'**
   String purgeConfirm(int count);
 
   /// No description provided for @cannotUndo.
   ///
-  /// In bg, this message translates to:
-  /// **'Това действие е необратимо.'**
+  /// In en, this message translates to:
+  /// **'This cannot be undone.'**
   String get cannotUndo;
 
   /// No description provided for @settings.
   ///
-  /// In bg, this message translates to:
-  /// **'Настройки'**
+  /// In en, this message translates to:
+  /// **'Settings'**
   String get settings;
 
   /// No description provided for @settingsServer.
   ///
-  /// In bg, this message translates to:
-  /// **'Сървър'**
+  /// In en, this message translates to:
+  /// **'Server'**
   String get settingsServer;
 
   /// No description provided for @settingsAccount.
   ///
-  /// In bg, this message translates to:
-  /// **'Акаунт'**
+  /// In en, this message translates to:
+  /// **'Account'**
   String get settingsAccount;
 
   /// No description provided for @settingsLibrary.
   ///
-  /// In bg, this message translates to:
-  /// **'Библиотека'**
+  /// In en, this message translates to:
+  /// **'Library'**
   String get settingsLibrary;
 
   /// No description provided for @settingsAppearance.
   ///
-  /// In bg, this message translates to:
-  /// **'Външен вид'**
+  /// In en, this message translates to:
+  /// **'Appearance'**
   String get settingsAppearance;
 
   /// No description provided for @settingsStorage.
   ///
-  /// In bg, this message translates to:
-  /// **'Съхранение'**
+  /// In en, this message translates to:
+  /// **'Storage'**
   String get settingsStorage;
 
   /// No description provided for @changePassword.
   ///
-  /// In bg, this message translates to:
-  /// **'Смяна на паролата'**
+  /// In en, this message translates to:
+  /// **'Change password'**
   String get changePassword;
 
   /// No description provided for @newPassword.
   ///
-  /// In bg, this message translates to:
-  /// **'Нова парола'**
+  /// In en, this message translates to:
+  /// **'New password'**
   String get newPassword;
 
   /// No description provided for @repeatPassword.
   ///
-  /// In bg, this message translates to:
-  /// **'Повторете новата парола'**
+  /// In en, this message translates to:
+  /// **'Repeat new password'**
   String get repeatPassword;
 
   /// No description provided for @passwordMin.
   ///
-  /// In bg, this message translates to:
-  /// **'Поне 10 символа'**
+  /// In en, this message translates to:
+  /// **'At least 10 characters'**
   String get passwordMin;
 
   /// No description provided for @passwordsDiffer.
   ///
-  /// In bg, this message translates to:
-  /// **'Паролите не съвпадат'**
+  /// In en, this message translates to:
+  /// **'Passwords do not match'**
   String get passwordsDiffer;
 
   /// No description provided for @passwordChanged.
   ///
-  /// In bg, this message translates to:
-  /// **'Паролата е сменена. Останалите сесии са прекратени.'**
+  /// In en, this message translates to:
+  /// **'Password changed. Other sessions were signed out.'**
   String get passwordChanged;
 
   /// No description provided for @twoFaOn.
   ///
-  /// In bg, this message translates to:
-  /// **'Включено'**
+  /// In en, this message translates to:
+  /// **'Enabled'**
   String get twoFaOn;
 
   /// No description provided for @twoFaOff.
   ///
-  /// In bg, this message translates to:
-  /// **'Изключено'**
+  /// In en, this message translates to:
+  /// **'Disabled'**
   String get twoFaOff;
 
   /// No description provided for @twoFaEnable.
   ///
-  /// In bg, this message translates to:
-  /// **'Включване на двуфакторно удостоверяване'**
+  /// In en, this message translates to:
+  /// **'Enable two-factor authentication'**
   String get twoFaEnable;
 
   /// No description provided for @twoFaDisable.
   ///
-  /// In bg, this message translates to:
-  /// **'Изключване на двуфакторно удостоверяване'**
+  /// In en, this message translates to:
+  /// **'Disable two-factor authentication'**
   String get twoFaDisable;
 
   /// No description provided for @twoFaDisabled.
   ///
-  /// In bg, this message translates to:
-  /// **'Двуфакторното удостоверяване е изключено'**
+  /// In en, this message translates to:
+  /// **'Two-factor authentication disabled'**
   String get twoFaDisabled;
 
   /// No description provided for @regenerateRecovery.
   ///
-  /// In bg, this message translates to:
-  /// **'Генерирай нови кодове за възстановяване'**
+  /// In en, this message translates to:
+  /// **'Generate new recovery codes'**
   String get regenerateRecovery;
 
   /// No description provided for @sessions.
   ///
-  /// In bg, this message translates to:
-  /// **'Активни сесии'**
+  /// In en, this message translates to:
+  /// **'Active sessions'**
   String get sessions;
 
   /// No description provided for @thisDevice.
   ///
-  /// In bg, this message translates to:
-  /// **'Това устройство'**
+  /// In en, this message translates to:
+  /// **'This device'**
   String get thisDevice;
 
   /// No description provided for @lastSeen.
   ///
-  /// In bg, this message translates to:
-  /// **'Последна активност'**
+  /// In en, this message translates to:
+  /// **'Last active'**
   String get lastSeen;
 
   /// No description provided for @revoke.
   ///
-  /// In bg, this message translates to:
-  /// **'Прекрати сесията'**
+  /// In en, this message translates to:
+  /// **'Sign out this session'**
   String get revoke;
 
   /// No description provided for @visibilityFilter.
   ///
-  /// In bg, this message translates to:
-  /// **'Видими типове файлове'**
+  /// In en, this message translates to:
+  /// **'Visible file types'**
   String get visibilityFilter;
 
   /// No description provided for @visibilityHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Скритите файлове остават на сървъра и никога не се изтриват. Просто не се показват.'**
+  /// In en, this message translates to:
+  /// **'Hidden files stay on the server and are never deleted. They are just not listed.'**
   String get visibilityHint;
 
   /// No description provided for @visibilityCustom.
   ///
-  /// In bg, this message translates to:
-  /// **'{count} разширения са видими'**
+  /// In en, this message translates to:
+  /// **'{count} extensions visible'**
   String visibilityCustom(int count);
 
   /// No description provided for @presetAll.
   ///
-  /// In bg, this message translates to:
-  /// **'Всички'**
+  /// In en, this message translates to:
+  /// **'All'**
   String get presetAll;
 
   /// No description provided for @presetOnlyJpeg.
   ///
-  /// In bg, this message translates to:
-  /// **'Само JPEG'**
+  /// In en, this message translates to:
+  /// **'Only JPEG'**
   String get presetOnlyJpeg;
 
   /// No description provided for @presetNoRaw.
   ///
-  /// In bg, this message translates to:
-  /// **'Без RAW'**
+  /// In en, this message translates to:
+  /// **'No RAW'**
   String get presetNoRaw;
 
   /// No description provided for @catImages.
   ///
-  /// In bg, this message translates to:
-  /// **'Изображения'**
+  /// In en, this message translates to:
+  /// **'Images'**
   String get catImages;
 
   /// No description provided for @catRaw.
   ///
-  /// In bg, this message translates to:
-  /// **'RAW снимки'**
+  /// In en, this message translates to:
+  /// **'RAW photos'**
   String get catRaw;
 
   /// No description provided for @catVideos.
   ///
-  /// In bg, this message translates to:
-  /// **'Видеа'**
+  /// In en, this message translates to:
+  /// **'Videos'**
   String get catVideos;
 
   /// No description provided for @extCount.
   ///
-  /// In bg, this message translates to:
-  /// **'{visible} от {total}'**
+  /// In en, this message translates to:
+  /// **'{visible} of {total}'**
   String extCount(int visible, int total);
 
   /// No description provided for @hideRawDuplicates.
   ///
-  /// In bg, this message translates to:
-  /// **'Скрий RAW дубликатите'**
+  /// In en, this message translates to:
+  /// **'Hide RAW duplicates'**
   String get hideRawDuplicates;
 
   /// No description provided for @hideRawDuplicatesHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Когато има JPEG и RAW със същото име, показвай само JPEG.'**
+  /// In en, this message translates to:
+  /// **'When a JPEG and a RAW with the same name exist, show only the JPEG.'**
   String get hideRawDuplicatesHint;
 
   /// No description provided for @defaultView.
   ///
-  /// In bg, this message translates to:
-  /// **'Начален екран'**
+  /// In en, this message translates to:
+  /// **'Start screen'**
   String get defaultView;
 
   /// No description provided for @language.
   ///
-  /// In bg, this message translates to:
-  /// **'Език'**
+  /// In en, this message translates to:
+  /// **'Language'**
   String get language;
 
   /// No description provided for @theme.
   ///
-  /// In bg, this message translates to:
-  /// **'Тема'**
+  /// In en, this message translates to:
+  /// **'Theme'**
   String get theme;
 
   /// No description provided for @themeSystem.
   ///
-  /// In bg, this message translates to:
-  /// **'Системна'**
+  /// In en, this message translates to:
+  /// **'System'**
   String get themeSystem;
 
   /// No description provided for @themeLight.
   ///
-  /// In bg, this message translates to:
-  /// **'Светла'**
+  /// In en, this message translates to:
+  /// **'Light'**
   String get themeLight;
 
   /// No description provided for @themeDark.
   ///
-  /// In bg, this message translates to:
-  /// **'Тъмна'**
+  /// In en, this message translates to:
+  /// **'Dark'**
   String get themeDark;
 
   /// No description provided for @clearCache.
   ///
-  /// In bg, this message translates to:
-  /// **'Изчисти кеша на изображенията'**
+  /// In en, this message translates to:
+  /// **'Clear image cache'**
   String get clearCache;
 
   /// No description provided for @cacheCleared.
   ///
-  /// In bg, this message translates to:
-  /// **'Кешът е изчистен'**
+  /// In en, this message translates to:
+  /// **'Cache cleared'**
   String get cacheCleared;
 
   /// No description provided for @resetBackupState.
   ///
-  /// In bg, this message translates to:
-  /// **'Нулирай състоянието на копирането'**
+  /// In en, this message translates to:
+  /// **'Reset backup state'**
   String get resetBackupState;
 
   /// No description provided for @resetBackupStateHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Забравя кои файлове са копирани. Файловете, които вече са на сървъра, се разпознават отново и нищо не се качва два пъти.'**
+  /// In en, this message translates to:
+  /// **'Forget which files were backed up. Files already on the server are detected again, nothing is uploaded twice.'**
   String get resetBackupStateHint;
 
   /// No description provided for @errBadRequest.
   ///
-  /// In bg, this message translates to:
-  /// **'Невалидна заявка.'**
+  /// In en, this message translates to:
+  /// **'Invalid request.'**
   String get errBadRequest;
 
   /// No description provided for @errUnauthorized.
   ///
-  /// In bg, this message translates to:
-  /// **'Сесията е изтекла или данните за вход са грешни.'**
+  /// In en, this message translates to:
+  /// **'Your session expired or the credentials are wrong.'**
   String get errUnauthorized;
 
   /// No description provided for @errMfaRequired.
   ///
-  /// In bg, this message translates to:
-  /// **'Нужен е код за двуфакторно удостоверяване.'**
+  /// In en, this message translates to:
+  /// **'A two-factor code is required.'**
   String get errMfaRequired;
 
   /// No description provided for @errMfaEnrollment.
   ///
-  /// In bg, this message translates to:
-  /// **'Първо настройте двуфакторно удостоверяване.'**
+  /// In en, this message translates to:
+  /// **'Set up two-factor authentication first.'**
   String get errMfaEnrollment;
 
   /// No description provided for @errConflict.
   ///
-  /// In bg, this message translates to:
-  /// **'Конфликт: елемент със същото име или състояние вече съществува.'**
+  /// In en, this message translates to:
+  /// **'Conflict: an item with the same name or state already exists.'**
   String get errConflict;
 
   /// No description provided for @errTooLarge.
   ///
-  /// In bg, this message translates to:
-  /// **'Файлът е твърде голям.'**
+  /// In en, this message translates to:
+  /// **'The file is too large.'**
   String get errTooLarge;
 
   /// No description provided for @errInternal.
   ///
-  /// In bg, this message translates to:
-  /// **'Грешка в сървъра. Опитайте отново по-късно.'**
+  /// In en, this message translates to:
+  /// **'Server error. Try again later.'**
   String get errInternal;
 
   /// No description provided for @errFacesDisabled.
   ///
-  /// In bg, this message translates to:
-  /// **'Разпознаването на лица не е включено на сървъра.'**
+  /// In en, this message translates to:
+  /// **'Face recognition is not enabled on the server.'**
   String get errFacesDisabled;
 
   /// No description provided for @rightsTitle.
   ///
-  /// In bg, this message translates to:
-  /// **'Права'**
+  /// In en, this message translates to:
+  /// **'Permissions'**
   String get rightsTitle;
 
   /// No description provided for @rightRead.
   ///
-  /// In bg, this message translates to:
-  /// **'Преглед и сваляне'**
+  /// In en, this message translates to:
+  /// **'View and download'**
   String get rightRead;
 
   /// No description provided for @rightCreate.
   ///
-  /// In bg, this message translates to:
-  /// **'Добавяне на файлове'**
+  /// In en, this message translates to:
+  /// **'Add files'**
   String get rightCreate;
 
   /// No description provided for @rightEdit.
   ///
-  /// In bg, this message translates to:
-  /// **'Редактиране'**
+  /// In en, this message translates to:
+  /// **'Edit'**
   String get rightEdit;
 
   /// No description provided for @rightMove.
   ///
-  /// In bg, this message translates to:
-  /// **'Преместване и преименуване'**
+  /// In en, this message translates to:
+  /// **'Move and rename'**
   String get rightMove;
 
   /// No description provided for @rightDelete.
   ///
-  /// In bg, this message translates to:
-  /// **'Изтриване'**
+  /// In en, this message translates to:
+  /// **'Delete'**
   String get rightDelete;
 
   /// No description provided for @rightShare.
   ///
-  /// In bg, this message translates to:
-  /// **'Споделяне с връзка'**
+  /// In en, this message translates to:
+  /// **'Share with link'**
   String get rightShare;
 
   /// No description provided for @presetViewer.
   ///
-  /// In bg, this message translates to:
-  /// **'Наблюдател'**
+  /// In en, this message translates to:
+  /// **'Viewer'**
   String get presetViewer;
 
   /// No description provided for @presetContributor.
   ///
-  /// In bg, this message translates to:
-  /// **'Сътрудник'**
+  /// In en, this message translates to:
+  /// **'Contributor'**
   String get presetContributor;
 
   /// No description provided for @presetEditor.
   ///
-  /// In bg, this message translates to:
-  /// **'Редактор'**
+  /// In en, this message translates to:
+  /// **'Editor'**
   String get presetEditor;
 
   /// No description provided for @presetManager.
   ///
-  /// In bg, this message translates to:
-  /// **'Мениджър'**
+  /// In en, this message translates to:
+  /// **'Manager'**
   String get presetManager;
 
   /// No description provided for @presetCustom.
   ///
-  /// In bg, this message translates to:
-  /// **'По избор'**
+  /// In en, this message translates to:
+  /// **'Custom'**
   String get presetCustom;
 
   /// No description provided for @traverseOnlyTitle.
   ///
-  /// In bg, this message translates to:
-  /// **'Нямате достъп до тази папка'**
+  /// In en, this message translates to:
+  /// **'No access to this folder'**
   String get traverseOnlyTitle;
 
   /// No description provided for @traverseOnlyHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Можете да преминете само към подпапките, до които имате достъп.'**
+  /// In en, this message translates to:
+  /// **'You can only continue into the subfolders you have access to.'**
   String get traverseOnlyHint;
 
   /// No description provided for @noRightsHere.
   ///
-  /// In bg, this message translates to:
-  /// **'Нямате право на това действие тук.'**
+  /// In en, this message translates to:
+  /// **'You are not allowed to do this here.'**
   String get noRightsHere;
 
   /// No description provided for @shareFolderTitle.
   ///
-  /// In bg, this message translates to:
-  /// **'Споделяне на папка'**
+  /// In en, this message translates to:
+  /// **'Share folder'**
   String get shareFolderTitle;
 
   /// No description provided for @shareWithUserTab.
   ///
-  /// In bg, this message translates to:
-  /// **'Потребител'**
+  /// In en, this message translates to:
+  /// **'User'**
   String get shareWithUserTab;
 
   /// No description provided for @shareWithGroupTab.
   ///
-  /// In bg, this message translates to:
-  /// **'Група'**
+  /// In en, this message translates to:
+  /// **'Group'**
   String get shareWithGroupTab;
 
   /// No description provided for @searchGroups.
   ///
-  /// In bg, this message translates to:
-  /// **'Търсене на групи'**
+  /// In en, this message translates to:
+  /// **'Search groups'**
   String get searchGroups;
 
   /// No description provided for @noGroups.
   ///
-  /// In bg, this message translates to:
-  /// **'Няма намерени групи'**
+  /// In en, this message translates to:
+  /// **'No groups found'**
   String get noGroups;
 
   /// No description provided for @viaGroup.
   ///
-  /// In bg, this message translates to:
-  /// **'чрез групата {name}'**
+  /// In en, this message translates to:
+  /// **'via group {name}'**
   String viaGroup(String name);
 
   /// No description provided for @shareRightsUpdated.
   ///
-  /// In bg, this message translates to:
-  /// **'Правата са обновени'**
+  /// In en, this message translates to:
+  /// **'Permissions updated'**
   String get shareRightsUpdated;
 
   /// No description provided for @groupLabel.
   ///
-  /// In bg, this message translates to:
-  /// **'Група: {name}'**
+  /// In en, this message translates to:
+  /// **'Group: {name}'**
   String groupLabel(String name);
 
   /// No description provided for @sharedByOwner.
   ///
-  /// In bg, this message translates to:
-  /// **'от {owner}'**
+  /// In en, this message translates to:
+  /// **'from {owner}'**
   String sharedByOwner(String owner);
 
   /// No description provided for @albums.
   ///
-  /// In bg, this message translates to:
-  /// **'Албуми'**
+  /// In en, this message translates to:
+  /// **'Albums'**
   String get albums;
 
   /// No description provided for @albumsMine.
   ///
-  /// In bg, this message translates to:
-  /// **'Мои'**
+  /// In en, this message translates to:
+  /// **'Mine'**
   String get albumsMine;
 
   /// No description provided for @albumsShared.
   ///
-  /// In bg, this message translates to:
-  /// **'Споделени с мен'**
+  /// In en, this message translates to:
+  /// **'Shared with me'**
   String get albumsShared;
 
   /// No description provided for @albumsEmpty.
   ///
-  /// In bg, this message translates to:
-  /// **'Още нямате албуми'**
+  /// In en, this message translates to:
+  /// **'No albums yet'**
   String get albumsEmpty;
 
   /// No description provided for @albumsEmptyHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Създайте албум и добавете снимки от всякакви папки.'**
+  /// In en, this message translates to:
+  /// **'Create an album and add photos from any folder.'**
   String get albumsEmptyHint;
 
   /// No description provided for @newAlbum.
   ///
-  /// In bg, this message translates to:
-  /// **'Нов албум'**
+  /// In en, this message translates to:
+  /// **'New album'**
   String get newAlbum;
 
   /// No description provided for @albumName.
   ///
-  /// In bg, this message translates to:
-  /// **'Име на албум'**
+  /// In en, this message translates to:
+  /// **'Album name'**
   String get albumName;
 
   /// No description provided for @albumCreated.
   ///
-  /// In bg, this message translates to:
-  /// **'Албумът е създаден'**
+  /// In en, this message translates to:
+  /// **'Album created'**
   String get albumCreated;
 
   /// No description provided for @albumEmpty.
   ///
-  /// In bg, this message translates to:
-  /// **'Албумът е празен'**
+  /// In en, this message translates to:
+  /// **'This album is empty'**
   String get albumEmpty;
 
   /// No description provided for @albumEmptyHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Добавете снимки от хронологията или от папките.'**
+  /// In en, this message translates to:
+  /// **'Add photos from the timeline or folders.'**
   String get albumEmptyHint;
 
   /// No description provided for @addToAlbum.
   ///
-  /// In bg, this message translates to:
-  /// **'Добави в албум'**
+  /// In en, this message translates to:
+  /// **'Add to album'**
   String get addToAlbum;
 
   /// No description provided for @chooseAlbum.
   ///
-  /// In bg, this message translates to:
-  /// **'Изберете албум'**
+  /// In en, this message translates to:
+  /// **'Choose an album'**
   String get chooseAlbum;
 
   /// No description provided for @addedToAlbum.
   ///
-  /// In bg, this message translates to:
-  /// **'{count, plural, =1{1 елемент е добавен в албума} other{{count} елемента са добавени в албума}}'**
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item added to the album} other{{count} items added to the album}}'**
   String addedToAlbum(int count);
 
   /// No description provided for @removeFromAlbum.
   ///
-  /// In bg, this message translates to:
-  /// **'Премахни от албума'**
+  /// In en, this message translates to:
+  /// **'Remove from album'**
   String get removeFromAlbum;
 
   /// No description provided for @removedFromAlbum.
   ///
-  /// In bg, this message translates to:
-  /// **'{count, plural, =1{1 елемент е премахнат от албума} other{{count} елемента са премахнати от албума}}'**
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item removed from the album} other{{count} items removed from the album}}'**
   String removedFromAlbum(int count);
 
   /// No description provided for @removeFromAlbumConfirm.
   ///
-  /// In bg, this message translates to:
-  /// **'Да се премахнат ли от албума? Файловете остават непроменени.'**
+  /// In en, this message translates to:
+  /// **'Remove from the album? The files stay untouched.'**
   String get removeFromAlbumConfirm;
 
   /// No description provided for @renameAlbum.
   ///
-  /// In bg, this message translates to:
-  /// **'Преименувай албума'**
+  /// In en, this message translates to:
+  /// **'Rename album'**
   String get renameAlbum;
 
   /// No description provided for @deleteAlbum.
   ///
-  /// In bg, this message translates to:
-  /// **'Изтрий албума'**
+  /// In en, this message translates to:
+  /// **'Delete album'**
   String get deleteAlbum;
 
   /// No description provided for @deleteAlbumConfirm.
   ///
-  /// In bg, this message translates to:
-  /// **'Да се изтрие ли албумът \"{name}\"? Файловете остават непроменени.'**
+  /// In en, this message translates to:
+  /// **'Delete album \"{name}\"? The files stay untouched.'**
   String deleteAlbumConfirm(String name);
 
   /// No description provided for @shareAlbum.
   ///
-  /// In bg, this message translates to:
-  /// **'Сподели албума'**
+  /// In en, this message translates to:
+  /// **'Share album'**
   String get shareAlbum;
 
   /// No description provided for @albumPublicLink.
   ///
-  /// In bg, this message translates to:
-  /// **'Публична връзка към албума'**
+  /// In en, this message translates to:
+  /// **'Public album link'**
   String get albumPublicLink;
 
   /// No description provided for @albumOwnerLabel.
   ///
-  /// In bg, this message translates to:
-  /// **'Собственик: {name}'**
+  /// In en, this message translates to:
+  /// **'Owner: {name}'**
   String albumOwnerLabel(String name);
 
   /// No description provided for @albumPermView.
   ///
-  /// In bg, this message translates to:
-  /// **'Само преглед'**
+  /// In en, this message translates to:
+  /// **'View only'**
   String get albumPermView;
 
   /// No description provided for @albumPermWrite.
   ///
-  /// In bg, this message translates to:
-  /// **'Може да добавя и премахва'**
+  /// In en, this message translates to:
+  /// **'Can add and remove'**
   String get albumPermWrite;
 
   /// No description provided for @inAlbums.
   ///
-  /// In bg, this message translates to:
-  /// **'В албуми'**
+  /// In en, this message translates to:
+  /// **'In albums'**
   String get inAlbums;
 
   /// No description provided for @albumDownload.
   ///
-  /// In bg, this message translates to:
-  /// **'Свали албума като ZIP'**
+  /// In en, this message translates to:
+  /// **'Download album as ZIP'**
   String get albumDownload;
 
   /// No description provided for @setAsCover.
   ///
-  /// In bg, this message translates to:
-  /// **'Задай като корица'**
+  /// In en, this message translates to:
+  /// **'Set as cover'**
   String get setAsCover;
 
   /// No description provided for @coverSet.
   ///
-  /// In bg, this message translates to:
-  /// **'Корицата е сменена'**
+  /// In en, this message translates to:
+  /// **'Cover updated'**
   String get coverSet;
 
   /// No description provided for @people.
   ///
-  /// In bg, this message translates to:
-  /// **'Хора'**
+  /// In en, this message translates to:
+  /// **'People'**
   String get people;
 
   /// No description provided for @peopleEmpty.
   ///
-  /// In bg, this message translates to:
-  /// **'Още няма разпознати хора'**
+  /// In en, this message translates to:
+  /// **'No people recognised yet'**
   String get peopleEmpty;
 
   /// No description provided for @peopleEmptyHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Лицата се групират автоматично, след като снимките бъдат обработени.'**
+  /// In en, this message translates to:
+  /// **'Faces are grouped automatically once photos have been processed.'**
   String get peopleEmptyHint;
 
   /// No description provided for @personUnnamed.
   ///
-  /// In bg, this message translates to:
-  /// **'Без име'**
+  /// In en, this message translates to:
+  /// **'Unnamed'**
   String get personUnnamed;
 
   /// No description provided for @renamePerson.
   ///
-  /// In bg, this message translates to:
-  /// **'Задай име'**
+  /// In en, this message translates to:
+  /// **'Set name'**
   String get renamePerson;
 
   /// No description provided for @personName.
   ///
-  /// In bg, this message translates to:
-  /// **'Име'**
+  /// In en, this message translates to:
+  /// **'Name'**
   String get personName;
 
   /// No description provided for @mergePerson.
   ///
-  /// In bg, this message translates to:
-  /// **'Обедини с...'**
+  /// In en, this message translates to:
+  /// **'Merge with...'**
   String get mergePerson;
 
   /// No description provided for @mergeChoose.
   ///
-  /// In bg, this message translates to:
-  /// **'Изберете човек за обединяване'**
+  /// In en, this message translates to:
+  /// **'Choose a person to merge in'**
   String get mergeChoose;
 
   /// No description provided for @mergeDone.
   ///
-  /// In bg, this message translates to:
-  /// **'Хората са обединени'**
+  /// In en, this message translates to:
+  /// **'People merged'**
   String get mergeDone;
 
   /// No description provided for @mergeConfirm.
   ///
-  /// In bg, this message translates to:
-  /// **'Да се обединят ли \"{source}\" в \"{target}\"?'**
+  /// In en, this message translates to:
+  /// **'Merge \"{source}\" into \"{target}\"?'**
   String mergeConfirm(String source, String target);
 
   /// No description provided for @hidePerson.
   ///
-  /// In bg, this message translates to:
-  /// **'Скрий този човек'**
+  /// In en, this message translates to:
+  /// **'Hide this person'**
   String get hidePerson;
 
   /// No description provided for @unhidePerson.
   ///
-  /// In bg, this message translates to:
-  /// **'Покажи този човек'**
+  /// In en, this message translates to:
+  /// **'Show this person'**
   String get unhidePerson;
 
   /// No description provided for @showHiddenPeople.
   ///
-  /// In bg, this message translates to:
-  /// **'Покажи скритите'**
+  /// In en, this message translates to:
+  /// **'Show hidden'**
   String get showHiddenPeople;
 
   /// No description provided for @facesCount.
   ///
-  /// In bg, this message translates to:
-  /// **'{count, plural, =1{1 лице} other{{count} лица}}'**
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 face} other{{count} faces}}'**
   String facesCount(int count);
 
   /// No description provided for @facesInPhoto.
   ///
-  /// In bg, this message translates to:
-  /// **'Лица на снимката'**
+  /// In en, this message translates to:
+  /// **'Faces in this photo'**
   String get facesInPhoto;
 
   /// No description provided for @assignFace.
   ///
-  /// In bg, this message translates to:
-  /// **'Смени човека'**
+  /// In en, this message translates to:
+  /// **'Change person'**
   String get assignFace;
 
   /// No description provided for @assignFaceNew.
   ///
-  /// In bg, this message translates to:
-  /// **'Нов човек...'**
+  /// In en, this message translates to:
+  /// **'New person...'**
   String get assignFaceNew;
 
   /// No description provided for @unassignFace.
   ///
-  /// In bg, this message translates to:
-  /// **'Премахни от човека'**
+  /// In en, this message translates to:
+  /// **'Remove from person'**
   String get unassignFace;
 
   /// No description provided for @faceUpdated.
   ///
-  /// In bg, this message translates to:
-  /// **'Лицето е обновено'**
+  /// In en, this message translates to:
+  /// **'Face updated'**
   String get faceUpdated;
 
   /// No description provided for @noFaces.
   ///
-  /// In bg, this message translates to:
-  /// **'Няма разпознати лица'**
+  /// In en, this message translates to:
+  /// **'No faces detected'**
   String get noFaces;
 
   /// No description provided for @choosePerson.
   ///
-  /// In bg, this message translates to:
-  /// **'Изберете човек'**
+  /// In en, this message translates to:
+  /// **'Choose a person'**
   String get choosePerson;
 
   /// No description provided for @places.
   ///
-  /// In bg, this message translates to:
-  /// **'Места'**
+  /// In en, this message translates to:
+  /// **'Places'**
   String get places;
 
   /// No description provided for @map.
   ///
-  /// In bg, this message translates to:
-  /// **'Карта'**
+  /// In en, this message translates to:
+  /// **'Map'**
   String get map;
 
   /// No description provided for @mapEmpty.
   ///
-  /// In bg, this message translates to:
-  /// **'Няма снимки с GPS координати'**
+  /// In en, this message translates to:
+  /// **'No photos with GPS coordinates'**
   String get mapEmpty;
 
   /// No description provided for @placesEmpty.
   ///
-  /// In bg, this message translates to:
-  /// **'Още няма места'**
+  /// In en, this message translates to:
+  /// **'No places yet'**
   String get placesEmpty;
 
   /// No description provided for @placesEmptyHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Местата се определят от GPS координатите на снимките.'**
+  /// In en, this message translates to:
+  /// **'Places are derived from the GPS coordinates of your photos.'**
   String get placesEmptyHint;
 
   /// No description provided for @geonamesAttribution.
   ///
-  /// In bg, this message translates to:
-  /// **'Имена на места: GeoNames (CC BY 4.0)'**
+  /// In en, this message translates to:
+  /// **'Place names: GeoNames (CC BY 4.0)'**
   String get geonamesAttribution;
 
   /// No description provided for @osmAttribution.
   ///
-  /// In bg, this message translates to:
+  /// In en, this message translates to:
   /// **'© OpenStreetMap contributors'**
   String get osmAttribution;
 
   /// No description provided for @openPlaces.
   ///
-  /// In bg, this message translates to:
-  /// **'Виж по места'**
+  /// In en, this message translates to:
+  /// **'Browse by place'**
   String get openPlaces;
 
   /// No description provided for @mapPhotosHere.
   ///
-  /// In bg, this message translates to:
-  /// **'{count, plural, =1{1 снимка} other{{count} снимки}}'**
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo} other{{count} photos}}'**
   String mapPhotosHere(int count);
 
   /// No description provided for @placeCities.
   ///
-  /// In bg, this message translates to:
-  /// **'{count, plural, =1{1 град} other{{count} града}}'**
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 city} other{{count} cities}}'**
   String placeCities(int count);
 
   /// No description provided for @placeLabel.
   ///
-  /// In bg, this message translates to:
-  /// **'Място'**
+  /// In en, this message translates to:
+  /// **'Place'**
   String get placeLabel;
 
   /// No description provided for @previous.
   ///
-  /// In bg, this message translates to:
-  /// **'Предишна'**
+  /// In en, this message translates to:
+  /// **'Previous'**
   String get previous;
 
   /// No description provided for @next.
   ///
-  /// In bg, this message translates to:
-  /// **'Следваща'**
+  /// In en, this message translates to:
+  /// **'Next'**
   String get next;
 
   /// No description provided for @zoomIn.
   ///
-  /// In bg, this message translates to:
-  /// **'Увеличи'**
+  /// In en, this message translates to:
+  /// **'Zoom in'**
   String get zoomIn;
 
   /// No description provided for @zoomOut.
   ///
-  /// In bg, this message translates to:
-  /// **'Намали'**
+  /// In en, this message translates to:
+  /// **'Zoom out'**
   String get zoomOut;
 
   /// No description provided for @zoomFit.
   ///
-  /// In bg, this message translates to:
-  /// **'По размер на екрана'**
+  /// In en, this message translates to:
+  /// **'Fit to screen'**
   String get zoomFit;
 
   /// No description provided for @slideshowPlay.
   ///
-  /// In bg, this message translates to:
-  /// **'Старт на слайдшоу'**
+  /// In en, this message translates to:
+  /// **'Start slideshow'**
   String get slideshowPlay;
 
   /// No description provided for @slideshowPause.
   ///
-  /// In bg, this message translates to:
-  /// **'Пауза на слайдшоуто'**
+  /// In en, this message translates to:
+  /// **'Pause slideshow'**
   String get slideshowPause;
 
   /// No description provided for @slideshowInterval.
   ///
-  /// In bg, this message translates to:
-  /// **'Интервал на слайдшоуто'**
+  /// In en, this message translates to:
+  /// **'Slideshow interval'**
   String get slideshowInterval;
 
   /// No description provided for @secondsN.
   ///
-  /// In bg, this message translates to:
-  /// **'{n} с'**
+  /// In en, this message translates to:
+  /// **'{n} s'**
   String secondsN(int n);
 
   /// No description provided for @filmstrip.
   ///
-  /// In bg, this message translates to:
-  /// **'Лента с миниатюри'**
+  /// In en, this message translates to:
+  /// **'Filmstrip'**
   String get filmstrip;
 
   /// No description provided for @rotated.
   ///
-  /// In bg, this message translates to:
-  /// **'Снимката е завъртяна'**
+  /// In en, this message translates to:
+  /// **'Photo rotated'**
   String get rotated;
 
   /// No description provided for @viewerCounter.
   ///
-  /// In bg, this message translates to:
+  /// In en, this message translates to:
   /// **'{index} / {total}'**
   String viewerCounter(int index, int total);
 
   /// No description provided for @closeInfo.
   ///
-  /// In bg, this message translates to:
-  /// **'Затвори'**
+  /// In en, this message translates to:
+  /// **'Close'**
   String get closeInfo;
 
   /// No description provided for @copiedTo.
   ///
-  /// In bg, this message translates to:
-  /// **'Копирано'**
+  /// In en, this message translates to:
+  /// **'Copied'**
   String get copiedTo;
 
   /// No description provided for @downloadOriginal.
   ///
-  /// In bg, this message translates to:
-  /// **'Свали оригинала'**
+  /// In en, this message translates to:
+  /// **'Download original'**
   String get downloadOriginal;
 
   /// No description provided for @renamedOk.
   ///
-  /// In bg, this message translates to:
-  /// **'Преименувано'**
+  /// In en, this message translates to:
+  /// **'Renamed'**
   String get renamedOk;
 
   /// No description provided for @dateChanged.
   ///
-  /// In bg, this message translates to:
-  /// **'Датата е променена'**
+  /// In en, this message translates to:
+  /// **'Date changed'**
   String get dateChanged;
 
   /// No description provided for @viewerHelp.
   ///
-  /// In bg, this message translates to:
-  /// **'Стрелки: навигация. Интервал: слайдшоу или пауза. Esc: затваряне.'**
+  /// In en, this message translates to:
+  /// **'Arrows: navigate. Space: slideshow or pause. Esc: close.'**
   String get viewerHelp;
 
   /// No description provided for @zoomYears.
   ///
-  /// In bg, this message translates to:
-  /// **'Години'**
+  /// In en, this message translates to:
+  /// **'Years'**
   String get zoomYears;
 
   /// No description provided for @zoomMonths.
   ///
-  /// In bg, this message translates to:
-  /// **'Месеци'**
+  /// In en, this message translates to:
+  /// **'Months'**
   String get zoomMonths;
 
   /// No description provided for @zoomDays.
   ///
-  /// In bg, this message translates to:
-  /// **'Дни'**
+  /// In en, this message translates to:
+  /// **'Days'**
   String get zoomDays;
 
   /// No description provided for @timelineZoom.
   ///
-  /// In bg, this message translates to:
-  /// **'Мащаб на хронологията'**
+  /// In en, this message translates to:
+  /// **'Timeline zoom'**
   String get timelineZoom;
 
   /// No description provided for @updateAvailable.
   ///
-  /// In bg, this message translates to:
-  /// **'Налична е нова версия'**
+  /// In en, this message translates to:
+  /// **'A new version is available'**
   String get updateAvailable;
 
   /// No description provided for @updateBody.
   ///
-  /// In bg, this message translates to:
-  /// **'Версия {version} е готова за инсталиране (инсталирана: {current}).'**
+  /// In en, this message translates to:
+  /// **'Version {version} is ready to install (installed: {current}).'**
   String updateBody(String version, String current);
 
   /// No description provided for @updateDownload.
   ///
-  /// In bg, this message translates to:
-  /// **'Изтегли и инсталирай'**
+  /// In en, this message translates to:
+  /// **'Download and install'**
   String get updateDownload;
 
   /// No description provided for @updateLater.
   ///
-  /// In bg, this message translates to:
-  /// **'По-късно'**
+  /// In en, this message translates to:
+  /// **'Later'**
   String get updateLater;
 
   /// No description provided for @checkUpdates.
   ///
-  /// In bg, this message translates to:
-  /// **'Провери за обновления'**
+  /// In en, this message translates to:
+  /// **'Check for updates'**
   String get checkUpdates;
 
   /// No description provided for @upToDate.
   ///
-  /// In bg, this message translates to:
-  /// **'Използвате последната версия'**
+  /// In en, this message translates to:
+  /// **'You are on the latest version'**
   String get upToDate;
 
   /// No description provided for @updateDownloading.
   ///
-  /// In bg, this message translates to:
-  /// **'Изтегляне на обновление...'**
+  /// In en, this message translates to:
+  /// **'Downloading update...'**
   String get updateDownloading;
 
   /// No description provided for @updateVerifyFailed.
   ///
-  /// In bg, this message translates to:
-  /// **'Контролната сума не съвпада. Обновлението е отхвърлено.'**
+  /// In en, this message translates to:
+  /// **'Checksum mismatch. The update was rejected.'**
   String get updateVerifyFailed;
 
   /// No description provided for @updateInstallFailed.
   ///
-  /// In bg, this message translates to:
-  /// **'Инсталаторът не може да бъде стартиран: {reason}'**
+  /// In en, this message translates to:
+  /// **'The installer could not be started: {reason}'**
   String updateInstallFailed(String reason);
 
   /// No description provided for @updateIosLink.
   ///
-  /// In bg, this message translates to:
-  /// **'Отвори връзката за iOS'**
+  /// In en, this message translates to:
+  /// **'Open the iOS link'**
   String get updateIosLink;
 
   /// No description provided for @updateUnavailable.
   ///
-  /// In bg, this message translates to:
-  /// **'Сървърът няма публикувано приложение.'**
+  /// In en, this message translates to:
+  /// **'The server has no published app.'**
   String get updateUnavailable;
 
   /// No description provided for @appVersionLabel.
   ///
-  /// In bg, this message translates to:
-  /// **'Версия на приложението'**
+  /// In en, this message translates to:
+  /// **'App version'**
   String get appVersionLabel;
 
   /// No description provided for @updatePermission.
   ///
-  /// In bg, this message translates to:
-  /// **'Разрешете инсталиране от този източник и опитайте отново.'**
+  /// In en, this message translates to:
+  /// **'Allow installs from this source and try again.'**
   String get updatePermission;
 
   /// No description provided for @moreCount.
   ///
-  /// In bg, this message translates to:
-  /// **'още {count}'**
+  /// In en, this message translates to:
+  /// **'{count} more'**
   String moreCount(int count);
 
   /// No description provided for @selectionNoRights.
   ///
-  /// In bg, this message translates to:
-  /// **'Някои елементи не позволяват това действие.'**
+  /// In en, this message translates to:
+  /// **'Some items do not allow this action.'**
   String get selectionNoRights;
 
   /// No description provided for @reorderKeyboardHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Използвайте стрелките за навигация.'**
+  /// In en, this message translates to:
+  /// **'Use the arrow keys to navigate.'**
   String get reorderKeyboardHint;
 
   /// No description provided for @scopeLibrary.
   ///
-  /// In bg, this message translates to:
-  /// **'Цялата библиотека'**
+  /// In en, this message translates to:
+  /// **'Whole library'**
   String get scopeLibrary;
 
   /// No description provided for @allUsers.
   ///
-  /// In bg, this message translates to:
-  /// **'Всички потребители'**
+  /// In en, this message translates to:
+  /// **'All users'**
   String get allUsers;
 
   /// No description provided for @allUsersHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Личните пространства на всички'**
+  /// In en, this message translates to:
+  /// **'Personal spaces of everyone'**
   String get allUsersHint;
 
   /// No description provided for @privateSpaceBanner.
   ///
-  /// In bg, this message translates to:
-  /// **'Разглеждате личното пространство на друг потребител. Достъпът се записва в журнала.'**
+  /// In en, this message translates to:
+  /// **'You are viewing another user\'s personal space. This access is recorded in the audit log.'**
   String get privateSpaceBanner;
 
   /// No description provided for @settingsPrivacy.
   ///
-  /// In bg, this message translates to:
-  /// **'Поверителност'**
+  /// In en, this message translates to:
+  /// **'Privacy'**
   String get settingsPrivacy;
 
   /// No description provided for @fullAccessInactiveTitle.
   ///
-  /// In bg, this message translates to:
-  /// **'Пълният достъп е неактивен'**
+  /// In en, this message translates to:
+  /// **'Full access is inactive'**
   String get fullAccessInactiveTitle;
 
   /// No description provided for @fullAccessInactiveHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Профилът ви има пълен достъп, но той действа само при включена двустепенна проверка (2FA). Включете 2FA, за да го активирате.'**
+  /// In en, this message translates to:
+  /// **'Your account has full access, but it only works while two-factor authentication (2FA) is enabled. Turn on 2FA to activate it.'**
   String get fullAccessInactiveHint;
 
   /// No description provided for @fullAccessYouHave.
   ///
-  /// In bg, this message translates to:
-  /// **'Имате пълен достъп'**
+  /// In en, this message translates to:
+  /// **'You have full access'**
   String get fullAccessYouHave;
 
   /// No description provided for @fullAccessYouHaveHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Виждате и можете да променяте личните пространства на всички потребители. Влизането в тях се записва в журнала.'**
+  /// In en, this message translates to:
+  /// **'You can see and change the personal spaces of all users. Entering them is recorded in the audit log.'**
   String get fullAccessYouHaveHint;
 
   /// No description provided for @privacyWhoCanSee.
   ///
-  /// In bg, this message translates to:
-  /// **'Кой може да вижда всички лични пространства'**
+  /// In en, this message translates to:
+  /// **'Who can see every personal space'**
   String get privacyWhoCanSee;
 
   /// No description provided for @privacyWhoCanSeeHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Тези профили имат пълен достъп до библиотеката, включително до личните пространства на всички потребители.'**
+  /// In en, this message translates to:
+  /// **'These accounts have full access to the library, including the personal spaces of all users.'**
   String get privacyWhoCanSeeHint;
 
   /// No description provided for @privacyNobody.
   ///
-  /// In bg, this message translates to:
-  /// **'Няма такива профили'**
+  /// In en, this message translates to:
+  /// **'No such accounts'**
   String get privacyNobody;
 
   /// No description provided for @privacyActive.
   ///
-  /// In bg, this message translates to:
-  /// **'активен'**
+  /// In en, this message translates to:
+  /// **'active'**
   String get privacyActive;
 
   /// No description provided for @privacyDormant.
   ///
-  /// In bg, this message translates to:
-  /// **'неактивен (без 2FA)'**
+  /// In en, this message translates to:
+  /// **'inactive (no 2FA)'**
   String get privacyDormant;
 
   /// No description provided for @backupVaultBlocked.
   ///
-  /// In bg, this message translates to:
-  /// **'Архивирането е спряно: папката за архив е вътре в заключена папка (сейф). Изберете друга папка за архив.'**
+  /// In en, this message translates to:
+  /// **'Backup is paused: the backup folder is inside a locked folder (vault). Choose another backup folder.'**
   String get backupVaultBlocked;
 
   /// No description provided for @biometricDisabled.
   ///
-  /// In bg, this message translates to:
-  /// **'Отключването с отпечатък/лице е изключено'**
+  /// In en, this message translates to:
+  /// **'Fingerprint/face unlock turned off'**
   String get biometricDisabled;
 
   /// No description provided for @biometricEnableBody.
   ///
-  /// In bg, this message translates to:
-  /// **'Отключвайте тази папка с отпечатък или лице на това устройство вместо с парола. Ключът се пази в защитения хардуер на устройството и се отключва само след биометрично удостоверяване.'**
+  /// In en, this message translates to:
+  /// **'Unlock this folder with your fingerprint or face on this device instead of typing the password. The key is kept in the secure hardware of this device and is released only after biometric authentication.'**
   String get biometricEnableBody;
 
   /// No description provided for @biometricEnableFailed.
   ///
-  /// In bg, this message translates to:
-  /// **'Неуспешно включване на биометрично отключване'**
+  /// In en, this message translates to:
+  /// **'Could not enable biometric unlock'**
   String get biometricEnableFailed;
 
   /// No description provided for @biometricEnableTitle.
   ///
-  /// In bg, this message translates to:
-  /// **'Да включа ли отключване с отпечатък/лице на това устройство?'**
+  /// In en, this message translates to:
+  /// **'Enable fingerprint/face unlock on this device?'**
   String get biometricEnableTitle;
 
   /// No description provided for @biometricEnabled.
   ///
-  /// In bg, this message translates to:
-  /// **'Отключването с отпечатък/лице е включено'**
+  /// In en, this message translates to:
+  /// **'Fingerprint/face unlock enabled'**
   String get biometricEnabled;
 
   /// No description provided for @biometricEnabledOnDevice.
   ///
-  /// In bg, this message translates to:
-  /// **'Включено на това устройство'**
+  /// In en, this message translates to:
+  /// **'Enabled on this device'**
   String get biometricEnabledOnDevice;
 
   /// No description provided for @biometricFailed.
   ///
-  /// In bg, this message translates to:
-  /// **'Биометричното отключване не успя. Използвайте паролата.'**
+  /// In en, this message translates to:
+  /// **'Biometric unlock failed. Use the password.'**
   String get biometricFailed;
 
   /// No description provided for @biometricInvalidated.
   ///
-  /// In bg, this message translates to:
-  /// **'Биометричните данни са променени и запазеният ключ е анулиран. Отключете с парола; след това можете отново да включите биометричното отключване.'**
+  /// In en, this message translates to:
+  /// **'Your biometric data changed, so the stored key was invalidated. Unlock with the password; you can enable biometric unlock again afterwards.'**
   String get biometricInvalidated;
 
   /// No description provided for @biometricLockedOut.
   ///
-  /// In bg, this message translates to:
-  /// **'Твърде много неуспешни опити. Използвайте паролата.'**
+  /// In en, this message translates to:
+  /// **'Too many failed attempts. Use the password.'**
   String get biometricLockedOut;
 
   /// No description provided for @biometricOffHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Отключване с отпечатък или лице на това устройство'**
+  /// In en, this message translates to:
+  /// **'Unlock with fingerprint or face on this device'**
   String get biometricOffHint;
 
   /// No description provided for @biometricPromptTitle.
   ///
-  /// In bg, this message translates to:
-  /// **'Отключване на {name}'**
+  /// In en, this message translates to:
+  /// **'Unlock {name}'**
   String biometricPromptTitle(String name);
 
   /// No description provided for @biometricRevoked.
   ///
-  /// In bg, this message translates to:
-  /// **'Това устройство е премахнато от папката на сървъра. Отключете с парола.'**
+  /// In en, this message translates to:
+  /// **'This device was removed from the folder on the server. Unlock with the password.'**
   String get biometricRevoked;
 
   /// No description provided for @biometricUnlock.
   ///
-  /// In bg, this message translates to:
-  /// **'Отключване с отпечатък / лице'**
+  /// In en, this message translates to:
+  /// **'Fingerprint / face unlock'**
   String get biometricUnlock;
 
   /// No description provided for @compactLayout.
   ///
-  /// In bg, this message translates to:
-  /// **'Компактен изглед'**
+  /// In en, this message translates to:
+  /// **'Compact layout'**
   String get compactLayout;
 
   /// No description provided for @compactLayoutHint.
   ///
-  /// In bg, this message translates to:
-  /// **'По-малки разстояния, по-гъсти списъци и ленти'**
+  /// In en, this message translates to:
+  /// **'Smaller gaps and denser lists and app bars'**
   String get compactLayoutHint;
 
   /// No description provided for @confirmDeleteSelection.
   ///
-  /// In bg, this message translates to:
-  /// **'Да преместя {summary} в кошчето?'**
+  /// In en, this message translates to:
+  /// **'Move {summary} to the trash?'**
   String confirmDeleteSelection(String summary);
 
   /// No description provided for @daysAgo.
   ///
-  /// In bg, this message translates to:
-  /// **'{count, plural, =1{преди 1 ден} other{преди {count} дни}}'**
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day ago} other{{count} days ago}}'**
   String daysAgo(int count);
 
   /// No description provided for @hoursAgo.
   ///
-  /// In bg, this message translates to:
-  /// **'{count, plural, =1{преди 1 час} other{преди {count} часа}}'**
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour ago} other{{count} hours ago}}'**
   String hoursAgo(int count);
 
   /// No description provided for @minutesAgo.
   ///
-  /// In bg, this message translates to:
-  /// **'{count, plural, =1{преди 1 минута} other{преди {count} минути}}'**
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute ago} other{{count} minutes ago}}'**
   String minutesAgo(int count);
 
   /// No description provided for @justNow.
   ///
-  /// In bg, this message translates to:
-  /// **'Току-що'**
+  /// In en, this message translates to:
+  /// **'Just now'**
   String get justNow;
 
   /// No description provided for @deletePermanently.
   ///
-  /// In bg, this message translates to:
-  /// **'Изтрий окончателно'**
+  /// In en, this message translates to:
+  /// **'Delete permanently'**
   String get deletePermanently;
 
   /// No description provided for @dontAskAgain.
   ///
-  /// In bg, this message translates to:
-  /// **'Не питай отново'**
+  /// In en, this message translates to:
+  /// **'Don\'t ask again'**
   String get dontAskAgain;
 
   /// No description provided for @enable.
   ///
-  /// In bg, this message translates to:
-  /// **'Включи'**
+  /// In en, this message translates to:
+  /// **'Enable'**
   String get enable;
 
   /// No description provided for @notNow.
   ///
-  /// In bg, this message translates to:
-  /// **'Не сега'**
+  /// In en, this message translates to:
+  /// **'Not now'**
   String get notNow;
 
   /// No description provided for @encryptNow.
   ///
-  /// In bg, this message translates to:
-  /// **'Криптирай сега'**
+  /// In en, this message translates to:
+  /// **'Encrypt now'**
   String get encryptNow;
 
   /// No description provided for @errUseVaultApi.
   ///
-  /// In bg, this message translates to:
-  /// **'Тази папка е заключена; отворете я от списъка с папки.'**
+  /// In en, this message translates to:
+  /// **'This folder is a locked folder; open it from the folder list.'**
   String get errUseVaultApi;
 
   /// No description provided for @errVaultBadSecret.
   ///
-  /// In bg, this message translates to:
-  /// **'Грешна парола или ключ за възстановяване.'**
+  /// In en, this message translates to:
+  /// **'Wrong password or recovery key.'**
   String get errVaultBadSecret;
 
   /// No description provided for @errVaultBusy.
   ///
-  /// In bg, this message translates to:
-  /// **'Папката се криптира или декриптира. Опитайте отново, когато приключи.'**
+  /// In en, this message translates to:
+  /// **'The folder is being encrypted or decrypted. Try again when it finishes.'**
   String get errVaultBusy;
 
   /// No description provided for @errVaultLocked.
   ///
-  /// In bg, this message translates to:
-  /// **'Папката е заключена. Първо я отключете.'**
+  /// In en, this message translates to:
+  /// **'The folder is locked. Unlock it first.'**
   String get errVaultLocked;
 
   /// No description provided for @foldersAndItems.
   ///
-  /// In bg, this message translates to:
-  /// **'{folders} и {items}'**
+  /// In en, this message translates to:
+  /// **'{folders} and {items}'**
   String foldersAndItems(String folders, String items);
 
   /// No description provided for @foldersN.
   ///
-  /// In bg, this message translates to:
-  /// **'{count, plural, =1{1 папка} other{{count} папки}}'**
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 folder} other{{count} folders}}'**
   String foldersN(int count);
 
   /// No description provided for @itemsN.
   ///
-  /// In bg, this message translates to:
-  /// **'{count, plural, =1{1 елемент} other{{count} елемента}}'**
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
   String itemsN(int count);
 
   /// No description provided for @importCount.
   ///
-  /// In bg, this message translates to:
-  /// **'Импортирай ({count})'**
+  /// In en, this message translates to:
+  /// **'Import ({count})'**
   String importCount(int count);
 
   /// No description provided for @lastUsed.
   ///
-  /// In bg, this message translates to:
-  /// **'Последно използвано'**
+  /// In en, this message translates to:
+  /// **'Last used'**
   String get lastUsed;
 
   /// No description provided for @leavesVaultTitle.
   ///
-  /// In bg, this message translates to:
-  /// **'Това изважда файловете от заключената папка'**
+  /// In en, this message translates to:
+  /// **'This leaves the locked folder'**
   String get leavesVaultTitle;
 
   /// No description provided for @leavesVaultBody.
   ///
-  /// In bg, this message translates to:
-  /// **'{count, plural, =1{Декриптираната снимка ще бъде записана} other{{count} декриптирани снимки ще бъдат записани}} извън заключената папка и вече няма да е защитена от нея.'**
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The decrypted photo will be} other{{count} decrypted photos will be}} written outside the locked folder and will no longer be protected by it.'**
   String leavesVaultBody(int count);
 
   /// No description provided for @lockBgImmediately.
   ///
-  /// In bg, this message translates to:
-  /// **'Веднага'**
+  /// In en, this message translates to:
+  /// **'Immediately'**
   String get lockBgImmediately;
 
   /// No description provided for @lockBgOneMinute.
   ///
-  /// In bg, this message translates to:
-  /// **'След 1 минута'**
+  /// In en, this message translates to:
+  /// **'After 1 minute'**
   String get lockBgOneMinute;
 
   /// No description provided for @lockBgServer.
   ///
-  /// In bg, this message translates to:
-  /// **'Според таймаута на сървъра'**
+  /// In en, this message translates to:
+  /// **'Follow the server timeout'**
   String get lockBgServer;
 
   /// No description provided for @lockOnBackground.
   ///
-  /// In bg, this message translates to:
-  /// **'Заключване при минимизиране на приложението'**
+  /// In en, this message translates to:
+  /// **'Lock when the app goes to the background'**
   String get lockOnBackground;
 
   /// No description provided for @lockThisFolder.
   ///
-  /// In bg, this message translates to:
-  /// **'Заключи тази папка'**
+  /// In en, this message translates to:
+  /// **'Lock this folder'**
   String get lockThisFolder;
 
   /// No description provided for @lockFolderTitle.
   ///
-  /// In bg, this message translates to:
-  /// **'Заключване на \"{name}\"'**
+  /// In en, this message translates to:
+  /// **'Lock \"{name}\"'**
   String lockFolderTitle(String name);
 
   /// No description provided for @lockFolderIntro.
   ///
-  /// In bg, this message translates to:
-  /// **'Папката става сейф: съдържанието ѝ се криптира на сървъра и само вие можете да я отворите.'**
+  /// In en, this message translates to:
+  /// **'The folder becomes a vault: its content is encrypted on the server and only you can open it.'**
   String get lockFolderIntro;
 
   /// No description provided for @lockConseq1.
   ///
-  /// In bg, this message translates to:
-  /// **'Снимките в нея изчезват от лентата, търсенето, картата, местата, хората, спомените и любимите.'**
+  /// In en, this message translates to:
+  /// **'Photos in it disappear from the timeline, search, map, places, people, memories and favorites.'**
   String get lockConseq1;
 
   /// No description provided for @lockConseq2.
   ///
-  /// In bg, this message translates to:
-  /// **'Не може да се споделя, да има връзки или да се добавя към албуми. Първо трябва да махнете съществуващите споделяния и връзки.'**
+  /// In en, this message translates to:
+  /// **'It cannot be shared, linked or added to albums. Existing shares and links must be removed first.'**
   String get lockConseq2;
 
   /// No description provided for @lockConseq3.
   ///
-  /// In bg, this message translates to:
-  /// **'Администраторите и потребителите с пълен достъп не могат да я отворят.'**
+  /// In en, this message translates to:
+  /// **'Administrators and full-access users cannot open it.'**
   String get lockConseq3;
 
   /// No description provided for @lockConseq4.
   ///
-  /// In bg, this message translates to:
-  /// **'Ако загубите и паролата, и ключа за възстановяване, съдържанието не може да се възстанови.'**
+  /// In en, this message translates to:
+  /// **'If you lose both the password and the recovery key, the content cannot be recovered.'**
   String get lockConseq4;
 
   /// No description provided for @lockConseq5.
   ///
-  /// In bg, this message translates to:
-  /// **'Съществуващото съдържание се криптира на заден план; папката е само за четене, докато приключи.'**
+  /// In en, this message translates to:
+  /// **'Existing content is encrypted in the background; the folder is read-only until that finishes.'**
   String get lockConseq5;
 
   /// No description provided for @minutesN.
   ///
-  /// In bg, this message translates to:
-  /// **'{count, plural, =1{1 минута} other{{count} минути}}'**
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
   String minutesN(int count);
 
   /// No description provided for @passwordsDontMatch.
   ///
-  /// In bg, this message translates to:
-  /// **'Паролите не съвпадат'**
+  /// In en, this message translates to:
+  /// **'Passwords don\'t match'**
   String get passwordsDontMatch;
 
   /// No description provided for @recoveryKey.
   ///
-  /// In bg, this message translates to:
-  /// **'Ключ за възстановяване'**
+  /// In en, this message translates to:
+  /// **'Recovery key'**
   String get recoveryKey;
 
   /// No description provided for @recoveryKeyExplain.
   ///
-  /// In bg, this message translates to:
-  /// **'Този ключ за възстановяване отключва папката, ако забравите паролата. Показва се само веднъж. Запазете го на сигурно място, извън този телефон.'**
+  /// In en, this message translates to:
+  /// **'This recovery key unlocks the folder if you forget the password. It is shown only once. Store it somewhere safe, outside this phone.'**
   String get recoveryKeyExplain;
 
   /// No description provided for @recoveryKeyFileHeader.
   ///
-  /// In bg, this message translates to:
-  /// **'PhotoRack ключ за възстановяване на \"{name}\"'**
+  /// In en, this message translates to:
+  /// **'PhotoRack recovery key for \"{name}\"'**
   String recoveryKeyFileHeader(String name);
 
   /// No description provided for @recoveryKeySavedConfirm.
   ///
-  /// In bg, this message translates to:
-  /// **'Запазих ключа за възстановяване'**
+  /// In en, this message translates to:
+  /// **'I saved the recovery key'**
   String get recoveryKeySavedConfirm;
 
   /// No description provided for @recoveryKeyTitle.
   ///
-  /// In bg, this message translates to:
-  /// **'Ключ за възстановяване'**
+  /// In en, this message translates to:
+  /// **'Recovery key'**
   String get recoveryKeyTitle;
 
   /// No description provided for @required.
   ///
-  /// In bg, this message translates to:
-  /// **'Задължително'**
+  /// In en, this message translates to:
+  /// **'Required'**
   String get required;
 
   /// No description provided for @revokeAccess.
   ///
-  /// In bg, this message translates to:
-  /// **'Премахни'**
+  /// In en, this message translates to:
+  /// **'Revoke'**
   String get revokeAccess;
 
   /// No description provided for @revokeOthersAction.
   ///
-  /// In bg, this message translates to:
-  /// **'Изход от всички други сесии'**
+  /// In en, this message translates to:
+  /// **'Sign out all other sessions'**
   String get revokeOthersAction;
 
   /// No description provided for @revokeOthersBody.
   ///
-  /// In bg, this message translates to:
-  /// **'Всички други устройства и браузъри, влезли в профила ви, ще трябва да влязат отново.'**
+  /// In en, this message translates to:
+  /// **'Every other device and browser signed in to your account will have to sign in again.'**
   String get revokeOthersBody;
 
   /// No description provided for @revokeOthersTitle.
   ///
-  /// In bg, this message translates to:
-  /// **'Изход от всички други сесии?'**
+  /// In en, this message translates to:
+  /// **'Sign out all other sessions?'**
   String get revokeOthersTitle;
 
   /// No description provided for @revokedOthers.
   ///
-  /// In bg, this message translates to:
-  /// **'{count, plural, =0{Няма други активни сесии} =1{1 сесия е прекратена} other{{count} сесии са прекратени}}'**
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No other sessions were active} =1{1 session signed out} other{{count} sessions signed out}}'**
   String revokedOthers(int count);
 
   /// No description provided for @runInBackground.
   ///
-  /// In bg, this message translates to:
-  /// **'Продължи на заден план'**
+  /// In en, this message translates to:
+  /// **'Run in background'**
   String get runInBackground;
 
   /// No description provided for @saveFile.
   ///
-  /// In bg, this message translates to:
-  /// **'Запази файл'**
+  /// In en, this message translates to:
+  /// **'Save file'**
   String get saveFile;
 
   /// No description provided for @sessionApiClient.
   ///
-  /// In bg, this message translates to:
-  /// **'API клиент'**
+  /// In en, this message translates to:
+  /// **'API client'**
   String get sessionApiClient;
 
   /// No description provided for @sessionApp.
   ///
-  /// In bg, this message translates to:
-  /// **'Приложение PhotoRack'**
+  /// In en, this message translates to:
+  /// **'PhotoRack app'**
   String get sessionApp;
 
   /// No description provided for @sessionAppOn.
   ///
-  /// In bg, this message translates to:
-  /// **'Приложение PhotoRack на {device}'**
+  /// In en, this message translates to:
+  /// **'PhotoRack app on {device}'**
   String sessionAppOn(String device);
 
   /// No description provided for @sessionBrowserOn.
   ///
-  /// In bg, this message translates to:
-  /// **'{browser} на {os}'**
+  /// In en, this message translates to:
+  /// **'{browser} on {os}'**
   String sessionBrowserOn(String browser, String os);
 
   /// No description provided for @sessionWeb.
   ///
-  /// In bg, this message translates to:
-  /// **'Уеб браузър'**
+  /// In en, this message translates to:
+  /// **'Web browser'**
   String get sessionWeb;
 
   /// No description provided for @strengthEmpty.
   ///
-  /// In bg, this message translates to:
-  /// **'Въведете парола'**
+  /// In en, this message translates to:
+  /// **'Enter a password'**
   String get strengthEmpty;
 
   /// No description provided for @strengthWeak.
   ///
-  /// In bg, this message translates to:
-  /// **'Слаба'**
+  /// In en, this message translates to:
+  /// **'Weak'**
   String get strengthWeak;
 
   /// No description provided for @strengthFair.
   ///
-  /// In bg, this message translates to:
-  /// **'Средна'**
+  /// In en, this message translates to:
+  /// **'Fair'**
   String get strengthFair;
 
   /// No description provided for @strengthGood.
   ///
-  /// In bg, this message translates to:
-  /// **'Добра'**
+  /// In en, this message translates to:
+  /// **'Good'**
   String get strengthGood;
 
   /// No description provided for @strengthStrong.
   ///
-  /// In bg, this message translates to:
-  /// **'Силна'**
+  /// In en, this message translates to:
+  /// **'Strong'**
   String get strengthStrong;
 
   /// No description provided for @unlock.
   ///
-  /// In bg, this message translates to:
-  /// **'Отключи'**
+  /// In en, this message translates to:
+  /// **'Unlock'**
   String get unlock;
 
   /// No description provided for @unlockTitle.
   ///
-  /// In bg, this message translates to:
-  /// **'Отключване на \"{name}\"'**
+  /// In en, this message translates to:
+  /// **'Unlock \"{name}\"'**
   String unlockTitle(String name);
 
   /// No description provided for @unlockWithBiometrics.
   ///
-  /// In bg, this message translates to:
-  /// **'Отключи с отпечатък / лице'**
+  /// In en, this message translates to:
+  /// **'Use fingerprint / face'**
   String get unlockWithBiometrics;
 
   /// No description provided for @usePassword.
   ///
-  /// In bg, this message translates to:
-  /// **'Използвай парола'**
+  /// In en, this message translates to:
+  /// **'Use password'**
   String get usePassword;
 
   /// No description provided for @useRecoveryKey.
   ///
-  /// In bg, this message translates to:
-  /// **'Използвай ключ за възстановяване'**
+  /// In en, this message translates to:
+  /// **'Use recovery key'**
   String get useRecoveryKey;
 
   /// No description provided for @vaultAutoLock.
   ///
-  /// In bg, this message translates to:
-  /// **'Автоматично заключване'**
+  /// In en, this message translates to:
+  /// **'Auto-lock'**
   String get vaultAutoLock;
 
   /// No description provided for @vaultAutoLockHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Заключва се след толкова неактивност'**
+  /// In en, this message translates to:
+  /// **'Locks after this much inactivity'**
   String get vaultAutoLockHint;
 
   /// No description provided for @vaultAutoLockIn.
   ///
-  /// In bg, this message translates to:
-  /// **'Автоматично заключване след {time}'**
+  /// In en, this message translates to:
+  /// **'Auto-lock in {time}'**
   String vaultAutoLockIn(String time);
 
   /// No description provided for @vaultChangePassword.
   ///
-  /// In bg, this message translates to:
-  /// **'Смяна на парола'**
+  /// In en, this message translates to:
+  /// **'Change password'**
   String get vaultChangePassword;
 
   /// No description provided for @vaultCreating.
   ///
-  /// In bg, this message translates to:
-  /// **'Заключване на папката...'**
+  /// In en, this message translates to:
+  /// **'Locking folder...'**
   String get vaultCreating;
 
   /// No description provided for @vaultCurrentPassword.
   ///
-  /// In bg, this message translates to:
-  /// **'Текуща парола'**
+  /// In en, this message translates to:
+  /// **'Current password'**
   String get vaultCurrentPassword;
 
   /// No description provided for @vaultDecryptAction.
   ///
-  /// In bg, this message translates to:
-  /// **'Декриптирай'**
+  /// In en, this message translates to:
+  /// **'Decrypt'**
   String get vaultDecryptAction;
 
   /// No description provided for @vaultDecryptBody.
   ///
-  /// In bg, this message translates to:
-  /// **'Цялото съдържание се декриптира и папката отново става обикновена. Ще е видима за хората, с които се споделя, и ще се индексира.'**
+  /// In en, this message translates to:
+  /// **'All content is decrypted and the folder becomes a normal folder again. It will be visible to the people it is shared with again and to indexing.'**
   String get vaultDecryptBody;
 
   /// No description provided for @vaultDecryptHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Върни я към обикновена папка'**
+  /// In en, this message translates to:
+  /// **'Turn it back into a normal folder'**
   String get vaultDecryptHint;
 
   /// No description provided for @vaultDecryptTitle.
   ///
-  /// In bg, this message translates to:
-  /// **'Декриптиране и премахване на заключването'**
+  /// In en, this message translates to:
+  /// **'Decrypt and unlock folder permanently'**
   String get vaultDecryptTitle;
 
   /// No description provided for @vaultDecrypted.
   ///
-  /// In bg, this message translates to:
-  /// **'Папката отново е обикновена'**
+  /// In en, this message translates to:
+  /// **'The folder is a normal folder again'**
   String get vaultDecrypted;
 
   /// No description provided for @vaultDecrypting.
   ///
-  /// In bg, this message translates to:
-  /// **'Декриптиране...'**
+  /// In en, this message translates to:
+  /// **'Decrypting...'**
   String get vaultDecrypting;
 
   /// No description provided for @vaultDeleteConfirmBody.
   ///
-  /// In bg, this message translates to:
-  /// **'Изтритите от заключена папка елементи НЕ отиват в кошчето. Това не може да се отмени.'**
+  /// In en, this message translates to:
+  /// **'Items deleted from a locked folder are NOT moved to the trash. This cannot be undone.'**
   String get vaultDeleteConfirmBody;
 
   /// No description provided for @vaultDeleteConfirmTitle.
   ///
-  /// In bg, this message translates to:
-  /// **'Да изтрия ли окончателно {summary}?'**
+  /// In en, this message translates to:
+  /// **'Permanently delete {summary}?'**
   String vaultDeleteConfirmTitle(String summary);
 
   /// No description provided for @vaultDeleteFinalBody.
   ///
-  /// In bg, this message translates to:
-  /// **'\"{name}\" и ЦЯЛОТО ѝ съдържание ще бъдат унищожени. Няма кошче и връщане назад.'**
+  /// In en, this message translates to:
+  /// **'\"{name}\" and ALL its content will be destroyed. There is no trash and no way back.'**
   String vaultDeleteFinalBody(String name);
 
   /// No description provided for @vaultDeleteFinalTitle.
   ///
-  /// In bg, this message translates to:
-  /// **'Да изтрия ли заключената папка завинаги?'**
+  /// In en, this message translates to:
+  /// **'Delete the locked folder forever?'**
   String get vaultDeleteFinalTitle;
 
   /// No description provided for @vaultDeleteHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Унищожава папката и всичко в нея'**
+  /// In en, this message translates to:
+  /// **'Destroys the folder and everything in it'**
   String get vaultDeleteHint;
 
   /// No description provided for @vaultDeleteNameMismatch.
   ///
-  /// In bg, this message translates to:
-  /// **'Името не съвпада'**
+  /// In en, this message translates to:
+  /// **'The name doesn\'t match'**
   String get vaultDeleteNameMismatch;
 
   /// No description provided for @vaultDeleteTitle.
   ///
-  /// In bg, this message translates to:
-  /// **'Изтриване завинаги'**
+  /// In en, this message translates to:
+  /// **'Delete permanently'**
   String get vaultDeleteTitle;
 
   /// No description provided for @vaultDeleteTypeName.
   ///
-  /// In bg, this message translates to:
-  /// **'Въведете \"{name}\" за потвърждение'**
+  /// In en, this message translates to:
+  /// **'Type \"{name}\" to confirm'**
   String vaultDeleteTypeName(String name);
 
   /// No description provided for @vaultDeleted.
   ///
-  /// In bg, this message translates to:
-  /// **'{summary} е изтрито окончателно'**
+  /// In en, this message translates to:
+  /// **'{summary} deleted permanently'**
   String vaultDeleted(String summary);
 
   /// No description provided for @vaultDeletedForever.
   ///
-  /// In bg, this message translates to:
-  /// **'Заключената папка е изтрита'**
+  /// In en, this message translates to:
+  /// **'The locked folder was deleted'**
   String get vaultDeletedForever;
 
   /// No description provided for @vaultDevices.
   ///
-  /// In bg, this message translates to:
-  /// **'Устройства с биометрично отключване'**
+  /// In en, this message translates to:
+  /// **'Devices with biometric unlock'**
   String get vaultDevices;
 
   /// No description provided for @vaultEmpty.
   ///
-  /// In bg, this message translates to:
-  /// **'Тази заключена папка е празна'**
+  /// In en, this message translates to:
+  /// **'This locked folder is empty'**
   String get vaultEmpty;
 
   /// No description provided for @vaultEmptyHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Качете снимки или ги импортирайте от библиотеката.'**
+  /// In en, this message translates to:
+  /// **'Upload photos or import them from your library.'**
   String get vaultEmptyHint;
 
   /// No description provided for @vaultEncrypting.
   ///
-  /// In bg, this message translates to:
-  /// **'Криптиране...'**
+  /// In en, this message translates to:
+  /// **'Encrypting...'**
   String get vaultEncrypting;
 
   /// No description provided for @vaultExportBody.
   ///
-  /// In bg, this message translates to:
-  /// **'{summary} ще бъдат декриптирани в {dest}. Вече няма да са защитени.'**
+  /// In en, this message translates to:
+  /// **'{summary} will be decrypted into {dest}. They will no longer be protected.'**
   String vaultExportBody(String summary, String dest);
 
   /// No description provided for @vaultExportCopy.
   ///
-  /// In bg, this message translates to:
-  /// **'Копирай навън'**
+  /// In en, this message translates to:
+  /// **'Copy out'**
   String get vaultExportCopy;
 
   /// No description provided for @vaultExportHere.
   ///
-  /// In bg, this message translates to:
-  /// **'Експортирай тук'**
+  /// In en, this message translates to:
+  /// **'Export here'**
   String get vaultExportHere;
 
   /// No description provided for @vaultExportMove.
   ///
-  /// In bg, this message translates to:
-  /// **'Премести навън'**
+  /// In en, this message translates to:
+  /// **'Move out'**
   String get vaultExportMove;
 
   /// No description provided for @vaultExportOut.
   ///
-  /// In bg, this message translates to:
-  /// **'Експорт в библиотеката...'**
+  /// In en, this message translates to:
+  /// **'Export to library...'**
   String get vaultExportOut;
 
   /// No description provided for @vaultExportTo.
   ///
-  /// In bg, this message translates to:
-  /// **'Експорт в папка'**
+  /// In en, this message translates to:
+  /// **'Export to folder'**
   String get vaultExportTo;
 
   /// No description provided for @vaultExportToDevice.
   ///
-  /// In bg, this message translates to:
-  /// **'Запази в галерията на устройството'**
+  /// In en, this message translates to:
+  /// **'Save to device gallery'**
   String get vaultExportToDevice;
 
   /// No description provided for @vaultExported.
   ///
-  /// In bg, this message translates to:
-  /// **'{count, plural, =1{1 елемент е експортиран} other{{count} елемента са експортирани}}'**
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item exported} other{{count} items exported}}'**
   String vaultExported(int count);
 
   /// No description provided for @vaultExporting.
   ///
-  /// In bg, this message translates to:
-  /// **'Експортиране...'**
+  /// In en, this message translates to:
+  /// **'Exporting...'**
   String get vaultExporting;
 
   /// No description provided for @vaultImportCopy.
   ///
-  /// In bg, this message translates to:
-  /// **'Копирай (оригиналът остава)'**
+  /// In en, this message translates to:
+  /// **'Copy (keep the original)'**
   String get vaultImportCopy;
 
   /// No description provided for @vaultImportCopyHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Некриптираният оригинал остава в библиотеката'**
+  /// In en, this message translates to:
+  /// **'The unencrypted original stays in the library'**
   String get vaultImportCopyHint;
 
   /// No description provided for @vaultImportFromLibrary.
   ///
-  /// In bg, this message translates to:
-  /// **'Импорт от библиотеката'**
+  /// In en, this message translates to:
+  /// **'Import from library'**
   String get vaultImportFromLibrary;
 
   /// No description provided for @vaultImportMove.
   ///
-  /// In bg, this message translates to:
-  /// **'Премести (препоръчително)'**
+  /// In en, this message translates to:
+  /// **'Move (recommended)'**
   String get vaultImportMove;
 
   /// No description provided for @vaultImportMoveHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Оригиналът се премахва от библиотеката'**
+  /// In en, this message translates to:
+  /// **'The original is removed from the library'**
   String get vaultImportMoveHint;
 
   /// No description provided for @vaultImportTitle.
   ///
-  /// In bg, this message translates to:
-  /// **'{count, plural, =1{Импорт на 1 елемент} other{Импорт на {count} елемента}}'**
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Import 1 item} other{Import {count} items}}'**
   String vaultImportTitle(int count);
 
   /// No description provided for @vaultImported.
   ///
-  /// In bg, this message translates to:
-  /// **'{count, plural, =1{1 елемент е импортиран} other{{count} елемента са импортирани}}'**
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item imported} other{{count} items imported}}'**
   String vaultImported(int count);
 
   /// No description provided for @vaultImporting.
   ///
-  /// In bg, this message translates to:
-  /// **'Импортиране...'**
+  /// In en, this message translates to:
+  /// **'Importing...'**
   String get vaultImporting;
 
   /// No description provided for @vaultJobFailed.
   ///
-  /// In bg, this message translates to:
-  /// **'Операцията не успя'**
+  /// In en, this message translates to:
+  /// **'The operation failed'**
   String get vaultJobFailed;
 
   /// No description provided for @vaultLockFolderAction.
   ///
-  /// In bg, this message translates to:
-  /// **'Заключи папката'**
+  /// In en, this message translates to:
+  /// **'Lock folder'**
   String get vaultLockFolderAction;
 
   /// No description provided for @vaultLockNow.
   ///
-  /// In bg, this message translates to:
-  /// **'Заключи сега'**
+  /// In en, this message translates to:
+  /// **'Lock now'**
   String get vaultLockNow;
 
   /// No description provided for @vaultLocked.
   ///
-  /// In bg, this message translates to:
-  /// **'Заключена'**
+  /// In en, this message translates to:
+  /// **'Locked'**
   String get vaultLocked;
 
   /// No description provided for @vaultUnlocked.
   ///
-  /// In bg, this message translates to:
-  /// **'Отключена'**
+  /// In en, this message translates to:
+  /// **'Unlocked'**
   String get vaultUnlocked;
 
   /// No description provided for @vaultNewPassword.
   ///
-  /// In bg, this message translates to:
-  /// **'Нова парола'**
+  /// In en, this message translates to:
+  /// **'New password'**
   String get vaultNewPassword;
 
   /// No description provided for @vaultNoDevices.
   ///
-  /// In bg, this message translates to:
-  /// **'Няма регистрирани устройства'**
+  /// In en, this message translates to:
+  /// **'No devices enrolled'**
   String get vaultNoDevices;
 
   /// No description provided for @vaultOwnerOnly.
   ///
-  /// In bg, this message translates to:
-  /// **'Само собственикът може да отвори тази заключена папка'**
+  /// In en, this message translates to:
+  /// **'Only the owner can open this locked folder'**
   String get vaultOwnerOnly;
 
   /// No description provided for @vaultPassword.
   ///
-  /// In bg, this message translates to:
-  /// **'Парола'**
+  /// In en, this message translates to:
+  /// **'Password'**
   String get vaultPassword;
 
   /// No description provided for @vaultPasswordChanged.
   ///
-  /// In bg, this message translates to:
-  /// **'Паролата е сменена'**
+  /// In en, this message translates to:
+  /// **'Password changed'**
   String get vaultPasswordChanged;
 
   /// No description provided for @vaultPasswordConfirm.
   ///
-  /// In bg, this message translates to:
-  /// **'Потвърдете паролата'**
+  /// In en, this message translates to:
+  /// **'Confirm password'**
   String get vaultPasswordConfirm;
 
   /// No description provided for @vaultPasswordHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Изберете силна парола от поне {min} символа. Ще ви трябва, за да отваряте папката.'**
+  /// In en, this message translates to:
+  /// **'Choose a strong password of at least {min} characters. You will need it to open the folder.'**
   String vaultPasswordHint(int min);
 
   /// No description provided for @vaultPlaintextFound.
   ///
-  /// In bg, this message translates to:
-  /// **'{count, plural, =1{В тази папка е намерен 1 некриптиран файл} other{В тази папка са намерени {count} некриптирани файла}}'**
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 unencrypted file was found in this folder} other{{count} unencrypted files were found in this folder}}'**
   String vaultPlaintextFound(int count);
 
   /// No description provided for @vaultReadOnlyDuringJob.
   ///
-  /// In bg, this message translates to:
-  /// **'Папката е само за четене, докато това приключи.'**
+  /// In en, this message translates to:
+  /// **'The folder is read-only until this finishes.'**
   String get vaultReadOnlyDuringJob;
 
   /// No description provided for @vaultRevokeDeviceBody.
   ///
-  /// In bg, this message translates to:
-  /// **'Това устройство вече няма да може да отключва папката с биометрия.'**
+  /// In en, this message translates to:
+  /// **'This device will no longer be able to unlock the folder with biometrics.'**
   String get vaultRevokeDeviceBody;
 
   /// No description provided for @vaultRevokeDeviceTitle.
   ///
-  /// In bg, this message translates to:
-  /// **'Да премахна ли \"{name}\"?'**
+  /// In en, this message translates to:
+  /// **'Revoke \"{name}\"?'**
   String vaultRevokeDeviceTitle(String name);
 
   /// No description provided for @vaultRootName.
   ///
-  /// In bg, this message translates to:
-  /// **'Заключена папка'**
+  /// In en, this message translates to:
+  /// **'Locked folder'**
   String get vaultRootName;
 
   /// No description provided for @vaultRotateKey.
   ///
-  /// In bg, this message translates to:
-  /// **'Нов ключ за възстановяване'**
+  /// In en, this message translates to:
+  /// **'Rotate recovery key'**
   String get vaultRotateKey;
 
   /// No description provided for @vaultRotateKeyAction.
   ///
-  /// In bg, this message translates to:
-  /// **'Създай нов ключ'**
+  /// In en, this message translates to:
+  /// **'Create new key'**
   String get vaultRotateKeyAction;
 
   /// No description provided for @vaultRotateKeyHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Старият ключ спира да работи'**
+  /// In en, this message translates to:
+  /// **'The old recovery key stops working'**
   String get vaultRotateKeyHint;
 
   /// No description provided for @vaultSetPassword.
   ///
-  /// In bg, this message translates to:
-  /// **'Задайте парола'**
+  /// In en, this message translates to:
+  /// **'Set a password'**
   String get vaultSetPassword;
 
   /// No description provided for @vaultSettings.
   ///
-  /// In bg, this message translates to:
-  /// **'Настройки на заключената папка'**
+  /// In en, this message translates to:
+  /// **'Locked folder settings'**
   String get vaultSettings;
 
   /// No description provided for @errInsufficientStorage.
   ///
-  /// In bg, this message translates to:
-  /// **'Сървърът няма достатъчно място. Освободете място на сървъра и опитайте отново.'**
+  /// In en, this message translates to:
+  /// **'The server is out of storage space. Free up space on the server and try again.'**
   String get errInsufficientStorage;
 
   /// No description provided for @errVaultCorrupt.
   ///
-  /// In bg, this message translates to:
-  /// **'Тази папка е повредена и не може да бъде прочетена. Свържете се с администратора.'**
+  /// In en, this message translates to:
+  /// **'This folder is damaged and cannot be read. Contact the administrator.'**
   String get errVaultCorrupt;
 
   /// No description provided for @vaultPasswordNeededTitle.
   ///
-  /// In bg, this message translates to:
-  /// **'Въведете паролата на папката, за да продължите'**
+  /// In en, this message translates to:
+  /// **'Enter the folder password to continue'**
   String get vaultPasswordNeededTitle;
 
   /// No description provided for @mapTruncated.
   ///
-  /// In bg, this message translates to:
-  /// **'Показани са само най-новите 50 000 места'**
+  /// In en, this message translates to:
+  /// **'Only the newest 50,000 places are shown'**
   String get mapTruncated;
 
   /// No description provided for @addToFavorites.
   ///
-  /// In bg, this message translates to:
-  /// **'Добави в любими'**
+  /// In en, this message translates to:
+  /// **'Add to favorites'**
   String get addToFavorites;
 
   /// No description provided for @removeFromFavorites.
   ///
-  /// In bg, this message translates to:
-  /// **'Премахни от любими'**
+  /// In en, this message translates to:
+  /// **'Remove from favorites'**
   String get removeFromFavorites;
 
   /// No description provided for @favoritesFolders.
   ///
-  /// In bg, this message translates to:
-  /// **'Папки'**
+  /// In en, this message translates to:
+  /// **'Folders'**
   String get favoritesFolders;
 
   /// No description provided for @favoritesCardHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Снимки, видеа и папки, които сте отбелязали'**
+  /// In en, this message translates to:
+  /// **'Photos, videos and folders you marked'**
   String get favoritesCardHint;
 
   /// No description provided for @linkedFolders.
   ///
-  /// In bg, this message translates to:
-  /// **'Свързани папки'**
+  /// In en, this message translates to:
+  /// **'Linked folders'**
   String get linkedFolders;
 
   /// No description provided for @folderMissing.
   ///
-  /// In bg, this message translates to:
-  /// **'Липсва'**
+  /// In en, this message translates to:
+  /// **'Missing'**
   String get folderMissing;
 
   /// No description provided for @folderMissingHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Тази папка вече не съществува.'**
+  /// In en, this message translates to:
+  /// **'This folder no longer exists.'**
   String get folderMissingHint;
 
   /// No description provided for @removeLink.
   ///
-  /// In bg, this message translates to:
-  /// **'Премахни връзката'**
+  /// In en, this message translates to:
+  /// **'Remove link'**
   String get removeLink;
 
   /// No description provided for @removeLinkConfirm.
   ///
-  /// In bg, this message translates to:
-  /// **'Папката остава на мястото си; премахва се само връзката с албума. Снимките, добавени поотделно, остават в албума.'**
+  /// In en, this message translates to:
+  /// **'The folder stays where it is; only the link to this album is removed. Photos added individually stay in the album.'**
   String get removeLinkConfirm;
 
   /// No description provided for @linkRemoved.
   ///
-  /// In bg, this message translates to:
-  /// **'Връзката е премахната'**
+  /// In en, this message translates to:
+  /// **'Link removed'**
   String get linkRemoved;
 
   /// No description provided for @albumFolderModeTitle.
   ///
-  /// In bg, this message translates to:
-  /// **'Как да се добавят папките'**
+  /// In en, this message translates to:
+  /// **'How to add the folders'**
   String get albumFolderModeTitle;
 
   /// No description provided for @albumFolderLink.
   ///
-  /// In bg, this message translates to:
-  /// **'Свържи папката (новите снимки се появяват автоматично)'**
+  /// In en, this message translates to:
+  /// **'Link the folder (new photos appear automatically)'**
   String get albumFolderLink;
 
   /// No description provided for @albumFolderSnapshot.
   ///
-  /// In bg, this message translates to:
-  /// **'Само сегашните снимки'**
+  /// In en, this message translates to:
+  /// **'Only current photos'**
   String get albumFolderSnapshot;
 
   /// No description provided for @albumIncludeSubfolders.
   ///
-  /// In bg, this message translates to:
-  /// **'Включи подпапките'**
+  /// In en, this message translates to:
+  /// **'Include subfolders'**
   String get albumIncludeSubfolders;
 
   /// No description provided for @folderLinkedToAlbum.
   ///
-  /// In bg, this message translates to:
-  /// **'{count, plural, =1{1 папка е свързана с албума} other{{count} папки са свързани с албума}}'**
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 folder linked to the album} other{{count} folders linked to the album}}'**
   String folderLinkedToAlbum(int count);
 
   /// No description provided for @favoritesAddedFolders.
   ///
-  /// In bg, this message translates to:
-  /// **'Добавено в любими'**
+  /// In en, this message translates to:
+  /// **'Added to favorites'**
   String get favoritesAddedFolders;
 
   /// No description provided for @favoritesRemovedFolders.
   ///
-  /// In bg, this message translates to:
-  /// **'Премахнато от любими'**
+  /// In en, this message translates to:
+  /// **'Removed from favorites'**
   String get favoritesRemovedFolders;
 
   /// No description provided for @favoritesFoldersEmptyHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Докоснете сърцето на снимка или папка, за да я добавите тук.'**
+  /// In en, this message translates to:
+  /// **'Tap the heart on a photo or a folder to add it here.'**
   String get favoritesFoldersEmptyHint;
 
   /// No description provided for @serverTooOldWarning.
   ///
-  /// In bg, this message translates to:
-  /// **'Този сървър работи с PhotoRack {version}, по-стара от {min}, която приложението изисква. Някои функции може да не работят. Помолете администратора да обнови сървъра.'**
+  /// In en, this message translates to:
+  /// **'This server runs PhotoRack {version}, older than the {min} this app needs. Some features may not work. Ask the administrator to update the server.'**
   String serverTooOldWarning(String version, String min);
 
   /// No description provided for @serverApiNewerWarning.
   ///
-  /// In bg, this message translates to:
-  /// **'Този сървър използва по-нов API, който приложението не разбира. Моля, обновете приложението.'**
+  /// In en, this message translates to:
+  /// **'This server uses a newer API than this app understands. Please update the app.'**
   String get serverApiNewerWarning;
 
   /// No description provided for @storageUnavailableWarning.
   ///
-  /// In bg, this message translates to:
-  /// **'Сървърът в момента няма достъп до библиотеката със снимки. Разглеждането може да не работи и нищо не може да се променя, докато администратор не го поправи.'**
+  /// In en, this message translates to:
+  /// **'The server cannot access the photo library right now. Browsing may fail and nothing can be changed until an administrator fixes it.'**
   String get storageUnavailableWarning;
 
   /// No description provided for @serverBuildLabel.
   ///
-  /// In bg, this message translates to:
-  /// **'Компилация на сървъра'**
+  /// In en, this message translates to:
+  /// **'Server build'**
   String get serverBuildLabel;
 
   /// No description provided for @folderCoverMenu.
   ///
-  /// In bg, this message translates to:
-  /// **'Корица на папка'**
+  /// In en, this message translates to:
+  /// **'Use as folder cover'**
   String get folderCoverMenu;
 
   /// No description provided for @folderCoverTitle.
   ///
-  /// In bg, this message translates to:
-  /// **'Корица на папка'**
+  /// In en, this message translates to:
+  /// **'Use as folder cover'**
   String get folderCoverTitle;
 
   /// No description provided for @folderCoverHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Избери на коя папка снимката да е корица. Може да е всяка папка по клона ѝ, чак до началото на пространството.'**
+  /// In en, this message translates to:
+  /// **'Choose the folder this photo should represent. Every folder on its branch can use it, up to the top of the space.'**
   String get folderCoverHint;
 
   /// No description provided for @folderCoverCurrent.
   ///
-  /// In bg, this message translates to:
-  /// **'текуща'**
+  /// In en, this message translates to:
+  /// **'current'**
   String get folderCoverCurrent;
 
   /// No description provided for @folderCoverNone.
   ///
-  /// In bg, this message translates to:
-  /// **'Нямаш право да сменяш корицата на папките по този клон.'**
+  /// In en, this message translates to:
+  /// **'You cannot change the cover of any folder on this branch.'**
   String get folderCoverNone;
 
   /// No description provided for @folderCoverSet.
   ///
-  /// In bg, this message translates to:
-  /// **'Снимката вече е корица на „{name}“'**
+  /// In en, this message translates to:
+  /// **'This photo is now the cover of \"{name}\"'**
   String folderCoverSet(String name);
 
   /// No description provided for @folderCoverReset.
   ///
-  /// In bg, this message translates to:
-  /// **'Автоматична корица'**
+  /// In en, this message translates to:
+  /// **'Use automatic cover'**
   String get folderCoverReset;
 
   /// No description provided for @folderCoverResetDone.
   ///
-  /// In bg, this message translates to:
-  /// **'„{name}“ отново е с автоматична корица'**
+  /// In en, this message translates to:
+  /// **'\"{name}\" uses its automatic cover again'**
   String folderCoverResetDone(String name);
 
   /// No description provided for @findAlbum.
   ///
-  /// In bg, this message translates to:
-  /// **'Намерете албум'**
+  /// In en, this message translates to:
+  /// **'Find an album'**
   String get findAlbum;
 
   /// No description provided for @backupCameraHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Снимките и видеата от камерата (препоръчително)'**
+  /// In en, this message translates to:
+  /// **'Photos and videos taken with the camera (recommended)'**
   String get backupCameraHint;
 
   /// No description provided for @backupAllPhotosHint.
   ///
-  /// In bg, this message translates to:
-  /// **'Всичко на телефона: и скрийншоти, и изображения от Viber, WhatsApp и други приложения, и изтеглени файлове'**
+  /// In en, this message translates to:
+  /// **'Everything on the phone: also screenshots, images from Viber, WhatsApp and other apps, and downloads'**
   String get backupAllPhotosHint;
 }
 
@@ -3682,8 +3720,26 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['bg', 'en'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'ar',
+    'bg',
+    'de',
+    'el',
+    'en',
+    'es',
+    'fr',
+    'hi',
+    'it',
+    'ja',
+    'nl',
+    'pl',
+    'pt',
+    'ro',
+    'ru',
+    'tr',
+    'uk',
+    'zh',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -3692,10 +3748,42 @@ class _AppLocalizationsDelegate
 AppLocalizations lookupAppLocalizations(Locale locale) {
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
     case 'bg':
       return AppLocalizationsBg();
+    case 'de':
+      return AppLocalizationsDe();
+    case 'el':
+      return AppLocalizationsEl();
     case 'en':
       return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
+    case 'fr':
+      return AppLocalizationsFr();
+    case 'hi':
+      return AppLocalizationsHi();
+    case 'it':
+      return AppLocalizationsIt();
+    case 'ja':
+      return AppLocalizationsJa();
+    case 'nl':
+      return AppLocalizationsNl();
+    case 'pl':
+      return AppLocalizationsPl();
+    case 'pt':
+      return AppLocalizationsPt();
+    case 'ro':
+      return AppLocalizationsRo();
+    case 'ru':
+      return AppLocalizationsRu();
+    case 'tr':
+      return AppLocalizationsTr();
+    case 'uk':
+      return AppLocalizationsUk();
+    case 'zh':
+      return AppLocalizationsZh();
   }
 
   throw FlutterError(

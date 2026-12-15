@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/providers.dart';
 import 'l10n/app_localizations.dart';
+import 'l10n/languages.dart';
 import 'router.dart';
 import 'vault/vault_actions.dart';
 
@@ -56,7 +57,7 @@ class PhotoRackApp extends ConsumerWidget {
       theme: _theme(Brightness.light, compact: compact),
       darkTheme: _theme(Brightness.dark, compact: compact),
       themeMode: ref.watch(themeProvider),
-      locale: Locale(lang),
+      locale: localeOfTag(lang),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       builder: (context, child) => CallbackShortcuts(

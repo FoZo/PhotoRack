@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../api/models.dart';
 import '../../backup/backup_db.dart';
 import '../../core/providers.dart';
+import '../../l10n/languages.dart';
 import '../../ui/actions.dart';
 import '../../ui/common.dart';
 import '../auth/totp_flow.dart';
@@ -327,7 +328,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           trailing: DropdownButton<String>(
             value: lang,
             underline: const SizedBox.shrink(),
-            items: const [DropdownMenuItem(value: 'bg', child: Text('Български')), DropdownMenuItem(value: 'en', child: Text('English'))],
+            items: [for (final code in appLanguages) DropdownMenuItem(value: code, child: Text(stringsFor(code).languageName))],
             onChanged: (v) {
               if (v != null) ref.read(languageProvider.notifier).set(v);
             },

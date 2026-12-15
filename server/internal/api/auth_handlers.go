@@ -4,6 +4,7 @@ import (
 	"context"
 	"net"
 	"net/http"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -15,6 +16,10 @@ import (
 	"photorack/internal/media"
 	"photorack/internal/notify"
 )
+
+// languageRe accepts a language code such as en, bg or pt-BR: the clients have one translation file per
+// code (web/src/i18n/locales, mobile/lib/l10n), and the server only stores the choice.
+var languageRe = regexp.MustCompile(`^[a-z]{2,3}(-[A-Za-z0-9]{2,8}){0,2}$`)
 
 type userJSON struct {
 	ID          int64      `json:"id"`
@@ -542,8 +547,8 @@ func (s *Server) putSettings(w http.ResponseWriter, r *http.Request) error {
 	}
 	if v, ok := m["language"]; ok {
 		var l string
-		if err := jsonUnmarshal(v, &l); err != nil || (l != "bg" && l != "en") {
-			return errBad("language must be bg or en")
+		if err := jsonUnmarshal(v, &l); err != nil || !languageRe.MatchString(l) {
+			return errBad("language must be a language code such as en, bg or pt-BR")
 		}
 		st.Language = l
 	}

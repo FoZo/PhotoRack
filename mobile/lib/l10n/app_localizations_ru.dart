@@ -1284,6 +1284,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get mergeChoose => 'Выберите, кого присоединить';
 
   @override
+  String get peopleActionsHint =>
+      'Нажмите на человека, чтобы увидеть его фото. Удерживайте, чтобы дать имя, объединить или скрыть.';
+
+  @override
   String get mergeDone => 'Люди объединены';
 
   @override

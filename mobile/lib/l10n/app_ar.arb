@@ -343,6 +343,7 @@
   "personName": "الاسم",
   "mergePerson": "الدمج مع...",
   "mergeChoose": "اختر شخصًا لدمجه",
+  "peopleActionsHint": "اضغط على شخص لعرض صوره. اضغط مطولًا لتسميته أو دمجه أو إخفائه.",
   "mergeDone": "تم دمج الأشخاص",
   "mergeConfirm": "دمج \"{source}\" في \"{target}\"؟",
   "hidePerson": "إخفاء هذا الشخص",

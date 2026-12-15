@@ -1253,6 +1253,10 @@ class AppLocalizationsBg extends AppLocalizations {
   String get mergeChoose => 'Изберете човек за обединяване';
 
   @override
+  String get peopleActionsHint =>
+      'Докоснете човек, за да видите снимките му. Задръжте, за да му дадете име, да го обедините или скриете.';
+
+  @override
   String get mergeDone => 'Хората са обединени';
 
   @override

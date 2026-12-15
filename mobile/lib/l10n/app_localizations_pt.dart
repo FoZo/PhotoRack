@@ -1274,6 +1274,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mergeChoose => 'Escolha uma pessoa para mesclar';
 
   @override
+  String get peopleActionsHint =>
+      'Toque em uma pessoa para ver as fotos dela. Toque e segure para nomear, mesclar ou ocultar.';
+
+  @override
   String get mergeDone => 'Pessoas mescladas';
 
   @override

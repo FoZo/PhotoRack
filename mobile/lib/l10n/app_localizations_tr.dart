@@ -1255,6 +1255,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mergeChoose => 'Birleştirilecek kişiyi seçin';
 
   @override
+  String get peopleActionsHint =>
+      'Fotoğraflarını görmek için bir kişiye dokunun. Ad vermek, birleştirmek veya gizlemek için basılı tutun.';
+
+  @override
   String get mergeDone => 'Kişiler birleştirildi';
 
   @override

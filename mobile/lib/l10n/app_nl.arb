@@ -343,6 +343,7 @@
   "personName": "Naam",
   "mergePerson": "Samenvoegen met...",
   "mergeChoose": "Kies een persoon om samen te voegen",
+  "peopleActionsHint": "Tik op een persoon om de foto's te zien. Houd ingedrukt om een naam te geven, samen te voegen of te verbergen.",
   "mergeDone": "Personen samengevoegd",
   "mergeConfirm": "\"{source}\" samenvoegen met \"{target}\"?",
   "hidePerson": "Deze persoon verbergen",

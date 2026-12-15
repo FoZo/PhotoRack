@@ -343,6 +343,7 @@
   "personName": "名前",
   "mergePerson": "統合...",
   "mergeChoose": "統合する人物を選択",
+  "peopleActionsHint": "人物をタップすると写真を表示します。長押しで名前の設定、統合、非表示ができます。",
   "mergeDone": "人物を統合しました",
   "mergeConfirm": "「{source}」を「{target}」に統合しますか？",
   "hidePerson": "この人物を非表示",

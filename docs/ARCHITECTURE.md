@@ -300,10 +300,18 @@ fully without it (`PHOTORACK_ML_URL` empty = faces disabled, the UI hides the fe
 - Detection: a background job per image sends the `md` thumbnail to the ML service and stores faces
   (media id, normalized box, score, embedding). Videos are skipped. Re-runs when content changes.
 - People are **per user**: each user's faces are clustered only over media that user can access,
-  so names and groupings never leak between users. Incremental clustering: a new face joins the
-  nearest person whose centroid cosine similarity >= threshold (`PHOTORACK_FACE_THRESHOLD`, default 0.40),
-  otherwise it stays unassigned until at least `PHOTORACK_FACE_MIN_CLUSTER` (default 3) similar unassigned
-  faces form a new person. Users can name, merge, hide people and reassign single faces; manual
+  so names and groupings never leak between users. Incremental clustering: only faces of at least
+  `PHOTORACK_FACE_MIN_PX` pixels (default 60, square root of the area in the original) with a detector
+  score of at least 0.85 are grouped automatically; smaller or uncertain ones can be assigned by hand.
+  A face joins the person whose average it resembles (cosine similarity >= `PHOTORACK_FACE_THRESHOLD`,
+  default 0.50) **and** whose individual faces agree: at least half of them, up to five, must be that
+  similar too. Comparing with the average alone let faces that share only an accessory (sunglasses, a
+  mask) gather into one "person", and let a person drift. Every pass also checks the automatic faces of
+  each person against the rest of it (against its manually assigned faces when there are any) and takes
+  away those that no longer fit. Faces that join nobody stay unassigned until at least
+  `PHOTORACK_FACE_MIN_CLUSTER` (default 3) of them resemble each other in the same way and form a new
+  person. Changing these settings, or a new version of the rules, groups everybody's faces again.
+  Users can name, merge, hide people and reassign single faces; manual
   assignments are never overridden by automatic clustering.
 - When a user's accessible set changes (ACL, shares) their clustering is marked dirty and redone
   lazily.
@@ -501,7 +509,8 @@ Supported extensions (lowercase):
 | `PHOTORACK_ML_URL`            | (empty = faces off)     | base URL of the ML service, e.g. `http://ml:8090` |
 | `PHOTORACK_ML_TOKEN`          | -                       | shared secret sent as `X-PhotoRack-ML-Token`            |
 | `PHOTORACK_ML_TOKEN_FILE`     | -                       | file holding the secret, used when `PHOTORACK_ML_TOKEN` is empty |
-| `PHOTORACK_FACE_THRESHOLD`    | `0.40`                  | cosine similarity to join a person               |
+| `PHOTORACK_FACE_THRESHOLD`    | `0.50`                  | cosine similarity to join a person               |
+| `PHOTORACK_FACE_MIN_PX`       | `60`                    | smallest face (px) grouped automatically         |
 | `PHOTORACK_FACE_MIN_CLUSTER`  | `3`                     | faces needed to create a new person automatically |
 | `PHOTORACK_GEODATA_BUNDLED_DIR` | `/usr/share/photorack/geonames` | GeoNames files shipped in the Docker image; used when `$PHOTORACK_STATE_DIR/geonames` has none |
 | `PHOTORACK_ALLOWED_ORIGINS`   | -                       | extra comma-separated `Origin` values accepted by the CSRF check (e.g. a Vite dev server `http://localhost:5173`) |

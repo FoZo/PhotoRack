@@ -1257,6 +1257,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get mergeChoose => 'Person zum Zusammenführen wählen';
 
   @override
+  String get peopleActionsHint =>
+      'Tippe auf eine Person, um ihre Fotos zu sehen. Gedrückt halten zum Benennen, Zusammenführen oder Ausblenden.';
+
+  @override
   String get mergeDone => 'Personen zusammengeführt';
 
   @override

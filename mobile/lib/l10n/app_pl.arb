@@ -343,6 +343,7 @@
   "personName": "Imię",
   "mergePerson": "Scal z...",
   "mergeChoose": "Wybierz osobę do scalenia",
+  "peopleActionsHint": "Dotknij osoby, aby zobaczyć jej zdjęcia. Przytrzymaj, aby nadać imię, scalić lub ukryć.",
   "mergeDone": "Scalono osoby",
   "mergeConfirm": "Scalić „{source}” z „{target}”?",
   "hidePerson": "Ukryj tę osobę",

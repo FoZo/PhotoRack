@@ -82,6 +82,7 @@ type Config struct {
 	MLURL          string
 	MLToken        string
 	FaceThreshold  float64
+	FaceMinPx      int // smallest face (px) grouped automatically
 	FaceMinCluster int
 	// GeodataBundledDir holds the GeoNames files shipped in the Docker image (fallback when
 	// $PHOTORACK_STATE_DIR/geonames has none).
@@ -305,13 +306,17 @@ func Load() (*Config, error) {
 			return nil, fmt.Errorf("PHOTORACK_ML_TOKEN or PHOTORACK_ML_TOKEN_FILE (at least 16 characters) is required when PHOTORACK_ML_URL is set")
 		}
 	}
-	c.FaceThreshold, err = strconv.ParseFloat(env("PHOTORACK_FACE_THRESHOLD", "0.40"), 64)
+	c.FaceThreshold, err = strconv.ParseFloat(env("PHOTORACK_FACE_THRESHOLD", "0.50"), 64)
 	if err != nil || c.FaceThreshold <= 0 || c.FaceThreshold >= 1 {
 		return nil, fmt.Errorf("PHOTORACK_FACE_THRESHOLD must be between 0 and 1")
 	}
 	c.FaceMinCluster, err = strconv.Atoi(env("PHOTORACK_FACE_MIN_CLUSTER", "3"))
 	if err != nil || c.FaceMinCluster < 1 || c.FaceMinCluster > 1000 {
 		return nil, fmt.Errorf("PHOTORACK_FACE_MIN_CLUSTER must be 1..1000")
+	}
+	c.FaceMinPx, err = strconv.Atoi(env("PHOTORACK_FACE_MIN_PX", "60"))
+	if err != nil || c.FaceMinPx < 0 || c.FaceMinPx > 1000 {
+		return nil, fmt.Errorf("PHOTORACK_FACE_MIN_PX must be 0..1000")
 	}
 	c.BundledAppDir = env("PHOTORACK_BUNDLED_APP_DIR", "/usr/share/photorack/app")
 	c.SkipMigrationBackup = envBool("PHOTORACK_SKIP_MIGRATION_BACKUP", false)

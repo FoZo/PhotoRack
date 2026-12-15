@@ -1227,6 +1227,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mergeChoose => '統合する人物を選択';
 
   @override
+  String get peopleActionsHint => '人物をタップすると写真を表示します。長押しで名前の設定、統合、非表示ができます。';
+
+  @override
   String get mergeDone => '人物を統合しました';
 
   @override

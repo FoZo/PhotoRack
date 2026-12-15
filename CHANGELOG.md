@@ -7,6 +7,18 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- Far fewer wrong face matches. A face now joins a person only when it resembles the person's
+  average **and** enough of the person's own faces; before, faces that shared only sunglasses (or a mask)
+  could gather into one "person". Tiny faces (under 60 px, `PHOTORACK_FACE_MIN_PX`) and uncertain
+  detections are no longer grouped automatically, and the default `PHOTORACK_FACE_THRESHOLD` is now 0.50
+  (was 0.40). After the update every user's faces are grouped again on their own: wrong automatic matches
+  are taken away, names and manual choices stay. Some people may now be split in two: merge them.
+
+### Changed
+- App: the actions on a person are easier to find. Press and hold a person in People to name, merge or
+  hide them (a hint says so), and an opened person shows buttons for these in the top bar instead of a menu.
+
 ## [1.4.3]
 
 ### Added

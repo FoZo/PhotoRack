@@ -1261,6 +1261,10 @@ class AppLocalizationsEl extends AppLocalizations {
   String get mergeChoose => 'Επιλέξτε άτομο για συγχώνευση';
 
   @override
+  String get peopleActionsHint =>
+      'Πατήστε ένα άτομο για να δείτε τις φωτογραφίες του. Πατήστε παρατεταμένα για ονομασία, συγχώνευση ή απόκρυψη.';
+
+  @override
   String get mergeDone => 'Τα άτομα συγχωνεύτηκαν';
 
   @override

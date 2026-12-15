@@ -343,6 +343,7 @@
   "personName": "名称",
   "mergePerson": "合并到…",
   "mergeChoose": "选择要合并的人物",
+  "peopleActionsHint": "点按人物查看其照片。长按可命名、合并或隐藏。",
   "mergeDone": "人物已合并",
   "mergeConfirm": "将“{source}”合并到“{target}”？",
   "hidePerson": "隐藏此人物",

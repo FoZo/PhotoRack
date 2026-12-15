@@ -1309,6 +1309,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mergeChoose => 'اختر شخصًا لدمجه';
 
   @override
+  String get peopleActionsHint =>
+      'اضغط على شخص لعرض صوره. اضغط مطولًا لتسميته أو دمجه أو إخفائه.';
+
+  @override
   String get mergeDone => 'تم دمج الأشخاص';
 
   @override

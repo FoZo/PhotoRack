@@ -343,6 +343,7 @@
   "personName": "Nume",
   "mergePerson": "Combină cu...",
   "mergeChoose": "Alegeți persoana de combinat",
+  "peopleActionsHint": "Atinge o persoană pentru a-i vedea fotografiile. Ține apăsat pentru a-i da un nume, a o uni sau a o ascunde.",
   "mergeDone": "Persoanele au fost combinate",
   "mergeConfirm": "Combinați „{source}” cu „{target}”?",
   "hidePerson": "Ascunde această persoană",

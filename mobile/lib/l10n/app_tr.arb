@@ -343,6 +343,7 @@
   "personName": "Ad",
   "mergePerson": "Şununla birleştir...",
   "mergeChoose": "Birleştirilecek kişiyi seçin",
+  "peopleActionsHint": "Fotoğraflarını görmek için bir kişiye dokunun. Ad vermek, birleştirmek veya gizlemek için basılı tutun.",
   "mergeDone": "Kişiler birleştirildi",
   "mergeConfirm": "\"{source}\", \"{target}\" ile birleştirilsin mi?",
   "hidePerson": "Bu kişiyi gizle",

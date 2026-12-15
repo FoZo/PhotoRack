@@ -1277,6 +1277,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mergeChoose => 'Elige una persona para combinar';
 
   @override
+  String get peopleActionsHint =>
+      'Toca una persona para ver sus fotos. Mantén pulsado para ponerle nombre, combinarla u ocultarla.';
+
+  @override
   String get mergeDone => 'Personas combinadas';
 
   @override

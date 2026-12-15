@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"math"
 	"os"
 	"sort"
 	"strings"
@@ -21,6 +22,9 @@ import (
 
 // ErrNotFound is returned for unknown or unusable ids.
 var ErrNotFound = errors.New("not found")
+
+// MinScore is the lowest detector confidence of a face that is grouped automatically.
+const MinScore = 0.85
 
 // MediaRef is what the detection job needs to know about a media row.
 type MediaRef struct {
@@ -40,7 +44,9 @@ type Service struct {
 	StateDir   string
 	Threshold  float32
 	MinCluster int
-	Workers    int
+	// MinPx is the smallest face (pixels, square root of the area) that is grouped automatically.
+	MinPx   float32
+	Workers int
 	// Load limits detection like the other background work (nil = Workers, always).
 	Load *load.Governor
 
@@ -403,7 +409,9 @@ func (s *Service) EnsureClustered(ctx context.Context, userID int64) error {
 	if err != nil {
 		return err
 	}
-	sig := accessSig(cond, args)
+	// The clustering rules are part of the signature: changing them (or this program's rules,
+	// "v2") groups everybody's faces again.
+	sig := accessSig(cond, args) + fmt.Sprintf("|v2|t=%.3f|c=%d|px=%.0f", s.Threshold, s.MinCluster, s.MinPx)
 	var dirty int
 	var gen int64
 	var last string
@@ -468,7 +476,7 @@ func (s *Service) clusterLoop(ctx context.Context) {
 
 // recluster runs one incremental clustering pass for the user.
 func (s *Service) recluster(ctx context.Context, userID int64, cond string, args []any) error {
-	rows, err := s.DB.R.QueryContext(ctx, `SELECT f.id,f.embedding,f.score FROM faces f JOIN media m ON m.id=f.media_id WHERE `+cond, args...)
+	rows, err := s.DB.R.QueryContext(ctx, `SELECT f.id,f.embedding,f.score,f.w*f.h*COALESCE(m.width,0)*COALESCE(m.height,0) FROM faces f JOIN media m ON m.id=f.media_id WHERE `+cond, args...)
 	if err != nil {
 		return err
 	}
@@ -476,15 +484,18 @@ func (s *Service) recluster(ctx context.Context, userID int64, cond string, args
 	for rows.Next() {
 		var f ClusterFace
 		var blob []byte
-		if err := rows.Scan(&f.ID, &blob, &f.Score); err != nil {
+		var area float64
+		if err := rows.Scan(&f.ID, &blob, &f.Score, &area); err != nil {
 			rows.Close()
 			return err
 		}
+		f.Px = float32(math.Sqrt(max(0, area)))
 		f.Vec = DecodeVec(blob)
 		fs = append(fs, f)
 	}
 	rows.Close()
-	in := ClusterInput{Faces: fs, Assigned: map[int64]Assignment{}, Persons: map[int64]struct{}{}, Threshold: s.Threshold, MinCluster: s.MinCluster}
+	in := ClusterInput{Faces: fs, Assigned: map[int64]Assignment{}, Persons: map[int64]struct{}{}, Threshold: s.Threshold, MinCluster: s.MinCluster,
+		MinPx: s.MinPx, MinScore: MinScore}
 	ar, err := s.DB.R.QueryContext(ctx, `SELECT face_id,person_id,manual FROM face_assign WHERE user_id=?`, userID)
 	if err != nil {
 		return err
@@ -520,14 +531,15 @@ func (s *Service) recluster(ctx context.Context, userID int64, cond string, args
 		score[f.ID] = f.Score
 	}
 	return s.DB.Tx(ctx, func(tx *sql.Tx) error {
-		for fid, pid := range res.Join {
-			if _, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO face_assign(user_id,face_id,person_id,manual) SELECT ?,?,id,0 FROM people WHERE id=? AND user_id=?`,
-				userID, fid, pid, userID); err != nil {
+		// Drops first: a face taken from one person may join another in the same pass.
+		for _, fid := range res.DropAuto {
+			if _, err := tx.ExecContext(ctx, `DELETE FROM face_assign WHERE user_id=? AND face_id=? AND manual=0`, userID, fid); err != nil {
 				return err
 			}
 		}
-		for _, fid := range res.DropAuto {
-			if _, err := tx.ExecContext(ctx, `DELETE FROM face_assign WHERE user_id=? AND face_id=? AND manual=0`, userID, fid); err != nil {
+		for fid, pid := range res.Join {
+			if _, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO face_assign(user_id,face_id,person_id,manual) SELECT ?,?,id,0 FROM people WHERE id=? AND user_id=?`,
+				userID, fid, pid, userID); err != nil {
 				return err
 			}
 		}

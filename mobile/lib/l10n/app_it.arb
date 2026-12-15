@@ -343,6 +343,7 @@
   "personName": "Nome",
   "mergePerson": "Unisci con...",
   "mergeChoose": "Scegli una persona da unire",
+  "peopleActionsHint": "Tocca una persona per vederne le foto. Tieni premuto per darle un nome, unirla o nasconderla.",
   "mergeDone": "Persone unite",
   "mergeConfirm": "Unire \"{source}\" a \"{target}\"?",
   "hidePerson": "Nascondi questa persona",

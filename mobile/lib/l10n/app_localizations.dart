@@ -2185,6 +2185,12 @@ abstract class AppLocalizations {
   /// **'Choose a person to merge in'**
   String get mergeChoose;
 
+  /// Hint above the people grid: tap opens a person, long press shows rename/merge/hide.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a person to see their photos. Press and hold to name, merge or hide.'**
+  String get peopleActionsHint;
+
   /// No description provided for @mergeDone.
   ///
   /// In en, this message translates to:

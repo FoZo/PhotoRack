@@ -1289,6 +1289,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get mergeChoose => 'Wybierz osobę do scalenia';
 
   @override
+  String get peopleActionsHint =>
+      'Dotknij osoby, aby zobaczyć jej zdjęcia. Przytrzymaj, aby nadać imię, scalić lub ukryć.';
+
+  @override
   String get mergeDone => 'Scalono osoby';
 
   @override

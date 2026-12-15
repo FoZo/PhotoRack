@@ -1275,6 +1275,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mergeChoose => 'Choisissez une personne à fusionner';
 
   @override
+  String get peopleActionsHint =>
+      'Touchez une personne pour voir ses photos. Appuyez longuement pour la nommer, la fusionner ou la masquer.';
+
+  @override
   String get mergeDone => 'Personnes fusionnées';
 
   @override

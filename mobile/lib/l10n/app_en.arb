@@ -630,6 +630,10 @@
   "personName": "Name",
   "mergePerson": "Merge with...",
   "mergeChoose": "Choose a person to merge in",
+  "peopleActionsHint": "Tap a person to see their photos. Press and hold to name, merge or hide.",
+  "@peopleActionsHint": {
+    "description": "Hint above the people grid: tap opens a person, long press shows rename/merge/hide."
+  },
   "mergeDone": "People merged",
   "mergeConfirm": "Merge \"{source}\" into \"{target}\"?",
   "@mergeConfirm": {

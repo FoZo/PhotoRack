@@ -343,6 +343,7 @@
   "personName": "Nome",
   "mergePerson": "Mesclar com...",
   "mergeChoose": "Escolha uma pessoa para mesclar",
+  "peopleActionsHint": "Toque em uma pessoa para ver as fotos dela. Toque e segure para nomear, mesclar ou ocultar.",
   "mergeDone": "Pessoas mescladas",
   "mergeConfirm": "Mesclar \"{source}\" com \"{target}\"?",
   "hidePerson": "Ocultar esta pessoa",

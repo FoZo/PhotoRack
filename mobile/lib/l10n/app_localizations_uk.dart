@@ -1284,6 +1284,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get mergeChoose => 'Виберіть особу для об\'єднання';
 
   @override
+  String get peopleActionsHint =>
+      'Торкніться людини, щоб побачити її фото. Утримуйте, щоб дати ім\'я, об\'єднати або приховати.';
+
+  @override
   String get mergeDone => 'Людей об\'єднано';
 
   @override

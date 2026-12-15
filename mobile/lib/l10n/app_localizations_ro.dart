@@ -1275,6 +1275,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get mergeChoose => 'Alegeți persoana de combinat';
 
   @override
+  String get peopleActionsHint =>
+      'Atinge o persoană pentru a-i vedea fotografiile. Ține apăsat pentru a-i da un nume, a o uni sau a o ascunde.';
+
+  @override
   String get mergeDone => 'Persoanele au fost combinate';
 
   @override

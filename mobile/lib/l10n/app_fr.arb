@@ -343,6 +343,7 @@
   "personName": "Nom",
   "mergePerson": "Fusionner avec…",
   "mergeChoose": "Choisissez une personne à fusionner",
+  "peopleActionsHint": "Touchez une personne pour voir ses photos. Appuyez longuement pour la nommer, la fusionner ou la masquer.",
   "mergeDone": "Personnes fusionnées",
   "mergeConfirm": "Fusionner « {source} » avec « {target} » ?",
   "hidePerson": "Masquer cette personne",

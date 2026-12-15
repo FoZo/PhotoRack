@@ -458,7 +458,7 @@ func serve() error {
 	var fs *faces.Service
 	if cfg.MLURL != "" {
 		fs = &faces.Service{DB: a.db, Client: faces.NewClient(cfg.MLURL, cfg.MLToken), Log: log, StateDir: cfg.StateDir,
-			Threshold: float32(cfg.FaceThreshold), MinCluster: cfg.FaceMinCluster, Workers: max(1, min(2, cfg.Workers)), Load: gov, Magick: tools.Magick,
+			Threshold: float32(cfg.FaceThreshold), MinCluster: cfg.FaceMinCluster, MinPx: float32(cfg.FaceMinPx), Workers: max(1, min(2, cfg.Workers)), Load: gov, Magick: tools.Magick,
 			Thumb: func(ctx context.Context, m faces.MediaRef, size string) (string, error) {
 				return thumbs.Ensure(ctx, m.FP, size, filepath.Join(res.Root, filepath.FromSlash(m.Path)), m.Ext, m.Category, m.DurationMs)
 			}}

@@ -1247,6 +1247,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get mergeChoose => 'मिलाने के लिए व्यक्ति चुनें';
 
   @override
+  String get peopleActionsHint =>
+      'किसी व्यक्ति की फ़ोटो देखने के लिए उस पर टैप करें। नाम देने, मर्ज करने या छिपाने के लिए दबाकर रखें।';
+
+  @override
   String get mergeDone => 'लोगों को मिला दिया गया';
 
   @override

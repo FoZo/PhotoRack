@@ -1220,6 +1220,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mergeChoose => '选择要合并的人物';
 
   @override
+  String get peopleActionsHint => '点按人物查看其照片。长按可命名、合并或隐藏。';
+
+  @override
   String get mergeDone => '人物已合并';
 
   @override

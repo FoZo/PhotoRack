@@ -343,6 +343,7 @@
   "personName": "Name",
   "mergePerson": "Zusammenführen mit...",
   "mergeChoose": "Person zum Zusammenführen wählen",
+  "peopleActionsHint": "Tippe auf eine Person, um ihre Fotos zu sehen. Gedrückt halten zum Benennen, Zusammenführen oder Ausblenden.",
   "mergeDone": "Personen zusammengeführt",
   "mergeConfirm": "„{source}“ mit „{target}“ zusammenführen?",
   "hidePerson": "Diese Person ausblenden",

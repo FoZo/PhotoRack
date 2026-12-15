@@ -7,6 +7,8 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.4.3]
+
 ### Added
 - Limits for background processing in Admin -> Server status, applied without a restart: how many jobs run at once
   (1 up to the number of CPUs), low priority for the programs it starts (on by default, so the interface
@@ -222,7 +224,8 @@ All notable changes to PhotoRack are documented here. The format follows
 - Android app with background backup of the camera roll.
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
-[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.4.2...HEAD
+[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.4.3...HEAD
+[1.4.3]: https://github.com/FoZo/PhotoRack/releases/tag/v1.4.3
 [1.4.2]: https://github.com/FoZo/PhotoRack/releases/tag/v1.4.2
 [1.4.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.4.1
 [1.4.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.4.0

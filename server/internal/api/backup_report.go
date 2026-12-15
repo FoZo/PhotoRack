@@ -3,6 +3,7 @@ package api
 import (
 	"encoding/json"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -128,4 +129,46 @@ func (s *Server) adminBackups(w http.ResponseWriter, r *http.Request) error {
 	}
 	writeJSON(w, 200, map[string]any{"devices": out})
 	return rows.Err()
+}
+
+// ensureBackupFolder creates the backup folder (relative to the caller's personal space, with
+// its parents) when it does not exist yet, so a folder typed in Settings is there at once.
+// A folder inside a vault is refused: backups must never be encrypted by accident.
+func (s *Server) ensureBackupFolder(r *http.Request, folder string) error {
+	rq := getReq(r)
+	a, err := s.access(r)
+	if err != nil {
+		return err
+	}
+	root := a.PersonalRoot()
+	rel := root
+	created := ""
+	for _, seg := range strings.Split(folder, "/") {
+		rel += "/" + seg
+		if s.vaults.byPath(rel) != nil || s.vaults.containing(rel) != nil {
+			return &apiError{Status: 400, Code: "vault_backup", Msg: "the backup folder cannot be a vault or inside one"}
+		}
+		abs, err := s.Res.Abs(rel, root)
+		if err != nil {
+			return err
+		}
+		if fi, err := os.Stat(abs); err == nil {
+			if !fi.IsDir() {
+				return errConflict("a file with this name exists")
+			}
+			continue
+		}
+		if err := os.Mkdir(abs, 0o755); err != nil && !os.IsExist(err) {
+			return err
+		}
+		if created == "" {
+			created = rel
+		}
+	}
+	if created != "" {
+		s.Scan.WatchTree(created)
+		s.Hub.Publish([]string{parentRel(created)})
+		s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "mkdir", created, "")
+	}
+	return nil
 }

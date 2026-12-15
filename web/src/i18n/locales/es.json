@@ -445,7 +445,7 @@
   "settings.theme": "Apariencia",
   "settings.defaultView": "Página de inicio",
   "settings.backupFolder": "Carpeta de copia de seguridad del móvil",
-  "settings.backupHint": "Relativa a tu espacio personal. La usa la app móvil.",
+  "settings.backupHint": "Una carpeta de tu espacio personal, por ejemplo MobileBackup o Phones/Anna; se crea si no existe. La usa la app móvil.",
   "settings.rawPairs": "Fotos con archivo RAW",
   "settings.rawPairsHint": "Cuando un archivo RAW y un JPEG, HEIC, PNG u otra imagen tienen el mismo nombre en la misma carpeta, mostrar:",
   "settings.rawPairs.jpeg": "La imagen (JPEG, HEIC, ...), con el RAW para descargar",
@@ -1271,5 +1271,6 @@
   "audit.admin_dedupe": "Ajustes de duplicados cambiados",
   "audit.admin_dedupe_scan": "Análisis de duplicados",
   "audit.admin_dedupe_merge": "Deduplicación",
-  "audit.upload_placed": "Foto colocada desde una copia existente"
+  "audit.upload_placed": "Foto colocada desde una copia existente",
+  "err.vault_backup": "La carpeta de copias no puede ser una bóveda ni estar dentro de una. Elige otra carpeta."
 }

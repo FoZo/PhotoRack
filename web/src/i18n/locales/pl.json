@@ -452,7 +452,7 @@
   "settings.theme": "Wygląd",
   "settings.defaultView": "Strona startowa",
   "settings.backupFolder": "Folder kopii zapasowej z telefonu",
-  "settings.backupHint": "Względem Twojej przestrzeni osobistej. Używany przez aplikację mobilną.",
+  "settings.backupHint": "Folder w Twojej przestrzeni osobistej, na przykład MobileBackup lub Phones/Anna; jeśli go nie ma, zostanie utworzony. Używany przez aplikację mobilną.",
   "settings.rawPairs": "Zdjęcia z plikiem RAW",
   "settings.rawPairsHint": "Gdy plik RAW i JPEG, HEIC, PNG lub inny obraz mają tę samą nazwę w tym samym folderze, pokazuj:",
   "settings.rawPairs.jpeg": "Obraz (JPEG, HEIC, ...), RAW do pobrania",
@@ -1285,5 +1285,6 @@
   "audit.admin_dedupe": "Zmieniono ustawienia duplikatów",
   "audit.admin_dedupe_scan": "Skanowanie duplikatów",
   "audit.admin_dedupe_merge": "Deduplikacja",
-  "audit.upload_placed": "Zdjęcie umieszczone z istniejącej kopii"
+  "audit.upload_placed": "Zdjęcie umieszczone z istniejącej kopii",
+  "err.vault_backup": "Folder kopii nie może być sejfem ani znajdować się w sejfie. Wybierz inny folder."
 }

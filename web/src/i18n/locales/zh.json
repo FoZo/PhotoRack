@@ -431,7 +431,7 @@
   "settings.theme": "外观",
   "settings.defaultView": "起始页",
   "settings.backupFolder": "手机备份文件夹",
-  "settings.backupHint": "相对于您的个人空间，供手机应用使用。",
+  "settings.backupHint": "你个人空间中的文件夹，例如 MobileBackup 或 Phones/Anna；不存在时会自动创建。供手机应用使用。",
   "settings.rawPairs": "带 RAW 文件的照片",
   "settings.rawPairsHint": "当同一文件夹中的 RAW 文件与 JPEG、HEIC、PNG 或其他图片同名时，显示：",
   "settings.rawPairs.jpeg": "图片（JPEG、HEIC 等），RAW 可供下载",
@@ -1243,5 +1243,6 @@
   "audit.admin_dedupe": "重复文件设置已更改",
   "audit.admin_dedupe_scan": "扫描重复文件",
   "audit.admin_dedupe_merge": "去重",
-  "audit.upload_placed": "从现有副本放置的照片"
+  "audit.upload_placed": "从现有副本放置的照片",
+  "err.vault_backup": "备份文件夹不能是保险箱，也不能位于保险箱中。请选择其他文件夹。"
 }

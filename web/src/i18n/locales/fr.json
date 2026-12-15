@@ -445,7 +445,7 @@
   "settings.theme": "Apparence",
   "settings.defaultView": "Page d'accueil",
   "settings.backupFolder": "Dossier de sauvegarde mobile",
-  "settings.backupHint": "Relatif à votre espace personnel. Utilisé par l'application mobile.",
+  "settings.backupHint": "Un dossier de votre espace personnel, par exemple MobileBackup ou Phones/Anna ; il est créé s'il n'existe pas. Utilisé par l'app mobile.",
   "settings.rawPairs": "Photos avec fichier RAW",
   "settings.rawPairsHint": "Quand un fichier RAW et un JPEG, HEIC, PNG ou une autre image portent le même nom dans le même dossier, afficher :",
   "settings.rawPairs.jpeg": "L'image (JPEG, HEIC, ...), le RAW en téléchargement",
@@ -1271,5 +1271,6 @@
   "audit.admin_dedupe": "Réglages des doublons modifiés",
   "audit.admin_dedupe_scan": "Analyse des doublons",
   "audit.admin_dedupe_merge": "Déduplication",
-  "audit.upload_placed": "Photo placée depuis une copie existante"
+  "audit.upload_placed": "Photo placée depuis une copie existante",
+  "err.vault_backup": "Le dossier de sauvegarde ne peut pas être un coffre-fort ni se trouver dans un coffre-fort. Choisissez un autre dossier."
 }

@@ -466,7 +466,7 @@
   "settings.theme": "المظهر",
   "settings.defaultView": "صفحة البدء",
   "settings.backupFolder": "مجلد النسخ الاحتياطي للهاتف",
-  "settings.backupHint": "نسبةً إلى مساحتك الشخصية. يستخدمه تطبيق الهاتف.",
+  "settings.backupHint": "مجلد في مساحتك الشخصية، مثل MobileBackup أو Phones/Anna؛ يُنشأ إن لم يكن موجودًا. يستخدمه تطبيق الهاتف.",
   "settings.rawPairs": "صور لها ملف RAW",
   "settings.rawPairsHint": "عندما يحمل ملف RAW وصورة JPEG أو HEIC أو PNG أو غيرها الاسم نفسه في المجلد نفسه، اعرض:",
   "settings.rawPairs.jpeg": "الصورة (JPEG وHEIC وغيرها)، وملف RAW للتنزيل",
@@ -1313,5 +1313,6 @@
   "audit.admin_dedupe": "تغيّرت إعدادات الملفات المكررة",
   "audit.admin_dedupe_scan": "فحص الملفات المكررة",
   "audit.admin_dedupe_merge": "إزالة التكرار",
-  "audit.upload_placed": "صورة وُضعت من نسخة موجودة"
+  "audit.upload_placed": "صورة وُضعت من نسخة موجودة",
+  "err.vault_backup": "لا يمكن أن يكون مجلد النسخ الاحتياطي خزنة أو داخل خزنة. اختر مجلدًا آخر."
 }

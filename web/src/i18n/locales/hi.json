@@ -438,7 +438,7 @@
   "settings.theme": "रूप-रंग",
   "settings.defaultView": "शुरुआती पेज",
   "settings.backupFolder": "मोबाइल बैकअप फ़ोल्डर",
-  "settings.backupHint": "आपके निजी स्पेस के हिसाब से। मोबाइल ऐप इसका इस्तेमाल करता है।",
+  "settings.backupHint": "आपके निजी स्पेस का एक फ़ोल्डर, जैसे MobileBackup या Phones/Anna; न हो तो बना दिया जाता है। मोबाइल ऐप इसका उपयोग करता है।",
   "settings.rawPairs": "RAW फ़ाइल वाली फ़ोटो",
   "settings.rawPairsHint": "जब एक ही फ़ोल्डर में RAW फ़ाइल और JPEG, HEIC, PNG या दूसरी इमेज का नाम एक जैसा हो, तो दिखाएँ:",
   "settings.rawPairs.jpeg": "इमेज (JPEG, HEIC, ...), RAW डाउनलोड के लिए",
@@ -1257,5 +1257,6 @@
   "audit.admin_dedupe": "डुप्लिकेट सेटिंग्स बदली गईं",
   "audit.admin_dedupe_scan": "डुप्लिकेट स्कैन",
   "audit.admin_dedupe_merge": "डीडुप्लिकेशन",
-  "audit.upload_placed": "मौजूदा कॉपी से रखी गई फ़ोटो"
+  "audit.upload_placed": "मौजूदा कॉपी से रखी गई फ़ोटो",
+  "err.vault_backup": "बैकअप फ़ोल्डर कोई तिजोरी या तिजोरी के अंदर नहीं हो सकता। कोई दूसरा फ़ोल्डर चुनें।"
 }

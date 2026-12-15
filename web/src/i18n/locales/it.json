@@ -445,7 +445,7 @@
   "settings.theme": "Aspetto",
   "settings.defaultView": "Pagina iniziale",
   "settings.backupFolder": "Cartella di backup del telefono",
-  "settings.backupHint": "Relativa al tuo spazio personale. Usata dall'app mobile.",
+  "settings.backupHint": "Una cartella del tuo spazio personale, per esempio MobileBackup o Phones/Anna; viene creata se non esiste. Usata dall'app per telefono.",
   "settings.rawPairs": "Foto con file RAW",
   "settings.rawPairsHint": "Quando un file RAW e un JPEG, HEIC, PNG o altra immagine hanno lo stesso nome nella stessa cartella, mostra:",
   "settings.rawPairs.jpeg": "L'immagine (JPEG, HEIC, ...), con il RAW da scaricare",
@@ -1271,5 +1271,6 @@
   "audit.admin_dedupe": "Impostazioni dei duplicati modificate",
   "audit.admin_dedupe_scan": "Analisi dei duplicati",
   "audit.admin_dedupe_merge": "Deduplicazione",
-  "audit.upload_placed": "Foto messa da una copia esistente"
+  "audit.upload_placed": "Foto messa da una copia esistente",
+  "err.vault_backup": "La cartella di backup non può essere una cassaforte né trovarsi in una. Scegli un'altra cartella."
 }

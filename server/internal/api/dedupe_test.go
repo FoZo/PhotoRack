@@ -204,3 +204,25 @@ func TestBackupReports(t *testing.T) {
 		t.Fatalf("device row: %v", d)
 	}
 }
+
+func TestBackupFolderIsCreated(t *testing.T) {
+	e := newEnv(t)
+	alice := e.login("alice")
+	if code, out := alice.json("PUT", "/me/settings", map[string]any{"backupFolder": "Phones/MobileBackup"}); code != 200 || out["backupFolder"] != "Phones/MobileBackup" {
+		t.Fatalf("save: %d %v", code, out)
+	}
+	if fi, err := os.Stat(filepath.Join(e.root, "users/alice/Phones/MobileBackup")); err != nil || !fi.IsDir() {
+		t.Fatalf("folder not created: %v", err)
+	}
+	// Saving it again (folder exists) is fine; a file in the way is not.
+	if code, _ := alice.json("PUT", "/me/settings", map[string]any{"backupFolder": "Phones/MobileBackup"}); code != 200 {
+		t.Fatalf("save again: %d", code)
+	}
+	os.WriteFile(filepath.Join(e.root, "users/alice/note.txt"), []byte("x"), 0o644)
+	if code, _ := alice.json("PUT", "/me/settings", map[string]any{"backupFolder": "note.txt/Backup"}); code != 409 {
+		t.Fatalf("file in the way: %d", code)
+	}
+	if code, _ := alice.json("PUT", "/me/settings", map[string]any{"backupFolder": "../bob"}); code != 400 {
+		t.Fatalf("escape: %d", code)
+	}
+}

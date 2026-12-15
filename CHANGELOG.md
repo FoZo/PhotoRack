@@ -20,6 +20,7 @@ All notable changes to PhotoRack are documented here. The format follows
   deleted and nothing changes for the users). New uploads can share blocks with identical files on their own.
 - Phone backups in Admin -> Server status: the last backup of every phone of every user, with what was
   uploaded, what was already on the server, what is left and the errors.
+- The backup folder set in Settings (web or app) is created when it does not exist yet; a vault is refused.
 - App: the backup folder is chosen from the folders of the personal space (or a new one), and the subfolders
   below the phone's folder can be year and month (as before), year, or none. After each run the app says
   how many files were uploaded and how many were already on the server, and it asks before uploading more

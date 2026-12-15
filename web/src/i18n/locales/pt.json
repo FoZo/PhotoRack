@@ -445,7 +445,7 @@
   "settings.theme": "Aparência",
   "settings.defaultView": "Página inicial",
   "settings.backupFolder": "Pasta de backup do celular",
-  "settings.backupHint": "Relativa ao seu espaço pessoal. Usada pelo app para celular.",
+  "settings.backupHint": "Uma pasta do seu espaço pessoal, por exemplo MobileBackup ou Phones/Anna; é criada se não existir. Usada pelo app de celular.",
   "settings.rawPairs": "Fotos com arquivo RAW",
   "settings.rawPairsHint": "Quando um arquivo RAW e um JPEG, HEIC, PNG ou outra imagem têm o mesmo nome na mesma pasta, mostrar:",
   "settings.rawPairs.jpeg": "A imagem (JPEG, HEIC, ...), com o RAW para baixar",
@@ -1271,5 +1271,6 @@
   "audit.admin_dedupe": "Configurações de duplicados alteradas",
   "audit.admin_dedupe_scan": "Verificação de duplicados",
   "audit.admin_dedupe_merge": "Desduplicação",
-  "audit.upload_placed": "Foto colocada a partir de uma cópia existente"
+  "audit.upload_placed": "Foto colocada a partir de uma cópia existente",
+  "err.vault_backup": "A pasta de backup não pode ser um cofre nem ficar dentro de um cofre. Escolha outra pasta."
 }

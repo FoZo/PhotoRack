@@ -445,7 +445,7 @@
   "settings.theme": "Aspect",
   "settings.defaultView": "Pagina de start",
   "settings.backupFolder": "Dosar de backup mobil",
-  "settings.backupHint": "Relativ la spațiul dvs. personal. Folosit de aplicația mobilă.",
+  "settings.backupHint": "Un dosar din spațiul personal, de exemplu MobileBackup sau Phones/Anna; este creat dacă nu există. Folosit de aplicația mobilă.",
   "settings.rawPairs": "Fotografii cu fișier RAW",
   "settings.rawPairsHint": "Când un fișier RAW și un JPEG, HEIC, PNG sau altă imagine au același nume în același dosar, afișează:",
   "settings.rawPairs.jpeg": "Imaginea (JPEG, HEIC, ...), cu RAW-ul de descărcat",
@@ -1271,5 +1271,6 @@
   "audit.admin_dedupe": "Setări pentru duplicate modificate",
   "audit.admin_dedupe_scan": "Scanare duplicate",
   "audit.admin_dedupe_merge": "Deduplicare",
-  "audit.upload_placed": "Fotografie pusă dintr-o copie existentă"
+  "audit.upload_placed": "Fotografie pusă dintr-o copie existentă",
+  "err.vault_backup": "Dosarul de backup nu poate fi un seif sau să fie într-un seif. Alegeți alt dosar."
 }

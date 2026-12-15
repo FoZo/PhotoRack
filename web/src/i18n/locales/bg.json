@@ -438,7 +438,7 @@
   "settings.theme": "Външен вид",
   "settings.defaultView": "Начална страница",
   "settings.backupFolder": "Папка за резервно копие от телефона",
-  "settings.backupHint": "Спрямо личното ви пространство. Използва се от мобилното приложение.",
+  "settings.backupHint": "Папка в личното ви пространство, например MobileBackup или Phones/Anna; създава се, ако я няма. Използва се от мобилното приложение.",
   "settings.rawPairs": "Снимки с RAW файл",
   "settings.rawPairsHint": "Когато RAW файл и JPEG, HEIC, PNG или друго изображение имат едно и също име в една папка, показвай:",
   "settings.rawPairs.jpeg": "Изображението (JPEG, HEIC, ...), а RAW файлът е за изтегляне",
@@ -1257,5 +1257,6 @@
   "audit.admin_dedupe": "Променени настройки за дубликати",
   "audit.admin_dedupe_scan": "Сканиране за дубликати",
   "audit.admin_dedupe_merge": "Дедупликация",
-  "audit.upload_placed": "Снимка, поставена от съществуващо копие"
+  "audit.upload_placed": "Снимка, поставена от съществуващо копие",
+  "err.vault_backup": "Папката за резервни копия не може да е трезор или да е в трезор. Изберете друга папка."
 }

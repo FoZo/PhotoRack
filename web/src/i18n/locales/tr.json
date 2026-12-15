@@ -438,7 +438,7 @@
   "settings.theme": "Görünüm",
   "settings.defaultView": "Başlangıç sayfası",
   "settings.backupFolder": "Mobil yedekleme klasörü",
-  "settings.backupHint": "Kişisel alanınıza göre. Mobil uygulama tarafından kullanılır.",
+  "settings.backupHint": "Kişisel alanınızda bir klasör, örneğin MobileBackup veya Phones/Anna; yoksa oluşturulur. Mobil uygulama kullanır.",
   "settings.rawPairs": "RAW dosyası olan fotoğraflar",
   "settings.rawPairsHint": "Aynı klasörde bir RAW dosyası ile JPEG, HEIC, PNG veya başka bir görüntü aynı adı taşıdığında göster:",
   "settings.rawPairs.jpeg": "Görüntü (JPEG, HEIC, ...), RAW indirme olarak",
@@ -1257,5 +1257,6 @@
   "audit.admin_dedupe": "Yinelenen dosya ayarları değiştirildi",
   "audit.admin_dedupe_scan": "Yinelenen dosya taraması",
   "audit.admin_dedupe_merge": "Tekilleştirme",
-  "audit.upload_placed": "Mevcut bir kopyadan konulan fotoğraf"
+  "audit.upload_placed": "Mevcut bir kopyadan konulan fotoğraf",
+  "err.vault_backup": "Yedek klasörü bir kasa olamaz veya bir kasanın içinde bulunamaz. Başka bir klasör seçin."
 }

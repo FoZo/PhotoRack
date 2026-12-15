@@ -431,7 +431,7 @@
   "settings.theme": "外観",
   "settings.defaultView": "スタートページ",
   "settings.backupFolder": "モバイルのバックアップフォルダ",
-  "settings.backupHint": "個人スペースからの相対パスです。モバイルアプリで使用されます。",
+  "settings.backupHint": "個人用スペースのフォルダー（例: MobileBackup、Phones/Anna）。存在しない場合は作成されます。モバイルアプリが使用します。",
   "settings.rawPairs": "RAW ファイルがある写真",
   "settings.rawPairsHint": "同じフォルダーに同じ名前の RAW ファイルと JPEG、HEIC、PNG などの画像がある場合に表示するもの：",
   "settings.rawPairs.jpeg": "画像（JPEG、HEIC など）、RAW はダウンロード用",
@@ -1243,5 +1243,6 @@
   "audit.admin_dedupe": "重複ファイルの設定を変更",
   "audit.admin_dedupe_scan": "重複ファイルのスキャン",
   "audit.admin_dedupe_merge": "重複排除",
-  "audit.upload_placed": "既存のコピーから配置された写真"
+  "audit.upload_placed": "既存のコピーから配置された写真",
+  "err.vault_backup": "バックアップフォルダーに金庫や金庫の中のフォルダーは使えません。別のフォルダーを選んでください。"
 }

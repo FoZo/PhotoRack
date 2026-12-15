@@ -126,7 +126,7 @@ except `/auth/*` and `/meta/*` returns 403 `mfa_enrollment_required`.
  "rawPairs": "jpeg",                         // RAW + JPEG/HEIC/... pairs: "jpeg" | "raw" | "both"
  "hideRawDuplicates": true,                  // older form of rawPairs: true = "jpeg", false = "both"
  "language": "bg",                           // a language code: "en", "bg", "pt-BR", ...
- "backupFolder": "MobileBackup",             // relative to /personal
+ "backupFolder": "MobileBackup",             // relative to /personal; created on save (400 vault_backup inside a vault)
  "defaultView": "timeline"}                  // "timeline" | "folders"
 ```
 

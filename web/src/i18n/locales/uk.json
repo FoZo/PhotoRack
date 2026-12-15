@@ -452,7 +452,7 @@
   "settings.theme": "Вигляд",
   "settings.defaultView": "Початкова сторінка",
   "settings.backupFolder": "Папка резервного копіювання з телефона",
-  "settings.backupHint": "Відносно вашого особистого простору. Використовується мобільним застосунком.",
+  "settings.backupHint": "Папка у вашому особистому просторі, наприклад MobileBackup або Phones/Anna; створюється, якщо її немає. Використовується мобільним застосунком.",
   "settings.rawPairs": "Фото з RAW-файлом",
   "settings.rawPairsHint": "Коли RAW-файл і JPEG, HEIC, PNG чи інше зображення мають однакову назву в одній теці, показувати:",
   "settings.rawPairs.jpeg": "Зображення (JPEG, HEIC, ...), RAW — для завантаження",
@@ -1285,5 +1285,6 @@
   "audit.admin_dedupe": "Змінено налаштування дублікатів",
   "audit.admin_dedupe_scan": "Пошук дублікатів",
   "audit.admin_dedupe_merge": "Дедуплікація",
-  "audit.upload_placed": "Фото поміщено з наявної копії"
+  "audit.upload_placed": "Фото поміщено з наявної копії",
+  "err.vault_backup": "Папка резервних копій не може бути сейфом або бути в сейфі. Виберіть іншу папку."
 }

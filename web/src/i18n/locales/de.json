@@ -438,7 +438,7 @@
   "settings.theme": "Darstellung",
   "settings.defaultView": "Startseite",
   "settings.backupFolder": "Backup-Ordner für die App",
-  "settings.backupHint": "Relativ zu deinem persönlichen Bereich. Wird von der mobilen App verwendet.",
+  "settings.backupHint": "Ein Ordner in Ihrem persönlichen Bereich, zum Beispiel MobileBackup oder Phones/Anna; er wird angelegt, wenn es ihn nicht gibt. Wird von der Handy-App verwendet.",
   "settings.rawPairs": "Fotos mit RAW-Datei",
   "settings.rawPairsHint": "Wenn eine RAW-Datei und ein JPEG, HEIC, PNG oder anderes Bild im selben Ordner gleich heißen, zeige:",
   "settings.rawPairs.jpeg": "Das Bild (JPEG, HEIC, ...), die RAW-Datei zum Herunterladen",
@@ -1257,5 +1257,6 @@
   "audit.admin_dedupe": "Einstellungen für Duplikate geändert",
   "audit.admin_dedupe_scan": "Duplikatsuche",
   "audit.admin_dedupe_merge": "Deduplizierung",
-  "audit.upload_placed": "Foto aus vorhandener Kopie abgelegt"
+  "audit.upload_placed": "Foto aus vorhandener Kopie abgelegt",
+  "err.vault_backup": "Der Sicherungsordner darf kein Tresor sein und nicht in einem Tresor liegen. Wählen Sie einen anderen Ordner."
 }

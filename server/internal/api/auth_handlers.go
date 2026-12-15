@@ -585,6 +585,11 @@ func (s *Server) putSettings(w http.ResponseWriter, r *http.Request) error {
 				}
 			}
 		}
+		if l != "" {
+			if err := s.ensureBackupFolder(r, l); err != nil {
+				return err
+			}
+		}
 		st.BackupFolder = l
 	}
 	if err := s.Auth.SaveSettings(r.Context(), rq.User.ID, st); err != nil {

@@ -438,7 +438,7 @@
   "settings.theme": "Appearance",
   "settings.defaultView": "Start page",
   "settings.backupFolder": "Mobile backup folder",
-  "settings.backupHint": "Relative to your personal space. Used by the mobile app.",
+  "settings.backupHint": "A folder in your personal space, for example MobileBackup or Phones/Anna; it is created if it does not exist. Used by the mobile app.",
   "settings.rawPairs": "Photos with a RAW file",
   "settings.rawPairsHint": "When a RAW file and a JPEG, HEIC, PNG or other image have the same name in the same folder, show:",
   "settings.rawPairs.jpeg": "The image (JPEG, HEIC, ...), with the RAW as a download",
@@ -1257,5 +1257,6 @@
   "audit.admin_dedupe": "Duplicate settings changed",
   "audit.admin_dedupe_scan": "Scan for duplicates",
   "audit.admin_dedupe_merge": "Deduplication",
-  "audit.upload_placed": "Photo placed from an existing copy"
+  "audit.upload_placed": "Photo placed from an existing copy",
+  "err.vault_backup": "The backup folder cannot be a vault or inside one. Choose another folder."
 }

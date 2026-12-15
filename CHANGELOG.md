@@ -7,6 +7,8 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.5.0]
+
 ### Added
 - Phone backup into folders that already hold the photos: when the server already has a photo (for example
   an older backup copied from another NAS), the app does not upload it again. The server puts the existing
@@ -27,17 +29,6 @@ All notable changes to PhotoRack are documented here. The format follows
   than 500 files.
 - App: the phone's folder is named after the device name set in the phone's settings; it can still be
   changed. Phones that backed up before keep their folder.
-
-### Changed
-- Photo viewer (web and app): by default only Back (Close on the web) and a Tools button are shown, so the photo
-  has the screen; Tools shows the other buttons and the filmstrip, and the choice is remembered. On the web the
-  E key does the same.
-- The timeline, search, memories and the map show identical files (same content in two folders) once.
-- The default backup folder is `MobileBackup` (was `Mobile Backup`). Accounts that used the old default keep it.
-
-## [1.4.3]
-
-### Added
 - Limits for background processing in Admin -> Server status, applied without a restart: how many jobs run at once
   (1 up to the number of CPUs), low priority for the programs it starts (on by default, so the interface
   stays responsive), and when it runs: always, only between two times of day (e.g. 22:00-06:00) or paused.
@@ -55,6 +46,11 @@ All notable changes to PhotoRack are documented here. The format follows
 - The language picker in headers and on the sign-in page lists every language instead of switching between two.
 
 ### Changed
+- Photo viewer (web and app): by default only Back (Close on the web) and a Tools button are shown, so the photo
+  has the screen; Tools shows the other buttons and the filmstrip, and the choice is remembered. On the web the
+  E key does the same.
+- The timeline, search, memories and the map show identical files (same content in two folders) once.
+- The default backup folder is `MobileBackup` (was `Mobile Backup`). Accounts that used the old default keep it.
 - RAW + JPEG pairs: each user chooses in Settings (web and app) whether the image (JPEG, HEIC, PNG, ...)
   is shown, the RAW, or both; the image stays the default. An image with a RAW pair now has a "+RAW" badge
   instead of "RAW", which made it look as if only RAW files were shown. Older apps keep working with their
@@ -270,8 +266,8 @@ All notable changes to PhotoRack are documented here. The format follows
 - Android app with background backup of the camera roll.
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
-[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.4.3...HEAD
-[1.4.3]: https://github.com/FoZo/PhotoRack/releases/tag/v1.4.3
+[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.5.0
 [1.4.2]: https://github.com/FoZo/PhotoRack/releases/tag/v1.4.2
 [1.4.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.4.1
 [1.4.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.4.0

@@ -2377,4 +2377,10 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get backupLayoutHint =>
       'Касается новых загрузок; уже сохранённые файлы остаются на месте.';
+
+  @override
+  String get viewerShowTools => 'Показать инструменты';
+
+  @override
+  String get viewerHideTools => 'Скрыть инструменты';
 }

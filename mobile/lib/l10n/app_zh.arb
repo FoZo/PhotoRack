@@ -613,5 +613,7 @@
   "backupLayoutYearMonth": "年和月（2024/05）",
   "backupLayoutYear": "年（2024）",
   "backupLayoutNone": "不用，全部放在一个文件夹",
-  "backupLayoutHint": "适用于新的上传；已备份的文件保持原位。"
+  "backupLayoutHint": "适用于新的上传；已备份的文件保持原位。",
+  "viewerShowTools": "显示工具",
+  "viewerHideTools": "隐藏工具"
 }

@@ -2298,4 +2298,10 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get backupLayoutHint =>
       'नए अपलोड पर लागू होता है; पहले से बैकअप हुई फ़ाइलें अपनी जगह रहती हैं।';
+
+  @override
+  String get viewerShowTools => 'टूल दिखाएँ';
+
+  @override
+  String get viewerHideTools => 'टूल छिपाएँ';
 }

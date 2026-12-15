@@ -613,5 +613,7 @@
   "backupLayoutYearMonth": "Jaar en maand (2024/05)",
   "backupLayoutYear": "Jaar (2024)",
   "backupLayoutNone": "Geen, alles in één map",
-  "backupLayoutHint": "Geldt voor nieuwe uploads; al geback-upte bestanden blijven waar ze zijn."
+  "backupLayoutHint": "Geldt voor nieuwe uploads; al geback-upte bestanden blijven waar ze zijn.",
+  "viewerShowTools": "Hulpmiddelen tonen",
+  "viewerHideTools": "Hulpmiddelen verbergen"
 }

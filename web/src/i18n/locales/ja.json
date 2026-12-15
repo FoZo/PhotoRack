@@ -1244,5 +1244,8 @@
   "audit.admin_dedupe_scan": "重複ファイルのスキャン",
   "audit.admin_dedupe_merge": "重複排除",
   "audit.upload_placed": "既存のコピーから配置された写真",
-  "err.vault_backup": "バックアップフォルダーに金庫や金庫の中のフォルダーは使えません。別のフォルダーを選んでください。"
+  "err.vault_backup": "バックアップフォルダーに金庫や金庫の中のフォルダーは使えません。別のフォルダーを選んでください。",
+  "lb.showTools": "ツールを表示",
+  "lb.hideTools": "ツールを隠す",
+  "lb.keyTools": "ツールの表示 / 非表示"
 }

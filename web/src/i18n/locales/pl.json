@@ -1286,5 +1286,8 @@
   "audit.admin_dedupe_scan": "Skanowanie duplikatów",
   "audit.admin_dedupe_merge": "Deduplikacja",
   "audit.upload_placed": "Zdjęcie umieszczone z istniejącej kopii",
-  "err.vault_backup": "Folder kopii nie może być sejfem ani znajdować się w sejfie. Wybierz inny folder."
+  "err.vault_backup": "Folder kopii nie może być sejfem ani znajdować się w sejfie. Wybierz inny folder.",
+  "lb.showTools": "Pokaż narzędzia",
+  "lb.hideTools": "Ukryj narzędzia",
+  "lb.keyTools": "Pokaż / ukryj narzędzia"
 }

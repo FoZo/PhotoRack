@@ -613,5 +613,7 @@
   "backupLayoutYearMonth": "年と月（2024/05）",
   "backupLayoutYear": "年（2024）",
   "backupLayoutNone": "なし（すべて 1 つのフォルダー）",
-  "backupLayoutHint": "新しいアップロードに適用されます。バックアップ済みのファイルはそのままです。"
+  "backupLayoutHint": "新しいアップロードに適用されます。バックアップ済みのファイルはそのままです。",
+  "viewerShowTools": "ツールを表示",
+  "viewerHideTools": "ツールを隠す"
 }

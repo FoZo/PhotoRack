@@ -2349,4 +2349,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get backupLayoutHint =>
       'Vale para novos envios; os arquivos que já têm backup ficam onde estão.';
+
+  @override
+  String get viewerShowTools => 'Mostrar ferramentas';
+
+  @override
+  String get viewerHideTools => 'Ocultar ferramentas';
 }

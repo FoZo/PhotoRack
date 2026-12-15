@@ -72,6 +72,7 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
   Timer? _slideTimer;
   late int _interval = clampSlideshowInterval(ref.read(localPrefsProvider).slideshowSeconds);
   late bool _showStrip = ref.read(localPrefsProvider).viewerStrip;
+  late bool _tools = ref.read(localPrefsProvider).viewerTools;
 
   Media get _cur => _items[_index];
   int get _total => (widget.total ?? 0) > _items.length ? widget.total! : _items.length;
@@ -253,6 +254,13 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
     if (_chrome == v) return;
     setState(() => _chrome = v);
     SystemChrome.setEnabledSystemUIMode(v ? SystemUiMode.edgeToEdge : SystemUiMode.immersiveSticky);
+  }
+
+  void _toggleTools() {
+    final v = !_tools;
+    ref.read(localPrefsProvider).viewerTools = v;
+    setState(() => _tools = v);
+    if (v && _showStrip) WidgetsBinding.instance.addPostFrameCallback((_) => _scrollStrip(jump: true));
   }
 
   void _toggleStrip() {
@@ -582,7 +590,7 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
               },
             ),
             // Side navigation buttons (in addition to swiping).
-            if (_chrome && !_zoomed) ...[
+            if (_chrome && _tools && !_zoomed) ...[
               if (_index > 0)
                 Positioned(left: 8, top: 0, bottom: 0, child: Center(child: _navButton(icon: Icons.chevron_left, tooltip: l.previous, onTap: () => _go(-1)))),
               if (_index < _items.length - 1)
@@ -600,63 +608,66 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
                       bottom: false,
                       child: Row(children: [
                         IconButton(icon: const Icon(Icons.arrow_back), tooltip: l.back, onPressed: () => Navigator.pop(context)),
-                        Expanded(
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(m.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-                            Text('${l.viewerCounter(_index + 1, _total)}  -  ${formatDateTime(context, m.displayDate)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 12)),
-                          ]),
-                        ),
-                        IconButton(
-                          icon: Icon(_playing ? Icons.pause_circle_outline : Icons.slideshow),
-                          tooltip: _playing ? l.slideshowPause : l.slideshowPlay,
-                          onPressed: _toggleSlideshow,
-                        ),
-                        PopupMenuButton<int>(
-                          icon: const Icon(Icons.timer_outlined),
-                          tooltip: l.slideshowInterval,
-                          initialValue: _interval,
-                          onSelected: _setInterval,
-                          itemBuilder: (_) => [for (final s in slideshowIntervals) CheckedPopupMenuItem(value: s, checked: s == _interval, child: Text(l.secondsN(s)))],
-                        ),
-                        IconButton(icon: Icon(_showStrip ? Icons.view_carousel : Icons.view_carousel_outlined), tooltip: l.filmstrip, onPressed: _toggleStrip),
-                        PopupMenuButton<String>(
-                          iconColor: Colors.white,
-                          tooltip: l.more,
-                          onSelected: (v) {
-                            switch (v) {
-                              case 'save':
-                                if (m.isVault) {
-                                  saveVaultItemsToDevice(context, ref, [m]);
-                                } else {
-                                  saveToDevice(context, api, [m]);
-                                }
-                              case 'album':
-                                addMediaToAlbum(context, ref, [m.id]);
-                              case 'rename':
-                                _rename();
-                              case 'folder':
-                                _showInFolder();
-                              case 'date':
-                                _editDate();
-                              case 'move':
-                                _transfer(copy: false);
-                              case 'copy':
-                                _transfer(copy: true);
-                              case 'cover':
-                                _folderCover();
-                            }
-                          },
-                          itemBuilder: (_) => [
-                            if (!m.isVault && m.hasPath && m.rights.move) PopupMenuItem(value: 'move', child: Text(l.moveTo)),
-                            if (!m.isVault && m.hasPath && m.rights.read) PopupMenuItem(value: 'copy', child: Text(l.copyTo)),
-                            if (m.hasPath && m.rights.move) PopupMenuItem(value: 'rename', child: Text(l.rename)),
-                            if (!m.isVault && m.hasPath && m.rights.edit) PopupMenuItem(value: 'date', child: Text(l.editDate)),
-                            if (!m.isVault) PopupMenuItem(value: 'album', child: Text(l.addToAlbum)),
-                            PopupMenuItem(value: 'save', child: Text(m.isVault ? l.vaultExportToDevice : l.saveToDevice)),
-                            if (!m.isVault && m.hasPath) PopupMenuItem(value: 'cover', child: Text(l.folderCoverMenu)),
-                            if (!m.isVault && m.hasPath) PopupMenuItem(value: 'folder', child: Text(l.showInFolder)),
-                          ],
-                        ),
+                        if (!_tools) const Spacer(),
+                        if (_tools) ...[
+                          Expanded(
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Text(m.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                              Text('${l.viewerCounter(_index + 1, _total)}  -  ${formatDateTime(context, m.displayDate)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                            ]),
+                          ),
+                          IconButton(
+                            icon: Icon(_playing ? Icons.pause_circle_outline : Icons.slideshow),
+                            tooltip: _playing ? l.slideshowPause : l.slideshowPlay,
+                            onPressed: _toggleSlideshow,
+                          ),
+                          PopupMenuButton<int>(
+                            icon: const Icon(Icons.timer_outlined),
+                            tooltip: l.slideshowInterval,
+                            initialValue: _interval,
+                            onSelected: _setInterval,
+                            itemBuilder: (_) => [for (final s in slideshowIntervals) CheckedPopupMenuItem(value: s, checked: s == _interval, child: Text(l.secondsN(s)))],
+                          ),
+                          IconButton(icon: Icon(_showStrip ? Icons.view_carousel : Icons.view_carousel_outlined), tooltip: l.filmstrip, onPressed: _toggleStrip),
+                          PopupMenuButton<String>(
+                            iconColor: Colors.white,
+                            tooltip: l.more,
+                            onSelected: (v) {
+                              switch (v) {
+                                case 'save':
+                                  if (m.isVault) {
+                                    saveVaultItemsToDevice(context, ref, [m]);
+                                  } else {
+                                    saveToDevice(context, api, [m]);
+                                  }
+                                case 'album':
+                                  addMediaToAlbum(context, ref, [m.id]);
+                                case 'rename':
+                                  _rename();
+                                case 'folder':
+                                  _showInFolder();
+                                case 'date':
+                                  _editDate();
+                                case 'move':
+                                  _transfer(copy: false);
+                                case 'copy':
+                                  _transfer(copy: true);
+                                case 'cover':
+                                  _folderCover();
+                              }
+                            },
+                            itemBuilder: (_) => [
+                              if (!m.isVault && m.hasPath && m.rights.move) PopupMenuItem(value: 'move', child: Text(l.moveTo)),
+                              if (!m.isVault && m.hasPath && m.rights.read) PopupMenuItem(value: 'copy', child: Text(l.copyTo)),
+                              if (m.hasPath && m.rights.move) PopupMenuItem(value: 'rename', child: Text(l.rename)),
+                              if (!m.isVault && m.hasPath && m.rights.edit) PopupMenuItem(value: 'date', child: Text(l.editDate)),
+                              if (!m.isVault) PopupMenuItem(value: 'album', child: Text(l.addToAlbum)),
+                              PopupMenuItem(value: 'save', child: Text(m.isVault ? l.vaultExportToDevice : l.saveToDevice)),
+                              if (!m.isVault && m.hasPath) PopupMenuItem(value: 'cover', child: Text(l.folderCoverMenu)),
+                              if (!m.isVault && m.hasPath) PopupMenuItem(value: 'folder', child: Text(l.showInFolder)),
+                            ],
+                          ),
+                        ],
                       ]),
                     ),
                   ),
@@ -666,39 +677,46 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
                     child: SafeArea(
                       top: false,
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        if (_showStrip) _filmstrip(api),
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(minWidth: MediaQuery.sizeOf(context).width),
-                            child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                              if (!m.isVault)
-                                IconButton(
-                                  visualDensity: compact,
-                                  icon: Icon(m.favorite ? Icons.favorite : Icons.favorite_border, color: m.favorite ? Colors.redAccent : Colors.white),
-                                  tooltip: l.favorite,
-                                  onPressed: _toggleFav,
-                                ),
-                              IconButton(
-                                  visualDensity: compact,
-                                  icon: const Icon(Icons.ios_share),
-                                  tooltip: l.share,
-                                  onPressed: () => m.isVault ? shareVaultItems(context, ref, [m]) : shareMedia(context, api, [m])),
-                              if (!m.isVideo) ...[
-                                IconButton(visualDensity: compact, icon: const Icon(Icons.zoom_out), tooltip: l.zoomOut, onPressed: () => _zoomBy(-1)),
-                                IconButton(visualDensity: compact, icon: const Icon(Icons.zoom_in), tooltip: l.zoomIn, onPressed: () => _zoomBy(1)),
-                                IconButton(visualDensity: compact, icon: const Icon(Icons.fit_screen_outlined), tooltip: l.zoomFit, onPressed: _zoomFit),
-                              ],
-                              if (canEditImage) ...[
-                                IconButton(visualDensity: compact, icon: const Icon(Icons.rotate_left), tooltip: l.rotateLeft, onPressed: () => _quickRotate(270)),
-                                IconButton(visualDensity: compact, icon: const Icon(Icons.rotate_right), tooltip: l.rotateRight, onPressed: () => _quickRotate(90)),
-                              ],
-                              IconButton(visualDensity: compact, icon: const Icon(Icons.info_outline), tooltip: l.info, onPressed: _showInfo),
-                              if (m.hasPath && (m.rights.edit || m.rights.create)) IconButton(visualDensity: compact, icon: const Icon(Icons.tune), tooltip: l.edit, onPressed: _edit),
-                              if (m.hasPath && m.rights.delete) IconButton(visualDensity: compact, icon: const Icon(Icons.delete_outline), tooltip: l.delete, onPressed: _delete),
-                            ]),
-                          ),
+                        IconButton(
+                          visualDensity: compact,
+                          icon: Icon(_tools ? Icons.expand_more : Icons.expand_less),
+                          tooltip: _tools ? l.viewerHideTools : l.viewerShowTools,
+                          onPressed: _toggleTools,
                         ),
+                        if (_tools && _showStrip) _filmstrip(api),
+                        if (_tools)
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(minWidth: MediaQuery.sizeOf(context).width),
+                              child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+                                if (!m.isVault)
+                                  IconButton(
+                                    visualDensity: compact,
+                                    icon: Icon(m.favorite ? Icons.favorite : Icons.favorite_border, color: m.favorite ? Colors.redAccent : Colors.white),
+                                    tooltip: l.favorite,
+                                    onPressed: _toggleFav,
+                                  ),
+                                IconButton(
+                                    visualDensity: compact,
+                                    icon: const Icon(Icons.ios_share),
+                                    tooltip: l.share,
+                                    onPressed: () => m.isVault ? shareVaultItems(context, ref, [m]) : shareMedia(context, api, [m])),
+                                if (!m.isVideo) ...[
+                                  IconButton(visualDensity: compact, icon: const Icon(Icons.zoom_out), tooltip: l.zoomOut, onPressed: () => _zoomBy(-1)),
+                                  IconButton(visualDensity: compact, icon: const Icon(Icons.zoom_in), tooltip: l.zoomIn, onPressed: () => _zoomBy(1)),
+                                  IconButton(visualDensity: compact, icon: const Icon(Icons.fit_screen_outlined), tooltip: l.zoomFit, onPressed: _zoomFit),
+                                ],
+                                if (canEditImage) ...[
+                                  IconButton(visualDensity: compact, icon: const Icon(Icons.rotate_left), tooltip: l.rotateLeft, onPressed: () => _quickRotate(270)),
+                                  IconButton(visualDensity: compact, icon: const Icon(Icons.rotate_right), tooltip: l.rotateRight, onPressed: () => _quickRotate(90)),
+                                ],
+                                IconButton(visualDensity: compact, icon: const Icon(Icons.info_outline), tooltip: l.info, onPressed: _showInfo),
+                                if (m.hasPath && (m.rights.edit || m.rights.create)) IconButton(visualDensity: compact, icon: const Icon(Icons.tune), tooltip: l.edit, onPressed: _edit),
+                                if (m.hasPath && m.rights.delete) IconButton(visualDensity: compact, icon: const Icon(Icons.delete_outline), tooltip: l.delete, onPressed: _delete),
+                              ]),
+                            ),
+                          ),
                       ]),
                     ),
                   ),

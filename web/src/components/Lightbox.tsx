@@ -65,6 +65,9 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
   // The outgoing slide, drawn over the incoming one while it fades out.
   const [xfade, setXfade] = useState<{ src: string; box: { left: number; top: number; width: number; height: number }; n: number } | null>(null)
   const [strip, setStrip] = useStored<boolean>('lb_strip', false)
+  // The toolbar buttons and the filmstrip stay hidden until asked for (remembered): only Close
+  // and the Tools button are shown, so the photo has the screen.
+  const [tools, setTools] = useStored<boolean>('lb_tools', false)
   const [isFs, setIsFs] = useState(false)
   const [help, setHelp] = useState(false)
   const [picker, setPicker] = useState<'move' | 'copy' | null>(null)
@@ -107,7 +110,7 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
   const [loadTick, setLoadTick] = useState(0)
   // how far the filmstrip has been scrolled (item index), which may be far ahead of the current item
   const [stripEnd, setStripEnd] = useState(0)
-  const reached = strip ? Math.max(index, stripEnd) : index
+  const reached = strip && tools ? Math.max(index, stripEnd) : index
   const itemsRef = useRef(items)
   itemsRef.current = items
   useEffect(() => {
@@ -424,6 +427,7 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
         case 'F': toggleFullscreen(); break
         case 's': case 'S': setPlaying((v) => !v); break
         case 't': case 'T': setStrip(!strip); break
+        case 'e': case 'E': setTools(!tools); break
         case '?': setHelp((v) => !v); break
         case '+': case '=': zoomRef.current?.zoomIn(); break
         case '-': zoomRef.current?.zoomOut(); break
@@ -436,7 +440,7 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [editing, sharing, info, help, zoomed, items.length, strip, setStrip, poke, toggleFullscreen, go, onClose, remove, setFavorite])
+  }, [editing, sharing, info, help, zoomed, items.length, strip, setStrip, tools, setTools, poke, toggleFullscreen, go, onClose, remove, setFavorite])
 
   const act = actionsFor(rightsOf(media))
   const hasPath = !!media?.path
@@ -493,13 +497,17 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
           <Icon name="close" />
         </button>
         <div className="lb-title">
-          <strong>{media.name}</strong>
-          <span className="muted" aria-live="polite">
-            {index + 1} / {items.length}
-          </span>
+          {tools && (
+            <>
+              <strong>{media.name}</strong>
+              <span className="muted" aria-live="polite">
+                {index + 1} / {items.length}
+              </span>
+            </>
+          )}
         </div>
-        {rawBadge && <span className="badge raw" title={t('lb.rawHint')}>RAW</span>}
-        <div className="lb-actions">
+        {tools && rawBadge && <span className="badge raw" title={t('lb.rawHint')}>RAW</span>}
+        {tools && <div className="lb-actions">
           {isImage && !playing && (
             <div className="lb-zoom" role="group" aria-label={t('lb.zoomLevel')}>
               {btn(t('lb.zoomOut'), 'minus', () => zoomRef.current?.zoomOut())}
@@ -567,7 +575,8 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
             ]}
           />}
           {btn(t('lb.help'), 'help', () => setHelp(true))}
-        </div>
+        </div>}
+        {btn(`${tools ? t('lb.hideTools') : t('lb.showTools')} (E)`, 'sliders', () => setTools(!tools), { on: tools })}
       </header>
       <div className="lb-main">
         <div
@@ -607,7 +616,7 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
           />
         )}
       </div>
-      {strip && <Filmstrip items={items} index={index} urls={urls} label={t('lb.filmstripLabel')} onSelect={setIndex} onReach={setStripEnd} />}
+      {strip && tools && <Filmstrip items={items} index={index} urls={urls} label={t('lb.filmstripLabel')} onSelect={setIndex} onReach={setStripEnd} />}
       {editing && (
         <Suspense fallback={null}>
           <Editor

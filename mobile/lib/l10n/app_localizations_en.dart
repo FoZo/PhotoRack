@@ -2301,4 +2301,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get backupLayoutHint =>
       'Applies to new uploads; files already backed up stay where they are.';
+
+  @override
+  String get viewerShowTools => 'Show tools';
+
+  @override
+  String get viewerHideTools => 'Hide tools';
 }

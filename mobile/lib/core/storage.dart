@@ -98,6 +98,10 @@ class LocalPrefs {
   bool get viewerStrip => p.getBool('viewer_strip') ?? false;
   set viewerStrip(bool v) => p.setBool('viewer_strip', v);
 
+  /// Viewer buttons beyond Back (hidden until asked for, then remembered).
+  bool get viewerTools => p.getBool('viewer_tools') ?? false;
+  set viewerTools(bool v) => p.setBool('viewer_tools', v);
+
   int get slideshowSeconds => p.getInt('slideshow_seconds') ?? 5;
   set slideshowSeconds(int v) => p.setInt('slideshow_seconds', v);
 

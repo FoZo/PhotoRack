@@ -613,5 +613,7 @@
   "backupLayoutYearMonth": "Год и месяц (2024/05)",
   "backupLayoutYear": "Год (2024)",
   "backupLayoutNone": "Нет, всё в одной папке",
-  "backupLayoutHint": "Касается новых загрузок; уже сохранённые файлы остаются на месте."
+  "backupLayoutHint": "Касается новых загрузок; уже сохранённые файлы остаются на месте.",
+  "viewerShowTools": "Показать инструменты",
+  "viewerHideTools": "Скрыть инструменты"
 }

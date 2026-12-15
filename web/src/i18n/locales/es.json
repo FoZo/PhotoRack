@@ -1272,5 +1272,8 @@
   "audit.admin_dedupe_scan": "Análisis de duplicados",
   "audit.admin_dedupe_merge": "Deduplicación",
   "audit.upload_placed": "Foto colocada desde una copia existente",
-  "err.vault_backup": "La carpeta de copias no puede ser una bóveda ni estar dentro de una. Elige otra carpeta."
+  "err.vault_backup": "La carpeta de copias no puede ser una bóveda ni estar dentro de una. Elige otra carpeta.",
+  "lb.showTools": "Mostrar herramientas",
+  "lb.hideTools": "Ocultar herramientas",
+  "lb.keyTools": "Mostrar / ocultar las herramientas"
 }

@@ -613,5 +613,7 @@
   "backupLayoutYearMonth": "साल और महीना (2024/05)",
   "backupLayoutYear": "साल (2024)",
   "backupLayoutNone": "कोई नहीं, सब एक फ़ोल्डर में",
-  "backupLayoutHint": "नए अपलोड पर लागू होता है; पहले से बैकअप हुई फ़ाइलें अपनी जगह रहती हैं।"
+  "backupLayoutHint": "नए अपलोड पर लागू होता है; पहले से बैकअप हुई फ़ाइलें अपनी जगह रहती हैं।",
+  "viewerShowTools": "टूल दिखाएँ",
+  "viewerHideTools": "टूल छिपाएँ"
 }

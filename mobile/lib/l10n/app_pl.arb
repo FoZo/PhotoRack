@@ -613,5 +613,7 @@
   "backupLayoutYearMonth": "Rok i miesiąc (2024/05)",
   "backupLayoutYear": "Rok (2024)",
   "backupLayoutNone": "Brak, wszystko w jednym folderze",
-  "backupLayoutHint": "Dotyczy nowych przesłań; pliki już skopiowane zostają tam, gdzie są."
+  "backupLayoutHint": "Dotyczy nowych przesłań; pliki już skopiowane zostają tam, gdzie są.",
+  "viewerShowTools": "Pokaż narzędzia",
+  "viewerHideTools": "Ukryj narzędzia"
 }

@@ -29,6 +29,9 @@ All notable changes to PhotoRack are documented here. The format follows
   changed. Phones that backed up before keep their folder.
 
 ### Changed
+- Photo viewer (web and app): by default only Back (Close on the web) and a Tools button are shown, so the photo
+  has the screen; Tools shows the other buttons and the filmstrip, and the choice is remembered. On the web the
+  E key does the same.
 - The timeline, search, memories and the map show identical files (same content in two folders) once.
 - The default backup folder is `MobileBackup` (was `Mobile Backup`). Accounts that used the old default keep it.
 

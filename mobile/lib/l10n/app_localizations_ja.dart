@@ -2249,4 +2249,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get backupLayoutHint => '新しいアップロードに適用されます。バックアップ済みのファイルはそのままです。';
+
+  @override
+  String get viewerShowTools => 'ツールを表示';
+
+  @override
+  String get viewerHideTools => 'ツールを隠す';
 }

@@ -1258,5 +1258,8 @@
   "audit.admin_dedupe_scan": "Scan naar dubbele bestanden",
   "audit.admin_dedupe_merge": "Ontdubbeling",
   "audit.upload_placed": "Foto neergezet vanuit een bestaande kopie",
-  "err.vault_backup": "De back-upmap mag geen kluis zijn en niet in een kluis staan. Kies een andere map."
+  "err.vault_backup": "De back-upmap mag geen kluis zijn en niet in een kluis staan. Kies een andere map.",
+  "lb.showTools": "Hulpmiddelen tonen",
+  "lb.hideTools": "Hulpmiddelen verbergen",
+  "lb.keyTools": "Hulpmiddelen tonen / verbergen"
 }

@@ -2418,4 +2418,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get backupLayoutHint =>
       'ينطبق على عمليات الرفع الجديدة؛ تبقى الملفات المنسوخة سابقًا في مكانها.';
+
+  @override
+  String get viewerShowTools => 'إظهار الأدوات';
+
+  @override
+  String get viewerHideTools => 'إخفاء الأدوات';
 }

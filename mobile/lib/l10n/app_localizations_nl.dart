@@ -2319,4 +2319,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get backupLayoutHint =>
       'Geldt voor nieuwe uploads; al geback-upte bestanden blijven waar ze zijn.';
+
+  @override
+  String get viewerShowTools => 'Hulpmiddelen tonen';
+
+  @override
+  String get viewerHideTools => 'Hulpmiddelen verbergen';
 }

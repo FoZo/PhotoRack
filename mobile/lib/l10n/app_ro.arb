@@ -613,5 +613,7 @@
   "backupLayoutYearMonth": "An și lună (2024/05)",
   "backupLayoutYear": "An (2024)",
   "backupLayoutNone": "Fără, totul într-un dosar",
-  "backupLayoutHint": "Se aplică încărcărilor noi; fișierele deja salvate rămân unde sunt."
+  "backupLayoutHint": "Se aplică încărcărilor noi; fișierele deja salvate rămân unde sunt.",
+  "viewerShowTools": "Arată instrumentele",
+  "viewerHideTools": "Ascunde instrumentele"
 }

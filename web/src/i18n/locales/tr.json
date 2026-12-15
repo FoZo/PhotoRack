@@ -1258,5 +1258,8 @@
   "audit.admin_dedupe_scan": "Yinelenen dosya taraması",
   "audit.admin_dedupe_merge": "Tekilleştirme",
   "audit.upload_placed": "Mevcut bir kopyadan konulan fotoğraf",
-  "err.vault_backup": "Yedek klasörü bir kasa olamaz veya bir kasanın içinde bulunamaz. Başka bir klasör seçin."
+  "err.vault_backup": "Yedek klasörü bir kasa olamaz veya bir kasanın içinde bulunamaz. Başka bir klasör seçin.",
+  "lb.showTools": "Araçları göster",
+  "lb.hideTools": "Araçları gizle",
+  "lb.keyTools": "Araçları göster / gizle"
 }

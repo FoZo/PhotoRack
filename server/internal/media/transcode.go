@@ -6,12 +6,13 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
+
+	"photorack/internal/load"
 )
 
 // TranscodeState is the state of a transcode request.
@@ -88,6 +89,13 @@ func (t *Transcoder) Active() int {
 
 // Status returns the state for fp, starting a transcode when needed.
 func (t *Transcoder) Status(fp, src string, durationMs int64) (TranscodeState, float64) {
+	return t.status(fp, src, durationMs, false)
+}
+
+// Prepare starts a transcode ahead of playback, as background work (low priority when set).
+func (t *Transcoder) Prepare(fp, src string, durationMs int64) { t.status(fp, src, durationMs, true) }
+
+func (t *Transcoder) status(fp, src string, durationMs int64, background bool) (TranscodeState, float64) {
 	if _, err := os.Stat(t.Path(fp)); err == nil {
 		return TranscodeReady, 1
 	}
@@ -110,7 +118,7 @@ func (t *Transcoder) Status(fp, src string, durationMs int64) (TranscodeState, f
 	}
 	j := &tjob{}
 	t.jobs[fp] = j
-	go t.run(fp, src, durationMs, j)
+	go t.run(fp, src, durationMs, j, background)
 	return TranscodeProcessing, 0
 }
 
@@ -121,7 +129,7 @@ func (t *Transcoder) setDone(j *tjob, failed bool) {
 	t.mu.Unlock()
 }
 
-func (t *Transcoder) run(fp, src string, durationMs int64, j *tjob) {
+func (t *Transcoder) run(fp, src string, durationMs int64, j *tjob, background bool) {
 	t.sem <- struct{}{}
 	defer func() { <-t.sem }()
 	out := t.Path(fp)
@@ -131,7 +139,11 @@ func (t *Transcoder) run(fp, src string, durationMs int64, j *tjob) {
 	}
 	tmp := out + ".part.mp4"
 	defer os.Remove(tmp)
-	err := TranscodeFile(context.Background(), t.tools, src, tmp, durationMs, func(p float64) {
+	ctx := context.Background()
+	if background {
+		ctx = load.Background(ctx)
+	}
+	err := TranscodeFile(ctx, t.tools, src, tmp, durationMs, func(p float64) {
 		t.mu.Lock()
 		j.progress = p
 		t.mu.Unlock()
@@ -180,7 +192,7 @@ func transcodeOnce(parent context.Context, tools *Tools, src, out string, durati
 	args = append(args, "-i", src, "-map", "0:v:0", "-map", "0:a:0?", "-sn", "-dn")
 	args = append(args, video...)
 	args = append(args, "-c:a", "aac", "-b:a", "160k", "-ac", "2", "-movflags", "+faststart", "-progress", "pipe:1", "-nostats", out)
-	cmd := exec.CommandContext(ctx, tools.FFmpeg, args...)
+	cmd := command(ctx, tools.FFmpeg, args...)
 	var stderr limitedBuffer
 	stderr.max = 4096
 	cmd.Stderr = &stderr

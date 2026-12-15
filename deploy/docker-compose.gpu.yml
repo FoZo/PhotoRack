@@ -155,6 +155,7 @@ services:
       retries: 3
     pids_limit: 512
     mem_limit: ${PHOTORACK_MEM_LIMIT:-4g}
+    cpus: ${PHOTORACK_CPU_LIMIT:-0} # 0 = no limit
     logging: *logging
 
   # Face detection and embeddings (see ml/README.md). Reachable only from the app over the
@@ -185,6 +186,7 @@ services:
     read_only: true
     pids_limit: 128
     mem_limit: ${PHOTORACK_ML_MEM_LIMIT:-1g}
+    cpus: ${PHOTORACK_ML_CPU_LIMIT:-0}
     logging: *logging
 
   # The only service with published ports; proxies to the app. With PHOTORACK_TLS=off it speaks plain

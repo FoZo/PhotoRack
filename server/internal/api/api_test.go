@@ -50,7 +50,7 @@ func newEnv(t *testing.T) *env {
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 	tools := &media.Tools{Versions: map[string]string{}}
 	thumbs := media.NewThumbs(tools, state, 1)
-	wk := &jobs.Workers{DB: d, Tools: tools, Thumbs: thumbs, Trans: media.NewTranscoder(tools, state, thumbs.TmpDir(), 1), Log: log, Root: res.Root, N: 1}
+	wk := &jobs.Workers{DB: d, Tools: tools, Thumbs: thumbs, Trans: media.NewTranscoder(tools, state, thumbs.TmpDir(), 1), Log: log, Root: res.Root}
 	wk.Init()
 	sc := scanner.New(d, res, log)
 	srv := NewServer(&Server{Cfg: cfg, DB: d, Auth: auth.NewService(d, cfg.SecretKey, "test", false), Audit: audit.New(d), Res: res,

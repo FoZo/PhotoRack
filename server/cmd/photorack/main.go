@@ -30,6 +30,7 @@ import (
 	"photorack/internal/jobs"
 	"photorack/internal/legacy"
 	"photorack/internal/library"
+	"photorack/internal/load"
 	"photorack/internal/media"
 	"photorack/internal/scanner"
 	"photorack/internal/storage"
@@ -440,11 +441,12 @@ func serve() error {
 	defer exif.Close()
 	thumbs := media.NewThumbs(tools, cfg.StateDir, cfg.Workers)
 	trans := media.NewTranscoder(tools, cfg.StateDir, thumbs.TmpDir(), 1)
+	gov := load.New(load.Defaults(cfg.Workers)) // the stored settings are applied by api.NewServer
 	sc := scanner.New(a.db, res, log)
 	sc.Guard = a.stor
 	a.stor.Check(context.Background())
 	sc.ThumbExists = func(fp string) bool { return thumbs.Exists(fp, "sm") }
-	wk := &jobs.Workers{DB: a.db, Tools: tools, Exif: exif, Thumbs: thumbs, Trans: trans, Log: log, Root: res.Root, N: cfg.Workers,
+	wk := &jobs.Workers{DB: a.db, Tools: tools, Exif: exif, Thumbs: thumbs, Trans: trans, Log: log, Root: res.Root, Load: gov,
 		Pretrans: cfg.TranscodeOnScan, TrashDays: cfg.TrashDays}
 	wk.Blocked = a.stor.Blocked
 	wk.Init()
@@ -456,7 +458,7 @@ func serve() error {
 	var fs *faces.Service
 	if cfg.MLURL != "" {
 		fs = &faces.Service{DB: a.db, Client: faces.NewClient(cfg.MLURL, cfg.MLToken), Log: log, StateDir: cfg.StateDir,
-			Threshold: float32(cfg.FaceThreshold), MinCluster: cfg.FaceMinCluster, Workers: max(1, min(2, cfg.Workers)), Magick: tools.Magick,
+			Threshold: float32(cfg.FaceThreshold), MinCluster: cfg.FaceMinCluster, Workers: max(1, min(2, cfg.Workers)), Load: gov, Magick: tools.Magick,
 			Thumb: func(ctx context.Context, m faces.MediaRef, size string) (string, error) {
 				return thumbs.Ensure(ctx, m.FP, size, filepath.Join(res.Root, filepath.FromSlash(m.Path)), m.Ext, m.Category, m.DurationMs)
 			}}
@@ -466,7 +468,7 @@ func serve() error {
 	}
 
 	srv := api.NewServer(&api.Server{Cfg: cfg, DB: a.db, Auth: a.auth, Audit: audit.New(a.db), Res: res, Lib: &library.Lib{DB: a.db}, Scan: sc,
-		Tools: tools, Exif: exif, Thumbs: thumbs, Trans: trans, Jobs: wk, Faces: fs, Geo: gs, Storage: a.stor, Log: log})
+		Tools: tools, Exif: exif, Thumbs: thumbs, Trans: trans, Jobs: wk, Faces: fs, Load: gov, Geo: gs, Storage: a.stor, Log: log})
 	a.stor.OnRecover = func() {
 		select {
 		case srv.Rescan <- "":

@@ -8,6 +8,11 @@ All notable changes to PhotoRack are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Limits for background processing in Admin -> Server status, applied without a restart: how many jobs run at once
+  (1 up to the number of CPUs), low priority for the programs it starts (on by default, so the interface
+  stays responsive), and when it runs: always, only between two times of day (e.g. 22:00-06:00) or paused.
+  Viewing a photo or playing a video is never held back. A hard CPU cap per container can be set in `.env`
+  with `PHOTORACK_CPU_LIMIT` and `PHOTORACK_ML_CPU_LIMIT` (no cap by default).
 - Translations into any language: one file per language for the web interface
   (`web/src/i18n/locales/<code>.json`) and the app (`mobile/lib/l10n/app_<code>.arb`), picked up by
   themselves and listed in Settings by their own names; plural forms follow each language's rules and

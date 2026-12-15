@@ -2363,4 +2363,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get backupLayoutHint =>
       'S\'applique aux nouveaux envois ; les fichiers déjà sauvegardés restent où ils sont.';
+
+  @override
+  String get viewerShowTools => 'Afficher les outils';
+
+  @override
+  String get viewerHideTools => 'Masquer les outils';
 }

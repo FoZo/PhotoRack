@@ -2310,4 +2310,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get backupLayoutHint =>
       'Yeni yüklemeler için geçerlidir; zaten yedeklenmiş dosyalar yerinde kalır.';
+
+  @override
+  String get viewerShowTools => 'Araçları göster';
+
+  @override
+  String get viewerHideTools => 'Araçları gizle';
 }

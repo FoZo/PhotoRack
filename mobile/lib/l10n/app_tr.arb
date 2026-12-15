@@ -613,5 +613,7 @@
   "backupLayoutYearMonth": "Yıl ve ay (2024/05)",
   "backupLayoutYear": "Yıl (2024)",
   "backupLayoutNone": "Yok, hepsi tek klasörde",
-  "backupLayoutHint": "Yeni yüklemeler için geçerlidir; zaten yedeklenmiş dosyalar yerinde kalır."
+  "backupLayoutHint": "Yeni yüklemeler için geçerlidir; zaten yedeklenmiş dosyalar yerinde kalır.",
+  "viewerShowTools": "Araçları göster",
+  "viewerHideTools": "Araçları gizle"
 }

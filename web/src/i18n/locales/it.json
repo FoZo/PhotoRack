@@ -1272,5 +1272,8 @@
   "audit.admin_dedupe_scan": "Analisi dei duplicati",
   "audit.admin_dedupe_merge": "Deduplicazione",
   "audit.upload_placed": "Foto messa da una copia esistente",
-  "err.vault_backup": "La cartella di backup non può essere una cassaforte né trovarsi in una. Scegli un'altra cartella."
+  "err.vault_backup": "La cartella di backup non può essere una cassaforte né trovarsi in una. Scegli un'altra cartella.",
+  "lb.showTools": "Mostra strumenti",
+  "lb.hideTools": "Nascondi strumenti",
+  "lb.keyTools": "Mostra / nascondi gli strumenti"
 }

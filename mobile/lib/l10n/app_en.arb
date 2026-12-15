@@ -1253,5 +1253,7 @@
   "backupLayoutYearMonth": "Year and month (2024/05)",
   "backupLayoutYear": "Year (2024)",
   "backupLayoutNone": "None, all in one folder",
-  "backupLayoutHint": "Applies to new uploads; files already backed up stay where they are."
+  "backupLayoutHint": "Applies to new uploads; files already backed up stay where they are.",
+  "viewerShowTools": "Show tools",
+  "viewerHideTools": "Hide tools"
 }

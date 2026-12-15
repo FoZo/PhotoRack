@@ -1258,5 +1258,8 @@
   "audit.admin_dedupe_scan": "Scan for duplicates",
   "audit.admin_dedupe_merge": "Deduplication",
   "audit.upload_placed": "Photo placed from an existing copy",
-  "err.vault_backup": "The backup folder cannot be a vault or inside one. Choose another folder."
+  "err.vault_backup": "The backup folder cannot be a vault or inside one. Choose another folder.",
+  "lb.showTools": "Show tools",
+  "lb.hideTools": "Hide tools",
+  "lb.keyTools": "Show / hide the tools"
 }

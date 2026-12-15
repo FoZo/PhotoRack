@@ -2358,4 +2358,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get backupLayoutHint =>
       'Se aplica a las nuevas subidas; los archivos ya copiados se quedan donde están.';
+
+  @override
+  String get viewerShowTools => 'Mostrar herramientas';
+
+  @override
+  String get viewerHideTools => 'Ocultar herramientas';
 }

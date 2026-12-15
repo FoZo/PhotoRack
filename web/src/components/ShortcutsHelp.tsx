@@ -19,6 +19,7 @@ export function ShortcutsHelp({ open, onClose }: { open: boolean; onClose: () =>
             ['Shift + F', t('lb.keyFull')],
             ['S', t('lb.keySlide')],
             ['T', t('lb.keyStrip')],
+            ['E', t('lb.keyTools')],
             ['Delete', t('lb.keyDelete')],
             ['Esc', t('lb.keyClose')],
             [t('lb.click'), t('lb.keyToggleBar')],

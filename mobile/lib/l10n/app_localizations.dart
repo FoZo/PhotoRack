@@ -3810,6 +3810,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Applies to new uploads; files already backed up stay where they are.'**
   String get backupLayoutHint;
+
+  /// No description provided for @viewerShowTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Show tools'**
+  String get viewerShowTools;
+
+  /// No description provided for @viewerHideTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide tools'**
+  String get viewerHideTools;
 }
 
 class _AppLocalizationsDelegate

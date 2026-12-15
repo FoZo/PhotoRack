@@ -613,5 +613,7 @@
   "backupLayoutYearMonth": "Jahr und Monat (2024/05)",
   "backupLayoutYear": "Jahr (2024)",
   "backupLayoutNone": "Keine, alles in einem Ordner",
-  "backupLayoutHint": "Gilt für neue Uploads; schon gesicherte Dateien bleiben, wo sie sind."
+  "backupLayoutHint": "Gilt für neue Uploads; schon gesicherte Dateien bleiben, wo sie sind.",
+  "viewerShowTools": "Werkzeuge zeigen",
+  "viewerHideTools": "Werkzeuge ausblenden"
 }

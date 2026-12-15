@@ -613,5 +613,7 @@
   "backupLayoutYearMonth": "السنة والشهر (2024/05)",
   "backupLayoutYear": "السنة (2024)",
   "backupLayoutNone": "بدون، كل شيء في مجلد واحد",
-  "backupLayoutHint": "ينطبق على عمليات الرفع الجديدة؛ تبقى الملفات المنسوخة سابقًا في مكانها."
+  "backupLayoutHint": "ينطبق على عمليات الرفع الجديدة؛ تبقى الملفات المنسوخة سابقًا في مكانها.",
+  "viewerShowTools": "إظهار الأدوات",
+  "viewerHideTools": "إخفاء الأدوات"
 }

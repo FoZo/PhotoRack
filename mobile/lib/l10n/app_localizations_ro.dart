@@ -2355,4 +2355,10 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get backupLayoutHint =>
       'Se aplică încărcărilor noi; fișierele deja salvate rămân unde sunt.';
+
+  @override
+  String get viewerShowTools => 'Arată instrumentele';
+
+  @override
+  String get viewerHideTools => 'Ascunde instrumentele';
 }

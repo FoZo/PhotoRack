@@ -1272,5 +1272,8 @@
   "audit.admin_dedupe_scan": "Verificação de duplicados",
   "audit.admin_dedupe_merge": "Desduplicação",
   "audit.upload_placed": "Foto colocada a partir de uma cópia existente",
-  "err.vault_backup": "A pasta de backup não pode ser um cofre nem ficar dentro de um cofre. Escolha outra pasta."
+  "err.vault_backup": "A pasta de backup não pode ser um cofre nem ficar dentro de um cofre. Escolha outra pasta.",
+  "lb.showTools": "Mostrar ferramentas",
+  "lb.hideTools": "Ocultar ferramentas",
+  "lb.keyTools": "Mostrar / ocultar as ferramentas"
 }

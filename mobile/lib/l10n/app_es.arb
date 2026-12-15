@@ -613,5 +613,7 @@
   "backupLayoutYearMonth": "Año y mes (2024/05)",
   "backupLayoutYear": "Año (2024)",
   "backupLayoutNone": "Ninguna, todo en una carpeta",
-  "backupLayoutHint": "Se aplica a las nuevas subidas; los archivos ya copiados se quedan donde están."
+  "backupLayoutHint": "Se aplica a las nuevas subidas; los archivos ya copiados se quedan donde están.",
+  "viewerShowTools": "Mostrar herramientas",
+  "viewerHideTools": "Ocultar herramientas"
 }

@@ -613,5 +613,7 @@
   "backupLayoutYearMonth": "Ano e mês (2024/05)",
   "backupLayoutYear": "Ano (2024)",
   "backupLayoutNone": "Nenhuma, tudo em uma pasta",
-  "backupLayoutHint": "Vale para novos envios; os arquivos que já têm backup ficam onde estão."
+  "backupLayoutHint": "Vale para novos envios; os arquivos que já têm backup ficam onde estão.",
+  "viewerShowTools": "Mostrar ferramentas",
+  "viewerHideTools": "Ocultar ferramentas"
 }

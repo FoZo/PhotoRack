@@ -2331,4 +2331,10 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get backupLayoutHint =>
       'Ισχύει για νέα ανεβάσματα· τα αρχεία που έχουν ήδη αντίγραφο μένουν όπου είναι.';
+
+  @override
+  String get viewerShowTools => 'Εμφάνιση εργαλείων';
+
+  @override
+  String get viewerHideTools => 'Απόκρυψη εργαλείων';
 }

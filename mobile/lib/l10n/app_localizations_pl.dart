@@ -2384,4 +2384,10 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get backupLayoutHint =>
       'Dotyczy nowych przesłań; pliki już skopiowane zostają tam, gdzie są.';
+
+  @override
+  String get viewerShowTools => 'Pokaż narzędzia';
+
+  @override
+  String get viewerHideTools => 'Ukryj narzędzia';
 }

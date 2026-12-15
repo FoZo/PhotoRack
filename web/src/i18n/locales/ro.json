@@ -1272,5 +1272,8 @@
   "audit.admin_dedupe_scan": "Scanare duplicate",
   "audit.admin_dedupe_merge": "Deduplicare",
   "audit.upload_placed": "Fotografie pusă dintr-o copie existentă",
-  "err.vault_backup": "Dosarul de backup nu poate fi un seif sau să fie într-un seif. Alegeți alt dosar."
+  "err.vault_backup": "Dosarul de backup nu poate fi un seif sau să fie într-un seif. Alegeți alt dosar.",
+  "lb.showTools": "Arată instrumentele",
+  "lb.hideTools": "Ascunde instrumentele",
+  "lb.keyTools": "Arată / ascunde instrumentele"
 }

@@ -2310,4 +2310,10 @@ class AppLocalizationsBg extends AppLocalizations {
   @override
   String get backupLayoutHint =>
       'Важи за новите качвания; вече архивираните файлове остават, където са.';
+
+  @override
+  String get viewerShowTools => 'Покажи инструментите';
+
+  @override
+  String get viewerHideTools => 'Скрий инструментите';
 }

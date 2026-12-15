@@ -2353,4 +2353,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get backupLayoutHint =>
       'Vale per i nuovi caricamenti; i file già salvati restano dove sono.';
+
+  @override
+  String get viewerShowTools => 'Mostra strumenti';
+
+  @override
+  String get viewerHideTools => 'Nascondi strumenti';
 }

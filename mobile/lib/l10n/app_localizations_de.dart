@@ -2323,4 +2323,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get backupLayoutHint =>
       'Gilt für neue Uploads; schon gesicherte Dateien bleiben, wo sie sind.';
+
+  @override
+  String get viewerShowTools => 'Werkzeuge zeigen';
+
+  @override
+  String get viewerHideTools => 'Werkzeuge ausblenden';
 }

@@ -2230,4 +2230,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get backupLayoutHint => '适用于新的上传；已备份的文件保持原位。';
+
+  @override
+  String get viewerShowTools => '显示工具';
+
+  @override
+  String get viewerHideTools => '隐藏工具';
 }

@@ -43,7 +43,7 @@ class _AlbumsPageState extends ConsumerState<AlbumsPage> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () async {
           final a = await createAlbumDialog(context, ref);
-          if (a != null && context.mounted) context.push('/more/albums/${a.id}');
+          if (a != null && context.mounted) context.push('/albums/${a.id}');
         },
         icon: const Icon(Icons.add),
         label: Text(l.newAlbum),
@@ -74,9 +74,9 @@ class _AlbumsPageState extends ConsumerState<AlbumsPage> {
                             gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 200, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: 0.9),
                             itemCount: list.length + (showFav ? 1 : 0),
                             itemBuilder: (c, i) {
-                              if (showFav && i == 0) return FavoritesCard(api: api, summary: fav, onTap: () => context.push('/more/favorites'));
+                              if (showFav && i == 0) return FavoritesCard(api: api, summary: fav, onTap: () => context.push('/albums/favorites'));
                               final a = list[i - (showFav ? 1 : 0)];
-                              return AlbumCard(api: api, album: a, onTap: () => context.push('/more/albums/${a.id}'));
+                              return AlbumCard(api: api, album: a, onTap: () => context.push('/albums/${a.id}'));
                             },
                           ),
                         );

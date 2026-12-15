@@ -136,7 +136,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get navTimeline => 'Zaman çizelgesi';
+  String get navTimeline => 'Zaman tüneli';
 
   @override
   String get navFolders => 'Klasörler';

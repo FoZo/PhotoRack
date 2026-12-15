@@ -120,19 +120,26 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
             Expanded(child: widget.shell),
           ],
         ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: widget.shell.currentIndex,
-          onDestinationSelected: (i) => widget.shell.goBranch(i, initialLocation: i == widget.shell.currentIndex),
-          destinations: [
-            NavigationDestination(icon: const Icon(Icons.photo_outlined), selectedIcon: const Icon(Icons.photo), label: l.navTimeline),
-            NavigationDestination(icon: const Icon(Icons.folder_outlined), selectedIcon: const Icon(Icons.folder), label: l.navFolders),
-            NavigationDestination(
-              icon: Badge(isLabelVisible: backup.running, smallSize: 8, child: const Icon(Icons.cloud_upload_outlined)),
-              selectedIcon: Badge(isLabelVisible: backup.running, smallSize: 8, child: const Icon(Icons.cloud_upload)),
-              label: l.navBackup,
-            ),
-            NavigationDestination(icon: const Icon(Icons.menu), selectedIcon: const Icon(Icons.menu_open), label: l.navMore),
-          ],
+        // One line per label: a long translation is cut instead of wrapping out of the bar.
+        bottomNavigationBar: DefaultTextStyle.merge(
+          maxLines: 1,
+          softWrap: false,
+          overflow: TextOverflow.ellipsis,
+          child: NavigationBar(
+            selectedIndex: widget.shell.currentIndex,
+            onDestinationSelected: (i) => widget.shell.goBranch(i, initialLocation: i == widget.shell.currentIndex),
+            destinations: [
+              NavigationDestination(icon: const Icon(Icons.photo_outlined), selectedIcon: const Icon(Icons.photo), label: l.navTimeline),
+              NavigationDestination(icon: const Icon(Icons.folder_outlined), selectedIcon: const Icon(Icons.folder), label: l.navFolders),
+              NavigationDestination(icon: const Icon(Icons.photo_album_outlined), selectedIcon: const Icon(Icons.photo_album), label: l.albums),
+              // Backup lives in More; the dot shows while it runs.
+              NavigationDestination(
+                icon: Badge(isLabelVisible: backup.running, smallSize: 8, child: const Icon(Icons.menu)),
+                selectedIcon: Badge(isLabelVisible: backup.running, smallSize: 8, child: const Icon(Icons.menu_open)),
+                label: l.navMore,
+              ),
+            ],
+          ),
         ),
       ),
     );

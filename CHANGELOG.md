@@ -40,6 +40,8 @@ All notable changes to PhotoRack are documented here. The format follows
   transliterated, words joined with a dot, e.g. "Георги Василев" -> `georgi.vasilev`); it can still be edited,
   capitals typed into it become lowercase, and the allowed characters are shown below it. In Bulgarian
   "Показвано име" is now "Име".
+- App: the bottom bar is Timeline, Folders, Albums, More. Backup moved into More (a dot on More shows while
+  it runs); its long name wrapped out of the bar. Tab labels never wrap any more.
 - App: the actions on a person are easier to find. Press and hold a person in People to name, merge or
   hide them (a hint says so), and an opened person shows buttons for these in the top bar instead of a menu.
 

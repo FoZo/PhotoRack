@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../backup/backup_controller.dart';
 import '../../core/providers.dart';
 import '../../ui/common.dart';
 import '../people/people_page.dart';
@@ -14,12 +15,13 @@ class MorePage extends ConsumerWidget {
     final l = context.l;
     final auth = ref.watch(authProvider);
     final faces = ref.watch(facesEnabledProvider).value ?? false;
-    Widget item(IconData icon, String title, String route, {String? subtitle}) => ListTile(
+    final backup = ref.watch(backupControllerProvider);
+    Widget item(IconData icon, String title, String route, {String? subtitle, bool dot = false}) => ListTile(
           leading: Container(
             width: 40,
             height: 40,
             decoration: BoxDecoration(color: context.cs.primaryContainer, borderRadius: BorderRadius.circular(12)),
-            child: Icon(icon, color: context.cs.onPrimaryContainer),
+            child: Badge(isLabelVisible: dot, smallSize: 8, child: Icon(icon, color: context.cs.onPrimaryContainer)),
           ),
           title: Text(title),
           subtitle: subtitle == null ? null : Text(subtitle),
@@ -37,7 +39,12 @@ class MorePage extends ConsumerWidget {
             subtitle: Text(auth.serverUrl ?? ''),
           ),
         ),
-        item(Icons.photo_album_outlined, l.albums, '/more/albums'),
+        item(
+          Icons.cloud_upload_outlined,
+          l.navBackup,
+          '/more/backup',
+          dot: backup.running,
+        ),
         item(Icons.favorite_outline, l.favorites, '/more/favorites'),
         if (faces) item(Icons.face_outlined, l.people, '/more/people'),
         item(Icons.map_outlined, l.map, '/more/map'),

@@ -100,6 +100,44 @@ Good to know:
 - **LAN or test run** without a public name and without your own proxy: `PHOTORACK_TLS=internal` with the
   other three lines above (browsers will warn about the private CA).
 
+### Installation problems
+
+Run the commands in the folder with `docker-compose.yml`. If you use a stack manager, `docker ps` shows the
+container's name; use `docker exec -it <name> photorack ...` instead of `docker compose exec app photorack ...`.
+
+- **`Bind for 0.0.0.0:80 failed: port is already allocated`** (or another port): another program already uses
+  that port, often a web server or reverse proxy. `sudo ss -ltnp 'sport = :8080'` shows which one. Take another
+  port, for example `PHOTORACK_HTTP_PORT=8090` in `.env`, or stop that program.
+- **`set PHOTORACK_DOMAIN ...`**: Compose did not find your `.env`. It must be next to `docker-compose.yml`
+  and the commands must run in that folder.
+- **The name or password from `.env` does not work.** `PHOTORACK_ADMIN_USERNAME` and
+  `PHOTORACK_ADMIN_PASSWORD` are used only at the very first start, while the database has no users yet. If
+  PhotoRack had already started once, for example during a failed first attempt, the administrator from that
+  start exists (`admin` unless you had set another name) and later changes to `.env` do nothing. Set a new
+  password; it asks for it twice, and answers `user "X" not found` if the name is wrong:
+  ```sh
+  docker compose exec app photorack user reset-password admin
+  ```
+- **The generated password is lost** (it is printed only once): the same command.
+- **Locked out after wrong passwords** (15 minutes, longer on repeats):
+  `docker compose exec app photorack user unlock admin`
+- **The password is right, but you land on the sign-in page again**: open PhotoRack only at
+  `https://` plus `PHOTORACK_DOMAIN`. Sign-in cookies work only over HTTPS and only on that address, so
+  `http://192.168.1.10:8080` or another name does not work. For a LAN test without a proxy use
+  `PHOTORACK_TLS=internal`.
+- **Start over** on a new installation that has nothing in it yet:
+  ```sh
+  docker compose down -v
+  docker compose up -d
+  ```
+  `-v` deletes the database, the certificates and the generated keys, but not the photos: they stay in
+  `PHOTORACK_DATA_HOST_DIR`. Never do this on an installation in use.
+- **Stack managers** (Komodo, Portainer, Dockge, ...): put the settings into the manager's own environment
+  field instead of a `.env` file of your own. Komodo, for example, writes that field into `.env` next to the
+  compose file, so a file you put there yourself may be overwritten or ignored. Use an absolute path for `PHOTORACK_DATA_HOST_DIR`, because
+  `./photos` would end up in the manager's own folder. Set the project name to `photorack` if you want the
+  same volume names as with `docker compose`.
+
 ### What the stack does
 
 Caddy is the only published service. By default (`PHOTORACK_TLS=off`) it listens on `127.0.0.1:8080` for

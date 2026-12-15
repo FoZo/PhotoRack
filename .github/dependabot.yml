@@ -20,9 +20,21 @@ updates:
     groups:
       pub-minor: { update-types: [minor, patch] }
 
+  - package-ecosystem: pip
+    directory: /ml
+    schedule: { interval: weekly, day: monday }
+    groups:
+      pip-minor: { update-types: [minor, patch] }
+
   # Base images in the Dockerfiles (alpine, golang, node, debian, python).
   - package-ecosystem: docker
     directories: [/, /ml]
+    schedule: { interval: weekly, day: monday }
+
+  # Caddy in the compose files. Its tag is the major version (caddy:2), so `docker compose pull` already
+  # brings every 2.x release; this only proposes a new major version.
+  - package-ecosystem: docker-compose
+    directory: /deploy
     schedule: { interval: weekly, day: monday }
 
   - package-ecosystem: github-actions

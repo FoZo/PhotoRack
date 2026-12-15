@@ -1,9 +1,13 @@
 name: Security
 
 # Daily:
-# - scans the images of the latest release for vulnerabilities in their system packages
-#   (Alpine/Debian) that already have a fix, and if there are any, rebuilds that release from its
+# - scans the images of the latest release, and the Caddy image of the compose files, for HIGH and
+#   CRITICAL vulnerabilities that already have a fix;
+# - if the release's system packages (Alpine/Debian) have such a fix, rebuilds that release from its
 #   tag with fresh packages and pushes it under the same tags plus X.Y.Z-YYYYMMDD;
+# - keeps one open issue, labelled "security", listing what was found. GitHub emails the owner when
+#   it is opened, when the findings change and when a rebuild is done; it is closed once the scan is
+#   clean;
 # - runs govulncheck on main: Go and Go module vulnerabilities need a version bump and a new
 #   release, not a rebuild, so this job fails (and GitHub emails) instead.
 # "Run workflow" by hand can force a rebuild.
@@ -26,6 +30,7 @@ concurrency:
 
 env:
   TRIVY_IMAGE: aquasec/trivy:latest
+  ISSUE_TITLE: "Security: fixable vulnerabilities in the published images"
 
 jobs:
   scan:
@@ -34,6 +39,7 @@ jobs:
     permissions:
       contents: read
       packages: read
+      issues: write
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
       version: ${{ steps.tag.outputs.version }}
@@ -57,29 +63,60 @@ jobs:
           TRIVY_USERNAME: ${{ github.actor }}
           TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          found=false
+          set -o pipefail
+          # trivy IMAGE PKG_TYPES [ghcr]: fixable HIGH/CRITICAL findings as JSON. A failed
+          # scan (image missing, registry login) fails the job, so it can neither trigger a rebuild nor
+          # close the issue.
+          trivy() {
+            local creds=()
+            [ -z "${3:-}" ] || creds=(-e TRIVY_USERNAME -e TRIVY_PASSWORD)
+            docker run --rm "${creds[@]}" \
+              -v trivy-cache:/root/.cache "$TRIVY_IMAGE" image \
+              --quiet --pkg-types "$2" --ignore-unfixed --severity HIGH,CRITICAL --format json "$1"
+          }
+          # One table row per package and vulnerability, sorted, so that an unchanged result gives the
+          # same text every day.
+          rows() {
+            jq -r '[.Results[]? | .Vulnerabilities[]?
+                    | "| \(.PkgName) | \(.InstalledVersion) | \(.FixedVersion) | \(.VulnerabilityID) | \(.Severity) |"]
+                   | unique | .[]'
+          }
+          section() { # title, note, rows
+            [ -n "$3" ] || return 0
+            printf '### %s\n\n%s\n\n| Package | Installed | Fixed in | Vulnerability | Severity |\n|---|---|---|---|---|\n%s\n\n' \
+              "$1" "$2" "$3"
+          }
+
+          : > os.txt; : > lib.txt
           for img in photorack photorack-ml; do
             ref="ghcr.io/fozo/$img:$VERSION"
-            echo "## $ref" >> "$GITHUB_STEP_SUMMARY"
-            # System packages with a published fix: a rebuild picks the fix up. Exit code 3 means
-            # findings; any other failure (image missing, registry login) must not trigger rebuilds.
-            set +e
-            docker run --rm -e TRIVY_USERNAME -e TRIVY_PASSWORD -v trivy-cache:/root/.cache "$TRIVY_IMAGE" image \
-              --quiet --pkg-types os --ignore-unfixed --severity HIGH,CRITICAL --exit-code 3 --format table "$ref" > os.txt
-            rc=$?
-            set -e
-            case $rc in
-              0) echo "System packages: nothing fixable at HIGH/CRITICAL." >> "$GITHUB_STEP_SUMMARY" ;;
-              3) found=true; echo "Fixable HIGH/CRITICAL in system packages:" >> "$GITHUB_STEP_SUMMARY" ;;
-              *) echo "::error::Scanning $ref failed (exit $rc)"; exit 1 ;;
-            esac
-            { echo '```'; cat os.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-            # Libraries (Go binary, Python packages): for information, they need a new release.
-            docker run --rm -e TRIVY_USERNAME -e TRIVY_PASSWORD -v trivy-cache:/root/.cache "$TRIVY_IMAGE" image \
-              --quiet --pkg-types library --ignore-unfixed --severity HIGH,CRITICAL --format table "$ref" > lib.txt || true
-            { echo "Libraries (fixed by a dependency update and a new release):"; echo '```'; cat lib.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            trivy "$ref" os ghcr | rows >> os.txt
+            trivy "$ref" library ghcr | rows >> lib.txt
           done
-          echo "found=$found" >> "$GITHUB_OUTPUT"
+          os="$(sort -u os.txt)"
+          lib="$(sort -u lib.txt)"
+          caddy_ref="$(sed -n -E 's/^ +image: (caddy:[^ ]+)$/\1/p' deploy/docker-compose.yml | head -1)"
+          caddy="$(trivy "$caddy_ref" os,library | rows)"
+
+          {
+            section "System packages of $VERSION" \
+              "Fixed by a rebuild of the release with fresh packages, which starts automatically. This issue gets a comment when the new images are published." \
+              "$os"
+            section "Libraries in the $VERSION images (Go server, Python ML service)" \
+              "Fixed by updating the dependency (a Dependabot pull request, or by hand) and releasing a new patch version." \
+              "$lib"
+            section "Caddy (\`$caddy_ref\`)" \
+              "Fixed when Caddy publishes a new image. Servers get it with \`docker compose pull && docker compose up -d\`; nothing to change in PhotoRack." \
+              "$caddy"
+          } > findings.md
+
+          if [ -s findings.md ]; then
+            echo "Fixable HIGH/CRITICAL vulnerabilities:" >> "$GITHUB_STEP_SUMMARY"
+            cat findings.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No fixable HIGH/CRITICAL vulnerabilities in $VERSION or $caddy_ref." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -n "$os" ]; then echo "found=true" >> "$GITHUB_OUTPUT"; else echo "found=false" >> "$GITHUB_OUTPUT"; fi
       - name: Decide
         id: decide
         env:
@@ -93,6 +130,34 @@ jobs:
           else
             echo "rebuild=false" >> "$GITHUB_OUTPUT"
           fi
+      - name: Report in an issue
+        if: steps.tag.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          set -o pipefail
+          gh label create security --color B60205 --description "Found by the daily security scan" --force
+          issue="$(gh issue list --state open --label security --json number,title \
+            | jq -r --arg t "$ISSUE_TITLE" 'map(select(.title == $t))[0].number // empty')"
+          if [ ! -s findings.md ]; then
+            if [ -n "$issue" ]; then
+              gh issue close "$issue" --comment "The daily scan of $TAG no longer finds fixable HIGH/CRITICAL vulnerabilities."
+            fi
+            exit 0
+          fi
+          { echo "The daily security scan of $TAG found fixable HIGH/CRITICAL vulnerabilities."; echo; cat findings.md; } > body.md
+          if [ -z "$issue" ]; then
+            gh issue create --title "$ISSUE_TITLE" --label security --body-file body.md
+          else
+            # Only a change notifies: same findings as yesterday, no new comment.
+            old="$(gh issue view "$issue" --json body --jq .body | tr -d '\r')"
+            if [ "$old" != "$(cat body.md)" ]; then
+              gh issue edit "$issue" --body-file body.md
+              { echo "The findings changed:"; echo; cat findings.md; } | gh issue comment "$issue" --body-file -
+            fi
+          fi
 
   rebuild:
     name: Rebuild the release with fresh packages
@@ -102,6 +167,7 @@ jobs:
     permissions:
       contents: read
       packages: write
+      issues: write
     env:
       TAG: ${{ needs.scan.outputs.tag }}
       VERSION: ${{ needs.scan.outputs.version }}
@@ -173,6 +239,19 @@ jobs:
             echo "Rebuilt $TAG with fresh system packages."
             echo "Pushed \`$VERSION\`, \`$VERSION-${{ steps.t.outputs.date }}\`, \`${{ steps.t.outputs.minor }}\` and \`latest\`."
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Comment on the issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -o pipefail
+          issue="$(gh issue list --state open --label security --json number,title \
+            | jq -r --arg t "$ISSUE_TITLE" 'map(select(.title == $t))[0].number // empty')"
+          [ -n "$issue" ] || exit 0
+          gh issue comment "$issue" --body "$(printf '%s\n\n%s\n\n%s' \
+            "Rebuilt $TAG with fresh system packages: \`$VERSION\`, \`$VERSION-${{ steps.t.outputs.date }}\`, \`${{ steps.t.outputs.minor }}\` and \`latest\` are updated." \
+            'Servers get the fixes with `docker compose pull && docker compose up -d`.' \
+            'Tomorrow'"'"'s scan closes this issue if nothing else is left.')"
 
   govulncheck:
     name: Go vulnerabilities (main)

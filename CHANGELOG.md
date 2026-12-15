@@ -7,6 +7,19 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+### Security
+- The images now install the newest fixed versions of their base system packages (Alpine, Debian) at build
+  time, so a release or a daily security rebuild no longer waits for the base images to be refreshed.
+  The 1.4.1 images have fixable high-severity vulnerabilities in busybox, OpenSSL, glibc, PAM, util-linux,
+  zlib and zstd for this reason.
+
+### Changed
+- The compose files use `caddy:2` instead of `caddy:2.9`, so `docker compose pull` brings every Caddy 2.x
+  release with its fixes.
+- The daily security scan also checks the Caddy image and reports its findings in a GitHub issue labelled
+  `security` (opened, commented when the findings change or a rebuild is published, closed when clean).
+- Dependabot also proposes updates of the ML service's Python packages and of the compose files' images.
+
 ## [1.4.1]
 
 ### Changed

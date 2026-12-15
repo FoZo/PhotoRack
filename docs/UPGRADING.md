@@ -57,6 +57,9 @@ vulnerability, the release is rebuilt from the same source with the fixed packag
 database changes, so taking such a rebuild is just the usual `pull` and `up -d`. To roll back to the
 previous build, pin the dated tag of that build (`PHOTORACK_VERSION=1.4.0-20270105`). Vulnerabilities in
 PhotoRack's own dependencies (Go, npm, Python packages) need a code change and arrive as a normal release.
+The scan also covers the Caddy image of the compose files (`caddy:2`, which a `pull` keeps on the newest
+Caddy 2.x). Whatever it finds is listed in an open GitHub issue labelled `security`, with a comment when a
+rebuild is published; subscribe to it, or watch the repository, to be told.
 
 To take these rebuilds automatically, run the pull once a week, for example with cron on the host:
 

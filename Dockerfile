@@ -68,7 +68,10 @@ LABEL org.opencontainers.image.title="PhotoRack" \
       org.opencontainers.image.description="Self-hosted photo and video library"
 # ffmpeg: video thumbnails, transcoding, edits. imagemagick + coder modules: image thumbnails/edits
 # incl. HEIC/AVIF (libheif with libde265/aom) and JPEG XL. exiftool: metadata. tini: PID 1.
+# `apk upgrade` brings the base image's own packages (busybox, OpenSSL, ...) to the newest fixed
+# versions, so that a rebuild picks up security fixes even before alpine:3.25 itself is refreshed.
 RUN set -eux; \
+    apk upgrade --no-cache; \
     gpu=""; \
     for d in $GPU_DRIVERS; do \
       case "$d" in \

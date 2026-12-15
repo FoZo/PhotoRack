@@ -29,7 +29,10 @@ FROM python:3.12-slim-bookworm
 LABEL org.opencontainers.image.title="PhotoRack ML" \
       org.opencontainers.image.description="Face detection and embeddings for PhotoRack"
 # libglib2.0-0 and libgomp1 are the only shared libraries the headless OpenCV wheel needs.
-RUN apt-get update && apt-get install -y --no-install-recommends libglib2.0-0 libgomp1 \
+# `apt-get upgrade` brings the base image's own packages (libc, OpenSSL, ...) to the newest Debian
+# security fixes, so that a rebuild picks them up even before the python image itself is refreshed.
+RUN apt-get update && apt-get upgrade -y \
+ && apt-get install -y --no-install-recommends libglib2.0-0 libgomp1 \
  && rm -rf /var/lib/apt/lists/* \
  && useradd --uid 10001 --user-group --no-create-home --shell /usr/sbin/nologin pfml
 COPY --from=deps /opt/venv /opt/venv

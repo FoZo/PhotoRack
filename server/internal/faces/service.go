@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"photorack/internal/db"
+	"photorack/internal/load"
 )
 
 // ErrNotFound is returned for unknown or unusable ids.
@@ -40,6 +41,8 @@ type Service struct {
 	Threshold  float32
 	MinCluster int
 	Workers    int
+	// Load limits detection like the other background work (nil = Workers, always).
+	Load *load.Governor
 
 	// Thumb returns the path of a thumbnail ("md") of the media item, generating it if needed.
 	Thumb func(ctx context.Context, m MediaRef, size string) (string, error)
@@ -135,8 +138,12 @@ func (s *Service) Run(ctx context.Context) {
 }
 
 func (s *Service) detectLoop(ctx context.Context) {
+	ctx = load.Background(ctx)
 	lastSweep := time.Now()
 	for ctx.Err() == nil {
+		if !s.Load.Wait(ctx) {
+			return
+		}
 		if time.Since(lastSweep) > time.Hour {
 			s.SweepCrops(ctx)
 			lastSweep = time.Now()
@@ -155,7 +162,11 @@ func (s *Service) detectLoop(ctx context.Context) {
 			continue
 		}
 		var wg sync.WaitGroup
-		sem := make(chan struct{}, s.Workers)
+		workers := s.Workers
+		if s.Load != nil {
+			workers = max(1, min(2, s.Load.Workers())) // the ML service has its own worker count
+		}
+		sem := make(chan struct{}, workers)
 		var failed bool
 		var mu sync.Mutex
 		for _, ref := range batch {

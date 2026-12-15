@@ -572,6 +572,25 @@ export interface AdminSettings {
   checkUpdates: boolean
 }
 
+export type ProcessingMode = 'always' | 'window' | 'paused'
+
+export interface ProcessingSettings {
+  workers: number
+  lowPriority: boolean
+  mode: ProcessingMode
+  from: string
+  to: string
+}
+
+export interface ProcessingStatus extends ProcessingSettings {
+  maxWorkers: number
+  defaultWorkers: number
+  cpuLimit: number
+  running: boolean
+  serverTime: string
+  timeZone: string
+}
+
 export interface AdminStatus {
   version: string
   commit?: string

@@ -142,6 +142,13 @@ The API never exposes real disk paths. Everything is addressed with *virtual pat
 
 ## Media pipeline (workers with bounded concurrency, all subprocesses with timeouts)
 
+Background work (metadata, thumbnails of the queue, hashes, face detection, pre-transcoding) follows the
+limits an administrator sets in Admin -> Server status (`internal/load`, kv `processing_settings`): jobs at once
+(1..#cpu, default `PHOTORACK_WORKERS`), low priority (programs started for it run under `nice -n 15`) and
+when it runs (always, between two times of day in server time, or paused). Changes apply without a restart.
+Work somebody waits for (a thumbnail being viewed, a video being played) is not limited. A hard cap for a
+whole container is Docker's `cpus:` (`PHOTORACK_CPU_LIMIT`, `PHOTORACK_ML_CPU_LIMIT`).
+
 - **Metadata**: `exiftool -stay_open` batch mode, `-json -n`. Taken date = DateTimeOriginal >
   CreateDate > MediaCreateDate > file mtime. Also width/height (orientation-aware), camera make/model,
   lens, ISO, exposure, f-number, focal length, GPS lat/lon, duration, video codec.
@@ -467,7 +474,8 @@ Supported extensions (lowercase):
 | `PHOTORACK_SECRET_KEY`        | (generated file)        | 32-byte hex/base64 key for secret encryption    |
 | `PHOTORACK_ADMIN_USERNAME` / `PHOTORACK_ADMIN_PASSWORD` | -      | bootstrap admin when there are no users; with a username only, a password is generated and printed once to stderr |
 | `PHOTORACK_SCAN_INTERVAL`     | `30m`                   | periodic full scan                              |
-| `PHOTORACK_WORKERS`           | `#cpu/2`                | media worker concurrency                         |
+| `PHOTORACK_WORKERS`           | `#cpu/2`                | background jobs at once until an administrator sets it in Admin -> Server status |
+| `PHOTORACK_CPU_LIMIT` / `PHOTORACK_ML_CPU_LIMIT` | (no cap) | compose only: CPUs the app / ml container may use (`cpus:`) |
 | `PHOTORACK_TRANSCODE_ON_SCAN` | `false`                 | pre-transcode incompatible videos               |
 | `PHOTORACK_HWACCEL`           | (off)                   | `vaapi`: GPU video encoding for transcodes      |
 | `PHOTORACK_HWACCEL_DEVICE`    | `/dev/dri/renderD128`   | DRM render node used with `vaapi`               |

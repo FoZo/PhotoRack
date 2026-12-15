@@ -29,6 +29,7 @@ import (
 	"photorack/internal/geo"
 	"photorack/internal/jobs"
 	"photorack/internal/library"
+	"photorack/internal/load"
 	"photorack/internal/media"
 	"photorack/internal/notify"
 	"photorack/internal/scanner"
@@ -52,6 +53,7 @@ type Server struct {
 	Trans   *media.Transcoder
 	Jobs    *jobs.Workers
 	Faces   *faces.Service   // nil when PHOTORACK_ML_URL is not set
+	Load    *load.Governor   // background processing limits; created from Cfg.Workers when nil
 	Geo     *geo.Service     // nil only in tests
 	Storage *storage.Manager // nil only in tests
 	Hub     *Hub
@@ -100,6 +102,7 @@ func NewServer(s *Server) *Server {
 	s.pow = auth.NewPow(s.Cfg.SecretKey)
 	s.notify = notify.New(s.Log, s.Quit)
 	s.initSecurity()
+	s.initProcessing()
 	s.vaults = newVaultMgr(s)
 	s.initVaultTmp()
 	if s.Auth != nil {
@@ -656,6 +659,8 @@ func (s *Server) routes(r chi.Router) {
 	r.Put("/admin/shared-acl/folder", s.adminOnly(s.adminACLFolderPut))
 	r.Get("/admin/shared-acl/effective", s.adminOnly(s.adminACLEffective))
 	r.Get("/admin/status", s.adminOnly(s.adminStatus))
+	r.Get("/admin/processing", s.adminOnly(s.adminProcessingGet))
+	r.Put("/admin/processing", s.adminOnly(s.adminProcessingPut))
 	r.Post("/admin/rescan", s.adminOnly(s.adminRescan))
 	r.Get("/admin/audit", s.adminOnly(s.adminAudit))
 }

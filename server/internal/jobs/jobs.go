@@ -16,6 +16,7 @@ import (
 	"photorack/internal/db"
 	"photorack/internal/faces"
 	"photorack/internal/geo"
+	"photorack/internal/load"
 	"photorack/internal/media"
 )
 
@@ -28,7 +29,8 @@ type Workers struct {
 	Trans  *media.Transcoder
 	Log    *slog.Logger
 	Root   string // real data directory
-	N      int
+	// Load limits background work (jobs at once, priority, hours); nil = one job, always.
+	Load *load.Governor
 	// Blocked reports storage safe mode: nothing may be purged then.
 	Blocked  func() bool
 	Pretrans bool
@@ -68,10 +70,11 @@ func (w *Workers) Queue(ctx context.Context) (meta, thumbs, hash, transcode int)
 
 // Run starts all loops and blocks until ctx is cancelled.
 func (w *Workers) Run(ctx context.Context) {
+	bg := load.Background(ctx)
 	var wg sync.WaitGroup
 	start := func(f func(context.Context)) {
 		wg.Add(1)
-		go func() { defer wg.Done(); f(ctx) }()
+		go func() { defer wg.Done(); f(bg) }()
 	}
 	start(w.metaLoop)
 	start(w.thumbLoop)
@@ -104,7 +107,7 @@ type metaJob struct {
 }
 
 func (w *Workers) metaLoop(ctx context.Context) {
-	for {
+	for w.Load.Wait(ctx) {
 		n := w.metaBatch(ctx, nil)
 		if ctx.Err() != nil {
 			return
@@ -161,7 +164,7 @@ func (w *Workers) metaBatch(ctx context.Context, ids []int64) int {
 	}
 	results := make([]result, len(jobs))
 	var wg sync.WaitGroup
-	sem := make(chan struct{}, w.N)
+	sem := make(chan struct{}, w.Load.Workers())
 	for i, j := range jobs {
 		wg.Add(1)
 		sem <- struct{}{}
@@ -258,7 +261,7 @@ func (w *Workers) metaBatch(ctx context.Context, ids []int64) int {
 				fp := ""
 				w.DB.R.QueryRowContext(ctx, `SELECT fp FROM media WHERE id=?`, r.j.id).Scan(&fp)
 				if fp != "" {
-					w.Trans.Status(fp, w.abs(r.j.path), r.m.DurationMs)
+					w.Trans.Prepare(fp, w.abs(r.j.path), r.m.DurationMs)
 				}
 			}
 		}
@@ -267,7 +270,7 @@ func (w *Workers) metaBatch(ctx context.Context, ids []int64) int {
 }
 
 func (w *Workers) thumbLoop(ctx context.Context) {
-	for {
+	for w.Load.Wait(ctx) {
 		rows, err := w.DB.R.QueryContext(ctx, `SELECT id,path,fp,ext,category,COALESCE(duration_ms,0) FROM media WHERE thumb_state=0 AND meta_state<>0 ORDER BY id LIMIT 60`)
 		type tj struct {
 			id         int64
@@ -292,7 +295,7 @@ func (w *Workers) thumbLoop(ctx context.Context) {
 			continue
 		}
 		var wg sync.WaitGroup
-		sem := make(chan struct{}, w.N)
+		sem := make(chan struct{}, w.Load.Workers())
 		for _, j := range jobs {
 			wg.Add(1)
 			sem <- struct{}{}
@@ -318,7 +321,7 @@ func (w *Workers) thumbLoop(ctx context.Context) {
 }
 
 func (w *Workers) hashLoop(ctx context.Context) {
-	for {
+	for w.Load.Wait(ctx) {
 		var id, mtime int64
 		var path string
 		err := w.DB.R.QueryRowContext(ctx, `SELECT id,path,mtime_ns FROM media WHERE sha1 IS NULL ORDER BY id LIMIT 1`).Scan(&id, &path, &mtime)

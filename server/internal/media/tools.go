@@ -8,8 +8,12 @@ import (
 	"os"
 	"os/exec"
 	"regexp"
+	"strconv"
 	"strings"
+	"sync"
 	"time"
+
+	"photorack/internal/load"
 )
 
 // Tools holds the detected external programs.
@@ -82,6 +86,18 @@ func (l *limitedBuffer) Write(p []byte) (int, error) {
 }
 
 // Run executes a program without a shell, with a timeout, returning stdout and stderr.
+// nicePath is the nice program, used to start background work at low priority ("" = none).
+var nicePath = sync.OnceValue(func() string { p, _ := exec.LookPath("nice"); return p })
+
+// command builds a command for name, at low priority when ctx is background work (see load).
+func command(ctx context.Context, name string, args ...string) *exec.Cmd {
+	if n := load.NiceFor(ctx); n > 0 && nicePath() != "" {
+		// nice replaces itself with the program, so ctx still stops the program itself.
+		return exec.CommandContext(ctx, nicePath(), append([]string{"-n", strconv.Itoa(n), name}, args...)...)
+	}
+	return exec.CommandContext(ctx, name, args...)
+}
+
 // Stdout is capped at 256 MiB, stderr at 64 KiB.
 func Run(ctx context.Context, timeout time.Duration, name string, args ...string) ([]byte, []byte, error) {
 	return RunIn(ctx, timeout, "", name, args...)
@@ -94,7 +110,7 @@ func RunIn(ctx context.Context, timeout time.Duration, dir, name string, args ..
 	}
 	cctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
-	cmd := exec.CommandContext(cctx, name, args...)
+	cmd := command(cctx, name, args...)
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "LC_ALL=C.UTF-8")
 	so := &limitedBuffer{max: 256 << 20}

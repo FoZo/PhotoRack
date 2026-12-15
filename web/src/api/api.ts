@@ -1,7 +1,7 @@
 import { request } from './client'
 import type { Scope } from '../lib/scope'
 import type {
-  AclEntry, AclRuleInput, AdminSettings, CoverFolder, AdminStatus, StorageStatus, Album, AlbumFolder, AlbumShare, Folder, AllowedIps, AppInfo, AuditEntry, NotifyChannelInput, NotifyEvent, PowAnswer, SecuritySettings, SecurityStatus, Bucket, BrowseResult, ConflictPolicy,
+  AclEntry, AclRuleInput, AdminSettings, ProcessingSettings, ProcessingStatus, CoverFolder, AdminStatus, StorageStatus, Album, AlbumFolder, AlbumShare, Folder, AllowedIps, AppInfo, AuditEntry, NotifyChannelInput, NotifyEvent, PowAnswer, SecuritySettings, SecurityStatus, Bucket, BrowseResult, ConflictPolicy,
   EditOp, EffectiveAccess, Face, FormatsResponse, Group, GroupRef, LoginResponse, MapPoint, Media, MediaDetail, MetaInfo,
   MeResponse, Memory, MoveResult, Person, PlaceCountry, PlaybackInfo, PublicInfo, PublicLink, ReceivedShare, Right,
   PrivacyInfo, SessionInfo, Settings, Share, TrashItem, User, UserRef, Vault, VaultBrowse, VaultItem, ExifDetail,
@@ -218,6 +218,8 @@ export const api = {
     request<{ entries: AclEntry[] }>('/admin/shared-acl/folder', { method: 'PUT', body: { path, entries } }),
   adminEffective: (path: string) => request<EffectiveAccess>('/admin/shared-acl/effective', { query: { path } }),
   adminStatus: () => request<AdminStatus>('/admin/status'),
+  adminProcessing: () => request<ProcessingStatus>('/admin/processing'),
+  adminSaveProcessing: (b: ProcessingSettings) => request<ProcessingStatus>('/admin/processing', { method: 'PUT', body: b }),
   adminSettings: () => request<AdminSettings>('/admin/settings'),
   adminSaveSettings: (b: Partial<AdminSettings>) => request<AdminSettings>('/admin/settings', { method: 'PATCH', body: b }),
   adminSecurity: () => request<SecurityStatus>('/admin/security'),

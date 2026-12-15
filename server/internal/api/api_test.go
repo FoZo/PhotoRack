@@ -421,9 +421,13 @@ func TestTrashRestoreAndFS(t *testing.T) {
 func TestSettingsLanguage(t *testing.T) {
 	e := newEnv(t)
 	c := e.login("alice")
-	for lang, want := range map[string]int{"de": 200, "pt-BR": 200, "bg": 200, "": 400, "EN": 400, "../x": 400, "a-very-long-code": 400} {
-		if code, b := c.do("PUT", "/me/settings", map[string]any{"language": lang}, nil); code != want {
-			t.Errorf("language %q: %d %s, want %d", lang, code, b, want)
+	// In order: the last accepted value ("bg") must be the one stored.
+	for _, x := range []struct {
+		lang string
+		want int
+	}{{"de", 200}, {"pt-BR", 200}, {"bg", 200}, {"", 400}, {"EN", 400}, {"../x", 400}, {"a-very-long-code", 400}} {
+		if code, b := c.do("PUT", "/me/settings", map[string]any{"language": x.lang}, nil); code != x.want {
+			t.Errorf("language %q: %d %s, want %d", x.lang, code, b, x.want)
 		}
 	}
 	code, b := c.do("GET", "/me/settings", nil, nil)

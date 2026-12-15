@@ -168,7 +168,8 @@ func (s *Server) access(r *http.Request) (*vfs.Access, error) {
 }
 
 func filterFor(u *auth.User) library.Filter {
-	return library.Filter{UserID: u.ID, Exts: u.Settings.VisibleExtensions, HideRaw: u.Settings.HideRawDuplicates}
+	return library.Filter{UserID: u.ID, Exts: u.Settings.VisibleExtensions,
+		HideRaw: u.Settings.RawPairs == auth.RawPairsJPEG, HideRawPartner: u.Settings.RawPairs == auth.RawPairsRAW}
 }
 
 // folderFilterFor is filterFor for folders, albums and favorites: a folder that holds nothing

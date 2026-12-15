@@ -999,11 +999,20 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get hideRawDuplicates => 'Ukryj duplikaty RAW';
+  String get rawPairs => 'Zdjęcia z plikiem RAW';
 
   @override
-  String get hideRawDuplicatesHint =>
-      'Gdy istnieją plik JPEG i RAW o tej samej nazwie, pokazuj tylko JPEG.';
+  String get rawPairsHint =>
+      'Gdy plik RAW i JPEG, HEIC, PNG lub inny obraz mają tę samą nazwę w tym samym folderze, pokazuj:';
+
+  @override
+  String get rawPairsJpeg => 'Obraz (JPEG, HEIC, ...), RAW do pobrania';
+
+  @override
+  String get rawPairsRaw => 'Plik RAW';
+
+  @override
+  String get rawPairsBoth => 'Oba pliki';
 
   @override
   String get defaultView => 'Ekran startowy';

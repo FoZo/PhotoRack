@@ -1687,17 +1687,35 @@ abstract class AppLocalizations {
   /// **'{visible} of {total}'**
   String extCount(int visible, int total);
 
-  /// No description provided for @hideRawDuplicates.
+  /// No description provided for @rawPairs.
   ///
   /// In en, this message translates to:
-  /// **'Hide RAW duplicates'**
-  String get hideRawDuplicates;
+  /// **'Photos with a RAW file'**
+  String get rawPairs;
 
-  /// No description provided for @hideRawDuplicatesHint.
+  /// No description provided for @rawPairsHint.
   ///
   /// In en, this message translates to:
-  /// **'When a JPEG and a RAW with the same name exist, show only the JPEG.'**
-  String get hideRawDuplicatesHint;
+  /// **'When a RAW file and a JPEG, HEIC, PNG or other image have the same name in the same folder, show:'**
+  String get rawPairsHint;
+
+  /// No description provided for @rawPairsJpeg.
+  ///
+  /// In en, this message translates to:
+  /// **'The image (JPEG, HEIC, ...), with the RAW as a download'**
+  String get rawPairsJpeg;
+
+  /// No description provided for @rawPairsRaw.
+  ///
+  /// In en, this message translates to:
+  /// **'The RAW file'**
+  String get rawPairsRaw;
+
+  /// No description provided for @rawPairsBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Both files'**
+  String get rawPairsBoth;
 
   /// No description provided for @defaultView.
   ///

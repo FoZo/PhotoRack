@@ -86,6 +86,18 @@ func TestVisibilityFilter(t *testing.T) {
 	if n := names(items); len(n) != 2 || !n["IMG_1.CR2"] {
 		t.Fatalf("raw with hidden jpg: %v", n)
 	}
+	// The other way round: the RAW of a pair is shown, its JPEG hidden; a JPEG without RAW stays.
+	f = Filter{HideRawPartner: true}
+	items, _ = l.List(ctx, f, dirQ)
+	if n := names(items); n["IMG_1.jpg"] || !n["IMG_1.CR2"] || !n["IMG_2.CR2"] || len(n) != 3 {
+		t.Fatalf("hide jpeg of pairs: %v", n)
+	}
+	// A hidden RAW type does not take its JPEG with it.
+	f = Filter{HideRawPartner: true, Exts: []string{"jpg"}}
+	items, _ = l.List(ctx, f, dirQ)
+	if n := names(items); !n["IMG_1.jpg"] || len(n) != 1 {
+		t.Fatalf("jpeg with hidden raw: %v", n)
+	}
 	// Counts and buckets use the same filter.
 	b, _ := l.Buckets(ctx, Filter{HideRaw: true}, Query{Dir: "users/alice/a"})
 	total := 0

@@ -970,11 +970,20 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get hideRawDuplicates => 'RAW kopyalarını gizle';
+  String get rawPairs => 'RAW dosyası olan fotoğraflar';
 
   @override
-  String get hideRawDuplicatesHint =>
-      'Aynı adda bir JPEG ve bir RAW varsa yalnızca JPEG\'i göster.';
+  String get rawPairsHint =>
+      'Aynı klasörde bir RAW dosyası ile JPEG, HEIC, PNG veya başka bir görüntü aynı adı taşıdığında göster:';
+
+  @override
+  String get rawPairsJpeg => 'Görüntü (JPEG, HEIC, ...), RAW indirme olarak';
+
+  @override
+  String get rawPairsRaw => 'RAW dosyası';
+
+  @override
+  String get rawPairsBoth => 'Her iki dosya';
 
   @override
   String get defaultView => 'Başlangıç ekranı';

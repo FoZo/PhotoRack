@@ -54,6 +54,8 @@ type Filter struct {
 	UserID  int64
 	Exts    []string // nil means all supported
 	HideRaw bool
+	// HideRawPartner hides the JPEG (HEIC, ...) of a RAW+JPEG pair instead: the RAW is shown.
+	HideRawPartner bool
 	// RawFallback also shows the RAW files of a folder in which nothing else is visible, so that
 	// a folder of RAWs does not look empty when their types are hidden. It is for views of a
 	// folder or a hand-made collection, not for library-wide ones (timeline, search, map).
@@ -95,6 +97,15 @@ func (f Filter) Clause() (string, []any) {
 			args = append(args, a...)
 		}
 		conds = append(conds, "NOT (m.category='raw' AND EXISTS ("+sub+"))")
+	}
+	if f.HideRawPartner {
+		sub := "SELECT 1 FROM media s WHERE s.dir=m.dir AND s.stem=m.stem AND s.category='raw'"
+		if f.Exts != nil && len(f.Exts) > 0 {
+			ph, a := f.extList()
+			sub += " AND +s.ext IN (" + ph + ")" // a hidden RAW type does not hide its JPEG
+			args = append(args, a...)
+		}
+		conds = append(conds, "NOT (m.category='image' AND EXISTS ("+sub+"))")
 	}
 	if len(conds) == 0 {
 		return "1", nil

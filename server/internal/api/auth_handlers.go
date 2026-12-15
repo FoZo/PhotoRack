@@ -540,10 +540,23 @@ func (s *Server) putSettings(w http.ResponseWriter, r *http.Request) error {
 			st.VisibleExtensions = clean
 		}
 	}
-	if v, ok := m["hideRawDuplicates"]; ok {
-		if err := jsonUnmarshal(v, &st.HideRawDuplicates); err != nil {
+	if v, ok := m["hideRawDuplicates"]; ok { // older apps
+		var hide bool
+		if err := jsonUnmarshal(v, &hide); err != nil {
 			return errBad("hideRawDuplicates must be boolean")
 		}
+		if hide {
+			st.SetRawPairs(auth.RawPairsJPEG)
+		} else if st.RawPairs == auth.RawPairsJPEG {
+			st.SetRawPairs(auth.RawPairsBoth)
+		}
+	}
+	if v, ok := m["rawPairs"]; ok {
+		var p string
+		if err := jsonUnmarshal(v, &p); err != nil || !auth.ValidRawPairs(p) {
+			return errBad("rawPairs must be jpeg, raw or both")
+		}
+		st.SetRawPairs(p)
 	}
 	if v, ok := m["language"]; ok {
 		var l string

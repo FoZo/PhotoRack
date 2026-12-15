@@ -46,17 +46,47 @@ func ValidUsername(u string) bool {
 // Settings are the per-user preferences.
 type Settings struct {
 	VisibleExtensions []string `json:"visibleExtensions"`
-	HideRawDuplicates bool     `json:"hideRawDuplicates"`
+	HideRawDuplicates bool     `json:"hideRawDuplicates"` // kept for older apps: RawPairs == RawPairsJPEG
+	RawPairs          string   `json:"rawPairs"`          // which file of a RAW+JPEG pair to show
 	Language          string   `json:"language"`
 	BackupFolder      string   `json:"backupFolder"`
 	DefaultView       string   `json:"defaultView"`
+}
+
+// RAW+JPEG pairs (same name in the same folder): which file is shown.
+const (
+	RawPairsJPEG = "jpeg" // the JPEG (or HEIC, ...); the RAW is a download of it
+	RawPairsRAW  = "raw"  // the RAW
+	RawPairsBoth = "both" // both files
+)
+
+// ValidRawPairs reports whether v is one of the RawPairs values.
+func ValidRawPairs(v string) bool { return v == RawPairsJPEG || v == RawPairsRAW || v == RawPairsBoth }
+
+// SetRawPairs sets RawPairs and the older HideRawDuplicates that follows it.
+func (s *Settings) SetRawPairs(v string) {
+	s.RawPairs = v
+	s.HideRawDuplicates = v == RawPairsJPEG
+}
+
+// DecodeSettings reads stored settings; missing values get the defaults. Settings stored before
+// RawPairs existed keep what HideRawDuplicates said.
+func DecodeSettings(raw string) Settings {
+	st := DefaultSettings()
+	st.RawPairs = ""
+	json.Unmarshal([]byte(raw), &st)
+	if !ValidRawPairs(st.RawPairs) {
+		st.RawPairs = map[bool]string{true: RawPairsJPEG, false: RawPairsBoth}[st.HideRawDuplicates]
+	}
+	st.SetRawPairs(st.RawPairs)
+	return st
 }
 
 // DefaultSettings returns the settings of a new user.
 func DefaultSettings() Settings {
 	// Language stays empty until the first sign-in: the client then stores the language it shows,
 	// which follows the browser or phone.
-	return Settings{VisibleExtensions: nil, HideRawDuplicates: true, Language: "", BackupFolder: "Mobile Backup", DefaultView: "timeline"}
+	return Settings{VisibleExtensions: nil, HideRawDuplicates: true, RawPairs: RawPairsJPEG, Language: "", BackupFolder: "Mobile Backup", DefaultView: "timeline"}
 }
 
 // User is an account.
@@ -124,8 +154,7 @@ func scanUser(r rowScanner) (*User, error) {
 	}
 	u.IsAdmin, u.Disabled, u.TOTPEnabled, u.FullAccess = admin != 0, dis != 0, tot != 0, fa != 0
 	u.CreatedAt = time.Unix(created, 0).UTC()
-	u.Settings = DefaultSettings()
-	json.Unmarshal([]byte(settings), &u.Settings)
+	u.Settings = DecodeSettings(settings)
 	u.totpSecret = enc
 	if ips != "" {
 		u.AllowedIPs = strings.Split(ips, ",")

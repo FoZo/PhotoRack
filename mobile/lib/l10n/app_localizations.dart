@@ -313,6 +313,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{Empty} =1{1 item} other{{count} items}}'**
   String itemsCount(int count);
 
+  /// Number of subfolders, shown on a folder that has no items of its own.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} folder} other{{count} folders}}'**
+  String foldersCount(int count);
+
   /// No description provided for @daysCount.
   ///
   /// In en, this message translates to:
@@ -2184,6 +2190,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a person to merge in'**
   String get mergeChoose;
+
+  /// Hint above the people grid: tap opens a person, long press shows rename/merge/hide.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a person to see their photos. Press and hold to name, merge or hide.'**
+  String get peopleActionsHint;
 
   /// No description provided for @mergeDone.
   ///

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../api/models.dart';
 import '../core/providers.dart';
 import 'common.dart';
+import 'folder_tile.dart';
 
 /// Full-screen folder browser. Returns the chosen virtual path or null.
 Future<String?> pickFolder(BuildContext context, {required String title, required String confirmLabel}) {
@@ -101,7 +102,7 @@ class _FolderPickerPageState extends ConsumerState<_FolderPickerPage> {
                           return ListTile(
                             leading: Icon(f.shared ? Icons.folder_shared_outlined : Icons.folder_outlined),
                             title: Text(localFolderName(context, f.path, f.name)),
-                            subtitle: Text(f.path == '/users' ? l.allUsersHint : l.itemsCount(f.itemCount)),
+                            subtitle: Text(f.path == '/users' ? l.allUsersHint : folderContents(context, f)),
                             trailing: const Icon(Icons.chevron_right),
                             onTap: () => _go(f.path),
                           );

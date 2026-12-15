@@ -60,7 +60,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),
         branches: [
-          StatefulShellBranch(routes: [GoRoute(path: '/timeline', builder: (_, _) => const TimelinePage())]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/timeline',
+              builder: (_, _) => const TimelinePage(),
+              // Search opened from the timeline stays in its tab, so back returns to the timeline.
+              routes: [GoRoute(path: 'search', builder: (_, _) => const SearchPage())],
+            ),
+          ]),
           StatefulShellBranch(routes: [
             GoRoute(
               path: '/folders',
@@ -78,7 +85,16 @@ final routerProvider = Provider<GoRouter>((ref) {
               ],
             ),
           ]),
-          StatefulShellBranch(routes: [GoRoute(path: '/backup', builder: (_, _) => const BackupPage())]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/albums',
+              builder: (_, _) => const AlbumsPage(),
+              routes: [
+                GoRoute(path: 'favorites', builder: (_, _) => const FavoritesPage()),
+                GoRoute(path: ':id', builder: (_, s) => AlbumDetailPage(albumId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0)),
+              ],
+            ),
+          ]),
           StatefulShellBranch(routes: [
             GoRoute(
               path: '/more',
@@ -87,12 +103,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                 GoRoute(path: 'favorites', builder: (_, _) => const FavoritesPage()),
                 GoRoute(path: 'search', builder: (_, _) => const SearchPage()),
                 GoRoute(path: 'memories', builder: (_, _) => const MemoriesPage()),
-                GoRoute(path: 'shared', builder: (_, _) => const SharedWithMePage()),
+                GoRoute(path: 'shared', builder: (_, _) => const SharedWithMePage(), routes: [
+                  GoRoute(path: 'browse', builder: (_, s) => FoldersPage(path: s.uri.queryParameters['path'] ?? '/')),
+                ]),
                 GoRoute(path: 'trash', builder: (_, _) => const TrashPage()),
                 GoRoute(path: 'settings', builder: (_, _) => const SettingsPage()),
-                GoRoute(path: 'albums', builder: (_, _) => const AlbumsPage(), routes: [
-                  GoRoute(path: ':id', builder: (_, s) => AlbumDetailPage(albumId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0)),
-                ]),
+                GoRoute(path: 'backup', builder: (_, _) => const BackupPage()),
                 GoRoute(path: 'people', builder: (_, _) => const PeoplePage(), routes: [
                   GoRoute(path: ':id', builder: (_, s) => PersonDetailPage(personId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0)),
                 ]),

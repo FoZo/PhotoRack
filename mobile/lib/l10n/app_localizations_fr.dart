@@ -115,6 +115,18 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String foldersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dossiers',
+      many: '$count de dossiers',
+      one: '$count dossier',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String daysCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1273,6 +1285,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mergeChoose => 'Choisissez une personne à fusionner';
+
+  @override
+  String get peopleActionsHint =>
+      'Touchez une personne pour voir ses photos. Appuyez longuement pour la nommer, la fusionner ou la masquer.';
 
   @override
   String get mergeDone => 'Personnes fusionnées';

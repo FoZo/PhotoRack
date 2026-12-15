@@ -103,6 +103,72 @@ func TestClusterManualNeverOverridden(t *testing.T) {
 	}
 }
 
+// mix returns a*x + b*y + noise, normalized: a face of identity y wearing accessory x.
+func mix(r *rand.Rand, a float32, x Vec, b float32, y Vec, noise float64) Vec {
+	v := make(Vec, EmbeddingDim)
+	for i := range v {
+		v[i] = a*x[i] + b*y[i] + float32(r.NormFloat64()*noise)
+	}
+	return normalize(v)
+}
+
+func TestClusterSunglassesDoNotMakeAPerson(t *testing.T) {
+	r := rand.New(rand.NewSource(11))
+	glasses := randCenter(r)
+	var faces []ClusterFace
+	assigned := map[int64]Assignment{}
+	// An old pass put sunglasses faces of six different people into person 10: they resemble each
+	// other only through the glasses (similarity about 0.4).
+	for i := int64(1); i <= 6; i++ {
+		faces = append(faces, ClusterFace{ID: i, Vec: mix(r, 0.65, glasses, 0.75, randCenter(r), 0.01), Score: 0.95})
+		assigned[i] = Assignment{PersonID: 10}
+	}
+	// Real person: five clear faces of one identity, one of them with sunglasses.
+	anna := randCenter(r)
+	for i := int64(11); i <= 14; i++ {
+		faces = append(faces, ClusterFace{ID: i, Vec: unit(r, anna, 0.03), Score: 0.95})
+	}
+	res := Cluster(ClusterInput{Faces: faces, Assigned: assigned, Persons: map[int64]struct{}{10: {}}, Threshold: 0.5, MinCluster: 3})
+	if len(res.DropAuto) != 6 {
+		t.Fatalf("the mixed sunglasses person kept faces: drop=%v", res.DropAuto)
+	}
+	if len(res.NewPeople) != 1 || len(res.NewPeople[0]) != 4 || len(res.Join) != 0 {
+		t.Fatalf("expected only Anna as a new person: new=%v join=%v", res.NewPeople, res.Join)
+	}
+	// With the old rules (threshold 0.4, average only) the glasses faces would form a person.
+	for _, g := range res.NewPeople {
+		for _, id := range g {
+			if id <= 6 {
+				t.Fatalf("sunglasses face %d grouped", id)
+			}
+		}
+	}
+}
+
+func TestClusterIgnoresSmallAndUncertainFaces(t *testing.T) {
+	r := rand.New(rand.NewSource(5))
+	a := randCenter(r)
+	var faces []ClusterFace
+	for i := int64(1); i <= 6; i++ {
+		f := ClusterFace{ID: i, Vec: unit(r, a, 0.03), Score: 0.95, Px: 200}
+		switch i {
+		case 1, 2:
+			f.Px = 30 // tiny
+		case 3:
+			f.Score = 0.6 // uncertain
+		}
+		faces = append(faces, f)
+	}
+	assigned := map[int64]Assignment{1: {PersonID: 7}} // an old automatic assignment of a tiny face
+	res := Cluster(ClusterInput{Faces: faces, Assigned: assigned, Persons: map[int64]struct{}{7: {}}, Threshold: 0.5, MinCluster: 3, MinPx: 60, MinScore: 0.85})
+	if len(res.DropAuto) != 1 || res.DropAuto[0] != 1 {
+		t.Fatalf("tiny face kept its person: %v", res.DropAuto)
+	}
+	if len(res.NewPeople) != 1 || len(res.NewPeople[0]) != 3 {
+		t.Fatalf("only the three good faces form a person: %v", res.NewPeople)
+	}
+}
+
 func TestVecRoundTrip(t *testing.T) {
 	v := []float32{0.5, -1, 3.25}
 	got := DecodeVec(EncodeVec(v))

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/providers.dart';
+import 'features/shell.dart';
 import 'l10n/app_localizations.dart';
 import 'l10n/languages.dart';
 import 'router.dart';
@@ -15,6 +16,7 @@ ThemeData _theme(Brightness b, {bool compact = false}) {
   final dark = b == Brightness.dark;
   return ThemeData(
     useMaterial3: true,
+    pageTransitionsTheme: appPageTransitions,
     visualDensity: compact ? VisualDensity.compact : VisualDensity.standard,
     colorScheme: scheme,
     scaffoldBackgroundColor: dark ? const Color(0xFF0E1110) : scheme.surface,

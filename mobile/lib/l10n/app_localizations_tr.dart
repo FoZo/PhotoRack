@@ -114,6 +114,17 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String foldersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count klasör',
+      one: '$count klasör',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String daysCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -125,7 +136,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get navTimeline => 'Zaman çizelgesi';
+  String get navTimeline => 'Zaman tüneli';
 
   @override
   String get navFolders => 'Klasörler';
@@ -1253,6 +1264,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get mergeChoose => 'Birleştirilecek kişiyi seçin';
+
+  @override
+  String get peopleActionsHint =>
+      'Fotoğraflarını görmek için bir kişiye dokunun. Ad vermek, birleştirmek veya gizlemek için basılı tutun.';
 
   @override
   String get mergeDone => 'Kişiler birleştirildi';

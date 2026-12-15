@@ -49,10 +49,117 @@ class PersonAvatar extends StatelessWidget {
           fit: BoxFit.cover,
           memCacheWidth: (size * 3).round(),
           placeholder: (_, _) => ColoredBox(color: bg),
-          errorWidget: (_, _, _) => ColoredBox(color: bg, child: Icon(Icons.person, color: context.cs.outline)),
+          errorWidget: (_, _, _) => ColoredBox(
+            color: bg,
+            child: Icon(Icons.person, color: context.cs.outline),
+          ),
         ),
       ),
     );
+  }
+}
+
+/// Asks for a name and stores it.
+Future<void> renamePerson(BuildContext context, WidgetRef ref, Person p) async {
+  final l = context.l;
+  final name = await promptText(context, l.renamePerson, initial: p.name, hint: l.personName);
+  if (name == null || name == p.name || !context.mounted) return;
+  try {
+    await ref.read(apiProvider)!.updatePerson(p.id, name: name);
+    ref.read(libraryRevisionProvider.notifier).bump();
+  } catch (e) {
+    if (context.mounted) showError(context, e);
+  }
+}
+
+/// Hides or shows a person; true when it was hidden.
+Future<bool> togglePersonHidden(BuildContext context, WidgetRef ref, Person p) async {
+  try {
+    await ref.read(apiProvider)!.updatePerson(p.id, hidden: !p.hidden);
+    ref.read(libraryRevisionProvider.notifier).bump();
+    return !p.hidden;
+  } catch (e) {
+    if (context.mounted) showError(context, e);
+    return false;
+  }
+}
+
+/// Lets the user pick another person whose faces move into [target].
+Future<void> mergeIntoPerson(BuildContext context, WidgetRef ref, Person target) async {
+  final l = context.l;
+  final api = ref.read(apiProvider)!;
+  final others = (await api.people(includeHidden: true, scope: ref.read(effectiveScopeProvider))).where((x) => x.id != target.id).toList();
+  if (!context.mounted) return;
+  final src = await showModalBottomSheet<Person>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (c) => SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * 0.7),
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            ListTile(title: Text(l.mergeChoose, style: c.tt.titleMedium)),
+            for (final p in others)
+              ListTile(
+                leading: PersonAvatar(api: api, person: p, size: 44),
+                title: Text(p.named ? p.name : l.personUnnamed),
+                subtitle: Text(l.facesCount(p.faceCount)),
+                onTap: () => Navigator.pop(c, p),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+  if (src == null || !context.mounted) return;
+  final tn = target.named ? target.name : l.personUnnamed;
+  final sn = src.named ? src.name : l.personUnnamed;
+  if (!await confirm(context, l.mergeConfirm(sn, tn), action: l.mergePerson) || !context.mounted) return;
+  try {
+    await api.mergePeople(target.id, [src.id]);
+    ref.read(libraryRevisionProvider.notifier).bump();
+    if (context.mounted) showSnack(context, l.mergeDone);
+  } catch (e) {
+    if (context.mounted) showError(context, e);
+  }
+}
+
+/// The actions on a person, as a bottom sheet (long press in the grid).
+Future<void> showPersonActions(BuildContext context, WidgetRef ref, Person p) async {
+  final l = context.l;
+  final api = ref.read(apiProvider);
+  final v = await showModalBottomSheet<String>(
+    context: context,
+    showDragHandle: true,
+    builder: (c) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            leading: api == null ? null : PersonAvatar(api: api, person: p, size: 40),
+            title: Text(p.named ? p.name : l.personUnnamed, style: c.tt.titleMedium),
+          ),
+          ListTile(leading: const Icon(Icons.edit_outlined), title: Text(l.renamePerson), onTap: () => Navigator.pop(c, 'rename')),
+          ListTile(leading: const Icon(Icons.call_merge), title: Text(l.mergePerson), onTap: () => Navigator.pop(c, 'merge')),
+          ListTile(
+            leading: Icon(p.hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+            title: Text(p.hidden ? l.unhidePerson : l.hidePerson),
+            onTap: () => Navigator.pop(c, 'hide'),
+          ),
+        ],
+      ),
+    ),
+  );
+  if (!context.mounted) return;
+  switch (v) {
+    case 'rename':
+      await renamePerson(context, ref, p);
+    case 'merge':
+      await mergeIntoPerson(context, ref, p);
+    case 'hide':
+      await togglePersonHidden(context, ref, p);
   }
 }
 
@@ -92,26 +199,53 @@ class _PeoplePageState extends ConsumerState<PeoplePage> {
                   ? EmptyView(icon: Icons.face_outlined, title: l.peopleEmpty, subtitle: l.peopleEmptyHint)
                   : RefreshIndicator(
                       onRefresh: () async => ref.invalidate(peopleProvider(_hidden)),
-                      child: GridView.builder(
-                        padding: const EdgeInsets.all(12),
-                        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 130, mainAxisSpacing: 12, crossAxisSpacing: 8, childAspectRatio: 0.8),
-                        itemCount: list.length,
-                        itemBuilder: (c, i) {
-                          final p = list[i];
-                          return InkWell(
-                            borderRadius: BorderRadius.circular(16),
-                            onTap: () => context.push('/more/people/${p.id}'),
-                            child: Opacity(
-                              opacity: p.hidden ? 0.5 : 1,
-                              child: Column(children: [
-                                LayoutBuilder(builder: (c, box) => PersonAvatar(api: api, person: p, size: box.maxWidth.clamp(0, 110))),
-                                const SizedBox(height: 6),
-                                Text(p.named ? p.name : l.personUnnamed, maxLines: 1, overflow: TextOverflow.ellipsis, style: c.tt.labelLarge),
-                                Text(l.facesCount(p.faceCount), style: c.tt.bodySmall?.copyWith(color: c.cs.outline)),
-                              ]),
+                      child: CustomScrollView(
+                        slivers: [
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                              child: Text(l.peopleActionsHint, style: context.tt.bodySmall?.copyWith(color: context.cs.outline)),
                             ),
-                          );
-                        },
+                          ),
+                          SliverPadding(
+                            padding: const EdgeInsets.all(12),
+                            sliver: SliverGrid.builder(
+                              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                                maxCrossAxisExtent: 130,
+                                mainAxisSpacing: 12,
+                                crossAxisSpacing: 8,
+                                childAspectRatio: 0.8,
+                              ),
+                              itemCount: list.length,
+                              itemBuilder: (c, i) {
+                                final p = list[i];
+                                return InkWell(
+                                  borderRadius: BorderRadius.circular(16),
+                                  onTap: () => context.push('/more/people/${p.id}'),
+                                  onLongPress: () => showPersonActions(context, ref, p),
+                                  child: Opacity(
+                                    opacity: p.hidden ? 0.5 : 1,
+                                    child: Column(
+                                      children: [
+                                        LayoutBuilder(
+                                          builder: (c, box) => PersonAvatar(api: api, person: p, size: box.maxWidth.clamp(0, 110)),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          p.named ? p.name : l.personUnnamed,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: p.named ? c.tt.labelLarge : c.tt.labelLarge?.copyWith(color: c.cs.primary),
+                                        ),
+                                        Text(l.facesCount(p.faceCount), style: c.tt.bodySmall?.copyWith(color: c.cs.outline)),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ],
                       ),
                     ),
             ),
@@ -138,66 +272,6 @@ class _PersonDetailPageState extends ConsumerState<PersonDetailPage> {
     return MediaPage(p.media, p.total);
   }
 
-  Future<void> _rename(Person p) async {
-    final l = context.l;
-    final name = await promptText(context, l.renamePerson, initial: p.name, hint: l.personName);
-    if (name == null || name == p.name || !mounted) return;
-    try {
-      await ref.read(apiProvider)!.updatePerson(p.id, name: name);
-      ref.read(libraryRevisionProvider.notifier).bump();
-    } catch (e) {
-      if (mounted) showError(context, e);
-    }
-  }
-
-  Future<void> _toggleHidden(Person p) async {
-    try {
-      await ref.read(apiProvider)!.updatePerson(p.id, hidden: !p.hidden);
-      ref.read(libraryRevisionProvider.notifier).bump();
-      if (!p.hidden && mounted) context.pop();
-    } catch (e) {
-      if (mounted) showError(context, e);
-    }
-  }
-
-  Future<void> _merge(Person target) async {
-    final l = context.l;
-    final api = ref.read(apiProvider)!;
-    final others = (await api.people(includeHidden: true, scope: ref.read(effectiveScopeProvider))).where((x) => x.id != target.id).toList();
-    if (!mounted) return;
-    final src = await showModalBottomSheet<Person>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (c) => SafeArea(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * 0.7),
-          child: ListView(shrinkWrap: true, children: [
-            ListTile(title: Text(l.mergeChoose, style: c.tt.titleMedium)),
-            for (final p in others)
-              ListTile(
-                leading: PersonAvatar(api: api, person: p, size: 44),
-                title: Text(p.named ? p.name : l.personUnnamed),
-                subtitle: Text(l.facesCount(p.faceCount)),
-                onTap: () => Navigator.pop(c, p),
-              ),
-          ]),
-        ),
-      ),
-    );
-    if (src == null || !mounted) return;
-    final tn = target.named ? target.name : l.personUnnamed;
-    final sn = src.named ? src.name : l.personUnnamed;
-    if (!await confirm(context, l.mergeConfirm(sn, tn), action: l.mergePerson) || !mounted) return;
-    try {
-      await api.mergePeople(target.id, [src.id]);
-      ref.read(libraryRevisionProvider.notifier).bump();
-      if (mounted) showSnack(context, l.mergeDone);
-    } catch (e) {
-      if (mounted) showError(context, e);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = context.l;
@@ -209,24 +283,17 @@ class _PersonDetailPageState extends ConsumerState<PersonDetailPage> {
       emptyIcon: Icons.face_outlined,
       emptyTitle: l.searchNoResults,
       appBarActions: [
-        if (p != null)
-          PopupMenuButton<String>(
-            onSelected: (v) {
-              switch (v) {
-                case 'rename':
-                  _rename(p);
-                case 'merge':
-                  _merge(p);
-                case 'hide':
-                  _toggleHidden(p);
-              }
+        if (p != null) ...[
+          IconButton(tooltip: l.renamePerson, icon: const Icon(Icons.edit_outlined), onPressed: () => renamePerson(context, ref, p)),
+          IconButton(tooltip: l.mergePerson, icon: const Icon(Icons.call_merge), onPressed: () => mergeIntoPerson(context, ref, p)),
+          IconButton(
+            tooltip: p.hidden ? l.unhidePerson : l.hidePerson,
+            icon: Icon(p.hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+            onPressed: () async {
+              if (await togglePersonHidden(context, ref, p) && context.mounted) context.pop();
             },
-            itemBuilder: (_) => [
-              PopupMenuItem(value: 'rename', child: Text(l.renamePerson)),
-              PopupMenuItem(value: 'merge', child: Text(l.mergePerson)),
-              PopupMenuItem(value: 'hide', child: Text(p.hidden ? l.unhidePerson : l.hidePerson)),
-            ],
           ),
+        ],
       ],
     );
   }
@@ -263,13 +330,21 @@ class _FacesSectionState extends ConsumerState<FacesSection> {
       builder: (c) => SafeArea(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * 0.7),
-          child: ListView(shrinkWrap: true, children: [
-            ListTile(title: Text(l.choosePerson, style: c.tt.titleMedium)),
-            ListTile(leading: const Icon(Icons.person_add_alt_outlined), title: Text(l.assignFaceNew), onTap: () => Navigator.pop(c, 'new')),
-            if (f.personId != null) ListTile(leading: const Icon(Icons.person_off_outlined), title: Text(l.unassignFace), onTap: () => Navigator.pop(c, 'none')),
-            for (final p in people)
-              ListTile(leading: PersonAvatar(api: api, person: p, size: 40), title: Text(p.name), onTap: () => Navigator.pop(c, p)),
-          ]),
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              ListTile(title: Text(l.choosePerson, style: c.tt.titleMedium)),
+              ListTile(leading: const Icon(Icons.person_add_alt_outlined), title: Text(l.assignFaceNew), onTap: () => Navigator.pop(c, 'new')),
+              if (f.personId != null)
+                ListTile(leading: const Icon(Icons.person_off_outlined), title: Text(l.unassignFace), onTap: () => Navigator.pop(c, 'none')),
+              for (final p in people)
+                ListTile(
+                  leading: PersonAvatar(api: api, person: p, size: 40),
+                  title: Text(p.name),
+                  onTap: () => Navigator.pop(c, p),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -299,16 +374,22 @@ class _FacesSectionState extends ConsumerState<FacesSection> {
   Widget build(BuildContext context) {
     final l = context.l;
     if (_faces.isEmpty) return const SizedBox.shrink();
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 0), child: Text(l.facesInPhoto, style: context.tt.labelLarge)),
-      for (final f in _faces)
-        ListTile(
-          dense: true,
-          leading: const CircleAvatar(radius: 16, child: Icon(Icons.face, size: 18)),
-          title: Text(f.personName ?? l.personUnnamed),
-          trailing: TextButton(onPressed: () => _reassign(f), child: Text(l.assignFace)),
-          onTap: () => _reassign(f),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: Text(l.facesInPhoto, style: context.tt.labelLarge),
         ),
-    ]);
+        for (final f in _faces)
+          ListTile(
+            dense: true,
+            leading: const CircleAvatar(radius: 16, child: Icon(Icons.face, size: 18)),
+            title: Text(f.personName ?? l.personUnnamed),
+            trailing: TextButton(onPressed: () => _reassign(f), child: Text(l.assignFace)),
+            onTap: () => _reassign(f),
+          ),
+      ],
+    );
   }
 }

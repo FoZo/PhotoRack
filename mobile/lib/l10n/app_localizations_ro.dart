@@ -115,6 +115,18 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String foldersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de dosare',
+      few: '$count dosare',
+      one: '$count dosar',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String daysCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1273,6 +1285,10 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get mergeChoose => 'Alegeți persoana de combinat';
+
+  @override
+  String get peopleActionsHint =>
+      'Atinge o persoană pentru a-i vedea fotografiile. Ține apăsat pentru a-i da un nume, a o uni sau a o ascunde.';
 
   @override
   String get mergeDone => 'Persoanele au fost combinate';

@@ -38,6 +38,7 @@
     }
   },
   "itemsCount": "{count, plural, =0{Празна} =1{1 елемент} other{{count} елемента}}",
+  "foldersCount": "{count, plural, one{{count} папка} other{{count} папки}}",
   "@itemsCount": {
     "placeholders": {
       "count": {
@@ -627,6 +628,7 @@
   "personName": "Име",
   "mergePerson": "Обедини с...",
   "mergeChoose": "Изберете човек за обединяване",
+  "peopleActionsHint": "Докоснете човек, за да видите снимките му. Задръжте, за да му дадете име, да го обедините или скриете.",
   "mergeDone": "Хората са обединени",
   "mergeConfirm": "Да се обединят ли \"{source}\" в \"{target}\"?",
   "@mergeConfirm": {

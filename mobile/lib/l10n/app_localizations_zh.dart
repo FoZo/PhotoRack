@@ -114,6 +114,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String foldersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个文件夹',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String daysCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1218,6 +1228,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mergeChoose => '选择要合并的人物';
+
+  @override
+  String get peopleActionsHint => '点按人物查看其照片。长按可命名、合并或隐藏。';
 
   @override
   String get mergeDone => '人物已合并';

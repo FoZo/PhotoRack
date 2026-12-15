@@ -16,6 +16,13 @@ import 'folder_actions.dart';
 
 const _pageSize = 200;
 
+/// The browse route for [path] in the tab the caller is in: folders opened from "Shared with me"
+/// stay in the More tab, so back returns there.
+String folderBrowseUri(BuildContext context, String path) {
+  final inMore = GoRouterState.of(context).matchedLocation.startsWith('/more/');
+  return Uri(path: inMore ? '/more/shared/browse' : '/folders/browse', queryParameters: {'path': path}).toString();
+}
+
 class FoldersPage extends ConsumerStatefulWidget {
   const FoldersPage({super.key, required this.path});
   final String path;
@@ -309,7 +316,7 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
                         child: Center(
                           child: ActionChip(
                             label: Text(localFolderName(context, b.path, b.name)),
-                            onPressed: b.path == widget.path ? null : () => context.push(Uri(path: '/folders/browse', queryParameters: {'path': b.path}).toString()),
+                            onPressed: b.path == widget.path ? null : () => context.push(folderBrowseUri(context, b.path)),
                           ),
                         ),
                       ),
@@ -359,7 +366,7 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
                         } else if (f.isVault) {
                           openVaultFromTile(context, ref, f);
                         } else if (!_selection.active) {
-                          context.push(Uri(path: '/folders/browse', queryParameters: {'path': f.path}).toString());
+                          context.push(folderBrowseUri(context, f.path));
                         }
                       },
                       onLongPress: selectable ? () => _selection.toggleFolder(f) : null,

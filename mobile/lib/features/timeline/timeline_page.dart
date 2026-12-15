@@ -130,7 +130,7 @@ class _TimelinePageState extends ConsumerState<TimelinePage> with AutomaticKeepA
                       CheckedPopupMenuItem(value: TimelineZoom.days, checked: _zoom == TimelineZoom.days, child: Text(l.zoomDays)),
                     ],
                   ),
-                  IconButton(icon: const Icon(Icons.search), tooltip: l.search, onPressed: () => context.push('/more/search')),
+                  IconButton(icon: const Icon(Icons.search), tooltip: l.search, onPressed: () => context.push('/timeline/search')),
                 ],
               ),
         body: LayoutBuilder(builder: (context, box) {

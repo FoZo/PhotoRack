@@ -305,8 +305,9 @@ thumbnails and nothing is sent to any third party; embeddings stay in the app da
 - People are per user: each user's faces are grouped only over media that user can access, and
   names never leak between users. Rename, merge, hide, pick the cover or move single faces in
   the UI; manual choices are never overridden by the automatic grouping.
-- Tuning: `PHOTORACK_FACE_THRESHOLD` (default 0.40, higher = stricter) and `PHOTORACK_FACE_MIN_CLUSTER`
-  (default 3 similar faces before a person is created).
+- Tuning: `PHOTORACK_FACE_THRESHOLD` (default 0.50, higher = stricter), `PHOTORACK_FACE_MIN_CLUSTER`
+  (default 3 similar faces before a person is created) and `PHOTORACK_FACE_MIN_PX` (default 60: smaller
+  faces are not grouped automatically).
 - To run without faces, delete the `ml` service and the `PHOTORACK_ML_*` lines of the `app` service
   in `docker-compose.yml` (or leave `PHOTORACK_ML_URL` unset when running the server directly).
   The feature then disappears from the UI and all `/people` endpoints answer 404.
@@ -356,7 +357,7 @@ All settings are environment variables; see the table in `docs/ARCHITECTURE.md`
 `PHOTORACK_HWACCEL`, `PHOTORACK_HWACCEL_DEVICE`,
 `PHOTORACK_REQUIRE_2FA`, `PHOTORACK_TRUSTED_PROXIES`, `PHOTORACK_INSECURE_COOKIES`, `PHOTORACK_TRASH_DAYS`,
 `PHOTORACK_MAX_UPLOAD_BYTES`, `PHOTORACK_LOG_LEVEL`, plus `PHOTORACK_ALLOWED_ORIGINS`, and for faces `PHOTORACK_ML_URL`,
-`PHOTORACK_ML_TOKEN`, `PHOTORACK_FACE_THRESHOLD`, `PHOTORACK_FACE_MIN_CLUSTER`).
+`PHOTORACK_ML_TOKEN`, `PHOTORACK_FACE_THRESHOLD`, `PHOTORACK_FACE_MIN_CLUSTER`, `PHOTORACK_FACE_MIN_PX`).
 
 ## Command line
 

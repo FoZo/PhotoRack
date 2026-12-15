@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -91,40 +92,93 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
   Widget build(BuildContext context) {
     final l = context.l;
     final backup = ref.watch(backupControllerProvider);
-    return Scaffold(
-      body: Column(children: [
-        if (_serverWarning() case final w?)
-          Material(
-            color: context.cs.errorContainer,
-            child: SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                child: Row(children: [
-                  Icon(Icons.warning_amber_rounded, color: context.cs.onErrorContainer),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(w, style: TextStyle(color: context.cs.onErrorContainer))),
-                ]),
+    return TabBackScope(
+      shell: widget.shell,
+      homeBranch: ref.watch(authProvider.select((a) => a.settings.defaultView)) == 'folders' ? 1 : 0,
+      child: Scaffold(
+        body: Column(
+          children: [
+            if (_serverWarning() case final w?)
+              Material(
+                color: context.cs.errorContainer,
+                child: SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    child: Row(
+                      children: [
+                        Icon(Icons.warning_amber_rounded, color: context.cs.onErrorContainer),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(w, style: TextStyle(color: context.cs.onErrorContainer)),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
-            ),
+            Expanded(child: widget.shell),
+          ],
+        ),
+        // One line per label: a long translation is cut instead of wrapping out of the bar.
+        bottomNavigationBar: DefaultTextStyle.merge(
+          maxLines: 1,
+          softWrap: false,
+          overflow: TextOverflow.ellipsis,
+          child: NavigationBar(
+            selectedIndex: widget.shell.currentIndex,
+            onDestinationSelected: (i) => widget.shell.goBranch(i, initialLocation: i == widget.shell.currentIndex),
+            destinations: [
+              NavigationDestination(icon: const Icon(Icons.photo_outlined), selectedIcon: const Icon(Icons.photo), label: l.navTimeline),
+              NavigationDestination(icon: const Icon(Icons.folder_outlined), selectedIcon: const Icon(Icons.folder), label: l.navFolders),
+              NavigationDestination(icon: const Icon(Icons.photo_album_outlined), selectedIcon: const Icon(Icons.photo_album), label: l.albums),
+              // Backup lives in More; the dot shows while it runs.
+              NavigationDestination(
+                icon: Badge(isLabelVisible: backup.running, smallSize: 8, child: const Icon(Icons.menu)),
+                selectedIcon: Badge(isLabelVisible: backup.running, smallSize: 8, child: const Icon(Icons.menu_open)),
+                label: l.navMore,
+              ),
+            ],
           ),
-        Expanded(child: widget.shell),
-      ]),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: widget.shell.currentIndex,
-        onDestinationSelected: (i) => widget.shell.goBranch(i, initialLocation: i == widget.shell.currentIndex),
-        destinations: [
-          NavigationDestination(icon: const Icon(Icons.photo_outlined), selectedIcon: const Icon(Icons.photo), label: l.navTimeline),
-          NavigationDestination(icon: const Icon(Icons.folder_outlined), selectedIcon: const Icon(Icons.folder), label: l.navFolders),
-          NavigationDestination(
-            icon: Badge(isLabelVisible: backup.running, smallSize: 8, child: const Icon(Icons.cloud_upload_outlined)),
-            selectedIcon: Badge(isLabelVisible: backup.running, smallSize: 8, child: const Icon(Icons.cloud_upload)),
-            label: l.navBackup,
-          ),
-          NavigationDestination(icon: const Icon(Icons.menu), selectedIcon: const Icon(Icons.menu_open), label: l.navMore),
-        ],
+        ),
       ),
     );
   }
 }
 
+/// Back handling for the tabs.
+///
+/// Each tab has its own navigator, and Android only learns from the navigator that changed last
+/// whether the app wants the back gesture. After switching tabs back therefore either did nothing
+/// or left the app from the middle of a tab. Never letting the shell pop keeps Android sending every
+/// back gesture to the app. go_router first gives it to the open screen of the current tab (which
+/// closes, or clears a selection); only at the root of a tab does [_onBackAtRoot] run: it goes to
+/// the home tab, and from there leaves the app.
+class TabBackScope extends StatelessWidget {
+  const TabBackScope({super.key, required this.shell, required this.homeBranch, required this.child});
+  final StatefulNavigationShell shell;
+  final int homeBranch;
+  final Widget child;
+
+  void _onBackAtRoot(bool didPop, Object? _) {
+    if (didPop) return;
+    if (shell.currentIndex != homeBranch) {
+      shell.goBranch(homeBranch);
+    } else {
+      unawaited(SystemNavigator.pop());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope(canPop: false, onPopInvokedWithResult: _onBackAtRoot, child: child);
+}
+
+/// Page transitions of the app.
+///
+/// Android's default (predictive back) lets every screen that is on top of its own navigator follow
+/// a back swipe, also those of the hidden tabs: one swipe closed the screen you saw and the top
+/// screen of every other tab, or only a hidden one, so "nothing happened". With a plain transition
+/// the swipe is an ordinary back, which go_router gives to the visible tab alone.
+final appPageTransitions = PageTransitionsTheme(
+  builders: {...const PageTransitionsTheme().builders, TargetPlatform.android: const FadeForwardsPageTransitionsBuilder()},
+);

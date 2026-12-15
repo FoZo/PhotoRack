@@ -114,6 +114,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String foldersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個のフォルダ',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String daysCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1225,6 +1235,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get mergeChoose => '統合する人物を選択';
+
+  @override
+  String get peopleActionsHint => '人物をタップすると写真を表示します。長押しで名前の設定、統合、非表示ができます。';
 
   @override
   String get mergeDone => '人物を統合しました';

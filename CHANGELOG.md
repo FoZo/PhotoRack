@@ -7,6 +7,8 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.4.2]
+
 ### Security
 - The images now install the newest fixed versions of their base system packages (Alpine, Debian) at build
   time, so a release or a daily security rebuild no longer waits for the base images to be refreshed.
@@ -188,6 +190,7 @@ All notable changes to PhotoRack are documented here. The format follows
 - Android app with background backup of the camera roll.
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
-[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.4.2...HEAD
+[1.4.2]: https://github.com/FoZo/PhotoRack/releases/tag/v1.4.2
 [1.4.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.4.1
 [1.4.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.4.0

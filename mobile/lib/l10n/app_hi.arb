@@ -31,6 +31,7 @@
   "admin": "एडमिन",
   "selectedCount": "{count} चुने गए",
   "itemsCount": "{count, plural, =0{खाली} =1{1 आइटम} other{{count} आइटम}}",
+  "foldersCount": "{count, plural, one{{count} फ़ोल्डर} other{{count} फ़ोल्डर}}",
   "daysCount": "{count, plural, =1{1 दिन} other{{count} दिन}}",
   "navTimeline": "टाइमलाइन",
   "navFolders": "फ़ोल्डर",

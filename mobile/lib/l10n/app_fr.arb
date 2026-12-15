@@ -31,6 +31,7 @@
   "admin": "administrateur",
   "selectedCount": "{count} sélectionné(s)",
   "itemsCount": "{count, plural, =0{Vide} =1{1 élément} many{{count} d'éléments} other{{count} éléments}}",
+  "foldersCount": "{count, plural, one{{count} dossier} many{{count} de dossiers} other{{count} dossiers}}",
   "daysCount": "{count, plural, =1{1 jour} many{{count} de jours} other{{count} jours}}",
   "navTimeline": "Chronologie",
   "navFolders": "Dossiers",

@@ -31,6 +31,7 @@
   "admin": "管理者",
   "selectedCount": "{count} 件選択中",
   "itemsCount": "{count, plural, =0{空} =1{1 件} other{{count} 件}}",
+  "foldersCount": "{count, plural, other{{count} 個のフォルダ}}",
   "daysCount": "{count, plural, =1{1 日} other{{count} 日}}",
   "navTimeline": "タイムライン",
   "navFolders": "フォルダ",

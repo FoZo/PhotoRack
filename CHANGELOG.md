@@ -15,6 +15,13 @@ All notable changes to PhotoRack are documented here. The format follows
   (was 0.40). After the update every user's faces are grouped again on their own: wrong automatic matches
   are taken away, names and manual choices stay. Some people may now be split in two: merge them.
 
+- App: back (button and swipe) works as expected. A swipe closed the open screen of every tab, also
+  the hidden ones, so back seemed to do nothing or jumped elsewhere; now it closes only what you see.
+  At the root of a tab back goes to the start tab, and only from there leaves the app. Search opened
+  from the timeline and folders opened from "Shared with me" now stay in their tab, so back returns there.
+- A folder that holds only subfolders (such as Personal or Shared) shows how many instead of "Empty",
+  in the app and on the web.
+
 ### Changed
 - App: the actions on a person are easier to find. Press and hold a person in People to name, merge or
   hide them (a hint says so), and an opened person shows buttons for these in the top bar instead of a menu.

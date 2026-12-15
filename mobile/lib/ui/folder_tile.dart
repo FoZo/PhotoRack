@@ -75,7 +75,7 @@ class FolderTile extends StatelessWidget {
               bottom: 8,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                 Text(localFolderName(context, folder.path, folder.name), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-                Text(folder.path == '/users' ? context.l.allUsersHint : (folder.isVault ? (folder.vault!.locked ? context.l.vaultLocked : context.l.vaultUnlocked) : (folder.traverseOnly ? context.l.traverseOnlyTitle : context.l.itemsCount(folder.itemCount))), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                Text(folder.path == '/users' ? context.l.allUsersHint : (folder.isVault ? (folder.vault!.locked ? context.l.vaultLocked : context.l.vaultUnlocked) : (folder.traverseOnly ? context.l.traverseOnlyTitle : folderContents(context, folder))), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 12)),
               ]),
             ),
           ]),
@@ -169,3 +169,8 @@ class FolderSection extends StatelessWidget {
     ]);
   }
 }
+
+/// What a folder holds: its own items, or its subfolders when it has only those (a folder of
+/// folders is not "Empty").
+String folderContents(BuildContext context, Folder f) =>
+    f.itemCount == 0 && f.folderCount > 0 ? context.l.foldersCount(f.folderCount) : context.l.itemsCount(f.itemCount);

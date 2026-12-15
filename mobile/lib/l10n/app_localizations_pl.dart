@@ -116,6 +116,19 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String foldersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count folderu',
+      many: '$count folderów',
+      few: '$count foldery',
+      one: '$count folder',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String daysCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

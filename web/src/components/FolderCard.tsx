@@ -132,8 +132,10 @@ export function FolderCard({ f, parentRights, selected, selecting, cut, onDrop, 
                     : t('vault.unlocked')
               : locked
                 ? t('folders.lockedTitle')
-                : tn('items', f.itemCount)}
-            {!f.vault && !locked && f.folderCount > 0 && ` - ${tn('folders', f.folderCount)}`}
+                : f.itemCount === 0 && f.folderCount > 0
+                  ? tn('folders', f.folderCount)
+                  : tn('items', f.itemCount)}
+            {!f.vault && !locked && f.itemCount > 0 && f.folderCount > 0 && ` - ${tn('folders', f.folderCount)}`}
           </span>
         </div>
       </Link>

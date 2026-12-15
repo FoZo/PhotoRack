@@ -313,6 +313,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{Empty} =1{1 item} other{{count} items}}'**
   String itemsCount(int count);
 
+  /// Number of subfolders, shown on a folder that has no items of its own.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} folder} other{{count} folders}}'**
+  String foldersCount(int count);
+
   /// No description provided for @daysCount.
   ///
   /// In en, this message translates to:

@@ -6,6 +6,7 @@ import '../../api/models.dart';
 import '../../core/providers.dart';
 import '../../ui/common.dart';
 import '../../ui/rights_widgets.dart';
+import '../folders/folders_page.dart';
 
 final _receivedProvider = FutureProvider.autoDispose<List<ReceivedShare>>((ref) {
   ref.watch(libraryRevisionProvider);
@@ -48,7 +49,7 @@ class SharedWithMePage extends ConsumerWidget {
                         if (s.viaGroup != null) l.viaGroup(s.viaGroup!.name),
                       ].where((e) => e.isNotEmpty).join('  -  ')),
                       trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.push(Uri(path: '/folders/browse', queryParameters: {'path': s.path}).toString()),
+                      onTap: () => context.push(folderBrowseUri(context, s.path)),
                     ),
                   if (mine.isNotEmpty) ...[
                     Padding(padding: const EdgeInsets.fromLTRB(16, 24, 16, 4), child: Text(l.sharedByMe, style: context.tt.titleSmall)),

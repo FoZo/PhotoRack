@@ -31,6 +31,7 @@
   "admin": "beheerder",
   "selectedCount": "{count} geselecteerd",
   "itemsCount": "{count, plural, =0{Leeg} =1{1 item} other{{count} items}}",
+  "foldersCount": "{count, plural, one{{count} map} other{{count} mappen}}",
   "daysCount": "{count, plural, =1{1 dag} other{{count} dagen}}",
   "navTimeline": "Tijdlijn",
   "navFolders": "Mappen",

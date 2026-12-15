@@ -31,6 +31,7 @@
   "admin": "διαχειριστής",
   "selectedCount": "Επιλέχθηκαν: {count}",
   "itemsCount": "{count, plural, =0{Κενό} =1{1 στοιχείο} other{{count} στοιχεία}}",
+  "foldersCount": "{count, plural, one{{count} φάκελος} other{{count} φάκελοι}}",
   "daysCount": "{count, plural, =1{1 ημέρα} other{{count} ημέρες}}",
   "navTimeline": "Χρονολόγιο",
   "navFolders": "Φάκελοι",

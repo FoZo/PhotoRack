@@ -31,6 +31,7 @@
   "admin": "administrador",
   "selectedCount": "{count} selecionado(s)",
   "itemsCount": "{count, plural, =0{Vazio} =1{1 item} many{{count} de itens} other{{count} itens}}",
+  "foldersCount": "{count, plural, one{{count} pasta} many{{count} de pastas} other{{count} pastas}}",
   "daysCount": "{count, plural, =1{1 dia} many{{count} de dias} other{{count} dias}}",
   "navTimeline": "Linha do tempo",
   "navFolders": "Pastas",

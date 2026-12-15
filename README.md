@@ -144,7 +144,9 @@ container's name; use `docker exec -it <name> photorack ...` instead of `docker 
   field instead of a `.env` file of your own. Komodo, for example, writes that field into `.env` next to the
   compose file, so a file you put there yourself may be overwritten or ignored. Use an absolute path for `PHOTORACK_DATA_HOST_DIR`, because
   `./photos` would end up in the manager's own folder. Set the project name to `photorack` if you want the
-  same volume names as with `docker compose`.
+  same volume names as with `docker compose`. The `init-state` service prepares the volumes and then stops
+  (`Exited (0)`); that is correct, but a manager may show the stack as unhealthy because of it. In Komodo add
+  `init-state` under Advanced > Ignore Services.
 
 ### What the stack does
 

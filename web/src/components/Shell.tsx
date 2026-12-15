@@ -13,6 +13,7 @@ import { selection } from '../state/selection'
 import { useTheme } from '../state/theme'
 import { Icon, type IconName } from './Icon'
 import { Menu } from './Menu'
+import { LanguageSelect } from './LanguageSelect'
 import { DragLayer } from './DragLayer'
 import { SelectionBar } from './SelectionBar'
 import { UploadPanel, useUploadUi } from './UploadUi'
@@ -56,6 +57,8 @@ export function Shell() {
     if (u && synced.current !== u.user.id) {
       synced.current = u.user.id
       if (u.settings.language && u.settings.language !== lang) setLang(u.settings.language)
+      // A new account has no language yet: keep the one this browser shows (the server names places in it).
+      else if (!u.settings.language) void api.saveSettings({ language: lang }).catch(() => undefined)
     }
   }, [me.data, lang, setLang])
 
@@ -177,9 +180,7 @@ export function Shell() {
               { label: t('upload.folderButton'), icon: 'folderPlus', onClick: () => upload.pickFolder() },
             ]}
           />
-          <button className="icon-btn" onClick={() => setLang(lang === 'bg' ? 'en' : 'bg')} aria-label={t('settings.language')} title={t('settings.language')}>
-            <span className="lang-code">{lang.toUpperCase()}</span>
-          </button>
+          <LanguageSelect />
           <button className="icon-btn" onClick={theme.toggle} aria-label={t('theme.toggle')} title={t(`theme.${theme.mode}`)}>
             <Icon name={theme.appearance === 'dark' ? 'moon' : 'sun'} />
           </button>

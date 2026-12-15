@@ -5,6 +5,7 @@ import { api } from '../api/api'
 import { ApiError, errorMessage } from '../api/client'
 import type { LoginResponse, PowChallenge } from '../api/types'
 import { Icon } from '../components/Icon'
+import { LanguageSelect } from '../components/LanguageSelect'
 import { TotpSetup } from '../components/TotpSetup'
 import { useI18n } from '../i18n'
 import { solvePow } from '../lib/pow'
@@ -74,7 +75,7 @@ function RackArt() {
 }
 
 function AuthFrame({ children, title }: { children: React.ReactNode; title: string }) {
-  const { t, lang, setLang } = useI18n()
+  const { t } = useI18n()
   const theme = useTheme()
   return (
     <div className="auth-page">
@@ -85,9 +86,7 @@ function AuthFrame({ children, title }: { children: React.ReactNode; title: stri
       </aside>
       <div className="auth-side">
         <div className="auth-tools">
-          <button className="btn small ghost" onClick={() => setLang(lang === 'bg' ? 'en' : 'bg')} aria-label={t('settings.language')}>
-            <Icon name="globe" size={16} /> {lang === 'bg' ? 'English' : 'Български'}
-          </button>
+          <LanguageSelect variant="name" />
           <button className="icon-btn" onClick={theme.toggle} aria-label={t('theme.toggle')} title={t(`theme.${theme.mode}`)}>
             <Icon name={theme.appearance === 'dark' ? 'moon' : 'sun'} />
           </button>

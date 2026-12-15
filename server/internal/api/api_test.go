@@ -418,6 +418,20 @@ func TestTrashRestoreAndFS(t *testing.T) {
 	}
 }
 
+func TestSettingsLanguage(t *testing.T) {
+	e := newEnv(t)
+	c := e.login("alice")
+	for lang, want := range map[string]int{"de": 200, "pt-BR": 200, "bg": 200, "": 400, "EN": 400, "../x": 400, "a-very-long-code": 400} {
+		if code, b := c.do("PUT", "/me/settings", map[string]any{"language": lang}, nil); code != want {
+			t.Errorf("language %q: %d %s, want %d", lang, code, b, want)
+		}
+	}
+	code, b := c.do("GET", "/me/settings", nil, nil)
+	if code != 200 || !strings.Contains(string(b), `"language":"bg"`) {
+		t.Fatalf("settings after changes: %d %s", code, b)
+	}
+}
+
 func TestSettingsFilterAPI(t *testing.T) {
 	e := newEnv(t)
 	alice := e.login("alice")

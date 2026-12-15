@@ -220,7 +220,7 @@ export interface BrowseResult {
 export interface Settings {
   visibleExtensions: string[] | null
   hideRawDuplicates: boolean
-  language: 'bg' | 'en'
+  language: string // a code from LANGS; empty until the account first signs in
   backupFolder: string
   defaultView: 'timeline' | 'folders'
 }

@@ -6,6 +6,7 @@ import 'package:workmanager/workmanager.dart';
 
 import '../api/api_client.dart';
 import '../core/storage.dart';
+import '../l10n/languages.dart';
 import 'backup_db.dart';
 import 'backup_engine.dart';
 import 'backup_notifications.dart';
@@ -81,7 +82,7 @@ Future<bool> runBackgroundBackup() async {
   if (url == null || token == null || token.isEmpty) return true;
   if (!await BackupLock.tryAcquire(prefs)) return true;
 
-  final lang = prefs.getString('language') ?? 'bg';
+  final lang = matchLanguage(prefs.getString('language')) ?? deviceLanguage();
   final notes = BackupNotifications.instance;
   var cancelledByOs = false;
   try {

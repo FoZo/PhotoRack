@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { api } from '../api/api'
 import { ErrorState, Spinner } from '../components/common'
 import { Icon } from '../components/Icon'
+import { LanguageSelect } from '../components/LanguageSelect'
 import { useI18n } from '../i18n'
 import { copyText } from '../lib/clipboard'
 import { formatBytes } from '../lib/format'
@@ -25,7 +26,7 @@ function Qr({ text, label }: { text: string; label: string }) {
 
 /** Public page (also reachable from the login screen): download the Android app and sign in on the phone. */
 export function AppPage() {
-  const { t, lang, setLang } = useI18n()
+  const { t } = useI18n()
   const toast = useToast()
   const theme = useTheme()
   const navigate = useNavigate()
@@ -45,7 +46,7 @@ export function AppPage() {
         </button>
         <span className="brand"><img className="brand-logo" src="/logo.svg" alt="" width={24} height={24} /> {t('app.name')}</span>
         <span className="grow" />
-        <button className="btn small ghost" onClick={() => setLang(lang === 'bg' ? 'en' : 'bg')}>{lang === 'bg' ? 'EN' : 'BG'}</button>
+        <LanguageSelect />
         <button className="icon-btn" onClick={theme.toggle} aria-label={t('theme.toggle')}><Icon name={theme.appearance === 'dark' ? 'moon' : 'sun'} /></button>
       </header>
       <div className="public-body app-page">

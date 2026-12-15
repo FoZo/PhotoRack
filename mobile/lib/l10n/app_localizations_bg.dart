@@ -10,6 +10,9 @@ class AppLocalizationsBg extends AppLocalizations {
   AppLocalizationsBg([String locale = 'bg']) : super(locale);
 
   @override
+  String get languageName => 'Български';
+
+  @override
   String get ok => 'Добре';
 
   @override

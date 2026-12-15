@@ -9,7 +9,7 @@ import { ApiError, errorMessage } from '../api/client'
 import { Dialog } from '../components/Dialog'
 import { PageBar, Spinner } from '../components/common'
 import { RecoveryCodes, TotpSetup } from '../components/TotpSetup'
-import { useI18n } from '../i18n'
+import { LANGS, langName, useI18n } from '../i18n'
 import { ME_KEY, useFormats, useMe, useSettingsUpdate } from '../state/auth'
 import { useDialogs } from '../state/confirm'
 import { describeClient, parseClient, relativeTime } from '../lib/ua'
@@ -155,10 +155,10 @@ function PreferencesSection() {
       <h2>{t('settings.preferences')}</h2>
       <label className="field">
         <span>{t('settings.language')}</span>
-        <select value={lang} onChange={(e) => { const l = e.target.value as 'bg' | 'en'; setLang(l); void save({ language: l }) }}>
-          <option value="bg">Български</option>
-          <option value="en">English</option>
+        <select value={lang} onChange={(e) => { const l = e.target.value; setLang(l); void save({ language: l }) }}>
+          {LANGS.map((l) => <option key={l} value={l}>{langName(l)}</option>)}
         </select>
+        <small className="muted">{t('settings.languageHelp')} <a href="https://github.com/FoZo/PhotoRack/blob/main/docs/TRANSLATING.md" target="_blank" rel="noreferrer">{t('settings.languageHelpLink')}</a></small>
       </label>
       <label className="field">
         <span>{t('settings.defaultView')}</span>

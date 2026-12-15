@@ -54,7 +54,9 @@ type Settings struct {
 
 // DefaultSettings returns the settings of a new user.
 func DefaultSettings() Settings {
-	return Settings{VisibleExtensions: nil, HideRawDuplicates: true, Language: "bg", BackupFolder: "Mobile Backup", DefaultView: "timeline"}
+	// Language stays empty until the first sign-in: the client then stores the language it shows,
+	// which follows the browser or phone.
+	return Settings{VisibleExtensions: nil, HideRawDuplicates: true, Language: "", BackupFolder: "Mobile Backup", DefaultView: "timeline"}
 }
 
 // User is an account.

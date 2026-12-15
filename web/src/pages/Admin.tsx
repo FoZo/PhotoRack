@@ -76,17 +76,26 @@ function UsersTab() {
       toast.error(errorMessage(e))
     }
   }
-  const del = async (u: User) => {
-    const files = await confirm({ title: t('admin.deleteUser', { name: u.username }), message: t('admin.deleteFilesQ'), confirmLabel: t('admin.deleteWithFiles'), danger: true })
-    const keep = !files && (await confirm({ title: t('admin.deleteUser', { name: u.username }), message: t('admin.deleteKeepQ'), confirmLabel: t('admin.deleteKeepFiles'), danger: true }))
-    if (!files && !keep) return
+  const [deleting, setDeleting] = useState<User | null>(null)
+  const del = async (u: User, files: boolean) => {
     try {
       await api.adminDeleteUser(u.id, files)
+      setDeleting(null)
       await reload()
     } catch (e) {
       toast.error(errorMessage(e))
     }
   }
+  // The server refuses these too; the button says why instead of failing afterwards.
+  const meId = useMe().data?.user.id
+  const users = q.data ?? []
+  const admins = users.filter((x) => x.isAdmin && !x.disabled).length
+  const fullAccounts = users.filter((x) => x.fullAccess && !x.disabled).length
+  const whyNotDelete = (u: User): string | null =>
+    u.id === meId ? t('admin.cannotDeleteSelf')
+      : u.isAdmin && !u.disabled && admins <= 1 ? t('admin.cannotDeleteLastAdmin')
+        : u.fullAccess && !u.disabled && fullAccounts <= 1 ? t('admin.cannotDeleteLastFull')
+          : null
   const resetPw = async (u: User) => {
     const pw = await prompt({ title: t('admin.resetPassword'), label: t('admin.newPasswordFor', { name: u.username }), secret: true, validate: (v) => (v.length >= 10 ? null : t('settings.pwShort')) })
     if (pw) await patch(u, { password: pw }, t('common.saved'))
@@ -116,15 +125,41 @@ function UsersTab() {
                   <button className="btn small" onClick={() => void patch(u, { disabled: !u.disabled })}>{u.disabled ? t('admin.enable') : t('admin.disable')}</button>
                   <button className="btn small" onClick={() => void resetPw(u)}>{t('admin.resetPassword')}</button>
                   {u.totpEnabled && <button className="btn small" onClick={async () => { if (await confirm({ title: t('admin.reset2fa'), message: t('admin.reset2faMsg', { name: u.username }), danger: true, confirmLabel: t('admin.reset2fa') })) await patch(u, { resetTotp: true }, t('common.saved')) }}>{t('admin.reset2fa')}</button>}
-                  <button className="btn small danger" onClick={() => void del(u)}>{t('common.delete')}</button>
+                  <button className="btn small danger" onClick={() => setDeleting(u)} disabled={!!whyNotDelete(u)} title={whyNotDelete(u) ?? undefined}>{t('common.delete')}</button>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      {deleting && <DeleteUserDialog user={deleting} onClose={() => setDeleting(null)} onDelete={(files) => del(deleting, files)} />}
       {editing && <UserDialog user={editing === 'new' ? null : editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); void reload() }} />}
     </div>
+  )
+}
+
+function DeleteUserDialog({ user, onClose, onDelete }: { user: User; onClose: () => void; onDelete: (files: boolean) => Promise<void> }) {
+  const { t } = useI18n()
+  const [files, setFiles] = useState(true)
+  const [busy, setBusy] = useState(false)
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      title={t('admin.deleteUser', { name: user.username })}
+      footer={
+        <>
+          <button className="btn" onClick={onClose}>{t('common.cancel')}</button>
+          <button className="btn danger" disabled={busy} onClick={() => { setBusy(true); void onDelete(files).finally(() => setBusy(false)) }}>{t('common.delete')}</button>
+        </>
+      }
+    >
+      <p>{t('admin.deleteUserMsg', { name: user.username })}</p>
+      <fieldset className="conflict-choices">
+        <label><input type="radio" name="delete-files" checked={files} onChange={() => setFiles(true)} /> {t('admin.deleteToTrash')}</label>
+        <label><input type="radio" name="delete-files" checked={!files} onChange={() => setFiles(false)} /> {t('admin.deleteKeepFiles', { name: user.username })}</label>
+      </fieldset>
+    </Dialog>
   )
 }
 

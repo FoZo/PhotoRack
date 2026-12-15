@@ -175,9 +175,15 @@ function PreferencesSection() {
         <button className="btn" disabled={backup.trim() === s.backupFolder}>{t('common.save')}</button>
       </form>
       <p className="muted small-text">{t('settings.backupHint')}</p>
-      <label className="check">
-        <input type="checkbox" checked={s.hideRawDuplicates} onChange={(e) => void save({ hideRawDuplicates: e.target.checked })} /> {t('settings.hideRaw')}
-      </label>
+      <fieldset className="plain stack">
+        <legend>{t('settings.rawPairs')}</legend>
+        <p className="muted small-text">{t('settings.rawPairsHint')}</p>
+        {(['jpeg', 'raw', 'both'] as const).map((v) => (
+          <label key={v} className="check">
+            <input type="radio" name="rawPairs" checked={s.rawPairs === v} onChange={() => void save({ rawPairs: v })} /> {t(`settings.rawPairs.${v}`)}
+          </label>
+        ))}
+      </fieldset>
     </section>
   )
 }

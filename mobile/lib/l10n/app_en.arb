@@ -498,8 +498,11 @@
       }
     }
   },
-  "hideRawDuplicates": "Hide RAW duplicates",
-  "hideRawDuplicatesHint": "When a JPEG and a RAW with the same name exist, show only the JPEG.",
+  "rawPairs": "Photos with a RAW file",
+  "rawPairsHint": "When a RAW file and a JPEG, HEIC, PNG or other image have the same name in the same folder, show:",
+  "rawPairsJpeg": "The image (JPEG, HEIC, ...), with the RAW as a download",
+  "rawPairsRaw": "The RAW file",
+  "rawPairsBoth": "Both files",
   "defaultView": "Start screen",
   "language": "Language",
   "theme": "Theme",

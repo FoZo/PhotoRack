@@ -51,7 +51,7 @@ actions to offer; the server enforces them on every request (403 `forbidden`).
  "takenAt": "2024-07-01T10:22:03Z",  // best known capture time
  "modifiedAt": "...",
  "favorite": false,
- "hasRaw": false,                    // a RAW sibling is hidden behind this item (hideRawDuplicates)
+ "hasRaw": false,                    // a RAW sibling is hidden behind this item (rawPairs "jpeg")
  "rawId": null,                      // id of that RAW sibling
  "thumbVersion": "a1b2c3d4",         // changes when content changes; append as ?v= for caching
  "permission": "write",              // summary of the caller's rights on the containing folder
@@ -123,8 +123,9 @@ except `/auth/*` and `/meta/*` returns 403 `mfa_enrollment_required`.
 ```jsonc
 // Settings
 {"visibleExtensions": ["jpg","jpeg","mp4"],   // null = all supported extensions
- "hideRawDuplicates": true,
- "language": "bg",                           // "bg" | "en"
+ "rawPairs": "jpeg",                         // RAW + JPEG/HEIC/... pairs: "jpeg" | "raw" | "both"
+ "hideRawDuplicates": true,                  // older form of rawPairs: true = "jpeg", false = "both"
+ "language": "bg",                           // a language code: "en", "bg", "pt-BR", ...
  "backupFolder": "Mobile Backup",            // relative to /personal
  "defaultView": "timeline"}                  // "timeline" | "folders"
 ```

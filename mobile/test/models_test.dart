@@ -93,7 +93,13 @@ void main() {
   test('Settings round trip', () {
     final s = Settings.fromJson({'visibleExtensions': ['jpg', 'mp4'], 'hideRawDuplicates': false, 'language': 'en', 'backupFolder': 'Phone', 'defaultView': 'folders'});
     expect(s.visibleExtensions, ['jpg', 'mp4']);
+    expect(s.rawPairs, 'both'); // an older server's "show RAW duplicates"
     expect(s.toJson()['hideRawDuplicates'], false);
+    expect(Settings.fromJson({}).rawPairs, 'jpeg');
+    final raw = Settings.fromJson({'rawPairs': 'raw', 'hideRawDuplicates': false});
+    expect(raw.rawPairs, 'raw');
+    expect(raw.toJson()['rawPairs'], 'raw');
+    expect(raw.copyWith(rawPairs: 'jpeg').toJson()['hideRawDuplicates'], true);
     expect(s.copyWith(clearExtensions: true).visibleExtensions, isNull);
     expect(Settings.fromJson({'visibleExtensions': null}).visibleExtensions, isNull);
   });

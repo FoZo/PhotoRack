@@ -985,11 +985,21 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get hideRawDuplicates => 'Ascunde duplicatele RAW';
+  String get rawPairs => 'Fotografii cu fișier RAW';
 
   @override
-  String get hideRawDuplicatesHint =>
-      'Când există un JPEG și un RAW cu același nume, afișează doar JPEG-ul.';
+  String get rawPairsHint =>
+      'Când un fișier RAW și un JPEG, HEIC, PNG sau altă imagine au același nume în același dosar, afișează:';
+
+  @override
+  String get rawPairsJpeg =>
+      'Imaginea (JPEG, HEIC, ...), cu RAW-ul de descărcat';
+
+  @override
+  String get rawPairsRaw => 'Fișierul RAW';
+
+  @override
+  String get rawPairsBoth => 'Ambele fișiere';
 
   @override
   String get defaultView => 'Ecranul de start';

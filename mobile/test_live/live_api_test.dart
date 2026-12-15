@@ -215,13 +215,13 @@ void main() {
 
       final changed = orig.copyWith(
           visibleExtensions: ['jpg', 'jpeg', 'mp4', 'mkv', 'png'],
-          hideRawDuplicates: !orig.hideRawDuplicates,
+          rawPairs: orig.rawPairs == 'raw' ? 'both' : 'raw',
           language: orig.language == 'en' ? 'bg' : 'en',
           backupFolder: 'QA Backup $stamp',
           defaultView: 'folders');
       final saved = await api.updateSettings(changed);
       expect(saved.visibleExtensions, ['jpg', 'jpeg', 'mp4', 'mkv', 'png']);
-      expect(saved.hideRawDuplicates, changed.hideRawDuplicates);
+      expect(saved.rawPairs, changed.rawPairs);
       expect(saved.language, changed.language);
       expect(saved.backupFolder, 'QA Backup $stamp');
       expect(saved.defaultView, 'folders');

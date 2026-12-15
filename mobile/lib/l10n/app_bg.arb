@@ -495,8 +495,11 @@
       }
     }
   },
-  "hideRawDuplicates": "Скрий RAW дубликатите",
-  "hideRawDuplicatesHint": "Когато има JPEG и RAW със същото име, показвай само JPEG.",
+  "rawPairs": "Снимки с RAW файл",
+  "rawPairsHint": "Когато RAW файл и JPEG, HEIC, PNG или друго изображение имат едно и също име в една папка, показвай:",
+  "rawPairsJpeg": "Изображението (JPEG, HEIC, ...), а RAW файлът е за изтегляне",
+  "rawPairsRaw": "RAW файла",
+  "rawPairsBoth": "И двата файла",
   "defaultView": "Начален екран",
   "language": "Език",
   "theme": "Тема",

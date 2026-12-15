@@ -436,6 +436,49 @@ func TestSettingsLanguage(t *testing.T) {
 	}
 }
 
+func TestSettingsRawPairs(t *testing.T) {
+	e := newEnv(t)
+	c := e.login("alice")
+	_, b := c.do("GET", "/me/settings", nil, nil)
+	if j := jsonOf(t, b); j["rawPairs"] != "jpeg" || j["hideRawDuplicates"] != true {
+		t.Fatalf("default: %s", b)
+	}
+	for _, x := range []struct {
+		body             map[string]any
+		pairs            string
+		hide, badRequest bool
+	}{
+		{map[string]any{"rawPairs": "raw"}, "raw", false, false},
+		{map[string]any{"hideRawDuplicates": true}, "jpeg", true, false}, // an older app
+		{map[string]any{"hideRawDuplicates": false}, "both", false, false},
+		{map[string]any{"rawPairs": "jpeg"}, "jpeg", true, false},
+		{map[string]any{"rawPairs": "tiff"}, "jpeg", true, true},
+	} {
+		code, b := c.do("PUT", "/me/settings", x.body, nil)
+		if x.badRequest {
+			if code != 400 {
+				t.Errorf("%v: %d %s", x.body, code, b)
+			}
+			continue
+		}
+		if j := jsonOf(t, b); code != 200 || j["rawPairs"] != x.pairs || j["hideRawDuplicates"] != x.hide {
+			t.Errorf("%v: %d %s", x.body, code, b)
+		}
+	}
+}
+
+func TestDecodeOldSettings(t *testing.T) {
+	if st := auth.DecodeSettings(`{"hideRawDuplicates":false}`); st.RawPairs != auth.RawPairsBoth || st.HideRawDuplicates {
+		t.Fatalf("old setting off: %+v", st)
+	}
+	if st := auth.DecodeSettings(`{}`); st.RawPairs != auth.RawPairsJPEG || !st.HideRawDuplicates {
+		t.Fatalf("nothing stored: %+v", st)
+	}
+	if st := auth.DecodeSettings(`{"hideRawDuplicates":true,"rawPairs":"raw"}`); st.RawPairs != auth.RawPairsRAW || st.HideRawDuplicates {
+		t.Fatalf("new value wins: %+v", st)
+	}
+}
+
 func TestSettingsFilterAPI(t *testing.T) {
 	e := newEnv(t)
 	alice := e.login("alice")

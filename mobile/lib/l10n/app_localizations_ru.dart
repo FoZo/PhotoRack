@@ -996,11 +996,21 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get hideRawDuplicates => 'Скрывать дубликаты RAW';
+  String get rawPairs => 'Фото с RAW-файлом';
 
   @override
-  String get hideRawDuplicatesHint =>
-      'Если есть JPEG и RAW с одинаковым именем, показывать только JPEG.';
+  String get rawPairsHint =>
+      'Когда RAW-файл и JPEG, HEIC, PNG или другое изображение называются одинаково в одной папке, показывать:';
+
+  @override
+  String get rawPairsJpeg =>
+      'Изображение (JPEG, HEIC, ...), RAW — для скачивания';
+
+  @override
+  String get rawPairsRaw => 'RAW-файл';
+
+  @override
+  String get rawPairsBoth => 'Оба файла';
 
   @override
   String get defaultView => 'Стартовый экран';

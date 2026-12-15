@@ -25,6 +25,10 @@ All notable changes to PhotoRack are documented here. The format follows
 - The language picker in headers and on the sign-in page lists every language instead of switching between two.
 
 ### Changed
+- RAW + JPEG pairs: each user chooses in Settings (web and app) whether the image (JPEG, HEIC, PNG, ...)
+  is shown, the RAW, or both; the image stays the default. An image with a RAW pair now has a "+RAW" badge
+  instead of "RAW", which made it look as if only RAW files were shown. Older apps keep working with their
+  on/off switch.
 - A new account starts in the language of the browser or phone (if PhotoRack has it, else English) instead
   of Bulgarian, and keeps it on the server after the first sign-in. Existing accounts keep their language.
 - Deleting a user asks once, in one dialog, whether the files go to the Trash or stay on disk; closing it

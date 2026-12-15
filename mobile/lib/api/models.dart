@@ -63,7 +63,7 @@ class User {
 class Settings {
   const Settings({
     this.visibleExtensions,
-    this.hideRawDuplicates = true,
+    this.rawPairs = 'jpeg',
     this.language = '',
     this.backupFolder = 'Mobile Backup',
     this.defaultView = 'timeline',
@@ -71,7 +71,8 @@ class Settings {
 
   /// null means "all supported extensions".
   final List<String>? visibleExtensions;
-  final bool hideRawDuplicates;
+  /// Which file of a RAW + JPEG/HEIC/... pair is shown: 'jpeg', 'raw' or 'both'.
+  final String rawPairs;
   final String language;
   final String backupFolder;
   final String defaultView;
@@ -80,7 +81,9 @@ class Settings {
         visibleExtensions: j['visibleExtensions'] is List
             ? (j['visibleExtensions'] as List).whereType<String>().toList()
             : null,
-        hideRawDuplicates: j['hideRawDuplicates'] is bool ? j['hideRawDuplicates'] as bool : true,
+        rawPairs: const {'jpeg', 'raw', 'both'}.contains(j['rawPairs'])
+            ? j['rawPairs'] as String
+            : (j['hideRawDuplicates'] == false ? 'both' : 'jpeg'), // older servers
         language: _str(j['language'], ''),
         backupFolder: _str(j['backupFolder'], 'Mobile Backup'),
         defaultView: _str(j['defaultView'], 'timeline'),
@@ -88,7 +91,8 @@ class Settings {
 
   Map<String, dynamic> toJson() => {
         'visibleExtensions': visibleExtensions,
-        'hideRawDuplicates': hideRawDuplicates,
+        'hideRawDuplicates': rawPairs == 'jpeg', // read by older servers
+        'rawPairs': rawPairs,
         'language': language,
         'backupFolder': backupFolder,
         'defaultView': defaultView,
@@ -97,14 +101,14 @@ class Settings {
   Settings copyWith({
     List<String>? visibleExtensions,
     bool clearExtensions = false,
-    bool? hideRawDuplicates,
+    String? rawPairs,
     String? language,
     String? backupFolder,
     String? defaultView,
   }) =>
       Settings(
         visibleExtensions: clearExtensions ? null : (visibleExtensions ?? this.visibleExtensions),
-        hideRawDuplicates: hideRawDuplicates ?? this.hideRawDuplicates,
+        rawPairs: rawPairs ?? this.rawPairs,
         language: language ?? this.language,
         backupFolder: backupFolder ?? this.backupFolder,
         defaultView: defaultView ?? this.defaultView,

@@ -217,9 +217,13 @@ export interface BrowseResult {
   total: number
 }
 
+export type RawPairs = 'jpeg' | 'raw' | 'both'
+
 export interface Settings {
   visibleExtensions: string[] | null
-  hideRawDuplicates: boolean
+  hideRawDuplicates: boolean // follows rawPairs; kept for older apps
+  /** Which file of a RAW + JPEG/HEIC/... pair (same name, same folder) is shown. */
+  rawPairs: RawPairs
   language: string // a code from LANGS; empty until the account first signs in
   backupFolder: string
   defaultView: 'timeline' | 'folders'

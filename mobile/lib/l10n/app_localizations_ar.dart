@@ -1022,11 +1022,20 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get hideRawDuplicates => 'إخفاء نسخ RAW المكررة';
+  String get rawPairs => 'صور لها ملف RAW';
 
   @override
-  String get hideRawDuplicatesHint =>
-      'عند وجود ملف JPEG وملف RAW بالاسم نفسه، يُعرض ملف JPEG فقط.';
+  String get rawPairsHint =>
+      'عندما يحمل ملف RAW وصورة JPEG أو HEIC أو PNG أو غيرها الاسم نفسه في المجلد نفسه، اعرض:';
+
+  @override
+  String get rawPairsJpeg => 'الصورة (JPEG وHEIC وغيرها)، وملف RAW للتنزيل';
+
+  @override
+  String get rawPairsRaw => 'ملف RAW';
+
+  @override
+  String get rawPairsBoth => 'الملفين معًا';
 
   @override
   String get defaultView => 'شاشة البدء';

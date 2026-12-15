@@ -984,11 +984,21 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get hideRawDuplicates => 'Nascondi i duplicati RAW';
+  String get rawPairs => 'Foto con file RAW';
 
   @override
-  String get hideRawDuplicatesHint =>
-      'Quando esistono un JPEG e un RAW con lo stesso nome, mostra solo il JPEG.';
+  String get rawPairsHint =>
+      'Quando un file RAW e un JPEG, HEIC, PNG o altra immagine hanno lo stesso nome nella stessa cartella, mostra:';
+
+  @override
+  String get rawPairsJpeg =>
+      'L\'immagine (JPEG, HEIC, ...), con il RAW da scaricare';
+
+  @override
+  String get rawPairsRaw => 'Il file RAW';
+
+  @override
+  String get rawPairsBoth => 'Entrambi i file';
 
   @override
   String get defaultView => 'Schermata iniziale';

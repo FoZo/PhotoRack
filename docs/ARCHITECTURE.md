@@ -323,8 +323,10 @@ dataset appears or changes. Names are English/ASCII from GeoNames, with Bulgaria
 
 Each user has a list of visible extensions (default: all supported). Hidden files stay on disk,
 stay indexed and are never deleted; they are just not listed, counted, searched or played. Option
-`hideRawDuplicates`: when `IMG_1.CR2` and `IMG_1.JPG` are in the same folder, only the JPEG is
-shown (with a "RAW" badge, `hasRaw: true`). A folder in which nothing is visible shows its RAW files
+`rawPairs` says what is shown when a RAW file and an image (JPEG, HEIC, PNG, ...) have the same name in
+the same folder (`IMG_1.CR2` and `IMG_1.JPG`): `jpeg` (default) shows the image, with a "+RAW" badge,
+`hasRaw: true` and the RAW as a download; `raw` shows the RAW and hides the image; `both` shows both.
+The older boolean `hideRawDuplicates` is still read and written (true = `jpeg`) for older apps. A folder in which nothing is visible shows its RAW files
 even when their types are hidden, so it does not look empty; this applies to folders (listing, count,
 cover), albums and favorites, not to the timeline, search, map or people, and not when no type at all
 is selected. The filter never affects uploads: every supported type is accepted. Unsupported files (pdf, txt, ...) are never listed.

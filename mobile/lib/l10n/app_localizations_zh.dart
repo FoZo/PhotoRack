@@ -945,10 +945,19 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get hideRawDuplicates => '隐藏 RAW 重复文件';
+  String get rawPairs => '带 RAW 文件的照片';
 
   @override
-  String get hideRawDuplicatesHint => '同名的 JPEG 和 RAW 同时存在时，只显示 JPEG。';
+  String get rawPairsHint => '当同一文件夹中的 RAW 文件与 JPEG、HEIC、PNG 或其他图片同名时，显示：';
+
+  @override
+  String get rawPairsJpeg => '图片（JPEG、HEIC 等），RAW 可供下载';
+
+  @override
+  String get rawPairsRaw => 'RAW 文件';
+
+  @override
+  String get rawPairsBoth => '两个文件';
 
   @override
   String get defaultView => '起始界面';

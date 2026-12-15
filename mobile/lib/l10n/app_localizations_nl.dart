@@ -969,11 +969,21 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get hideRawDuplicates => 'RAW-duplicaten verbergen';
+  String get rawPairs => 'Foto\'s met een RAW-bestand';
 
   @override
-  String get hideRawDuplicatesHint =>
-      'Als er een JPEG en een RAW met dezelfde naam zijn, alleen de JPEG tonen.';
+  String get rawPairsHint =>
+      'Als een RAW-bestand en een JPEG, HEIC, PNG of andere afbeelding dezelfde naam hebben in dezelfde map, toon:';
+
+  @override
+  String get rawPairsJpeg =>
+      'De afbeelding (JPEG, HEIC, ...), met de RAW als download';
+
+  @override
+  String get rawPairsRaw => 'Het RAW-bestand';
+
+  @override
+  String get rawPairsBoth => 'Beide bestanden';
 
   @override
   String get defaultView => 'Startscherm';

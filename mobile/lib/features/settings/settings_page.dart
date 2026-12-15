@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../api/models.dart';
 import '../../backup/backup_db.dart';
 import '../../core/providers.dart';
+import '../../l10n/app_localizations.dart';
 import '../../l10n/languages.dart';
 import '../../ui/actions.dart';
 import '../../ui/common.dart';
@@ -294,14 +295,33 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             ),
         header(l.settingsLibrary),
         ListTile(leading: const Icon(Icons.visibility_outlined), title: Text(l.visibilityFilter), subtitle: Text(auth.settings.visibleExtensions == null ? l.presetAll : l.visibilityCustom(auth.settings.visibleExtensions!.length)), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const VisibilityPage()))),
-        SwitchListTile(
-          secondary: const Icon(Icons.filter_none),
-          title: Text(l.hideRawDuplicates),
-          subtitle: Text(l.hideRawDuplicatesHint),
-          value: auth.settings.hideRawDuplicates,
-          onChanged: (v) async {
+        ListTile(
+          leading: const Icon(Icons.filter_none),
+          title: Text(l.rawPairs),
+          subtitle: Text(_rawPairsLabel(l, auth.settings.rawPairs)),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () async {
+            final v = await showDialog<String>(
+              context: context,
+              builder: (ctx) => SimpleDialog(
+                title: Text(l.rawPairs),
+                children: [
+                  Padding(padding: const EdgeInsets.fromLTRB(24, 0, 24, 8), child: Text(l.rawPairsHint)),
+                  for (final o in const ['jpeg', 'raw', 'both'])
+                    SimpleDialogOption(
+                      onPressed: () => Navigator.of(ctx).pop(o),
+                      child: Row(children: [
+                        Icon(o == auth.settings.rawPairs ? Icons.radio_button_checked : Icons.radio_button_unchecked),
+                        const SizedBox(width: 12),
+                        Expanded(child: Text(_rawPairsLabel(l, o))),
+                      ]),
+                    ),
+                ],
+              ),
+            );
+            if (v == null || v == auth.settings.rawPairs) return;
             try {
-              await ref.read(authProvider.notifier).updateSettings(auth.settings.copyWith(hideRawDuplicates: v));
+              await ref.read(authProvider.notifier).updateSettings(auth.settings.copyWith(rawPairs: v));
               ref.read(libraryRevisionProvider.notifier).bump();
             } catch (e) {
               if (context.mounted) showError(context, e);
@@ -475,3 +495,9 @@ class _SessionsPageState extends ConsumerState<SessionsPage> {
     );
   }
 }
+
+String _rawPairsLabel(AppLocalizations l, String v) => switch (v) {
+      'raw' => l.rawPairsRaw,
+      'both' => l.rawPairsBoth,
+      _ => l.rawPairsJpeg,
+    };

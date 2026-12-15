@@ -950,10 +950,20 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get hideRawDuplicates => 'RAW の重複を非表示';
+  String get rawPairs => 'RAW ファイルがある写真';
 
   @override
-  String get hideRawDuplicatesHint => '同じ名前の JPEG と RAW がある場合は、JPEG のみを表示します。';
+  String get rawPairsHint =>
+      '同じフォルダーに同じ名前の RAW ファイルと JPEG、HEIC、PNG などの画像がある場合に表示するもの：';
+
+  @override
+  String get rawPairsJpeg => '画像（JPEG、HEIC など）、RAW はダウンロード用';
+
+  @override
+  String get rawPairsRaw => 'RAW ファイル';
+
+  @override
+  String get rawPairsBoth => '両方のファイル';
 
   @override
   String get defaultView => 'スタート画面';

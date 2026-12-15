@@ -2340,4 +2340,48 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get backupAllPhotosHint =>
       'Wszystko na telefonie: także zrzuty ekranu, obrazy z Vibera, WhatsAppa i innych aplikacji oraz pobrane pliki';
+
+  @override
+  String backupRunSummary(int uploaded, int already) {
+    return 'Przesłane: $uploaded · Już na serwerze: $already';
+  }
+
+  @override
+  String backupLargeTitle(int count) {
+    return 'Przesłać pliki ($count)?';
+  }
+
+  @override
+  String backupLargeBody(int send, int placed) {
+    return 'Zdjęcia i filmy z tego telefonu, których nie ma na serwerze, zostaną przesłane: $send. Kolejne $placed już są na serwerze; zostaną tylko umieszczone w folderze kopii, bez przesyłania.\n\nJeśli te zdjęcia są już skopiowane na serwer w inny sposób, anuluj i sprawdź, czy kopia jest w bibliotece.';
+  }
+
+  @override
+  String get backupLargeGo => 'Prześlij';
+
+  @override
+  String get backupTargetPick => 'Folder kopii';
+
+  @override
+  String get backupTargetHere => 'Kopiuj tutaj';
+
+  @override
+  String get backupTargetPersonalOnly =>
+      'Wybierz folder w swojej przestrzeni osobistej';
+
+  @override
+  String get backupLayout => 'Podfoldery';
+
+  @override
+  String get backupLayoutYearMonth => 'Rok i miesiąc (2024/05)';
+
+  @override
+  String get backupLayoutYear => 'Rok (2024)';
+
+  @override
+  String get backupLayoutNone => 'Brak, wszystko w jednym folderze';
+
+  @override
+  String get backupLayoutHint =>
+      'Dotyczy nowych przesłań; pliki już skopiowane zostają tam, gdzie są.';
 }

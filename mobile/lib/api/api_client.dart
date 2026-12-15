@@ -7,6 +7,8 @@ import 'models.dart';
 import 'pow.dart';
 
 /// Parsed error envelope `{"error":{"code","message"}}`.
+typedef BackupCheck = ({Set<String> existing, Set<String> elsewhere});
+
 class ApiException implements Exception {
   ApiException(this.code, this.message, {this.status, this.retryAfter, this.extra});
   final String code;
@@ -450,10 +452,16 @@ class ApiClient {
   Future<void> uploadAbort(String uploadId) => _send('DELETE', '/uploads/${Uri.encodeComponent(uploadId)}');
 
   // ---- backup ---------------------------------------------------------------
-  Future<Set<String>> backupCheck(List<String> sha1s) async {
-    final d = _map(await _send('POST', '/backup/check', data: {'sha1s': sha1s}));
-    return _arr(d['existing']).map((e) => '$e').toSet();
+  /// Which of [sha1s] the server already has: inside [directory] (the backup folder) on servers
+  /// that can place copies, anywhere in the personal space on older ones.
+  /// [BackupCheck.elsewhere]: the others the server has somewhere else and will place there.
+  Future<BackupCheck> backupCheck(List<String> sha1s, {String? directory}) async {
+    final d = _map(await _send('POST', '/backup/check', data: {'sha1s': sha1s, 'directory': ?directory}));
+    return (existing: _arr(d['existing']).map((e) => '$e').toSet(), elsewhere: _arr(d['elsewhere']).map((e) => '$e').toSet());
   }
+
+  /// Summary of a backup run for the admin (servers 1.5.0+; older ones answer 404).
+  Future<void> backupReport(Map<String, Object?> report) => _send('POST', '/backup/report', data: report);
 
   // ---- shares ---------------------------------------------------------------
   Future<List<UserRef>> lookupUsers(String q) async =>

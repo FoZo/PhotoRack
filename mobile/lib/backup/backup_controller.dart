@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:battery_plus/battery_plus.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:photo_manager/photo_manager.dart';
 
 import '../core/providers.dart';
@@ -75,11 +76,15 @@ class BackupController extends Notifier<BackupProgress> {
 
   void cancel() => _cancel = true;
 
-  Future<String> _deviceName(BackupConfig cfg) async =>
-      cfg.deviceName.isNotEmpty ? sanitizeFolderName(cfg.deviceName) : sanitizeFolderName(await deviceDisplayName());
+  /// The device folder name; stored the first time so it stays the same (see backupDeviceName).
+  Future<String> _deviceName(BackupConfig cfg, BackupDb db) async {
+    final name = await backupDeviceName(cfg, db);
+    if (cfg.deviceName.isEmpty) await ref.read(backupConfigProvider.notifier).update(cfg.copyWith(deviceName: name));
+    return name;
+  }
 
-  /// Starts a foreground backup pass.
-  Future<void> start() async {
+  /// Starts a foreground backup pass; [confirmUpload] is asked before a large upload.
+  Future<void> start({Future<bool> Function(int send, int placed)? confirmUpload}) async {
     if (running) return;
     final api = ref.read(apiProvider);
     final cfg = ref.read(backupConfigProvider);
@@ -94,12 +99,19 @@ class BackupController extends Notifier<BackupProgress> {
     final lang = ref.read(languageProvider);
     try {
       final db = await BackupDb.open();
+      final device = await _deviceName(cfg, db);
+      var version = '';
+      try {
+        version = (await PackageInfo.fromPlatform()).version;
+      } catch (_) {}
       final engine = BackupEngine(
         api: api,
         db: db,
-        config: cfg,
+        config: ref.read(backupConfigProvider),
         backupFolder: ref.read(authProvider).settings.backupFolder,
-        deviceName: await _deviceName(cfg),
+        deviceName: device,
+        appVersion: version,
+        confirmUpload: confirmUpload,
         isCancelled: () => _cancel,
         onProgress: (p) {
           state = p;

@@ -45,7 +45,35 @@ $PHOTORACK_STATE_DIR/                (app state, can be on fast local disk)
 - `fp` (fingerprint) = hex sha256 of (file size || first 64 KiB || last 64 KiB). Cheap to compute,
   survives renames/moves done outside the app, so thumbnails are not regenerated after a move.
 - `sha1` of the full content is computed in the background (low priority) and is used for
-  mobile backup de-duplication.
+  mobile backup de-duplication, for showing identical files once in the timeline, search, memories
+  and the map (`library.Query.Collapse`; folders still show every copy), and by the duplicate scan.
+
+### Identical files (`internal/dedupe`)
+
+The same photo is often kept twice: an old backup copied over from another NAS and the phone backup
+of the same pictures. When a phone backs up a file the server already has (same sha1, visible to the
+user), `placeExisting` puts it into the backup folder without receiving it again, and without
+taking the space twice:
+
+- **reflink** (`FICLONE`): a new, independent file whose blocks are shared until one side changes.
+  btrfs, XFS (reflink=1, the default since xfsprogs 5.1), bcachefs, ZFS 2.2+ with block cloning.
+- **hard link**: the same file under a second name. Used only when reflink is impossible and only
+  inside one space (`users/<name>` or `shared`), so a user never holds a name of another user's file.
+  Safe here because PhotoRack never rewrites a library file in place (metadata edits write a new
+  file and rename it).
+- **copy**: only when the administrator allows it (takes the space again).
+
+Mode `auto` (default) picks per filesystem pair at the first attempt and remembers the result;
+`reflink` never makes hard links; `off` only counts the file as backed up (the copy elsewhere).
+Deleting any of the copies never deletes another one. The duplicate scan (Admin -> Server status)
+groups the library by sha1; "Deduplicate" lets the kernel share the blocks of identical files
+(`FIDEDUPERANGE`, which compares the bytes itself; files already sharing blocks are detected with
+`FIEMAP` and skipped) and, where that is not supported, turns copies inside one space into hard links
+after a byte comparison. With "share blocks of new uploads" on, every finished upload is merged with an
+identical file in the background (reflink filesystems only). Settings live in kv `dedupe_settings`.
+
+Each backup run of the app ends with `POST /backup/report`; the last run of every phone (counts,
+up to 20 errors) is listed for the administrator (`backup_devices`).
 
 ## Virtual paths and permissions
 

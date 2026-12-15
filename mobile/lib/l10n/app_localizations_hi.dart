@@ -2255,4 +2255,47 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get backupAllPhotosHint =>
       'फ़ोन पर मौजूद सब कुछ: स्क्रीनशॉट, Viber, WhatsApp और दूसरे ऐप की इमेज, और डाउनलोड भी';
+
+  @override
+  String backupRunSummary(int uploaded, int already) {
+    return 'अपलोड हुईं: $uploaded · सर्वर पर पहले से: $already';
+  }
+
+  @override
+  String backupLargeTitle(int count) {
+    return '$count फ़ाइलें अपलोड करें?';
+  }
+
+  @override
+  String backupLargeBody(int send, int placed) {
+    return 'इस फ़ोन की $send फ़ोटो और वीडियो सर्वर पर नहीं हैं और अपलोड होंगी। $placed और सर्वर पर पहले से हैं; उन्हें बिना अपलोड किए केवल बैकअप फ़ोल्डर में रखा जाएगा।\n\nअगर आपने ये फ़ोटो किसी और तरीके से पहले ही सर्वर पर कॉपी कर दी हैं, तो रद्द करें और देखें कि कॉपी लाइब्रेरी में है।';
+  }
+
+  @override
+  String get backupLargeGo => 'अपलोड करें';
+
+  @override
+  String get backupTargetPick => 'बैकअप फ़ोल्डर';
+
+  @override
+  String get backupTargetHere => 'यहाँ बैकअप लें';
+
+  @override
+  String get backupTargetPersonalOnly => 'अपने निजी स्पेस का कोई फ़ोल्डर चुनें';
+
+  @override
+  String get backupLayout => 'सबफ़ोल्डर';
+
+  @override
+  String get backupLayoutYearMonth => 'साल और महीना (2024/05)';
+
+  @override
+  String get backupLayoutYear => 'साल (2024)';
+
+  @override
+  String get backupLayoutNone => 'कोई नहीं, सब एक फ़ोल्डर में';
+
+  @override
+  String get backupLayoutHint =>
+      'नए अपलोड पर लागू होता है; पहले से बैकअप हुई फ़ाइलें अपनी जगह रहती हैं।';
 }

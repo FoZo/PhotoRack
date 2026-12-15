@@ -2267,4 +2267,47 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get backupAllPhotosHint =>
       'Telefondaki her şey: ekran görüntüleri, Viber, WhatsApp ve diğer uygulamalardan gelen görüntüler ve indirilenler dahil';
+
+  @override
+  String backupRunSummary(int uploaded, int already) {
+    return 'Yüklenen: $uploaded · Zaten sunucuda: $already';
+  }
+
+  @override
+  String backupLargeTitle(int count) {
+    return '$count dosya yüklensin mi?';
+  }
+
+  @override
+  String backupLargeBody(int send, int placed) {
+    return 'Bu telefondaki $send fotoğraf ve video sunucuda yok ve yüklenecek. $placed tanesi daha zaten sunucuda; bunlar yüklenmeden yalnızca yedek klasörüne konacak.\n\nBu fotoğrafları sunucuya başka bir yolla zaten kopyaladıysanız iptal edin ve kopyanın kitaplıkta olup olmadığını kontrol edin.';
+  }
+
+  @override
+  String get backupLargeGo => 'Yükle';
+
+  @override
+  String get backupTargetPick => 'Yedek klasörü';
+
+  @override
+  String get backupTargetHere => 'Buraya yedekle';
+
+  @override
+  String get backupTargetPersonalOnly => 'Kişisel alanınızdan bir klasör seçin';
+
+  @override
+  String get backupLayout => 'Alt klasörler';
+
+  @override
+  String get backupLayoutYearMonth => 'Yıl ve ay (2024/05)';
+
+  @override
+  String get backupLayoutYear => 'Yıl (2024)';
+
+  @override
+  String get backupLayoutNone => 'Yok, hepsi tek klasörde';
+
+  @override
+  String get backupLayoutHint =>
+      'Yeni yüklemeler için geçerlidir; zaten yedeklenmiş dosyalar yerinde kalır.';
 }

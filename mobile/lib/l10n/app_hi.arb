@@ -601,5 +601,17 @@
   "folderCoverResetDone": "\"{name}\" फिर से अपने-आप चुना गया कवर इस्तेमाल करता है",
   "findAlbum": "एल्बम खोजें",
   "backupCameraHint": "कैमरे से ली गई फ़ोटो और वीडियो (सुझाया गया)",
-  "backupAllPhotosHint": "फ़ोन पर मौजूद सब कुछ: स्क्रीनशॉट, Viber, WhatsApp और दूसरे ऐप की इमेज, और डाउनलोड भी"
+  "backupAllPhotosHint": "फ़ोन पर मौजूद सब कुछ: स्क्रीनशॉट, Viber, WhatsApp और दूसरे ऐप की इमेज, और डाउनलोड भी",
+  "backupRunSummary": "अपलोड हुईं: {uploaded} · सर्वर पर पहले से: {already}",
+  "backupLargeTitle": "{count} फ़ाइलें अपलोड करें?",
+  "backupLargeBody": "इस फ़ोन की {send} फ़ोटो और वीडियो सर्वर पर नहीं हैं और अपलोड होंगी। {placed} और सर्वर पर पहले से हैं; उन्हें बिना अपलोड किए केवल बैकअप फ़ोल्डर में रखा जाएगा।\n\nअगर आपने ये फ़ोटो किसी और तरीके से पहले ही सर्वर पर कॉपी कर दी हैं, तो रद्द करें और देखें कि कॉपी लाइब्रेरी में है।",
+  "backupLargeGo": "अपलोड करें",
+  "backupTargetPick": "बैकअप फ़ोल्डर",
+  "backupTargetHere": "यहाँ बैकअप लें",
+  "backupTargetPersonalOnly": "अपने निजी स्पेस का कोई फ़ोल्डर चुनें",
+  "backupLayout": "सबफ़ोल्डर",
+  "backupLayoutYearMonth": "साल और महीना (2024/05)",
+  "backupLayoutYear": "साल (2024)",
+  "backupLayoutNone": "कोई नहीं, सब एक फ़ोल्डर में",
+  "backupLayoutHint": "नए अपलोड पर लागू होता है; पहले से बैकअप हुई फ़ाइलें अपनी जगह रहती हैं।"
 }

@@ -2314,4 +2314,48 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get backupAllPhotosHint =>
       'Todo lo del teléfono: también capturas de pantalla, imágenes de Viber, WhatsApp y otras apps, y descargas';
+
+  @override
+  String backupRunSummary(int uploaded, int already) {
+    return 'Subidas: $uploaded · Ya en el servidor: $already';
+  }
+
+  @override
+  String backupLargeTitle(int count) {
+    return '¿Subir $count archivos?';
+  }
+
+  @override
+  String backupLargeBody(int send, int placed) {
+    return '$send fotos y vídeos de este teléfono no están en el servidor y se subirán. Otros $placed ya están en el servidor; solo se colocarán en la carpeta de copias, sin subirlos.\n\nSi ya copiaste estas fotos al servidor de otra forma, cancela y comprueba que la copia está en la biblioteca.';
+  }
+
+  @override
+  String get backupLargeGo => 'Subir';
+
+  @override
+  String get backupTargetPick => 'Carpeta de copias';
+
+  @override
+  String get backupTargetHere => 'Copiar aquí';
+
+  @override
+  String get backupTargetPersonalOnly =>
+      'Elige una carpeta de tu espacio personal';
+
+  @override
+  String get backupLayout => 'Subcarpetas';
+
+  @override
+  String get backupLayoutYearMonth => 'Año y mes (2024/05)';
+
+  @override
+  String get backupLayoutYear => 'Año (2024)';
+
+  @override
+  String get backupLayoutNone => 'Ninguna, todo en una carpeta';
+
+  @override
+  String get backupLayoutHint =>
+      'Se aplica a las nuevas subidas; los archivos ya copiados se quedan donde están.';
 }

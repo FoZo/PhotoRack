@@ -337,7 +337,7 @@ func (s *Server) timelineBuckets(w http.ResponseWriter, r *http.Request) error {
 	}
 	sc := a.Scope(which)
 	where, args := typeCond(r.URL.Query().Get("type"))
-	b, err := s.Lib.Buckets(r.Context(), filterFor(rq.User), library.Query{Scope: &sc, Where: where, Args: args})
+	b, err := s.Lib.Buckets(r.Context(), filterFor(rq.User), library.Query{Scope: &sc, Where: where, Args: args, Collapse: true})
 	if err != nil {
 		return err
 	}
@@ -376,7 +376,7 @@ func (s *Server) timeline(w http.ResponseWriter, r *http.Request) error {
 	offset := queryInt(r, "offset", 0, 0, 1<<30)
 	limit := queryInt(r, "limit", timelineMax, 1, timelineMax)
 	f := filterFor(rq.User)
-	qy := library.Query{Scope: &sc, Where: where, Args: args, Order: "m.taken_at DESC, m.id DESC", Limit: limit, Offset: offset}
+	qy := library.Query{Scope: &sc, Where: where, Args: args, Order: "m.taken_at DESC, m.id DESC", Limit: limit, Offset: offset, Collapse: true}
 	items, err := s.Lib.List(r.Context(), f, qy)
 	if err != nil {
 		return err
@@ -488,7 +488,7 @@ func (s *Server) search(w http.ResponseWriter, r *http.Request) error {
 		args = append(args, rq.User.ID)
 	}
 	off, lim := pageParams(r)
-	qy := library.Query{Scope: &sc, Where: strings.Join(conds, " AND "), Args: args, Order: "m.taken_at DESC, m.id DESC", Limit: lim, Offset: off}
+	qy := library.Query{Scope: &sc, Where: strings.Join(conds, " AND "), Args: args, Order: "m.taken_at DESC, m.id DESC", Limit: lim, Offset: off, Collapse: true}
 	f := filterFor(rq.User)
 	items, err := s.Lib.List(r.Context(), f, qy)
 	if err != nil {
@@ -541,7 +541,7 @@ func (s *Server) memories(w http.ResponseWriter, r *http.Request) error {
 			continue
 		}
 		items, err := s.Lib.List(r.Context(), f, library.Query{Scope: &sc, Where: "m.taken_at >= ? AND m.taken_at < ?",
-			Args: []any{day.Unix(), day.AddDate(0, 0, 1).Unix()}, Order: "m.taken_at ASC, m.id ASC", Limit: 20})
+			Args: []any{day.Unix(), day.AddDate(0, 0, 1).Unix()}, Order: "m.taken_at ASC, m.id ASC", Limit: 20, Collapse: true})
 		if err != nil {
 			return err
 		}
@@ -569,7 +569,7 @@ func (s *Server) mapPoints(w http.ResponseWriter, r *http.Request) error {
 	}
 	sc := a.Scope(which)
 	// At most mapMaxPoints points (newest first) are returned; truncated tells whether more exist.
-	items, err := s.Lib.List(r.Context(), filterFor(rq.User), library.Query{Scope: &sc, Where: "m.lat IS NOT NULL AND m.lon IS NOT NULL", Order: "m.taken_at DESC", Limit: mapMaxPoints + 1})
+	items, err := s.Lib.List(r.Context(), filterFor(rq.User), library.Query{Scope: &sc, Where: "m.lat IS NOT NULL AND m.lon IS NOT NULL", Order: "m.taken_at DESC", Limit: mapMaxPoints + 1, Collapse: true})
 	if err != nil {
 		return err
 	}

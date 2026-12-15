@@ -4,6 +4,7 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../backup/backup_logic.dart';
 import '../l10n/languages.dart';
 
 /// Token and server URL live in the platform keystore. The same class is used
@@ -31,14 +32,14 @@ class SecureStore {
   Future<void> saveKnownDevice(String origin, String v) => _s.write(key: 'known_device_$origin', value: v);
 }
 
+/// The phone's name as the user set it in Android (Settings -> About phone), else its model.
 Future<String> deviceDisplayName() async {
   try {
     final info = DeviceInfoPlugin();
     if (Platform.isAndroid) {
       final a = await info.androidInfo;
-      final brand = a.brand.isEmpty ? '' : '${a.brand[0].toUpperCase()}${a.brand.substring(1)} ';
-      final model = a.model;
-      return model.toLowerCase().startsWith(a.brand.toLowerCase()) ? model : '$brand$model';
+      if (a.name.trim().isNotEmpty) return a.name.trim();
+      return _model(a.brand, a.model);
     }
     if (Platform.isIOS) {
       final i = await info.iosInfo;
@@ -46,6 +47,22 @@ Future<String> deviceDisplayName() async {
     }
   } catch (_) {}
   return 'Mobile';
+}
+
+/// Brand and model ("Samsung SM-S918B"): what versions before 1.5.0 named the backup folder.
+Future<String> deviceModelName() async {
+  try {
+    if (Platform.isAndroid) {
+      final a = await DeviceInfoPlugin().androidInfo;
+      return _model(a.brand, a.model);
+    }
+  } catch (_) {}
+  return deviceDisplayName();
+}
+
+String _model(String brandRaw, String model) {
+  final brand = brandRaw.isEmpty ? '' : '${brandRaw[0].toUpperCase()}${brandRaw.substring(1)} ';
+  return model.toLowerCase().startsWith(brandRaw.toLowerCase()) ? model : '$brand$model';
 }
 
 /// Makes a device name safe to use as a single folder name.
@@ -111,6 +128,7 @@ class BackupConfig {
     this.background = true,
     this.albumIds = const [],
     this.deviceName = '',
+    this.layout = BackupLayout.yearMonth,
   });
   final bool enabled;
   final bool wifiOnly;
@@ -120,6 +138,9 @@ class BackupConfig {
   final List<String> albumIds;
   final String deviceName;
 
+  /// Subfolders under the device folder: see [BackupLayout].
+  final String layout;
+
   static BackupConfig read(SharedPreferences p) => BackupConfig(
         enabled: p.getBool('bk_enabled') ?? false,
         wifiOnly: p.getBool('bk_wifi') ?? true,
@@ -128,6 +149,7 @@ class BackupConfig {
         background: p.getBool('bk_background') ?? true,
         albumIds: p.getStringList('bk_albums') ?? const [],
         deviceName: p.getString('bk_device') ?? '',
+        layout: BackupLayout.valid(p.getString('bk_layout')),
       );
 
   Future<void> write(SharedPreferences p) async {
@@ -138,6 +160,7 @@ class BackupConfig {
     await p.setBool('bk_background', background);
     await p.setStringList('bk_albums', albumIds);
     await p.setString('bk_device', deviceName);
+    await p.setString('bk_layout', layout);
   }
 
   BackupConfig copyWith({
@@ -148,6 +171,7 @@ class BackupConfig {
     bool? background,
     List<String>? albumIds,
     String? deviceName,
+    String? layout,
   }) =>
       BackupConfig(
         enabled: enabled ?? this.enabled,
@@ -157,5 +181,6 @@ class BackupConfig {
         background: background ?? this.background,
         albumIds: albumIds ?? this.albumIds,
         deviceName: deviceName ?? this.deviceName,
+        layout: layout ?? this.layout,
       );
 }

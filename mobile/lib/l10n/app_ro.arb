@@ -601,5 +601,17 @@
   "folderCoverResetDone": "„{name}” folosește din nou coperta automată",
   "findAlbum": "Găsește un album",
   "backupCameraHint": "Fotografii și videoclipuri făcute cu camera (recomandat)",
-  "backupAllPhotosHint": "Tot de pe telefon: inclusiv capturi de ecran, imagini din Viber, WhatsApp și alte aplicații, precum și descărcările"
+  "backupAllPhotosHint": "Tot de pe telefon: inclusiv capturi de ecran, imagini din Viber, WhatsApp și alte aplicații, precum și descărcările",
+  "backupRunSummary": "Încărcate: {uploaded} · Deja pe server: {already}",
+  "backupLargeTitle": "Încărcați {count} fișiere?",
+  "backupLargeBody": "{send} fotografii și videoclipuri de pe acest telefon nu sunt pe server și vor fi încărcate. Alte {placed} sunt deja pe server; vor fi doar puse în dosarul de backup, fără încărcare.\n\nDacă ați copiat deja aceste fotografii pe server în alt mod, anulați și verificați că copia este în bibliotecă.",
+  "backupLargeGo": "Încarcă",
+  "backupTargetPick": "Dosar de backup",
+  "backupTargetHere": "Salvează aici",
+  "backupTargetPersonalOnly": "Alegeți un dosar din spațiul personal",
+  "backupLayout": "Subdosare",
+  "backupLayoutYearMonth": "An și lună (2024/05)",
+  "backupLayoutYear": "An (2024)",
+  "backupLayoutNone": "Fără, totul într-un dosar",
+  "backupLayoutHint": "Se aplică încărcărilor noi; fișierele deja salvate rămân unde sunt."
 }

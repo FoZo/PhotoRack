@@ -601,5 +601,17 @@
   "folderCoverResetDone": "عاد \"{name}\" إلى استخدام غلافه التلقائي",
   "findAlbum": "البحث عن ألبوم",
   "backupCameraHint": "الصور والفيديوهات الملتقطة بالكاميرا (موصى به)",
-  "backupAllPhotosHint": "كل ما على الهاتف: بما في ذلك لقطات الشاشة والصور من Viber وWhatsApp والتطبيقات الأخرى والتنزيلات"
+  "backupAllPhotosHint": "كل ما على الهاتف: بما في ذلك لقطات الشاشة والصور من Viber وWhatsApp والتطبيقات الأخرى والتنزيلات",
+  "backupRunSummary": "المرفوعة: {uploaded} · موجودة على الخادم: {already}",
+  "backupLargeTitle": "رفع {count} ملف؟",
+  "backupLargeBody": "{send} من صور هذا الهاتف ومقاطعه غير موجودة على الخادم وسيتم رفعها. و{placed} أخرى موجودة على الخادم بالفعل؛ ستوضع فقط في مجلد النسخ الاحتياطي دون رفع.\n\nإذا كنت قد نسخت هذه الصور إلى الخادم بطريقة أخرى، فألغِ وتحقق من أن النسخة موجودة في المكتبة.",
+  "backupLargeGo": "رفع",
+  "backupTargetPick": "مجلد النسخ الاحتياطي",
+  "backupTargetHere": "انسخ هنا",
+  "backupTargetPersonalOnly": "اختر مجلدًا في مساحتك الشخصية",
+  "backupLayout": "المجلدات الفرعية",
+  "backupLayoutYearMonth": "السنة والشهر (2024/05)",
+  "backupLayoutYear": "السنة (2024)",
+  "backupLayoutNone": "بدون، كل شيء في مجلد واحد",
+  "backupLayoutHint": "ينطبق على عمليات الرفع الجديدة؛ تبقى الملفات المنسوخة سابقًا في مكانها."
 }

@@ -595,6 +595,60 @@ export interface ProcessingStatus extends ProcessingSettings {
   timeZone: string
 }
 
+export type DedupeMode = 'auto' | 'reflink' | 'off'
+
+export interface DedupeSettings {
+  mode: DedupeMode
+  allowCopy: boolean
+  mergeUploads: boolean
+}
+
+export interface DedupeJob {
+  running: boolean
+  kind: '' | 'scan' | 'merge'
+  started: number
+  finished?: number
+  error?: string
+  groups: number
+  files: number
+  bytes: number
+  unhashed: number
+  done: number
+  merged: number
+  hardlinks: number
+  saved: number
+  already: number
+  skipped: number
+  failed: number
+}
+
+export interface DedupeStatus {
+  settings: DedupeSettings
+  caps: { fs: string; reflink: boolean; hardlink: boolean; dedupe: boolean }
+  job: DedupeJob
+}
+
+export interface BackupDevice {
+  userId: number
+  username: string
+  displayName: string
+  device: string
+  folder: string
+  appVersion: string
+  status: 'finished' | 'failed' | 'cancelled'
+  message: string
+  onDevice: number
+  backedUp: number
+  uploaded: number
+  already: number
+  placed: number
+  failed: number
+  errors: { name: string; error: string }[]
+  startedAt: string | null
+  finishedAt: string | null
+  updatedAt: string
+}
+
 export interface AdminStatus {
   version: string
   commit?: string

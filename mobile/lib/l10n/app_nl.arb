@@ -601,5 +601,17 @@
   "folderCoverResetDone": "\"{name}\" gebruikt weer de automatische omslag",
   "findAlbum": "Album zoeken",
   "backupCameraHint": "Foto's en video's gemaakt met de camera (aanbevolen)",
-  "backupAllPhotosHint": "Alles op de telefoon: ook screenshots, afbeeldingen uit Viber, WhatsApp en andere apps, en downloads"
+  "backupAllPhotosHint": "Alles op de telefoon: ook screenshots, afbeeldingen uit Viber, WhatsApp en andere apps, en downloads",
+  "backupRunSummary": "Geüpload: {uploaded} · Al op de server: {already}",
+  "backupLargeTitle": "{count} bestanden uploaden?",
+  "backupLargeBody": "{send} foto's en video's van deze telefoon staan niet op de server en worden geüpload. Nog {placed} staan al op de server; die worden alleen in de back-upmap gezet, zonder upload.\n\nAls je deze foto's al op een andere manier naar de server hebt gekopieerd, annuleer dan en controleer of de kopie in de bibliotheek staat.",
+  "backupLargeGo": "Uploaden",
+  "backupTargetPick": "Back-upmap",
+  "backupTargetHere": "Hier back-uppen",
+  "backupTargetPersonalOnly": "Kies een map in je persoonlijke ruimte",
+  "backupLayout": "Submappen",
+  "backupLayoutYearMonth": "Jaar en maand (2024/05)",
+  "backupLayoutYear": "Jaar (2024)",
+  "backupLayoutNone": "Geen, alles in één map",
+  "backupLayoutHint": "Geldt voor nieuwe uploads; al geback-upte bestanden blijven waar ze zijn."
 }

@@ -1,7 +1,7 @@
 import { request } from './client'
 import type { Scope } from '../lib/scope'
 import type {
-  AclEntry, AclRuleInput, AdminSettings, ProcessingSettings, ProcessingStatus, CoverFolder, AdminStatus, StorageStatus, Album, AlbumFolder, AlbumShare, Folder, AllowedIps, AppInfo, AuditEntry, NotifyChannelInput, NotifyEvent, PowAnswer, SecuritySettings, SecurityStatus, Bucket, BrowseResult, ConflictPolicy,
+  AclEntry, AclRuleInput, AdminSettings, ProcessingSettings, ProcessingStatus, DedupeSettings, DedupeStatus, DedupeJob, BackupDevice, CoverFolder, AdminStatus, StorageStatus, Album, AlbumFolder, AlbumShare, Folder, AllowedIps, AppInfo, AuditEntry, NotifyChannelInput, NotifyEvent, PowAnswer, SecuritySettings, SecurityStatus, Bucket, BrowseResult, ConflictPolicy,
   EditOp, EffectiveAccess, Face, FormatsResponse, Group, GroupRef, LoginResponse, MapPoint, Media, MediaDetail, MetaInfo,
   MeResponse, Memory, MoveResult, Person, PlaceCountry, PlaybackInfo, PublicInfo, PublicLink, ReceivedShare, Right,
   PrivacyInfo, SessionInfo, Settings, Share, TrashItem, User, UserRef, Vault, VaultBrowse, VaultItem, ExifDetail,
@@ -220,6 +220,10 @@ export const api = {
   adminStatus: () => request<AdminStatus>('/admin/status'),
   adminProcessing: () => request<ProcessingStatus>('/admin/processing'),
   adminSaveProcessing: (b: ProcessingSettings) => request<ProcessingStatus>('/admin/processing', { method: 'PUT', body: b }),
+  adminDedupe: () => request<DedupeStatus>('/admin/dedupe'),
+  adminSaveDedupe: (b: DedupeSettings) => request<DedupeStatus>('/admin/dedupe', { method: 'PUT', body: b }),
+  adminDedupeRun: (kind: 'scan' | 'merge') => request<DedupeJob>(`/admin/dedupe/run?kind=${kind}`, { method: 'POST' }),
+  adminBackups: () => request<{ devices: BackupDevice[] }>('/admin/backups'),
   adminSettings: () => request<AdminSettings>('/admin/settings'),
   adminSaveSettings: (b: Partial<AdminSettings>) => request<AdminSettings>('/admin/settings', { method: 'PATCH', body: b }),
   adminSecurity: () => request<SecurityStatus>('/admin/security'),

@@ -65,7 +65,7 @@ class Settings {
     this.visibleExtensions,
     this.rawPairs = 'jpeg',
     this.language = '',
-    this.backupFolder = 'Mobile Backup',
+    this.backupFolder = 'MobileBackup',
     this.defaultView = 'timeline',
   });
 
@@ -85,7 +85,7 @@ class Settings {
             ? j['rawPairs'] as String
             : (j['hideRawDuplicates'] == false ? 'both' : 'jpeg'), // older servers
         language: _str(j['language'], ''),
-        backupFolder: _str(j['backupFolder'], 'Mobile Backup'),
+        backupFolder: _str(j['backupFolder'], 'MobileBackup'),
         defaultView: _str(j['defaultView'], 'timeline'),
       );
 
@@ -747,8 +747,12 @@ class FormatCategory {
 
 /// Response of POST /uploads.
 class UploadInit {
-  const UploadInit({required this.status, this.uploadId, this.chunkSize = 8388608, this.offset = 0, this.media});
+  const UploadInit({required this.status, this.uploadId, this.chunkSize = 8388608, this.offset = 0, this.media, this.placed});
   final String status; // created | exists | skipped
+
+  /// With status exists: how the server put an existing copy into the target folder
+  /// (reflink | hardlink | copy); null when it was already there or not placed.
+  final String? placed;
   final String? uploadId;
   final int chunkSize;
   final int offset;
@@ -760,6 +764,7 @@ class UploadInit {
         chunkSize: _int(j['chunkSize']) ?? 8388608,
         offset: _int(j['offset']) ?? 0,
         media: j['media'] is Map ? Media.fromJson((j['media'] as Map).cast<String, dynamic>()) : null,
+        placed: j['placed'] as String?,
       );
 }
 

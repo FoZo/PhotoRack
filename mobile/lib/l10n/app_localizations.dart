@@ -3738,6 +3738,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Everything on the phone: also screenshots, images from Viber, WhatsApp and other apps, and downloads'**
   String get backupAllPhotosHint;
+
+  /// No description provided for @backupRunSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploaded: {uploaded} · Already on the server: {already}'**
+  String backupRunSummary(int uploaded, int already);
+
+  /// No description provided for @backupLargeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload {count} files?'**
+  String backupLargeTitle(int count);
+
+  /// No description provided for @backupLargeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{send} photos and videos from this phone are not on the server and will be uploaded. {placed} more are already on the server; they will only be put into the backup folder, without uploading.\n\nIf you already copied these photos to the server another way, cancel and check that the copy is in the library.'**
+  String backupLargeBody(int send, int placed);
+
+  /// No description provided for @backupLargeGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get backupLargeGo;
+
+  /// No description provided for @backupTargetPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup folder'**
+  String get backupTargetPick;
+
+  /// No description provided for @backupTargetHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up here'**
+  String get backupTargetHere;
+
+  /// No description provided for @backupTargetPersonalOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a folder in your personal space'**
+  String get backupTargetPersonalOnly;
+
+  /// No description provided for @backupLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Subfolders'**
+  String get backupLayout;
+
+  /// No description provided for @backupLayoutYearMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Year and month (2024/05)'**
+  String get backupLayoutYearMonth;
+
+  /// No description provided for @backupLayoutYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year (2024)'**
+  String get backupLayoutYear;
+
+  /// No description provided for @backupLayoutNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None, all in one folder'**
+  String get backupLayoutNone;
+
+  /// No description provided for @backupLayoutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to new uploads; files already backed up stay where they are.'**
+  String get backupLayoutHint;
 }
 
 class _AppLocalizationsDelegate

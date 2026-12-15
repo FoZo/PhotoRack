@@ -601,5 +601,17 @@
   "folderCoverResetDone": "Folder „{name}” znów używa automatycznej okładki",
   "findAlbum": "Znajdź album",
   "backupCameraHint": "Zdjęcia i filmy zrobione aparatem (zalecane)",
-  "backupAllPhotosHint": "Wszystko na telefonie: także zrzuty ekranu, obrazy z Vibera, WhatsAppa i innych aplikacji oraz pobrane pliki"
+  "backupAllPhotosHint": "Wszystko na telefonie: także zrzuty ekranu, obrazy z Vibera, WhatsAppa i innych aplikacji oraz pobrane pliki",
+  "backupRunSummary": "Przesłane: {uploaded} · Już na serwerze: {already}",
+  "backupLargeTitle": "Przesłać pliki ({count})?",
+  "backupLargeBody": "Zdjęcia i filmy z tego telefonu, których nie ma na serwerze, zostaną przesłane: {send}. Kolejne {placed} już są na serwerze; zostaną tylko umieszczone w folderze kopii, bez przesyłania.\n\nJeśli te zdjęcia są już skopiowane na serwer w inny sposób, anuluj i sprawdź, czy kopia jest w bibliotece.",
+  "backupLargeGo": "Prześlij",
+  "backupTargetPick": "Folder kopii",
+  "backupTargetHere": "Kopiuj tutaj",
+  "backupTargetPersonalOnly": "Wybierz folder w swojej przestrzeni osobistej",
+  "backupLayout": "Podfoldery",
+  "backupLayoutYearMonth": "Rok i miesiąc (2024/05)",
+  "backupLayoutYear": "Rok (2024)",
+  "backupLayoutNone": "Brak, wszystko w jednym folderze",
+  "backupLayoutHint": "Dotyczy nowych przesłań; pliki już skopiowane zostają tam, gdzie są."
 }

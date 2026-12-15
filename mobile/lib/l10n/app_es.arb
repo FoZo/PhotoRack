@@ -601,5 +601,17 @@
   "folderCoverResetDone": "\"{name}\" vuelve a usar su portada automática",
   "findAlbum": "Buscar un álbum",
   "backupCameraHint": "Fotos y vídeos hechos con la cámara (recomendado)",
-  "backupAllPhotosHint": "Todo lo del teléfono: también capturas de pantalla, imágenes de Viber, WhatsApp y otras apps, y descargas"
+  "backupAllPhotosHint": "Todo lo del teléfono: también capturas de pantalla, imágenes de Viber, WhatsApp y otras apps, y descargas",
+  "backupRunSummary": "Subidas: {uploaded} · Ya en el servidor: {already}",
+  "backupLargeTitle": "¿Subir {count} archivos?",
+  "backupLargeBody": "{send} fotos y vídeos de este teléfono no están en el servidor y se subirán. Otros {placed} ya están en el servidor; solo se colocarán en la carpeta de copias, sin subirlos.\n\nSi ya copiaste estas fotos al servidor de otra forma, cancela y comprueba que la copia está en la biblioteca.",
+  "backupLargeGo": "Subir",
+  "backupTargetPick": "Carpeta de copias",
+  "backupTargetHere": "Copiar aquí",
+  "backupTargetPersonalOnly": "Elige una carpeta de tu espacio personal",
+  "backupLayout": "Subcarpetas",
+  "backupLayoutYearMonth": "Año y mes (2024/05)",
+  "backupLayoutYear": "Año (2024)",
+  "backupLayoutNone": "Ninguna, todo en una carpeta",
+  "backupLayoutHint": "Se aplica a las nuevas subidas; los archivos ya copiados se quedan donde están."
 }

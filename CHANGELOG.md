@@ -7,6 +7,31 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Phone backup into folders that already hold the photos: when the server already has a photo (for example
+  an older backup copied from another NAS), the app does not upload it again. The server puts the existing
+  file into the backup folder instead, without taking the space twice: as a reflink on btrfs, XFS, bcachefs
+  and ZFS, or as a hard link on ext4 and other filesystems (only inside one user's space or inside the shared
+  space). The best way is chosen for each filesystem by itself; Admin -> Server status -> Identical files can
+  limit it to reflinks, allow full copies, or turn placing off. Deleting one of the copies never deletes the
+  other.
+- Duplicate scan in Admin -> Server status: how many photos are stored more than once and how much space the
+  extra copies take, and "Deduplicate", which makes identical files share their disk space (no photo is
+  deleted and nothing changes for the users). New uploads can share blocks with identical files on their own.
+- Phone backups in Admin -> Server status: the last backup of every phone of every user, with what was
+  uploaded, what was already on the server, what is left and the errors.
+- The backup folder set in Settings (web or app) is created when it does not exist yet; a vault is refused.
+- App: the backup folder is chosen from the folders of the personal space (or a new one), and the subfolders
+  below the phone's folder can be year and month (as before), year, or none. After each run the app says
+  how many files were uploaded and how many were already on the server, and it asks before uploading more
+  than 500 files.
+- App: the phone's folder is named after the device name set in the phone's settings; it can still be
+  changed. Phones that backed up before keep their folder.
+
+### Changed
+- The timeline, search, memories and the map show identical files (same content in two folders) once.
+- The default backup folder is `MobileBackup` (was `Mobile Backup`). Accounts that used the old default keep it.
+
 ## [1.4.3]
 
 ### Added

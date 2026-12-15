@@ -640,7 +640,7 @@ void main() {
 
       // diff logic against the real answer
       final recs = [AssetRecord(id: 'a', modified: 1, size: 1, sha1: hash), AssetRecord(id: 'b', modified: 1, size: 1, sha1: 'f' * 40)];
-      final diff = diffWithServer(recs, await api.backupCheck(recs.map((e) => e.sha1!).toList()));
+      final diff = diffWithServer(recs, (await api.backupCheck(recs.map((e) => e.sha1!).toList())).existing);
       expect(diff.alreadyOnServer.map((e) => e.id), ['a']);
       expect(diff.toUpload.map((e) => e.id), ['b']);
 

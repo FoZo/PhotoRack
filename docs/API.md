@@ -126,7 +126,7 @@ except `/auth/*` and `/meta/*` returns 403 `mfa_enrollment_required`.
  "rawPairs": "jpeg",                         // RAW + JPEG/HEIC/... pairs: "jpeg" | "raw" | "both"
  "hideRawDuplicates": true,                  // older form of rawPairs: true = "jpeg", false = "both"
  "language": "bg",                           // a language code: "en", "bg", "pt-BR", ...
- "backupFolder": "Mobile Backup",            // relative to /personal
+ "backupFolder": "MobileBackup",             // relative to /personal; created on save (400 vault_backup inside a vault)
  "defaultView": "timeline"}                  // "timeline" | "folders"
 ```
 
@@ -272,10 +272,20 @@ cannot be restored or purged by them.
 
 | Method | Path | Body | Response |
 |---|---|---|---|
-| POST | `/backup/check` | `{"sha1s":["...", ... up to 5000]}` | `{"existing":["..."]}` sha1s already present in caller's personal space |
+| POST | `/backup/check` | `{"sha1s":["...", ... up to 5000],"directory"?:"/personal/MobileBackup"}` | `{"existing":["..."],"placing":bool,"elsewhere"?:["..."]}` |
+| POST | `/backup/report` | `{"device","folder","appVersion","status":"finished"\|"failed"\|"cancelled","message","onDevice","backedUp","uploaded","already","placed","failed","errors":[{"name","error"}] (at most 20),"startedAt","finishedAt"}` | 204; keeps the last run of each (user, device) for Admin -> Server status |
 
-The mobile app uploads to `/personal/<settings.backupFolder>/<deviceName>/<YYYY>/<MM>/` using
-`dedupe:true`, `conflict:"rename"`, and the asset's sha1 and original creation time as `modifiedAt`.
+Without `directory`, `existing` lists the sha1s present anywhere in the caller's personal space (older
+apps). With `directory` and placing on (`placing:true`, Admin -> Server status -> Identical files), it
+lists only the files already inside that folder, and `elsewhere` lists the others that the caller can
+see somewhere in the library: their upload (`dedupe:true`) puts the existing copy into the folder
+without receiving the bytes and answers `{"status":"exists","placed":"reflink"|"hardlink"|"copy","media":...}`.
+A placed file is a separate file (reflink) or a second name of the same file (hard link, only inside
+one user's personal space or inside the shared space); deleting either never deletes the other.
+
+The mobile app uploads to `/personal/<settings.backupFolder>/<deviceName>/<YYYY>/<MM>/` (or
+`<YYYY>/` or nothing below the device folder, as chosen on the phone) using `dedupe:true`,
+`conflict:"rename"`, and the asset's sha1 and original creation time as `modifiedAt`.
 
 ## Shares between users and groups
 
@@ -496,6 +506,10 @@ the vault endpoints for everything inside a vault.
 | Method | Path | Body | Response |
 |---|---|---|---|
 | GET | `/admin/status` | - | `{"version","commit","buildDate","schema":{"current":N,"latest":N,"lastBackup":null\|{"file","at","fromSchema","toSchema"}},"uptimeSec","media":{"images","videos","raw","totalBytes"},"queue":{"metadata","thumbnails","hash","transcode"},"scan":{"running":bool,"lastFullScanAt","lastDurationMs"},"tools":{"ffmpeg":"8.1","imagemagick":"7.1","exiftool":"13.0"},"disk":{"dataFreeBytes","dataTotalBytes"}}` |
+| GET | `/admin/dedupe` | - | `{"settings":{"mode":"auto"\|"reflink"\|"off","allowCopy":bool,"mergeUploads":bool},"caps":{"fs","reflink","hardlink","dedupe"},"job":DedupeJob}` |
+| PUT | `/admin/dedupe` | settings | the same object; 400 for an unknown mode |
+| POST | `/admin/dedupe/run` | `?kind=scan\|merge` | 202 DedupeJob; 409 while one runs. `scan` counts identical files, `merge` makes them share their disk blocks (reflink filesystems) or, inside one space, turns them into hard links. No photo is deleted |
+| GET | `/admin/backups` | - | `{"devices":[{"userId","username","displayName","device","folder","appVersion","status","message","onDevice","backedUp","uploaded","already","placed","failed","errors","startedAt","finishedAt","updatedAt"}]}` |
 | GET | `/admin/settings` | - | `{"checkUpdates":bool}` (default true) |
 | PATCH | `/admin/settings` | `{"checkUpdates"?:bool}` | the same object. When on, the admin's browser (never the server) asks `https://api.github.com/repos/FoZo/PhotoRack/releases/latest` for the newest release; see "Update check" in ARCHITECTURE.md |
 | GET | `/admin/security` | - | SecurityStatus (below) |
@@ -508,6 +522,10 @@ the vault endpoints for everything inside a vault.
 | POST | `/admin/storage/adopt` | `{"confirm":true}` | StorageStatus. Accepts the library that is mounted now as the library of this instance: (re)writes `<data>/.photorack/instance.json` with this instance's id and leaves safe mode. 409 when the data directory is not usable |
 | POST | `/admin/storage/confirm-scan` | - | 202. Confirms the pending mass-removal of the scanner (see below) and starts a rescan; 409 when nothing is pending |
 | POST | `/admin/rescan` | `{"path"?}` virtual path, optional | 202 |
+DedupeJob: `{"running","kind","started","finished"?,"error"?,"groups","files","bytes","unhashed","done","merged","hardlinks","saved","already","skipped","failed"}`.
+
+| Method | Path | Body | Response |
+|---|---|---|---|
 | GET | `/admin/audit` | `?offset&limit&userId` | `{"entries":[{"id","time","userId","username","ip","action","target","details"}],"total"}` |
 
 Usernames: `^[a-z0-9][a-z0-9._-]{1,31}$`. Username is the folder name under `users/` and is immutable.

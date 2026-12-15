@@ -20,6 +20,8 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"photorack/internal/auth"
+	"photorack/internal/db"
+	"photorack/internal/library"
 	"photorack/internal/media"
 	"photorack/internal/vfs"
 )
@@ -155,18 +157,6 @@ func (s *Server) uploadCreate(w http.ResponseWriter, r *http.Request) error {
 	if !dt.Rights.Has(vfs.RCreate) {
 		return errForbidden("no create permission")
 	}
-	if in.Dedupe && in.SHA1 != "" {
-		it, err := s.Lib.ExistsSHA1(r.Context(), filterFor(rq.User), a.PersonalRoot(), in.SHA1)
-		if err != nil {
-			return err
-		}
-		if it != nil {
-			if m, ok := toMedia(a, it); ok {
-				writeJSON(w, 200, map[string]any{"status": "exists", "media": m})
-				return nil
-			}
-		}
-	}
 	// Intermediate folders from relativePath.
 	rel := dt.Rel
 	if in.RelativePath != "" {
@@ -229,6 +219,13 @@ func (s *Server) uploadCreate(w http.ResponseWriter, r *http.Request) error {
 	// uploads that are still open count as already used so parallel uploads cannot exceed it.
 	if dt.Kind == vfs.KindPersonal && rq.User.QuotaBytes != nil {
 		if err := s.checkQuota(r.Context(), a, rq.User, "", in.Size); err != nil {
+			return err
+		}
+	}
+	// The same content is already in the library: place it here (reflink or hard link) or
+	// report it, instead of receiving the bytes again.
+	if in.Dedupe && in.SHA1 != "" && in.Conflict != "overwrite" {
+		if done, err := s.placeExisting(w, r, a, rel, dirAbs, name, in.SHA1, modified); done || err != nil {
 			return err
 		}
 	}
@@ -521,6 +518,7 @@ func (s *Server) uploadComplete(w http.ResponseWriter, r *http.Request) error {
 	}
 	if sum != "" {
 		s.DB.W.ExecContext(r.Context(), `UPDATE media SET sha1=? WHERE id=?`, sum, id)
+		s.mergeUpload(id, finalRel, sum)
 	}
 	s.Jobs.MetaNow(r.Context(), id)
 	s.Jobs.Wake()
@@ -549,6 +547,10 @@ func (s *Server) uploadDelete(w http.ResponseWriter, r *http.Request) error {
 func (s *Server) backupCheck(w http.ResponseWriter, r *http.Request) error {
 	var in struct {
 		SHA1s []string `json:"sha1s"`
+		// Directory is the backup folder (newer apps). With it, existing lists only the files
+		// already inside it while the server can place the others there (see placeExisting);
+		// the app then sends those through the upload, which returns at once without the bytes.
+		Directory string `json:"directory"`
 	}
 	if err := decodeJSON(w, r, &in); err != nil {
 		return err
@@ -568,10 +570,71 @@ func (s *Server) backupCheck(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	ex, err := s.Lib.ExistingSHA1s(r.Context(), a.PersonalRoot(), clean)
+	prefix := a.PersonalRoot()
+	placing := in.Directory != "" && s.Dupes.Enabled()
+	if placing {
+		t, _, err := s.resolve(a, in.Directory)
+		if err != nil {
+			// The folder does not exist yet: nothing is inside it.
+			writeJSON(w, 200, map[string]any{"existing": []string{}, "placing": true})
+			return nil
+		}
+		prefix = t.Rel
+	}
+	ex, err := s.Lib.ExistingSHA1s(r.Context(), prefix, clean)
 	if err != nil {
 		return err
 	}
-	writeJSON(w, 200, map[string]any{"existing": ex})
+	out := map[string]any{"existing": ex, "placing": placing}
+	if placing {
+		// Elsewhere: the rest that the caller can see somewhere in the library, which the upload
+		// will place instead of receiving (lets the app say how much really has to be sent).
+		in := make(map[string]bool, len(ex))
+		for _, h := range ex {
+			in[h] = true
+		}
+		rest := make([]string, 0, len(clean))
+		for _, h := range clean {
+			if !in[h] {
+				rest = append(rest, h)
+			}
+		}
+		el, err := s.visibleSHA1s(r, a, rest)
+		if err != nil {
+			return err
+		}
+		out["elsewhere"] = el
+	}
+	writeJSON(w, 200, out)
 	return nil
+}
+
+// visibleSHA1s returns which of sums the caller can see anywhere (personal space, shared space,
+// folders shared with them).
+func (s *Server) visibleSHA1s(r *http.Request, a *vfs.Access, sums []string) ([]string, error) {
+	out := []string{}
+	if len(sums) == 0 {
+		return out, nil
+	}
+	seen := map[string]bool{}
+	sc := a.Scope("all")
+	f := filterFor(getReq(r).User)
+	for i := 0; i < len(sums); i += 400 {
+		chunk := sums[i:min(i+400, len(sums))]
+		args := make([]any, len(chunk))
+		for j, h := range chunk {
+			args[j] = h
+		}
+		items, err := s.Lib.List(r.Context(), f, library.Query{Scope: &sc, Where: "m.sha1 IN (" + db.Placeholders(len(chunk)) + ")", Args: args, NoFilter: true, Collapse: true, Limit: len(chunk) * 2})
+		if err != nil {
+			return nil, err
+		}
+		for _, m := range items {
+			if m.SHA1 != nil && !seen[*m.SHA1] {
+				seen[*m.SHA1] = true
+				out = append(out, *m.SHA1)
+			}
+		}
+	}
+	return out, nil
 }

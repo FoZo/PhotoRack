@@ -2257,4 +2257,48 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get backupAllPhotosHint =>
       'Everything on the phone: also screenshots, images from Viber, WhatsApp and other apps, and downloads';
+
+  @override
+  String backupRunSummary(int uploaded, int already) {
+    return 'Uploaded: $uploaded · Already on the server: $already';
+  }
+
+  @override
+  String backupLargeTitle(int count) {
+    return 'Upload $count files?';
+  }
+
+  @override
+  String backupLargeBody(int send, int placed) {
+    return '$send photos and videos from this phone are not on the server and will be uploaded. $placed more are already on the server; they will only be put into the backup folder, without uploading.\n\nIf you already copied these photos to the server another way, cancel and check that the copy is in the library.';
+  }
+
+  @override
+  String get backupLargeGo => 'Upload';
+
+  @override
+  String get backupTargetPick => 'Backup folder';
+
+  @override
+  String get backupTargetHere => 'Back up here';
+
+  @override
+  String get backupTargetPersonalOnly =>
+      'Choose a folder in your personal space';
+
+  @override
+  String get backupLayout => 'Subfolders';
+
+  @override
+  String get backupLayoutYearMonth => 'Year and month (2024/05)';
+
+  @override
+  String get backupLayoutYear => 'Year (2024)';
+
+  @override
+  String get backupLayoutNone => 'None, all in one folder';
+
+  @override
+  String get backupLayoutHint =>
+      'Applies to new uploads; files already backed up stay where they are.';
 }

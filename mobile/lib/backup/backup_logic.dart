@@ -101,12 +101,16 @@ BackupCounts computeCounts(List<AssetInfo> selected, Map<String, AssetRecord> re
   return BackupCounts(selected.length, done);
 }
 
-/// Server-relative target: `<device>/<YYYY>/<MM>/<filename>` (placed under
-/// `/personal/<backupFolder>` as the upload directory).
-String backupRelativePath(String deviceName, DateTime created, String filename) {
+/// Server-relative target below the backup folder: `<device>/<YYYY>/<MM>/<filename>`, or with
+/// another [layout] (see BackupLayout) `<device>/<YYYY>/<filename>` or `<device>/<filename>`.
+String backupRelativePath(String deviceName, DateTime created, String filename, {String layout = BackupLayout.yearMonth}) {
   final y = created.year.toString().padLeft(4, '0');
   final m = created.month.toString().padLeft(2, '0');
-  return '$deviceName/$y/$m/$filename';
+  return switch (layout) {
+    BackupLayout.year => '$deviceName/$y/$filename',
+    BackupLayout.none => '$deviceName/$filename',
+    _ => '$deviceName/$y/$m/$filename',
+  };
 }
 
 /// Normalises the configured backup folder into a virtual directory.
@@ -154,4 +158,13 @@ List<T> orderBackupAlbums<T>(Iterable<T> albums, {required String Function(T) na
     return c != 0 ? c : x.$1.compareTo(y.$1);
   });
   return [for (final e in indexed) e.$2];
+}
+
+/// How backed-up files are arranged below the device folder.
+abstract final class BackupLayout {
+  static const yearMonth = 'ym'; // <device>/2024/05/IMG.jpg
+  static const year = 'y'; // <device>/2024/IMG.jpg
+  static const none = 'none'; // <device>/IMG.jpg
+  static const all = [yearMonth, year, none];
+  static String valid(String? v) => all.contains(v) ? v! : yearMonth;
 }

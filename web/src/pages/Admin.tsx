@@ -15,6 +15,7 @@ import { formatBytes } from '../lib/format'
 import { useDialogs } from '../state/confirm'
 import { useToast } from '../state/toast'
 import { AclTab } from './AdminAcl'
+import { BackupsCard, DedupeCard } from './AdminDedupe'
 import { ProcessingCard } from './AdminProcessing'
 import { GroupsTab } from './AdminGroups'
 import { splitIps } from '../lib/ipList'
@@ -264,6 +265,8 @@ function StatusTab() {
         <div className="card"><h3>{t('admin.disk')}</h3><div className="progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><div style={{ width: `${pct}%` }} /></div><p className="small-text">{formatBytes(used)} / {formatBytes(s.disk.dataTotalBytes)} ({formatBytes(s.disk.dataFreeBytes)} {t('admin.free')})</p></div>
       </div>
       <ProcessingCard />
+      <BackupsCard />
+      <DedupeCard />
       <div className="card stack">
         <h3>{t('admin.scan')}</h3>
         <p>{s.scan.running ? t('admin.scanRunning') : t('admin.scanIdle')} - {t('admin.lastScan')}: {s.scan.lastFullScanAt ? dateTime(s.scan.lastFullScanAt) : t('common.never')}{s.scan.lastDurationMs ? ` (${Math.round(s.scan.lastDurationMs / 1000)}s)` : ''}</p>

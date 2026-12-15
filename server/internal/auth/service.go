@@ -86,7 +86,7 @@ func DecodeSettings(raw string) Settings {
 func DefaultSettings() Settings {
 	// Language stays empty until the first sign-in: the client then stores the language it shows,
 	// which follows the browser or phone.
-	return Settings{VisibleExtensions: nil, HideRawDuplicates: true, RawPairs: RawPairsJPEG, Language: "", BackupFolder: "Mobile Backup", DefaultView: "timeline"}
+	return Settings{VisibleExtensions: nil, HideRawDuplicates: true, RawPairs: RawPairsJPEG, Language: "", BackupFolder: "MobileBackup", DefaultView: "timeline"}
 }
 
 // User is an account.

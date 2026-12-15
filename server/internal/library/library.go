@@ -5,6 +5,7 @@ package library
 import (
 	"context"
 	"database/sql"
+	"regexp"
 	"strings"
 
 	"photorack/internal/db"
@@ -168,38 +169,60 @@ type Query struct {
 	Offset  int
 	// NoFilter skips the visibility filter except supported-only (public links).
 	NoFilter bool
+	// Collapse shows identical files (same SHA-1) once: a file is left out when another visible
+	// file of the result with the same content has a lower id. Used by the timeline, search,
+	// memories and the map, where a copy kept in two folders would otherwise appear twice.
+	Collapse bool
 }
 
 func (l *Lib) build(f Filter, q Query) (string, []any) {
 	conds := []string{}
 	var args []any
+	var argsOf [][]any // the args of every condition, in order
+	add := func(c string, a []any) {
+		conds = append(conds, c)
+		args = append(args, a...)
+		argsOf = append(argsOf, a)
+	}
 	if q.Scope != nil {
 		c, a := ScopeClause(*q.Scope)
 		if q.OrWhere != "" {
 			c = "(" + c + " OR (" + q.OrWhere + "))"
 			a = append(a, q.OrArgs...)
 		}
-		conds = append(conds, c)
-		args = append(args, a...)
+		add(c, a)
 	}
 	if q.Dir != "" {
-		conds = append(conds, "m.dir = ?")
-		args = append(args, q.Dir)
+		add("m.dir = ?", []any{q.Dir})
 	}
 	if q.Where != "" {
-		conds = append(conds, "("+q.Where+")")
-		args = append(args, q.Args...)
+		add("("+q.Where+")", q.Args)
 	}
 	if !q.NoFilter {
 		c, a := f.Clause()
-		conds = append(conds, c)
-		args = append(args, a...)
+		add(c, a)
+	}
+	if q.Collapse {
+		// The same conditions, for the other copy (alias d).
+		var dc []string
+		var da []any
+		for i, c := range conds {
+			dc = append(dc, aliasD(c))
+			da = append(da, argsOf[i]...)
+		}
+		conds = append(conds, "NOT EXISTS (SELECT 1 FROM media d WHERE d.sha1 = m.sha1 AND d.id < m.id AND "+strings.Join(dc, " AND ")+")")
+		args = append(args, da...)
 	}
 	if len(conds) == 0 {
 		return "1", nil
 	}
 	return strings.Join(conds, " AND "), args
 }
+
+var colM = regexp.MustCompile(`\bm\.`)
+
+// aliasD rewrites a condition on alias m to alias d.
+func aliasD(c string) string { return colM.ReplaceAllString(c, "d.") }
 
 // Where returns the SQL condition (alias m) and args that List and Count apply for q, so other
 // packages can aggregate over exactly the same set of readable, visible media.

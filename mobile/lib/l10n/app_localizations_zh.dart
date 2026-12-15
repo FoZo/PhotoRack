@@ -2188,4 +2188,46 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get backupAllPhotosHint =>
       '手机上的所有内容：包括截图、来自 Viber、WhatsApp 等应用的图片以及下载的文件';
+
+  @override
+  String backupRunSummary(int uploaded, int already) {
+    return '已上传：$uploaded · 已在服务器上：$already';
+  }
+
+  @override
+  String backupLargeTitle(int count) {
+    return '上传 $count 个文件？';
+  }
+
+  @override
+  String backupLargeBody(int send, int placed) {
+    return '此手机上有 $send 张照片和视频不在服务器上，将会上传。另有 $placed 个已在服务器上，只会被放入备份文件夹，无需上传。\n\n如果你已经用其他方式把这些照片复制到服务器，请取消，并确认该副本在媒体库中。';
+  }
+
+  @override
+  String get backupLargeGo => '上传';
+
+  @override
+  String get backupTargetPick => '备份文件夹';
+
+  @override
+  String get backupTargetHere => '备份到这里';
+
+  @override
+  String get backupTargetPersonalOnly => '请选择你个人空间中的文件夹';
+
+  @override
+  String get backupLayout => '子文件夹';
+
+  @override
+  String get backupLayoutYearMonth => '年和月（2024/05）';
+
+  @override
+  String get backupLayoutYear => '年（2024）';
+
+  @override
+  String get backupLayoutNone => '不用，全部放在一个文件夹';
+
+  @override
+  String get backupLayoutHint => '适用于新的上传；已备份的文件保持原位。';
 }

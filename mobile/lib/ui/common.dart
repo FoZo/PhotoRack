@@ -126,6 +126,8 @@ String errorCodeText(AppLocalizations l, String code, {int? status, int? retryAf
       return l.errVaultBadSecret;
     case 'use_vault_api':
       return l.errUseVaultApi;
+    case 'vault_backup':
+      return l.backupVaultBlocked;
   }
   if (status != null) {
     if (status == 423) return l.errVaultLocked;

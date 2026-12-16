@@ -710,6 +710,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backupBackgroundHint => '即使应用已关闭也会定期运行，具体时间由系统决定。';
 
   @override
+  String get backupBatteryTitle => 'Android 可能会停止备份';
+
+  @override
+  String get backupBatteryText => '允许 PhotoRack 不受限制地使用电池，这样备份在锁屏和后台时也能继续。';
+
+  @override
+  String get backupBatterySamsung =>
+      '三星：还请打开 设置 → 电池 → 后台使用限制，确认 PhotoRack 不在“休眠应用程序”或“深度休眠应用程序”中。';
+
+  @override
+  String get backupBatteryAllow => '允许';
+
+  @override
+  String get backupBatterySettings => '应用设置';
+
+  @override
   String get deviceName => '设备名称';
 
   @override

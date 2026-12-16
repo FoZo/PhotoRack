@@ -1,5 +1,10 @@
 package com.photorack.app
 
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.PowerManager
+import android.provider.Settings
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -19,6 +24,34 @@ class MainActivity : FlutterFragmentActivity() {
                         else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                     }
                     result.success(null)
+                }
+                else -> result.notImplemented()
+            }
+        }
+        // Battery optimization: Android (and Samsung's sleeping apps on top) stops or delays
+        // apps in the background; the backup asks to be exempted. The system shows its own
+        // dialog; on Samsung the app then counts as "Unrestricted".
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "photorack/power").setMethodCallHandler { call, result ->
+            val pm = getSystemService(POWER_SERVICE) as PowerManager
+            when (call.method) {
+                "isUnrestricted" -> result.success(
+                    Build.VERSION.SDK_INT < Build.VERSION_CODES.M || pm.isIgnoringBatteryOptimizations(packageName)
+                )
+                "requestUnrestricted" -> {
+                    try {
+                        startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
+                        result.success(true)
+                    } catch (e: Exception) {
+                        result.success(false)
+                    }
+                }
+                "openAppSettings" -> {
+                    try {
+                        startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+                        result.success(true)
+                    } catch (e: Exception) {
+                        result.success(false)
+                    }
                 }
                 else -> result.notImplemented()
             }

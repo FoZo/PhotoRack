@@ -730,6 +730,24 @@ class AppLocalizationsEl extends AppLocalizations {
       'Εκτελείται περιοδικά ακόμη και όταν η εφαρμογή είναι κλειστή. Τον ακριβή χρόνο τον αποφασίζει το σύστημα.';
 
   @override
+  String get backupBatteryTitle =>
+      'Το Android μπορεί να σταματά το αντίγραφο ασφαλείας';
+
+  @override
+  String get backupBatteryText =>
+      'Επιτρέψτε στο PhotoRack να χρησιμοποιεί την μπαταρία χωρίς περιορισμούς, ώστε το αντίγραφο ασφαλείας να συνεχίζει με σβηστή οθόνη και στο παρασκήνιο.';
+
+  @override
+  String get backupBatterySamsung =>
+      'Samsung: ανοίξτε επίσης Ρυθμίσεις → Μπαταρία → Όρια χρήσης στο παρασκήνιο και βεβαιωθείτε ότι το PhotoRack δεν είναι στις Εφαρμογές σε αδράνεια ή στις Εφαρμογές σε βαθιά αδράνεια.';
+
+  @override
+  String get backupBatteryAllow => 'Να επιτρέπεται';
+
+  @override
+  String get backupBatterySettings => 'Ρυθμίσεις εφαρμογής';
+
+  @override
   String get deviceName => 'Όνομα συσκευής';
 
   @override

@@ -724,6 +724,23 @@ class AppLocalizationsHi extends AppLocalizations {
       'ऐप बंद होने पर भी समय-समय पर चलता है। ठीक समय सिस्टम तय करता है।';
 
   @override
+  String get backupBatteryTitle => 'Android बैकअप रोक सकता है';
+
+  @override
+  String get backupBatteryText =>
+      'PhotoRack को बिना प्रतिबंध के बैटरी इस्तेमाल करने दें, ताकि स्क्रीन बंद होने पर और बैकग्राउंड में भी बैकअप चलता रहे।';
+
+  @override
+  String get backupBatterySamsung =>
+      'Samsung: सेटिंग्स → बैटरी → बैकग्राउंड उपयोग सीमाएँ भी खोलें और जाँचें कि PhotoRack स्लीपिंग ऐप्स या डीप स्लीपिंग ऐप्स में नहीं है।';
+
+  @override
+  String get backupBatteryAllow => 'अनुमति दें';
+
+  @override
+  String get backupBatterySettings => 'ऐप सेटिंग्स';
+
+  @override
   String get deviceName => 'डिवाइस का नाम';
 
   @override

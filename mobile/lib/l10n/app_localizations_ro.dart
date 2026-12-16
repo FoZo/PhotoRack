@@ -740,6 +740,23 @@ class AppLocalizationsRo extends AppLocalizations {
       'Rulează periodic chiar și când aplicația este închisă. Sistemul decide momentul exact.';
 
   @override
+  String get backupBatteryTitle => 'Android poate opri backupul';
+
+  @override
+  String get backupBatteryText =>
+      'Permiteți ca PhotoRack să folosească bateria fără restricții, ca backupul să continue cu ecranul oprit și în fundal.';
+
+  @override
+  String get backupBatterySamsung =>
+      'Samsung: deschideți și Setări → Baterie → Limite de utilizare în fundal și verificați că PhotoRack nu este în Aplicații în repaus sau Aplicații în repaus profund.';
+
+  @override
+  String get backupBatteryAllow => 'Permite';
+
+  @override
+  String get backupBatterySettings => 'Setările aplicației';
+
+  @override
   String get deviceName => 'Numele dispozitivului';
 
   @override

@@ -775,6 +775,23 @@ class AppLocalizationsAr extends AppLocalizations {
       'يعمل دوريًا حتى عندما يكون التطبيق مغلقًا. يحدد النظام التوقيت الدقيق.';
 
   @override
+  String get backupBatteryTitle => 'قد يوقف Android النسخ الاحتياطي';
+
+  @override
+  String get backupBatteryText =>
+      'اسمح لـ PhotoRack باستخدام البطارية دون قيود، حتى يستمر النسخ الاحتياطي والشاشة مطفأة وفي الخلفية.';
+
+  @override
+  String get backupBatterySamsung =>
+      'Samsung: افتح أيضًا الإعدادات ← البطارية ← حدود الاستخدام في الخلفية وتأكد من أن PhotoRack ليس ضمن التطبيقات الخاملة أو التطبيقات الخاملة بعمق.';
+
+  @override
+  String get backupBatteryAllow => 'سماح';
+
+  @override
+  String get backupBatterySettings => 'إعدادات التطبيق';
+
+  @override
   String get deviceName => 'اسم الجهاز';
 
   @override

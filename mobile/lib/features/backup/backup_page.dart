@@ -6,6 +6,7 @@ import '../../backup/backup_controller.dart';
 import '../../backup/backup_db.dart';
 import '../../backup/backup_engine.dart';
 import '../../backup/backup_logic.dart';
+import '../../core/power.dart';
 import '../../core/providers.dart';
 import '../accounts/accounts.dart';
 import '../../core/storage.dart';
@@ -59,29 +60,46 @@ class _BackupPageState extends ConsumerState<BackupPage> with AutomaticKeepAlive
         builder: (c, setState) => SafeArea(
           child: ConstrainedBox(
             constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * 0.8),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              ListTile(title: Text(c.l.chooseAlbums, style: c.tt.titleLarge), subtitle: Text(c.l.chooseAlbumsHint)),
-              Flexible(
-                child: ListView(shrinkWrap: true, children: [
-                  for (final a in albums)
-                    CheckboxListTile(
-                      value: selected.contains(a.id),
-                      title: Text(a.isAll ? c.l.allPhotos : a.name),
-                      subtitle: Text([
-                        c.l.itemsCount(counts[a.id] ?? 0),
-                        if (a.isAll) c.l.backupAllPhotosHint else if (isCameraAlbumName(a.name)) c.l.backupCameraHint,
-                      ].join('\n')),
-                      isThreeLine: a.isAll || isCameraAlbumName(a.name),
-                      secondary: Icon(a.isAll ? Icons.warning_amber_outlined : (isCameraAlbumName(a.name) ? Icons.photo_camera_outlined : Icons.photo_album_outlined)),
-                      onChanged: (v) => setState(() => v == true ? selected.add(a.id) : selected.remove(a.id)),
-                    ),
-                ]),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: FilledButton(style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)), onPressed: () => Navigator.pop(c, selected), child: Text(c.l.ok)),
-              ),
-            ]),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  title: Text(c.l.chooseAlbums, style: c.tt.titleLarge),
+                  subtitle: Text(c.l.chooseAlbumsHint),
+                ),
+                Flexible(
+                  child: ListView(
+                    shrinkWrap: true,
+                    children: [
+                      for (final a in albums)
+                        CheckboxListTile(
+                          value: selected.contains(a.id),
+                          title: Text(a.isAll ? c.l.allPhotos : a.name),
+                          subtitle: Text(
+                            [
+                              c.l.itemsCount(counts[a.id] ?? 0),
+                              if (a.isAll) c.l.backupAllPhotosHint else if (isCameraAlbumName(a.name)) c.l.backupCameraHint,
+                            ].join('\n'),
+                          ),
+                          isThreeLine: a.isAll || isCameraAlbumName(a.name),
+                          secondary: Icon(
+                            a.isAll ? Icons.warning_amber_outlined : (isCameraAlbumName(a.name) ? Icons.photo_camera_outlined : Icons.photo_album_outlined),
+                          ),
+                          onChanged: (v) => setState(() => v == true ? selected.add(a.id) : selected.remove(a.id)),
+                        ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                    onPressed: () => Navigator.pop(c, selected),
+                    child: Text(c.l.ok),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -96,7 +114,12 @@ class _BackupPageState extends ConsumerState<BackupPage> with AutomaticKeepAlive
     final c = await checkConstraints(cfg);
     if (!c.ok && mounted) {
       final l = context.l;
-      final go = await confirm(context, l.constraintsNotMet, body: '${!c.wifiOk ? '${l.notOnWifi}\n' : ''}${!c.chargingOk ? l.notCharging : ''}', action: l.runAnyway);
+      final go = await confirm(
+        context,
+        l.constraintsNotMet,
+        body: '${!c.wifiOk ? '${l.notOnWifi}\n' : ''}${!c.chargingOk ? l.notCharging : ''}',
+        action: l.runAnyway,
+      );
       if (!go) return;
     }
     await ref.read(backupControllerProvider.notifier).start(confirmUpload: _confirmUpload);
@@ -139,11 +162,15 @@ class _BackupPageState extends ConsumerState<BackupPage> with AutomaticKeepAlive
           RadioGroup<String>(
             groupValue: cfg.layout,
             onChanged: (v) => Navigator.pop(c, v),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              for (final e in labels.entries) RadioListTile<String>(value: e.key, title: Text(e.value)),
-            ]),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [for (final e in labels.entries) RadioListTile<String>(value: e.key, title: Text(e.value))],
+            ),
           ),
-          Padding(padding: const EdgeInsets.fromLTRB(24, 8, 24, 0), child: Text(l.backupLayoutHint, style: c.tt.bodySmall)),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+            child: Text(l.backupLayoutHint, style: c.tt.bodySmall),
+          ),
         ],
       ),
     );
@@ -152,10 +179,10 @@ class _BackupPageState extends ConsumerState<BackupPage> with AutomaticKeepAlive
   }
 
   String _layoutText(String layout) => switch (layout) {
-        BackupLayout.year => context.l.backupLayoutYear,
-        BackupLayout.none => context.l.backupLayoutNone,
-        _ => context.l.backupLayoutYearMonth,
-      };
+    BackupLayout.year => context.l.backupLayoutYear,
+    BackupLayout.none => context.l.backupLayoutNone,
+    _ => context.l.backupLayoutYearMonth,
+  };
 
   Future<void> _toggleEnabled(bool v) async {
     final cfg = ref.read(backupConfigProvider);
@@ -164,6 +191,9 @@ class _BackupPageState extends ConsumerState<BackupPage> with AutomaticKeepAlive
       if (ref.read(backupConfigProvider).albumIds.isEmpty) return;
     }
     await ref.read(backupConfigProvider.notifier).update(ref.read(backupConfigProvider).copyWith(enabled: v));
+    // Without the battery exemption Android stops the backup in the background: ask right away
+    // (the card below keeps asking while it is missing).
+    if (v && !await Power.isUnrestricted()) await Power.requestUnrestricted();
     if (v) _start();
   }
 
@@ -183,13 +213,14 @@ class _BackupPageState extends ConsumerState<BackupPage> with AutomaticKeepAlive
       BackupPhase.checking => l.backupPhaseChecking,
       BackupPhase.uploading => l.backupPhaseUploading(p.step, p.stepTotal),
       BackupPhase.finished => p.errors.isEmpty ? l.backupFinished : l.backupFinishedErrors(p.errors.length),
-      BackupPhase.failed => p.message == 'permission'
-          ? l.errGalleryPermission
-          : p.message == 'vault_backup'
-              ? l.backupVaultBlocked
-          : p.message == 'locked'
-              ? l.backupAlreadyRunning
-              : l.backupFailed(errorCodeText(l, p.message ?? '')),
+      BackupPhase.failed =>
+        p.message == 'permission'
+            ? l.errGalleryPermission
+            : p.message == 'vault_backup'
+            ? l.backupVaultBlocked
+            : p.message == 'locked'
+            ? l.backupAlreadyRunning
+            : l.backupFailed(errorCodeText(l, p.message ?? '')),
       BackupPhase.idle => p.message == 'cancelled' ? l.backupCancelled : l.backupIdle,
     };
   }
@@ -213,133 +244,185 @@ class _BackupPageState extends ConsumerState<BackupPage> with AutomaticKeepAlive
 
     return Scaffold(
       appBar: AppBar(title: Text(l.navBackup)),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
-        Card(
-          child: SwitchListTile(
-            title: Text(l.backupEnable, style: context.tt.titleMedium),
-            subtitle: Text(cfg.albumIds.isEmpty ? l.backupNoAlbums : l.backupAlbumsSelected(cfg.albumIds.length)),
-            value: cfg.enabled,
-            onChanged: p.running ? null : _toggleEnabled,
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        children: [
+          Card(
+            child: SwitchListTile(
+              title: Text(l.backupEnable, style: context.tt.titleMedium),
+              subtitle: Text(cfg.albumIds.isEmpty ? l.backupNoAlbums : l.backupAlbumsSelected(cfg.albumIds.length)),
+              value: cfg.enabled,
+              onChanged: p.running ? null : _toggleEnabled,
+            ),
           ),
-        ),
-        const SizedBox(height: 12),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                _Stat(label: l.backupTotal, value: '${p.total}'),
-                _Stat(label: l.backupDone, value: '${p.backedUp}'),
-                _Stat(label: l.backupRemaining, value: '${p.remaining}'),
-              ]),
-              const SizedBox(height: 12),
-              ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(value: fraction, minHeight: 8)),
-              const SizedBox(height: 12),
-              Row(children: [
-                if (p.running) const Padding(padding: EdgeInsets.only(right: 10), child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))),
-                Expanded(child: Text(_phaseText(p), style: context.tt.bodyMedium?.copyWith(color: p.phase == BackupPhase.failed ? context.cs.error : context.cs.onSurfaceVariant))),
-              ]),
-              if (p.alreadyThisRun > 0 || (p.phase == BackupPhase.finished && p.uploadedThisRun > 0)) ...[
-                const SizedBox(height: 4),
-                Text(l.backupRunSummary(p.uploadedThisRun, p.alreadyThisRun), style: context.tt.bodySmall?.copyWith(color: context.cs.onSurfaceVariant)),
-              ],
-              if (p.phase == BackupPhase.uploading && p.currentName != null) ...[
-                const SizedBox(height: 10),
-                Text(p.currentName!, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.labelLarge),
-                const SizedBox(height: 4),
-                LinearProgressIndicator(value: p.currentFraction),
-                Text('${formatBytes(p.currentSent)} / ${formatBytes(p.currentSize)}', style: context.tt.bodySmall),
-              ],
-              const SizedBox(height: 14),
-              Row(children: [
-                Expanded(
-                  child: p.running
-                      ? OutlinedButton.icon(onPressed: ctrl.cancel, icon: const Icon(Icons.stop), label: Text(l.cancel))
-                      : FilledButton.icon(onPressed: cfg.albumIds.isEmpty ? null : _start, icon: const Icon(Icons.cloud_upload_outlined), label: Text(l.backupNow)),
-                ),
-              ]),
-              if (p.errors.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.error_outline, color: context.cs.error),
-                  title: Text(l.backupErrors(p.errors.length)),
-                  trailing: Wrap(children: [
-                    if (!p.running) TextButton(onPressed: _start, child: Text(l.retry)),
-                    IconButton(icon: Icon(_showErrors ? Icons.expand_less : Icons.expand_more), onPressed: () => setState(() => _showErrors = !_showErrors)),
-                  ]),
-                ),
-                if (_showErrors)
-                  for (final e in p.errors.take(50)) ListTile(dense: true, contentPadding: EdgeInsets.zero, title: Text(e.name, maxLines: 1, overflow: TextOverflow.ellipsis), subtitle: Text(errorCodeText(l, e.message), maxLines: 2, overflow: TextOverflow.ellipsis)),
-              ],
-            ]),
+          if (cfg.enabled) const _BatteryCard(),
+          const SizedBox(height: 12),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      _Stat(label: l.backupTotal, value: '${p.total}'),
+                      _Stat(label: l.backupDone, value: '${p.backedUp}'),
+                      _Stat(label: l.backupRemaining, value: '${p.remaining}'),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: LinearProgressIndicator(value: fraction, minHeight: 8),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      if (p.running)
+                        const Padding(
+                          padding: EdgeInsets.only(right: 10),
+                          child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+                        ),
+                      Expanded(
+                        child: Text(
+                          _phaseText(p),
+                          style: context.tt.bodyMedium?.copyWith(color: p.phase == BackupPhase.failed ? context.cs.error : context.cs.onSurfaceVariant),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (p.alreadyThisRun > 0 || (p.phase == BackupPhase.finished && p.uploadedThisRun > 0)) ...[
+                    const SizedBox(height: 4),
+                    Text(l.backupRunSummary(p.uploadedThisRun, p.alreadyThisRun), style: context.tt.bodySmall?.copyWith(color: context.cs.onSurfaceVariant)),
+                  ],
+                  if (p.phase == BackupPhase.uploading && p.currentName != null) ...[
+                    const SizedBox(height: 10),
+                    Text(p.currentName!, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.labelLarge),
+                    const SizedBox(height: 4),
+                    LinearProgressIndicator(value: p.currentFraction),
+                    Text('${formatBytes(p.currentSent)} / ${formatBytes(p.currentSize)}', style: context.tt.bodySmall),
+                  ],
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: p.running
+                            ? OutlinedButton.icon(onPressed: ctrl.cancel, icon: const Icon(Icons.stop), label: Text(l.cancel))
+                            : FilledButton.icon(
+                                onPressed: cfg.albumIds.isEmpty ? null : _start,
+                                icon: const Icon(Icons.cloud_upload_outlined),
+                                label: Text(l.backupNow),
+                              ),
+                      ),
+                    ],
+                  ),
+                  if (p.errors.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.error_outline, color: context.cs.error),
+                      title: Text(l.backupErrors(p.errors.length)),
+                      trailing: Wrap(
+                        children: [
+                          if (!p.running) TextButton(onPressed: _start, child: Text(l.retry)),
+                          IconButton(
+                            icon: Icon(_showErrors ? Icons.expand_less : Icons.expand_more),
+                            onPressed: () => setState(() => _showErrors = !_showErrors),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (_showErrors)
+                      for (final e in p.errors.take(50))
+                        ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(e.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                          subtitle: Text(errorCodeText(l, e.message), maxLines: 2, overflow: TextOverflow.ellipsis),
+                        ),
+                  ],
+                ],
+              ),
+            ),
           ),
-        ),
-        const SizedBox(height: 16),
-        Text(l.backupSettings, style: context.tt.titleSmall?.copyWith(color: context.cs.primary)),
-        if (signedIn > 1 || elsewhere)
+          const SizedBox(height: 16),
+          Text(l.backupSettings, style: context.tt.titleSmall?.copyWith(color: context.cs.primary)),
+          if (signedIn > 1 || elsewhere)
+            ListTile(
+              leading: const Icon(Icons.dns_outlined),
+              title: Text(l.backupServer),
+              subtitle: Text(backupAcc == null ? '' : '${backupAcc.label}\n${backupAcc.url}'),
+              isThreeLine: backupAcc != null,
+              trailing: const Icon(Icons.chevron_right),
+              onTap: p.running ? null : () => pickBackupAccount(context, ref),
+            ),
           ListTile(
-            leading: const Icon(Icons.dns_outlined),
-            title: Text(l.backupServer),
-            subtitle: Text(backupAcc == null ? '' : '${backupAcc.label}\n${backupAcc.url}'),
-            isThreeLine: backupAcc != null,
+            leading: const Icon(Icons.photo_album_outlined),
+            title: Text(l.chooseAlbums),
+            subtitle: Text(l.backupAlbumsSelected(cfg.albumIds.length)),
             trailing: const Icon(Icons.chevron_right),
-            onTap: p.running ? null : () => pickBackupAccount(context, ref),
+            onTap: p.running ? null : _pickAlbums,
           ),
-        ListTile(
-          leading: const Icon(Icons.photo_album_outlined),
-          title: Text(l.chooseAlbums),
-          subtitle: Text(l.backupAlbumsSelected(cfg.albumIds.length)),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: p.running ? null : _pickAlbums,
-        ),
-        SwitchListTile(secondary: const Icon(Icons.wifi), title: Text(l.backupWifiOnly), value: cfg.wifiOnly, onChanged: (v) => cn.update(cfg.copyWith(wifiOnly: v))),
-        SwitchListTile(secondary: const Icon(Icons.battery_charging_full), title: Text(l.backupChargingOnly), value: cfg.chargingOnly, onChanged: (v) => cn.update(cfg.copyWith(chargingOnly: v))),
-        SwitchListTile(
-          secondary: const Icon(Icons.videocam_outlined),
-          title: Text(l.backupIncludeVideos),
-          value: cfg.includeVideos,
-          onChanged: (v) async {
-            await cn.update(cfg.copyWith(includeVideos: v));
-            ctrl.refreshCounts();
-          },
-        ),
-        SwitchListTile(
-          secondary: const Icon(Icons.schedule),
-          title: Text(l.backupBackground),
-          subtitle: Text(l.backupBackgroundHint),
-          value: cfg.background,
-          onChanged: (v) => cn.update(cfg.copyWith(background: v)),
-        ),
-        ListTile(
-          leading: const Icon(Icons.smartphone),
-          title: Text(l.deviceName),
-          subtitle: Text(_device),
-          trailing: const Icon(Icons.edit_outlined),
-          onTap: _editDevice,
-        ),
-        ListTile(
-          leading: const Icon(Icons.folder_outlined),
-          title: Text(l.backupTarget),
-          // The folder is a setting of the backup account on its server: changed while it is shown.
-          subtitle: Text(elsewhere
-              ? l.backupTargetOtherAccount(backupAcc.label)
-              : [
-                  '${backupDirectory(auth.settings.backupFolder)}/$_device',
-                  if (cfg.layout != BackupLayout.none) 'YYYY',
-                  if (cfg.layout == BackupLayout.yearMonth) 'MM',
-                ].join('/')),
-          trailing: elsewhere ? null : const Icon(Icons.edit_outlined),
-          onTap: p.running || elsewhere ? null : _pickTarget,
-        ),
-        ListTile(
-          leading: const Icon(Icons.account_tree_outlined),
-          title: Text(l.backupLayout),
-          subtitle: Text(_layoutText(cfg.layout)),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: p.running ? null : _pickLayout,
-        ),
-      ]),
+          SwitchListTile(
+            secondary: const Icon(Icons.wifi),
+            title: Text(l.backupWifiOnly),
+            value: cfg.wifiOnly,
+            onChanged: (v) => cn.update(cfg.copyWith(wifiOnly: v)),
+          ),
+          SwitchListTile(
+            secondary: const Icon(Icons.battery_charging_full),
+            title: Text(l.backupChargingOnly),
+            value: cfg.chargingOnly,
+            onChanged: (v) => cn.update(cfg.copyWith(chargingOnly: v)),
+          ),
+          SwitchListTile(
+            secondary: const Icon(Icons.videocam_outlined),
+            title: Text(l.backupIncludeVideos),
+            value: cfg.includeVideos,
+            onChanged: (v) async {
+              await cn.update(cfg.copyWith(includeVideos: v));
+              ctrl.refreshCounts();
+            },
+          ),
+          SwitchListTile(
+            secondary: const Icon(Icons.schedule),
+            title: Text(l.backupBackground),
+            subtitle: Text(l.backupBackgroundHint),
+            value: cfg.background,
+            onChanged: (v) => cn.update(cfg.copyWith(background: v)),
+          ),
+          ListTile(
+            leading: const Icon(Icons.smartphone),
+            title: Text(l.deviceName),
+            subtitle: Text(_device),
+            trailing: const Icon(Icons.edit_outlined),
+            onTap: _editDevice,
+          ),
+          ListTile(
+            leading: const Icon(Icons.folder_outlined),
+            title: Text(l.backupTarget),
+            // The folder is a setting of the backup account on its server: changed while it is shown.
+            subtitle: Text(
+              elsewhere
+                  ? l.backupTargetOtherAccount(backupAcc.label)
+                  : [
+                      '${backupDirectory(auth.settings.backupFolder)}/$_device',
+                      if (cfg.layout != BackupLayout.none) 'YYYY',
+                      if (cfg.layout == BackupLayout.yearMonth) 'MM',
+                    ].join('/'),
+            ),
+            trailing: elsewhere ? null : const Icon(Icons.edit_outlined),
+            onTap: p.running || elsewhere ? null : _pickTarget,
+          ),
+          ListTile(
+            leading: const Icon(Icons.account_tree_outlined),
+            title: Text(l.backupLayout),
+            subtitle: Text(_layoutText(cfg.layout)),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: p.running ? null : _pickLayout,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -350,9 +433,98 @@ class _Stat extends StatelessWidget {
   final String value;
   @override
   Widget build(BuildContext context) => Expanded(
-        child: Column(children: [
-          Text(value, style: context.tt.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
-          Text(label, style: context.tt.bodySmall?.copyWith(color: context.cs.onSurfaceVariant)),
-        ]),
-      );
+    child: Column(
+      children: [
+        Text(value, style: context.tt.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+        Text(label, style: context.tt.bodySmall?.copyWith(color: context.cs.onSurfaceVariant)),
+      ],
+    ),
+  );
+}
+
+/// Shown while Android may stop the backup: the app is not exempted from battery optimization.
+/// Checked again whenever the app comes back (after the system dialog or the settings).
+class _BatteryCard extends StatefulWidget {
+  const _BatteryCard();
+
+  @override
+  State<_BatteryCard> createState() => _BatteryCardState();
+}
+
+class _BatteryCardState extends State<_BatteryCard> {
+  bool _restricted = false;
+  bool _samsung = false;
+  late final AppLifecycleListener _life;
+
+  @override
+  void initState() {
+    super.initState();
+    _life = AppLifecycleListener(onResume: _check);
+    _check();
+  }
+
+  @override
+  void dispose() {
+    _life.dispose();
+    super.dispose();
+  }
+
+  Future<void> _check() async {
+    final ok = await Power.isUnrestricted();
+    final samsung = await Power.isSamsung();
+    if (!mounted) return;
+    setState(() {
+      _restricted = !ok;
+      _samsung = samsung;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_restricted) return const SizedBox.shrink();
+    final l = context.l;
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Card(
+        color: context.cs.errorContainer,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.battery_alert, color: context.cs.onErrorContainer),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(l.backupBatteryTitle, style: context.tt.titleSmall?.copyWith(color: context.cs.onErrorContainer)),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(l.backupBatteryText, style: context.tt.bodyMedium?.copyWith(color: context.cs.onErrorContainer)),
+              if (_samsung) ...[
+                const SizedBox(height: 8),
+                Text(l.backupBatterySamsung, style: context.tt.bodySmall?.copyWith(color: context.cs.onErrorContainer)),
+              ],
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  FilledButton(
+                    onPressed: () async {
+                      if (!await Power.requestUnrestricted()) await Power.openAppSettings();
+                    },
+                    child: Text(l.backupBatteryAllow),
+                  ),
+                  OutlinedButton(onPressed: Power.openAppSettings, child: Text(l.backupBatterySettings)),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

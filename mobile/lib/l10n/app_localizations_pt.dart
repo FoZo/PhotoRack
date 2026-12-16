@@ -740,6 +740,23 @@ class AppLocalizationsPt extends AppLocalizations {
       'É executado periodicamente, mesmo com o app fechado. O sistema decide o horário exato.';
 
   @override
+  String get backupBatteryTitle => 'O Android pode interromper o backup';
+
+  @override
+  String get backupBatteryText =>
+      'Permita que o PhotoRack use a bateria sem restrições, para que o backup continue com a tela desligada e em segundo plano.';
+
+  @override
+  String get backupBatterySamsung =>
+      'Samsung: abra também Configurações → Bateria → Limites de uso em segundo plano e verifique se o PhotoRack não está em Apps em suspensão ou Apps em suspensão profunda.';
+
+  @override
+  String get backupBatteryAllow => 'Permitir';
+
+  @override
+  String get backupBatterySettings => 'Configurações do app';
+
+  @override
   String get deviceName => 'Nome do dispositivo';
 
   @override

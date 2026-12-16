@@ -754,6 +754,23 @@ class AppLocalizationsPl extends AppLocalizations {
       'Uruchamiana okresowo, nawet gdy aplikacja jest zamknięta. Dokładny czas wybiera system.';
 
   @override
+  String get backupBatteryTitle => 'Android może zatrzymywać kopię zapasową';
+
+  @override
+  String get backupBatteryText =>
+      'Pozwól PhotoRack korzystać z baterii bez ograniczeń, aby kopia zapasowa trwała przy wyłączonym ekranie i w tle.';
+
+  @override
+  String get backupBatterySamsung =>
+      'Samsung: otwórz też Ustawienia → Bateria → Limity użycia w tle i sprawdź, czy PhotoRack nie jest na liście Uśpione aplikacje ani Aplikacje w głębokim uśpieniu.';
+
+  @override
+  String get backupBatteryAllow => 'Zezwól';
+
+  @override
+  String get backupBatterySettings => 'Ustawienia aplikacji';
+
+  @override
   String get deviceName => 'Nazwa urządzenia';
 
   @override

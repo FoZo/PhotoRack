@@ -144,8 +144,10 @@ export const api = {
   // people
   people: (p: { hidden?: boolean; named?: boolean; scope?: Scope } = {}) =>
     request<{ people: Person[] }>('/people', { query: { hidden: p.hidden ? 'true' : undefined, named: p.named ? 'true' : undefined, scope: p.scope === 'library' ? 'library' : undefined } }),
-  person: (id: number | string, offset = 0, limit = 200, scope?: Scope) =>
-    request<{ person: Person; media: Media[]; total: number }>(`/people/${id}`, { query: { offset, limit, scope: scope === 'library' ? 'library' : undefined } }),
+  person: (id: number | string, offset = 0, limit = 200, scope?: Scope, o: { order?: 'asc' | 'desc'; albums?: boolean } = {}) =>
+    request<{ person: Person; media: Media[]; total: number; albums?: Record<string, { id: number; name: string }[]> }>(`/people/${id}`, {
+      query: { offset, limit, scope: scope === 'library' ? 'library' : undefined, order: o.order === 'asc' ? 'asc' : undefined, albums: o.albums ? '1' : undefined },
+    }),
   updatePerson: (id: number, b: { name?: string; hidden?: boolean; coverFaceId?: number }) =>
     request<Person>(`/people/${id}`, { method: 'PATCH', body: b }),
   mergePeople: (id: number, sourceIds: number[]) => request<Person>(`/people/${id}/merge`, { method: 'POST', body: { sourceIds } }),

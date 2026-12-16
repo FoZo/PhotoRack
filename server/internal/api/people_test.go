@@ -185,6 +185,42 @@ func TestPeopleEndpointsAccessControl(t *testing.T) {
 	if code != 200 || len(jsonOf(t, b)["media"].([]any)) != 4 {
 		t.Fatalf("person media: %d %s", code, b)
 	}
+	// Order and albums: oldest first is the reverse of the default; with albums=1 every item lists
+	// the albums it is in.
+	ids := func(q string) []float64 {
+		code, b := alice.do("GET", "/people/"+aid+q, nil, nil)
+		if code != 200 {
+			t.Fatalf("person %s: %d %s", q, code, b)
+		}
+		var out []float64
+		for _, m := range jsonOf(t, b)["media"].([]any) {
+			out = append(out, m.(map[string]any)["id"].(float64))
+		}
+		return out
+	}
+	desc, asc := ids(""), ids("?order=asc")
+	for i := range desc {
+		if desc[i] != asc[len(asc)-1-i] {
+			t.Fatalf("order: desc %v asc %v", desc, asc)
+		}
+	}
+	if code, _ := alice.do("GET", "/people/"+aid+"?order=random", nil, nil); code != 400 {
+		t.Fatalf("bad order: %d", code)
+	}
+	if code, b := alice.do("POST", "/albums", map[string]any{"name": "Summer", "mediaIds": []int64{aliceMedia[2]}}, nil); code != 201 {
+		t.Fatalf("album: %d %s", code, b)
+	}
+	code, b = alice.do("GET", "/people/"+aid+"?albums=1", nil, nil)
+	al, _ := jsonOf(t, b)["albums"].(map[string]any)
+	if code != 200 || len(al) != 4 {
+		t.Fatalf("albums: %d %s", code, b)
+	}
+	if in := al[fmt.Sprint(aliceMedia[2])].([]any); len(in) != 1 || in[0].(map[string]any)["name"] != "Summer" {
+		t.Fatalf("albums of the item: %s", b)
+	}
+	if in := al[fmt.Sprint(aliceMedia[1])].([]any); len(in) != 0 {
+		t.Fatalf("an item in no album: %s", b)
+	}
 	code, b = alice.do("GET", fmt.Sprintf("/media/%d", aliceMedia[1]), nil, nil)
 	d := jsonOf(t, b)
 	if f := d["faces"].([]any)[0].(map[string]any); f["personName"] != "Maria" {

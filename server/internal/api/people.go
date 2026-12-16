@@ -181,7 +181,15 @@ func (s *Server) personGet(w http.ResponseWriter, r *http.Request) error {
 	which, _ := peopleScope(r, a)
 	sc := a.Scope(which)
 	off, lim := pageParams(r)
-	qy := library.Query{Scope: &sc, Where: pc, Args: pa, Order: "m.taken_at DESC, m.id DESC", Limit: lim, Offset: off}
+	order := "m.taken_at DESC, m.id DESC"
+	switch r.URL.Query().Get("order") {
+	case "", "desc":
+	case "asc":
+		order = "m.taken_at ASC, m.id ASC"
+	default:
+		return errBad("order must be asc or desc")
+	}
+	qy := library.Query{Scope: &sc, Where: pc, Args: pa, Order: order, Limit: lim, Offset: off}
 	items, err := s.Lib.List(r.Context(), f, qy)
 	if err != nil {
 		return err
@@ -190,7 +198,16 @@ func (s *Server) personGet(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	writeJSON(w, 200, map[string]any{"person": toPersonJSON(*p), "media": toMediaList(a, items), "total": total})
+	out := map[string]any{"person": toPersonJSON(*p), "media": toMediaList(a, items), "total": total}
+	if r.URL.Query().Get("albums") == "1" {
+		// The albums each item is in (that the caller can see), for showing the photos by album.
+		albums := make(map[string][]albumRef, len(items))
+		for i := range items {
+			albums[strconv.FormatInt(items[i].ID, 10)] = s.albumRefsFor(r.Context(), u.ID, a, &items[i])
+		}
+		out["albums"] = albums
+	}
+	writeJSON(w, 200, out)
 	return nil
 }
 

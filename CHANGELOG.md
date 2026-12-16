@@ -7,6 +7,11 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Web: the photos of a person can be sorted newest or oldest first, under a heading per month, or shown
+  by album (a photo in two albums in both, the rest under "Not in an album") or by folder. The choice is
+  remembered. API: `GET /people/{id}` accepts `order=asc` and `albums=1`.
+
 ## [1.6.1]
 
 ### Changed

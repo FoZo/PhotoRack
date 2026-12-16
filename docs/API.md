@@ -414,7 +414,7 @@ All endpoints return 404 `not_found` when faces are disabled. People are per use
 | Method | Path | Body | Response |
 |---|---|---|---|
 | GET | `/people` | `?hidden=true` to include hidden, `?named=true` only named | `{"people":[Person]}` named first by name, then by faceCount desc |
-| GET | `/people/{id}` | `?offset&limit` | `{"person":Person,"media":[Media],"total":N}` newest first |
+| GET | `/people/{id}` | `?offset&limit&order=desc\|asc&albums=1` | `{"person":Person,"media":[Media],"total":N}` newest first (`order=asc`: oldest first); with `albums=1` also `"albums":{"<mediaId>":[{"id","name"}]}`, the albums each returned item is in that the caller can see |
 | GET | `/people/{id}/thumb` | - | `image/webp` 256x256 face crop |
 | PATCH | `/people/{id}` | `{"name"?,"hidden"?,"coverFaceId"?}` | Person (setting a name equal to an existing person's name does NOT merge) |
 | POST | `/people/{id}/merge` | `{"sourceIds":[...]}` | Person (sources deleted, their faces moved, become manual) |

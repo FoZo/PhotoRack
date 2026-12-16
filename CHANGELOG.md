@@ -7,6 +7,8 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.7.2]
+
 ### Added
 - Android app: a person's photos can be sorted like on the web: newest or oldest first, by album or by
   folder, and the albums or folders ordered by name, date or number of photos. The choice is remembered.
@@ -14,6 +16,8 @@ All notable changes to PhotoRack are documented here. The format follows
 ### Fixed
 - Web viewer: when the preview of a photo could not be loaded (the server busy), a broken image was shown.
   It now tries again twice, falls back to the smaller preview, and otherwise says so with a Try again button.
+- Android app viewer: the same problem (a broken image icon instead of the photo). It now tries again
+  twice, shows the smaller preview meanwhile, and otherwise keeps it with a Retry button.
 - Server: a preview that cannot be made is now logged with the reason (before, only small thumbnails were).
 
 ## [1.7.1]
@@ -388,7 +392,8 @@ All notable changes to PhotoRack are documented here. The format follows
 - Android app with background backup of the camera roll.
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
-[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.7.1...HEAD
+[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.7.2...HEAD
+[1.7.2]: https://github.com/FoZo/PhotoRack/releases/tag/v1.7.2
 [1.7.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.7.1
 [1.7.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.7.0
 [1.6.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.6.1

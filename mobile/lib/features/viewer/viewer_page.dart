@@ -70,6 +70,11 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
   bool _moreDone = false;
   bool _playing = false;
   Timer? _slideTimer;
+
+  /// Pictures that failed to load, by media id: retried twice (a busy server answers later), then
+  /// the smaller preview stays with a Retry button.
+  final Map<int, int> _failures = {};
+  final Set<int> _retrying = {};
   late int _interval = clampSlideshowInterval(ref.read(localPrefsProvider).slideshowSeconds);
   late bool _showStrip = ref.read(localPrefsProvider).viewerStrip;
   late bool _tools = ref.read(localPrefsProvider).viewerTools;
@@ -196,6 +201,34 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
     final api = ref.read(apiProvider);
     if (api == null || i < 0 || i >= _items.length || _items[i].isVideo) return;
     precacheImage(_imageProvider(api, _items[i]), context);
+  }
+
+  void _retryImage(ApiClient api, Media m, {bool manual = false}) {
+    _retrying.remove(m.id);
+    if (!mounted) return;
+    _imageProvider(api, m).evict();
+    setState(() => _failures[m.id] = manual ? 0 : (_failures[m.id] ?? 0) + 1);
+  }
+
+  Widget _imageFailed(ApiClient api, Media m) {
+    final n = _failures[m.id] ?? 0;
+    if (n < 2 && _retrying.add(m.id)) {
+      Timer(Duration(seconds: 2 * (n + 1)), () => _retryImage(api, m));
+    }
+    return Stack(fit: StackFit.expand, children: [
+      PhotoThumb.media(api: api, media: m, size: 'md', fit: BoxFit.contain),
+      if (n >= 2)
+        Align(
+          alignment: const Alignment(0, 0.8),
+          child: FilledButton.tonalIcon(
+            icon: const Icon(Icons.refresh),
+            label: Text(context.l.retry),
+            onPressed: () => _retryImage(api, m, manual: true),
+          ),
+        )
+      else
+        const Center(child: CircularProgressIndicator()),
+    ]);
   }
 
   ImageProvider _imageProvider(ApiClient api, Media m) => m.isVault
@@ -595,7 +628,7 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
                   );
                 }
                 return PhotoView(
-                  key: ValueKey('p${it.id}-${it.thumbVersion}'),
+                  key: ValueKey('p${it.id}-${it.thumbVersion}-${_failures[it.id] ?? 0}'),
                   imageProvider: _imageProvider(api, it),
                   controller: active ? _pvc : null,
                   scaleStateController: active ? _pvs : null,
@@ -608,7 +641,7 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
                     PhotoThumb.media(api: api, media: it, fit: BoxFit.contain),
                     const Center(child: CircularProgressIndicator()),
                   ]),
-                  errorBuilder: (c, e, s) => const Center(child: Icon(Icons.broken_image_outlined, color: Colors.white54, size: 64)),
+                  errorBuilder: (c, e, s) => _imageFailed(api, it),
                 );
               },
             ),

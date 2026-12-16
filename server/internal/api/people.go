@@ -456,10 +456,10 @@ func (s *Server) adminFacesReindex(w http.ResponseWriter, r *http.Request) error
 // facesStatus is the "faces" block of /admin/status.
 func (s *Server) facesStatus(ctx context.Context) map[string]any {
 	if s.Faces == nil {
-		return map[string]any{"enabled": false, "mlReachable": false, "detected": 0, "queue": 0}
+		return map[string]any{"enabled": false, "mlReachable": false, "model": "", "detected": 0, "queue": 0}
 	}
-	reach, det, q := s.Faces.Status(ctx)
-	return map[string]any{"enabled": true, "mlReachable": reach, "detected": det, "queue": q}
+	reach, model, det, q := s.Faces.Status(ctx)
+	return map[string]any{"enabled": true, "mlReachable": reach, "model": model, "detected": det, "queue": q}
 }
 
 // personSearchCond returns the /search condition for ?personId=. The person must belong to

@@ -82,6 +82,15 @@ To take these rebuilds automatically, run the pull once a week, for example with
 With `PHOTORACK_VERSION=latest` the same line also installs new releases, including their database
 migrations (a backup is taken first, see section 3); pin a version if you want to decide on those yourself.
 
+**1.7.0 adds a service to the compose file.** Faces are recognized with the ArcFace model, which the new
+one-shot `ml-models` service downloads into the new `ml-models` volume (the ML container itself still has no
+internet access), and the ML memory default rises to 1.5 GB. Take the new compose file, or, if you keep your
+own, copy the `ml-models` service, the `ml-models` volume, the `ml-models:/cache:ro` volume line and the
+`ml-models` entry of `depends_on` of the `ml` service from it. Without them everything keeps working with the
+older SFace model (the ML log says so). After the change every image with faces is recognized again in the
+background (Admin > Server status shows the queue); the people stay as they are until that is done, then they
+are grouped again once, keeping names and manual assignments.
+
 **Being told about new versions.** The server cannot look for updates itself (no egress). Instead, an
 administrator's browser asks GitHub (`api.github.com`, no credentials, no referrer) for the latest release when
 Admin > Updates or any admin page is open, at most every 12 hours. When a newer version exists the Admin entry

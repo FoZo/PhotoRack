@@ -34,7 +34,8 @@ LABEL org.opencontainers.image.title="PhotoRack ML" \
 RUN apt-get update && apt-get upgrade -y \
  && apt-get install -y --no-install-recommends libglib2.0-0 libgomp1 \
  && rm -rf /var/lib/apt/lists/* \
- && useradd --uid 10001 --user-group --no-create-home --shell /usr/sbin/nologin pfml
+ && useradd --uid 10001 --user-group --no-create-home --shell /usr/sbin/nologin pfml \
+ && mkdir /cache && chown 10001:10001 /cache
 COPY --from=deps /opt/venv /opt/venv
 COPY --from=models /models /models
 COPY app.py /app/app.py
@@ -43,8 +44,11 @@ ENV PATH=/opt/venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     OMP_NUM_THREADS=2 \
     PHOTORACK_ML_MODEL_DIR=/models \
+    PHOTORACK_ML_CACHE_DIR=/cache \
     PHOTORACK_ML_PORT=8090
 USER 10001:10001
+# The ArcFace weights (non-commercial licence, so not baked in) are downloaded into /cache by
+# `app.py fetch`; a new named volume mounted there takes this directory's owner.
 EXPOSE 8090
 # The container needs no writable filesystem (run it with read_only: true).
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \

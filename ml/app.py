@@ -1,20 +1,31 @@
-"""PhotoRack ML service: face detection and 128-d face embeddings.
+"""PhotoRack ML service: face detection and face embeddings.
 
 One stateless endpoint, POST /v1/faces, takes raw JPEG or WebP bytes and returns the
-detected faces with normalized boxes, landmarks and L2-normalized SFace embeddings.
-Detection uses OpenCV FaceDetectorYN (YuNet), recognition FaceRecognizerSF (SFace).
+detected faces with normalized boxes, landmarks, L2-normalized embeddings and the name of
+the recognition model ("arcface": 512 values, or "sface": 128 values; embeddings of
+different models cannot be compared).
+Detection uses OpenCV FaceDetectorYN (YuNet). Recognition uses ArcFace (InsightFace
+w600k_r50, through OpenCV DNN) when its file is in the cache directory, otherwise SFace,
+which is built into the image. The ArcFace weights are licensed for non-commercial use
+only, so they are not part of the image: `app.py fetch` downloads and verifies them (the
+`ml-models` service of the compose file does that), because this service itself has no
+network access.
 
 Security notes: the shared token is compared in constant time and the service refuses to
 start without one; the request body is size limited while streaming and image dimensions
 are checked from the file header BEFORE the image is decoded (decompression bomb guard).
 """
 import asyncio
+import hashlib
 import hmac
 import logging
 import os
+import shutil
 import struct
 import sys
 import threading
+import urllib.request
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 
 import cv2
@@ -49,6 +60,16 @@ def legacy_env_names():
 
 YUNET_FILE = "face_detection_yunet_2023mar.onnx"
 SFACE_FILE = "face_recognition_sface_2021dec.onnx"
+
+# ArcFace: w600k_r50.onnx of InsightFace's buffalo_l pack (release v0.7), pinned by checksum.
+ARCFACE_FILE = "w600k_r50.onnx"
+ARCFACE_SHA256 = "4c06341c33c2ca1f86781dab0e829f88ad5b64be9fba56e56bc9ebdefc619e43"
+BUFFALO_URL = "https://github.com/deepinsight/insightface/releases/download/v0.7/buffalo_l.zip"
+BUFFALO_SHA256 = "80ffe37d8a5940d59a7384c201a2a38d4741f2f3c51eef46ebb28218a7b0ca2f"
+# Where the five landmarks go in the 112x112 crop ArcFace was trained on (eyes, nose tip,
+# mouth corners; left and right as seen in the image, the order YuNet uses).
+ARCFACE_TEMPLATE = np.array([[38.2946, 51.6963], [73.5318, 51.5014], [56.0252, 71.7366],
+                             [41.5493, 92.3655], [70.7299, 92.2041]], dtype=np.float32)
 
 
 def env_int(name, default, lo, hi):
@@ -95,6 +116,10 @@ class Settings:
         self.host = getenv("PHOTORACK_ML_HOST", "0.0.0.0")
         self.port = env_int("PHOTORACK_ML_PORT", 8090, 1, 65535)
         self.model_dir = getenv("PHOTORACK_ML_MODEL_DIR", "/models")
+        self.cache_dir = getenv("PHOTORACK_ML_CACHE_DIR", "/cache")
+        self.model = getenv("PHOTORACK_ML_MODEL", "arcface").lower()
+        if self.model not in ("arcface", "sface"):
+            sys.exit("PHOTORACK_ML_MODEL must be arcface or sface")
         self.max_bytes = env_int("PHOTORACK_ML_MAX_BYTES", 20 * 1024 * 1024, 1024, 256 * 1024 * 1024)
         self.max_dim = env_int("PHOTORACK_ML_MAX_DIM", 8192, 64, 32768)
         self.max_pixels = env_int("PHOTORACK_ML_MAX_PIXELS", 64_000_000, 4096, 1_000_000_000)
@@ -181,8 +206,19 @@ class Engine:
             p = os.path.join(cfg.model_dir, f)
             if not os.path.isfile(p):
                 sys.exit(f"model file missing: {p}")
-        # Fail fast: build one instance now so a broken model aborts startup.
+        self.model = "sface"
+        self.arcface = os.path.join(cfg.cache_dir, ARCFACE_FILE)
+        if cfg.model == "arcface":
+            if verified(self.arcface, ARCFACE_SHA256):
+                self.model = "arcface"
+            else:
+                log.warning("ArcFace model not found in %s (run the ml-models service of the compose file); "
+                            "using SFace, which tells similar faces apart less well", cfg.cache_dir)
+        log.info("face recognition model: %s", self.model)
+        # Fail fast: build one instance now so a broken model aborts startup. The worker threads
+        # build their own, so this one is dropped again (ArcFace takes ~200 MB per copy).
         self._models()
+        self.local = threading.local()
 
     def _models(self):
         m = getattr(self.local, "m", None)
@@ -190,10 +226,24 @@ class Engine:
             det = cv2.FaceDetectorYN.create(
                 os.path.join(self.cfg.model_dir, YUNET_FILE), "", (320, 320),
                 self.cfg.score_threshold, 0.3, 200)
-            rec = cv2.FaceRecognizerSF.create(os.path.join(self.cfg.model_dir, SFACE_FILE), "")
+            if self.model == "arcface":
+                rec = cv2.dnn.readNetFromONNX(self.arcface)
+            else:
+                rec = cv2.FaceRecognizerSF.create(os.path.join(self.cfg.model_dir, SFACE_FILE), "")
             m = (det, rec)
             self.local.m = m
         return m
+
+    def embed(self, rec, img, row):
+        if self.model == "sface":
+            return rec.feature(rec.alignCrop(img, row))
+        lm = np.asarray(row[4:14], dtype=np.float32).reshape(5, 2)
+        m, _ = cv2.estimateAffinePartial2D(lm, ARCFACE_TEMPLATE, method=cv2.LMEDS)
+        if m is None:
+            return None
+        crop = cv2.warpAffine(img, m, (112, 112), borderValue=0)
+        rec.setInput(cv2.dnn.blobFromImage(crop, 1 / 127.5, (112, 112), (127.5, 127.5, 127.5), swapRB=True))
+        return rec.forward()
 
     def process(self, data):
         cfg = self.cfg
@@ -225,8 +275,10 @@ class Engine:
             x1, y1 = min(float(iw), x + bw), min(float(ih), y + bh)
             if x1 - x0 < cfg.min_face_px or y1 - y0 < cfg.min_face_px:
                 continue
-            aligned = rec.alignCrop(img, r)
-            feat = rec.feature(aligned).reshape(-1).astype(np.float64)
+            feat = self.embed(rec, img, r)
+            if feat is None:
+                continue
+            feat = feat.reshape(-1).astype(np.float64)
             norm = np.linalg.norm(feat)
             if not np.isfinite(norm) or norm == 0:
                 continue
@@ -257,7 +309,7 @@ async def security_headers(request, handler):
 
 
 async def healthz(request):
-    return web.json_response({"status": "ok"})
+    return web.json_response({"status": "ok", "model": request.app["engine"].model})
 
 
 async def faces(request):
@@ -295,7 +347,7 @@ async def faces(request):
         except Exception:
             log.exception("face processing failed")
             return json_error(500, "processing failed")
-        return web.json_response({"faces": result})
+        return web.json_response({"faces": result, "model": app["engine"].model})
     finally:
         app["pending"] -= 1
 
@@ -312,8 +364,72 @@ def make_app(cfg=None):
     return app
 
 
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def verified(path, sha):
+    try:
+        return os.path.isfile(path) and sha256_file(path) == sha
+    except OSError:
+        return False
+
+
+def fetch(cache_dir, url=BUFFALO_URL):
+    """Download the ArcFace weights into cache_dir once. Returns True when they are there.
+
+    The pack is checked against its pinned checksum before anything is taken out of it, and
+    the extracted file again before it is put in place (atomically, so a half-written file
+    is never used)."""
+    target = os.path.join(cache_dir, ARCFACE_FILE)
+    if verified(target, ARCFACE_SHA256):
+        log.info("ArcFace model already present")
+        return True
+    os.makedirs(cache_dir, exist_ok=True)
+    pack = os.path.join(cache_dir, "buffalo_l.zip.part")
+    part = target + ".part"
+    try:
+        log.info("downloading %s", url)
+        h = hashlib.sha256()
+        req = urllib.request.Request(url, headers={"User-Agent": "photorack-ml"})
+        with urllib.request.urlopen(req, timeout=60) as resp, open(pack, "wb") as out:
+            for chunk in iter(lambda: resp.read(1 << 20), b""):
+                h.update(chunk)
+                out.write(chunk)
+        if h.hexdigest() != BUFFALO_SHA256:
+            log.error("downloaded model pack has the wrong checksum; not used")
+            return False
+        with zipfile.ZipFile(pack) as z, z.open(ARCFACE_FILE) as src, open(part, "wb") as out:
+            shutil.copyfileobj(src, out, 1 << 20)
+        if sha256_file(part) != ARCFACE_SHA256:
+            log.error("extracted ArcFace model has the wrong checksum; not used")
+            return False
+        os.chmod(part, 0o444)
+        os.replace(part, target)
+        log.info("ArcFace model saved to %s", target)
+        return True
+    except (OSError, zipfile.BadZipFile, KeyError) as e:
+        log.error("could not download the ArcFace model: %s", e)
+        return False
+    finally:
+        for p in (pack, part):
+            try:
+                os.remove(p)
+            except OSError:
+                pass
+
+
 def main():
     logging.basicConfig(level=getenv("PHOTORACK_ML_LOG_LEVEL", "INFO").upper(), format="%(asctime)s %(levelname)s %(message)s")
+    if sys.argv[1:] == ["fetch"]:
+        # Always exit 0: without the download the service falls back to SFace, and the next
+        # start tries again.
+        fetch(getenv("PHOTORACK_ML_CACHE_DIR", "/cache"))
+        return
     cfg = Settings()
     legacy = legacy_env_names()
     if legacy:

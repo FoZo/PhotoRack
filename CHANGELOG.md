@@ -13,6 +13,11 @@ All notable changes to PhotoRack are documented here. The format follows
   them. Existing automatic groupings are checked again under these rules after the update; faces
   assigned by hand are not changed.
 
+### Fixed
+- Places (web and app): a country or city whose newest photo has no thumbnail (it could not be made)
+  showed a broken image as its cover; the newest photo with a thumbnail is used instead, and the web shows
+  the map icon if a cover still fails to load.
+
 ## [1.6.0]
 
 ### Added

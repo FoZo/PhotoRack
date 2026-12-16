@@ -141,5 +141,5 @@ func (s *Server) downloadAPK(w http.ResponseWriter, r *http.Request) {
 // featureFlags is the "features" object of /meta/info. It is extensible: every optional
 // subsystem adds its own key here (faces = ML service configured).
 func (s *Server) featureFlags() map[string]any {
-	return map[string]any{"faces": s.Faces != nil, "places": s.Geo != nil && s.Geo.Ready()}
+	return map[string]any{"faces": s.Faces != nil, "places": s.Geo != nil && s.Geo.Ready(), "rawEditor": s.Develop.Available()}
 }

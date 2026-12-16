@@ -96,7 +96,7 @@ RUN set -eux; \
     done; \
     apk add --no-cache ca-certificates tini ffmpeg \
       imagemagick imagemagick-jpeg imagemagick-heic imagemagick-webp imagemagick-tiff imagemagick-jxl \
-      libheif aom-libs exiftool $gpu
+      libheif aom-libs exiftool libraw-tools $gpu
 
 # Restrictive ImageMagick policy (resource limits + coder allowlist). Alpine ships ImageMagick 7,
 # which reads /etc/ImageMagick-7/policy.xml (verified with `magick -list policy`).

@@ -637,6 +637,8 @@
   "admin.aclRules": "Rules on this folder",
   "admin.aclNoRules": "No rules on this folder. It inherits.",
   "admin.aclInheritedFrom": "Inherited from {path}",
+  "admin.aclInheritedNote": "These apply to everybody without a rule here, personal or through a group.",
+  "admin.aclOverridden": "replaced here",
   "admin.aclInheritedNone": "No rule applies anywhere above, so only administrators have access here.",
   "admin.aclSubject": "Who",
   "admin.aclAddRule": "Add rule",

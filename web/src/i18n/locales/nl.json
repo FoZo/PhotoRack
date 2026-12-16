@@ -637,6 +637,8 @@
   "admin.aclRules": "Regels voor deze map",
   "admin.aclNoRules": "Geen regels voor deze map. Hij erft.",
   "admin.aclInheritedFrom": "Geërfd van {path}",
+  "admin.aclInheritedNote": "Ze gelden voor iedereen zonder regel hier, persoonlijk of via een groep.",
+  "admin.aclOverridden": "hier vervangen",
   "admin.aclInheritedNone": "Er geldt hierboven nergens een regel, dus alleen beheerders hebben hier toegang.",
   "admin.aclSubject": "Wie",
   "admin.aclAddRule": "Regel toevoegen",

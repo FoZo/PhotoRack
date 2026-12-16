@@ -629,6 +629,8 @@
   "admin.aclRules": "此文件夹的规则",
   "admin.aclNoRules": "此文件夹没有规则，将沿用上级设置。",
   "admin.aclInheritedFrom": "继承自 {path}",
+  "admin.aclInheritedNote": "适用于在此没有规则（个人或通过群组）的所有人。",
+  "admin.aclOverridden": "此处已替换",
   "admin.aclInheritedNone": "上级没有任何适用的规则，因此此处仅管理员可访问。",
   "admin.aclSubject": "对象",
   "admin.aclAddRule": "添加规则",

@@ -29,7 +29,12 @@ All notable changes to PhotoRack are documented here. The format follows
   102 MP photo. Photos up to 300 MP (was 100 MP) get previews, so medium format (102 MP) and pixel-shift
   images too.
 - Web: tables with buttons (groups, users, ...) were out of line: the button cell was not a table cell,
-  so borders and rows did not match.
+  so borders and rows did not match. The buttons stay on one line where there is room, the many buttons
+  of a user wrap in two or three rows on narrower screens, and a user's groups no longer spread across
+  the row on a phone.
+- Shared space rights: once a folder got a rule of its own, the rules it inherits disappeared from the
+  page although they still apply to everybody without a rule there. They are always shown now, and those
+  replaced by the folder's own rules (a rule for the user, or for a group the user is in) are marked.
 - Android app viewer: when the large preview cannot be made the app no longer tries again in a loop
   (the photo seemed to vanish and come back); the medium preview stays, drawn over the small one.
 

@@ -637,6 +637,8 @@
   "admin.aclRules": "Κανόνες σε αυτόν τον φάκελο",
   "admin.aclNoRules": "Δεν υπάρχουν κανόνες σε αυτόν τον φάκελο. Κληρονομεί.",
   "admin.aclInheritedFrom": "Κληρονομείται από {path}",
+  "admin.aclInheritedNote": "Ισχύουν για όσους δεν έχουν κανόνα εδώ, προσωπικό ή μέσω ομάδας.",
+  "admin.aclOverridden": "αντικαταστάθηκε εδώ",
   "admin.aclInheritedNone": "Δεν ισχύει κανένας κανόνας πιο πάνω, οπότε πρόσβαση εδώ έχουν μόνο οι διαχειριστές.",
   "admin.aclSubject": "Ποιος",
   "admin.aclAddRule": "Προσθήκη κανόνα",

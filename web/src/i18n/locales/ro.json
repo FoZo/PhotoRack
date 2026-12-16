@@ -645,6 +645,8 @@
   "admin.aclRules": "Reguli pentru acest dosar",
   "admin.aclNoRules": "Nicio regulă pentru acest dosar. Moștenește.",
   "admin.aclInheritedFrom": "Moștenit de la {path}",
+  "admin.aclInheritedNote": "Se aplică tuturor celor fără o regulă aici, personală sau printr-un grup.",
+  "admin.aclOverridden": "înlocuită aici",
   "admin.aclInheritedNone": "Nicio regulă nu se aplică mai sus, deci doar administratorii au acces aici.",
   "admin.aclSubject": "Cine",
   "admin.aclAddRule": "Adaugă regulă",

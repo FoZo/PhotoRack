@@ -637,6 +637,8 @@
   "admin.aclRules": "Bu klasördeki kurallar",
   "admin.aclNoRules": "Bu klasörde kural yok. Üst klasörden devralır.",
   "admin.aclInheritedFrom": "Devralındığı yer: {path}",
+  "admin.aclInheritedNote": "Burada kişisel ya da grup yoluyla kuralı olmayan herkes için geçerlidir.",
+  "admin.aclOverridden": "burada değiştirildi",
   "admin.aclInheritedNone": "Yukarıdaki hiçbir yerde kural uygulanmıyor, bu nedenle burada yalnızca yöneticilerin erişimi var.",
   "admin.aclSubject": "Kim",
   "admin.aclAddRule": "Kural ekle",

@@ -645,6 +645,8 @@
   "admin.aclRules": "Regras desta pasta",
   "admin.aclNoRules": "Não há regras nesta pasta. Ela herda as de cima.",
   "admin.aclInheritedFrom": "Herdado de {path}",
+  "admin.aclInheritedNote": "Valem para quem não tem aqui uma regra, pessoal ou por um grupo.",
+  "admin.aclOverridden": "substituída aqui",
   "admin.aclInheritedNone": "Nenhuma regra se aplica acima, então somente os administradores têm acesso aqui.",
   "admin.aclSubject": "Quem",
   "admin.aclAddRule": "Adicionar regra",

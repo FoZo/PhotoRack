@@ -637,6 +637,8 @@
   "admin.aclRules": "इस फ़ोल्डर के नियम",
   "admin.aclNoRules": "इस फ़ोल्डर पर कोई नियम नहीं है। यह ऊपर से नियम लेता है।",
   "admin.aclInheritedFrom": "{path} से लिया गया",
+  "admin.aclInheritedNote": "ये उन सभी पर लागू होते हैं जिनका यहाँ कोई नियम नहीं है — व्यक्तिगत या समूह के ज़रिए।",
+  "admin.aclOverridden": "यहाँ बदला गया",
   "admin.aclInheritedNone": "ऊपर कहीं भी कोई नियम लागू नहीं है, इसलिए यहाँ सिर्फ़ एडमिन की पहुँच है।",
   "admin.aclSubject": "कौन",
   "admin.aclAddRule": "नियम जोड़ें",

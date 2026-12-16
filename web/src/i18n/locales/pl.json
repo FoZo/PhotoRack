@@ -653,6 +653,8 @@
   "admin.aclRules": "Reguły tego folderu",
   "admin.aclNoRules": "Brak reguł dla tego folderu. Dziedziczy ustawienia.",
   "admin.aclInheritedFrom": "Odziedziczone z {path}",
+  "admin.aclInheritedNote": "Obowiązują każdego, kto nie ma tu reguły — osobistej lub przez grupę.",
+  "admin.aclOverridden": "zastąpiona tutaj",
   "admin.aclInheritedNone": "Żadna reguła powyżej nie ma zastosowania, więc dostęp mają tu tylko administratorzy.",
   "admin.aclSubject": "Kto",
   "admin.aclAddRule": "Dodaj regułę",

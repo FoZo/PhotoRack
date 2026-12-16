@@ -637,6 +637,8 @@
   "admin.aclRules": "Правила върху тази папка",
   "admin.aclNoRules": "Няма правила върху тази папка. Наследява.",
   "admin.aclInheritedFrom": "Наследено от {path}",
+  "admin.aclInheritedNote": "Важат за всеки, за когото тук няма правило — лично или чрез група.",
+  "admin.aclOverridden": "заменено тук",
   "admin.aclInheritedNone": "Отгоре няма приложимо правило, затова тук имат достъп само администраторите.",
   "admin.aclSubject": "Кой",
   "admin.aclAddRule": "Добави правило",

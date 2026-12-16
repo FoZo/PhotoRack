@@ -16,6 +16,7 @@
 .acl-main { min-width: 0; }
 .acl-rules .share-row { padding: 10px 4px; }
 .inherited { padding: 8px 12px; border: 1px dashed var(--border); border-radius: 8px; }
+.inherited li.dim { opacity: 0.55; }
 @media (max-width: 860px) { .acl-layout { grid-template-columns: 1fr; } .acl-tree { position: static; max-height: 40vh; } }
 
 /* folder tree + drag and drop */

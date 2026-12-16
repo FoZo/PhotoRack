@@ -653,6 +653,8 @@
   "admin.aclRules": "Правила цієї папки",
   "admin.aclNoRules": "Для цієї папки немає правил. Вона їх успадковує.",
   "admin.aclInheritedFrom": "Успадковано від {path}",
+  "admin.aclInheritedNote": "Діють для всіх, хто не має тут правила — особистого чи через групу.",
+  "admin.aclOverridden": "замінено тут",
   "admin.aclInheritedNone": "Вище не застосовується жодне правило, тому доступ сюди мають лише адміністратори.",
   "admin.aclSubject": "Хто",
   "admin.aclAddRule": "Додати правило",

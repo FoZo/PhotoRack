@@ -118,11 +118,11 @@ function UsersTab() {
                   {u.fullAccess && !u.fullAccessActive && <span className="badge fa-off" title={t('fa.inactiveHint')}>{t('fa.inactiveBadge')}</span>}</td>
                 <td data-label={t('settings.displayName')}>{u.displayName}</td>
                 <td data-label={t('settings.role')}>{u.isAdmin ? t('settings.admin') : t('settings.user')}</td>
-                <td data-label={t('admin.userGroups')}>{(u.groups ?? []).length ? (u.groups ?? []).map((g) => <span key={g.id} className="chip static">{g.name}</span>) : <span className="muted">-</span>}</td>
+                <td data-label={t('admin.userGroups')}>{(u.groups ?? []).length ? <span className="row wrap">{(u.groups ?? []).map((g) => <span key={g.id} className="chip static">{g.name}</span>)}</span> : <span className="muted">-</span>}</td>
                 <td data-label="2FA">{u.totpEnabled ? t('common.yes') : t('common.no')}</td>
                 <td data-label={t('settings.storage')}>{formatBytes(u.usedBytes)}{u.quotaBytes ? ` / ${formatBytes(u.quotaBytes)}` : ''}</td>
                 <td data-label={t('admin.created')}>{date(u.createdAt)}</td>
-                <td className="actions">
+                <td className="actions wrap">
                   <button className="btn small" onClick={() => setEditing(u)}>{t('admin.edit')}</button>
                   <button className="btn small" onClick={() => void patch(u, { disabled: !u.disabled })}>{u.disabled ? t('admin.enable') : t('admin.disable')}</button>
                   <button className="btn small" onClick={() => void resetPw(u)}>{t('admin.resetPassword')}</button>

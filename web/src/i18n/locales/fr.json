@@ -645,6 +645,8 @@
   "admin.aclRules": "Règles de ce dossier",
   "admin.aclNoRules": "Aucune règle sur ce dossier. Il hérite.",
   "admin.aclInheritedFrom": "Hérité de {path}",
+  "admin.aclInheritedNote": "Elles s'appliquent à toute personne sans règle ici, personnelle ou via un groupe.",
+  "admin.aclOverridden": "remplacée ici",
   "admin.aclInheritedNone": "Aucune règle ne s'applique au-dessus : seuls les administrateurs ont accès ici.",
   "admin.aclSubject": "Qui",
   "admin.aclAddRule": "Ajouter une règle",

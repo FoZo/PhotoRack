@@ -669,6 +669,8 @@
   "admin.aclRules": "القواعد على هذا المجلد",
   "admin.aclNoRules": "لا قواعد على هذا المجلد. فهو يرث.",
   "admin.aclInheritedFrom": "موروثة من {path}",
+  "admin.aclInheritedNote": "تنطبق على كل من ليست له قاعدة هنا، شخصية أو عبر مجموعة.",
+  "admin.aclOverridden": "مستبدلة هنا",
   "admin.aclInheritedNone": "لا توجد قاعدة تنطبق في أي مستوى أعلى، لذا يقتصر الوصول هنا على المسؤولين.",
   "admin.aclSubject": "مَن",
   "admin.aclAddRule": "إضافة قاعدة",

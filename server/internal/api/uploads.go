@@ -391,6 +391,47 @@ func sniffOK(ext string, head []byte) bool {
 	return true
 }
 
+// imageExtOf names the image format of head by its signature: "" when it is none of the formats
+// a photo is commonly saved as.
+func imageExtOf(head []byte) string {
+	has := func(prefix string) bool { return bytes.HasPrefix(head, []byte(prefix)) }
+	switch {
+	case has("\xff\xd8\xff"):
+		return "jpg"
+	case has("\x89PNG\r\n\x1a\n"):
+		return "png"
+	case has("GIF87a"), has("GIF89a"):
+		return "gif"
+	case has("RIFF") && len(head) >= 12 && string(head[8:12]) == "WEBP":
+		return "webp"
+	case len(head) >= 12 && string(head[4:8]) == "ftyp":
+		switch string(head[8:12]) {
+		case "heic", "heix", "heim", "heis", "mif1", "msf1":
+			return "heic"
+		case "avif", "avis":
+			return "avif"
+		}
+	}
+	return ""
+}
+
+// uploadExt is the extension an uploaded file is stored with. An image whose name says one format
+// and whose content is another (messaging apps save WebP or HEIC pictures as .jpg) keeps its name
+// with the extension of what it really is: thumbnails and edits pick the decoder by extension.
+// ok is false for content that must be refused.
+func uploadExt(ext string, head []byte) (string, bool) {
+	if sniffOK(ext, head) {
+		return ext, true
+	}
+	if media.Category(ext) != media.CatImage {
+		return "", false
+	}
+	if real := imageExtOf(head); real != "" && sniffOK(real, head) {
+		return real, true
+	}
+	return "", false
+}
+
 func (s *Server) uploadComplete(w http.ResponseWriter, r *http.Request) error {
 	u, err := s.loadUpload(r, chi.URLParam(r, "id"))
 	if err != nil {
@@ -419,7 +460,9 @@ func (s *Server) uploadComplete(w http.ResponseWriter, r *http.Request) error {
 	head := make([]byte, 512)
 	n, _ := io.ReadFull(f, head)
 	head = head[:n]
-	if !sniffOK(media.ExtOf(u.Target), head) {
+	ext, extOK := uploadExt(media.ExtOf(u.Target), head)
+	_, inVault := s.vaults.uploads.Load(u.ID)
+	if !extOK || (inVault && ext != media.ExtOf(u.Target)) {
 		f.Close()
 		s.dropUpload(r, u.ID)
 		return &apiError{Status: 415, Code: "unsupported_type", Msg: "file content does not match its type"}
@@ -462,8 +505,11 @@ func (s *Server) uploadComplete(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	name := path.Base(u.Target)
+	if ext != media.ExtOf(name) {
+		name = strings.TrimSuffix(name, path.Ext(name)) + "." + ext
+	}
 	finalAbs := filepath.Join(dirAbs, name)
-	finalRel := u.Target
+	finalRel := dirRel + "/" + name
 	if u.Modified != nil {
 		mt := time.Unix(*u.Modified, 0)
 		os.Chtimes(part, mt, mt)

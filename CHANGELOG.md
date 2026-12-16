@@ -23,6 +23,9 @@ All notable changes to PhotoRack are documented here. The format follows
 ### Fixed
 - App: the Backup icon in More moved into the corner of its box while a backup was running.
 - App: the More tab always opens on its list; it used to come back to the page last opened from it.
+- Uploads and phone backup: a picture whose name says .jpg but which really is WebP, HEIC, AVIF, PNG or GIF
+  (messaging apps such as Viber save them like that) was refused as "file type not supported". It is now
+  kept, with the extension of what it really is (IMG-...-V.jpg becomes IMG-...-V.webp).
 - Release images: the web UI, the server binary and the place dataset are built without arm64 emulation,
   which could hang the build for hours.
 

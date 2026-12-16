@@ -536,3 +536,35 @@ func TestHiddenRawUploadAndFolder(t *testing.T) {
 		t.Fatalf("mixed folder must hide RAWs: %s", b)
 	}
 }
+
+// Messaging apps save WebP or HEIC pictures as .jpg: the upload is kept with the extension of what
+// it really is; content that is no image at all is still refused.
+func TestUploadMislabelledImage(t *testing.T) {
+	e := newEnv(t)
+	alice := e.login("alice")
+	webp := append([]byte("RIFF\x00\x00\x00\x00WEBPVP8 "), bytes.Repeat([]byte("abcdefgh"), 2000)...)
+	code, out := alice.upload("/personal", "IMG-664ea6-V.jpg", webp, nil)
+	if code != 200 || out["status"] != "done" {
+		t.Fatalf("webp as jpg: %d %v", code, out)
+	}
+	if p := out["media"].(map[string]any)["path"]; p != "/personal/IMG-664ea6-V.webp" {
+		t.Fatalf("path %v", p)
+	}
+	if _, err := os.Stat(filepath.Join(e.root, "users/alice/IMG-664ea6-V.webp")); err != nil {
+		t.Fatal(err)
+	}
+	heic := append([]byte("\x00\x00\x00\x18ftypheic"), bytes.Repeat([]byte("abcdefgh"), 2000)...)
+	if code, out := alice.upload("/personal", "b.JPG", heic, nil); code != 200 || out["media"].(map[string]any)["path"] != "/personal/b.heic" {
+		t.Fatalf("heic as jpg: %d %v", code, out)
+	}
+	if code, out := alice.upload("/personal", "c.jpg", jpegBytes(), nil); code != 200 || out["media"].(map[string]any)["path"] != "/personal/c.jpg" {
+		t.Fatalf("real jpg: %d %v", code, out)
+	}
+	html := append([]byte("<html><script>alert(1)</script>"), bytes.Repeat([]byte(" "), 2000)...)
+	if code, _ := alice.upload("/personal", "d.jpg", html, nil); code != 415 {
+		t.Fatalf("html as jpg: %d", code)
+	}
+	if code, _ := alice.upload("/personal", "e.mp4", webp, nil); code != 415 {
+		t.Fatalf("webp as mp4: %d", code)
+	}
+}

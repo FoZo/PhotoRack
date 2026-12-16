@@ -164,6 +164,8 @@ jobs:
     needs: scan
     if: needs.scan.outputs.rebuild == 'true'
     runs-on: ubuntu-latest
+    # A normal build takes about 20 minutes; a hung one should not run for GitHub's 6-hour limit.
+    timeout-minutes: 90
     permissions:
       contents: read
       packages: write

@@ -1,7 +1,12 @@
 # syntax=docker/dockerfile:1
 
+# The web UI, the server binary and the place dataset are the same for every CPU, so those stages
+# run on the build machine's own platform ($BUILDPLATFORM) and Go cross-compiles for the target.
+# Only the runtime stage is built per target platform. Running npm and the Go compiler under
+# QEMU emulation for arm64 was slow and could hang for hours.
+
 # ---- Stage 1: build the web UI -------------------------------------------------
-FROM node:22.12-alpine3.21 AS web
+FROM --platform=$BUILDPLATFORM node:22.12-alpine3.21 AS web
 WORKDIR /web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci
@@ -9,11 +14,19 @@ COPY web/ ./
 RUN npm run build
 
 # ---- Stage 2: build the server (pure Go, no CGO) --------------------------------
-FROM golang:1.27.5-bookworm AS server
+FROM --platform=$BUILDPLATFORM golang:1.27.5-bookworm AS gosrc
 WORKDIR /src
 COPY server/go.mod server/go.sum ./
 RUN go mod download
 COPY server/ ./
+
+# A binary for the build machine itself, only to download the place dataset below.
+FROM gosrc AS geotool
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/photorack ./cmd/photorack
+
+FROM gosrc AS server
+ARG TARGETOS
+ARG TARGETARCH
 # The version comes from the VERSION file at the repository root (single source of truth). The
 # VERSION build arg overrides it (CI passes the tag); COMMIT and BUILD_DATE are optional. Without
 # the VERSION file and the arg the binary reports "dev".
@@ -22,7 +35,7 @@ ARG VERSION=""
 ARG COMMIT=""
 ARG BUILD_DATE=""
 RUN V="${VERSION:-$(tr -d '[:space:]' < /VERSION)}"; \
-    CGO_ENABLED=0 go build -trimpath -ldflags="-s -w \
+    CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldflags="-s -w \
       -X photorack/internal/config.Version=${V:-dev} \
       -X photorack/internal/config.Commit=${COMMIT} \
       -X photorack/internal/config.BuildDate=${BUILD_DATE}" \
@@ -33,7 +46,7 @@ RUN V="${VERSION:-$(tr -d '[:space:]' < /VERSION)}"; \
 #   app-dist/photorack.apk  and  app-dist/photorack.apk.json  ({"version":"1.3.0","versionCode":6})
 # (deploy/build-apk.sh writes exactly that). Without app-dist/ the image simply ships no APK: the
 # build context is mounted instead of COPYed, because COPY fails on a missing directory.
-FROM debian:13.8-slim AS apk
+FROM --platform=$BUILDPLATFORM debian:13.8-slim AS apk
 RUN --mount=type=bind,target=/ctx \
     mkdir -p /out \
  && for f in /ctx/app-dist/photorack.apk /ctx/app-dist/photorack.apk.json; do \
@@ -45,10 +58,10 @@ RUN --mount=type=bind,target=/ctx \
 # limits, zip CRC verification and atomic replace. The files change upstream all the time, so
 # there is deliberately no hash pin. Rebuild with --no-cache (or run `photorack geodata
 # update` in the running container) to refresh. Data: GeoNames, CC BY 4.0.
-FROM debian:13.8-slim AS geodata
+FROM --platform=$BUILDPLATFORM debian:13.8-slim AS geodata
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
  && rm -rf /var/lib/apt/lists/*
-COPY --from=server /out/photorack /usr/local/bin/photorack
+COPY --from=geotool /out/photorack /usr/local/bin/photorack
 RUN photorack geodata update --dir /geonames && chmod -R a+rX /geonames
 
 # ---- Stage 4: runtime ------------------------------------------------------------

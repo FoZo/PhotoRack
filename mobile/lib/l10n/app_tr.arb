@@ -659,5 +659,16 @@
   "peopleMergeChoose": "Tutulacak kişiyi seçin. Diğerleri bu kişiyle birleştirilir.",
   "peopleMergeInto": "Başka bir kişiyle birleştir",
   "peopleMergeSelected": "Seçilenleri birleştir",
-  "peopleSelect": "Seç"
+  "peopleSelect": "Seç",
+  "personNameSuggestedBy": "{by} bu kişiye {name} diyor",
+  "personNameUse": "Bu adı kullan",
+  "inboxTitle": "Bildirimler",
+  "inboxEmpty": "Bildirim yok.",
+  "inboxMarkAll": "Tümünü okundu işaretle",
+  "inboxClear": "Temizle",
+  "inboxShare": "{by} sizinle {name} klasörünü paylaştı",
+  "inboxAlbumShare": "{by} sizinle {name} albümünü paylaştı",
+  "inboxNewPeople": "Fotoğraflarınızda yeni kişiler bulundu",
+  "inboxSharedAdd": "{by}, {name} klasörüne fotoğraf ekledi",
+  "inboxLinkOpened": "{name} bağlantınız açıldı"
 }

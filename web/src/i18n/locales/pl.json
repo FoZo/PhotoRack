@@ -906,6 +906,9 @@
   "people.noMatch": "Nikt nie pasuje.",
   "people.unassign": "Usuń przypisanie",
   "people.faceUpdated": "Zaktualizowano twarz",
+  "people.nameSuggested": "Imiona z Twojej grupy",
+  "people.nameSuggestedBy": "{by} nazywa tę osobę {name}",
+  "people.nameUse": "Użyj imienia",
   "people.usePhoto": "Ustaw jako zdjęcie osoby",
   "people.photoSet": "Zdjęcie ustawione",
   "people.filter": "Osoba",
@@ -1353,5 +1356,14 @@
   "lb.showTools": "Pokaż narzędzia",
   "lb.hideTools": "Ukryj narzędzia",
   "lb.keyTools": "Pokaż / ukryj narzędzia",
-  "lb.loadFailed": "Nie udało się wczytać tego zdjęcia."
+  "lb.loadFailed": "Nie udało się wczytać tego zdjęcia.",
+  "inbox.title": "Powiadomienia",
+  "inbox.empty": "Brak powiadomień.",
+  "inbox.markAll": "Oznacz wszystkie jako przeczytane",
+  "inbox.clear": "Wyczyść",
+  "inbox.share": "{by} udostępnił(a) Ci folder {name}",
+  "inbox.albumShare": "{by} udostępnił(a) Ci album {name}",
+  "inbox.newPeople": "W Twoich zdjęciach znaleziono nowe osoby",
+  "inbox.sharedAdd": "{by} dodał(a) zdjęcia do {name}",
+  "inbox.linkOpened": "Twój link {name} został otwarty"
 }

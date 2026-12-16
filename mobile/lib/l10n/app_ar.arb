@@ -659,5 +659,16 @@
   "peopleMergeChoose": "اختر الشخص الذي تريد الإبقاء عليه. سيُدمج الآخرون فيه.",
   "peopleMergeInto": "الدمج في شخص آخر",
   "peopleMergeSelected": "دمج المحددين",
-  "peopleSelect": "تحديد"
+  "peopleSelect": "تحديد",
+  "personNameSuggestedBy": "{by} يسمي هذا الشخص {name}",
+  "personNameUse": "استخدام الاسم",
+  "inboxTitle": "الإشعارات",
+  "inboxEmpty": "لا توجد إشعارات.",
+  "inboxMarkAll": "تعليم الكل كمقروء",
+  "inboxClear": "مسح",
+  "inboxShare": "شارك {by} معك المجلد {name}",
+  "inboxAlbumShare": "شارك {by} معك الألبوم {name}",
+  "inboxNewPeople": "تم العثور على أشخاص جدد في صورك",
+  "inboxSharedAdd": "أضاف {by} صورًا إلى {name}",
+  "inboxLinkOpened": "تم فتح رابطك {name}"
 }

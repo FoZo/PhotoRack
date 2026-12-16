@@ -659,5 +659,16 @@
   "peopleMergeChoose": "选择要保留的人物，其他人物将合并到其中。",
   "peopleMergeInto": "合并到其他人物",
   "peopleMergeSelected": "合并所选",
-  "peopleSelect": "选择"
+  "peopleSelect": "选择",
+  "personNameSuggestedBy": "{by} 称此人为 {name}",
+  "personNameUse": "使用此名字",
+  "inboxTitle": "通知",
+  "inboxEmpty": "没有通知。",
+  "inboxMarkAll": "全部标为已读",
+  "inboxClear": "清除",
+  "inboxShare": "{by} 与您共享了文件夹 {name}",
+  "inboxAlbumShare": "{by} 与您共享了相册 {name}",
+  "inboxNewPeople": "在您的照片中发现了新的人物",
+  "inboxSharedAdd": "{by} 向 {name} 添加了照片",
+  "inboxLinkOpened": "您的链接 {name} 已被打开"
 }

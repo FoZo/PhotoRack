@@ -4086,6 +4086,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select'**
   String get peopleSelect;
+
+  /// No description provided for @personNameSuggestedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{by} calls this person {name}'**
+  String personNameSuggestedBy(String by, String name);
+
+  /// No description provided for @personNameUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the name'**
+  String get personNameUse;
+
+  /// No description provided for @inboxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get inboxTitle;
+
+  /// No description provided for @inboxEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications.'**
+  String get inboxEmpty;
+
+  /// No description provided for @inboxMarkAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all as read'**
+  String get inboxMarkAll;
+
+  /// No description provided for @inboxClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get inboxClear;
+
+  /// No description provided for @inboxShare.
+  ///
+  /// In en, this message translates to:
+  /// **'{by} shared the folder {name} with you'**
+  String inboxShare(String by, String name);
+
+  /// No description provided for @inboxAlbumShare.
+  ///
+  /// In en, this message translates to:
+  /// **'{by} shared the album {name} with you'**
+  String inboxAlbumShare(String by, String name);
+
+  /// No description provided for @inboxNewPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'New people were found in your photos'**
+  String get inboxNewPeople;
+
+  /// No description provided for @inboxSharedAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'{by} added photos to {name}'**
+  String inboxSharedAdd(String by, String name);
+
+  /// No description provided for @inboxLinkOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Your link {name} was opened'**
+  String inboxLinkOpened(String name);
 }
 
 class _AppLocalizationsDelegate

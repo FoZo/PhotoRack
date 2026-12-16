@@ -8,6 +8,12 @@ All notable changes to PhotoRack are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Notifications (a bell in the web's top bar; "Notifications" in the app's More, with the count on the
+  More tab): a folder or an album was shared with you, new people were found in your photos, someone
+  added photos to a shared folder you can read (one notification per batch), your public link was opened.
+- People: names from your group. When a member of one of your groups (not Everyone) named a person with
+  the same faces, an unnamed person shows "Miri calls this person Maria" with a button to use the name
+  (only faces on photos you can see count).
 - People: a face in a photo can be made the picture of its person (click the face, "Use as their photo";
   in the app, in the faces list under the photo).
 - People: the selected people can be merged into another person that is not selected; the Android app

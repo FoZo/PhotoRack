@@ -659,5 +659,16 @@
   "peopleMergeChoose": "Kies de persoon die je wilt behouden. De anderen worden daarmee samengevoegd.",
   "peopleMergeInto": "Samenvoegen met een andere persoon",
   "peopleMergeSelected": "Selectie samenvoegen",
-  "peopleSelect": "Selecteren"
+  "peopleSelect": "Selecteren",
+  "personNameSuggestedBy": "{by} noemt deze persoon {name}",
+  "personNameUse": "Naam gebruiken",
+  "inboxTitle": "Meldingen",
+  "inboxEmpty": "Geen meldingen.",
+  "inboxMarkAll": "Alles als gelezen markeren",
+  "inboxClear": "Wissen",
+  "inboxShare": "{by} heeft de map {name} met je gedeeld",
+  "inboxAlbumShare": "{by} heeft het album {name} met je gedeeld",
+  "inboxNewPeople": "Er zijn nieuwe personen in je foto's gevonden",
+  "inboxSharedAdd": "{by} heeft foto's aan {name} toegevoegd",
+  "inboxLinkOpened": "Je link {name} is geopend"
 }

@@ -2568,4 +2568,47 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get peopleSelect => 'تحديد';
+
+  @override
+  String personNameSuggestedBy(String by, String name) {
+    return '$by يسمي هذا الشخص $name';
+  }
+
+  @override
+  String get personNameUse => 'استخدام الاسم';
+
+  @override
+  String get inboxTitle => 'الإشعارات';
+
+  @override
+  String get inboxEmpty => 'لا توجد إشعارات.';
+
+  @override
+  String get inboxMarkAll => 'تعليم الكل كمقروء';
+
+  @override
+  String get inboxClear => 'مسح';
+
+  @override
+  String inboxShare(String by, String name) {
+    return 'شارك $by معك المجلد $name';
+  }
+
+  @override
+  String inboxAlbumShare(String by, String name) {
+    return 'شارك $by معك الألبوم $name';
+  }
+
+  @override
+  String get inboxNewPeople => 'تم العثور على أشخاص جدد في صورك';
+
+  @override
+  String inboxSharedAdd(String by, String name) {
+    return 'أضاف $by صورًا إلى $name';
+  }
+
+  @override
+  String inboxLinkOpened(String name) {
+    return 'تم فتح رابطك $name';
+  }
 }

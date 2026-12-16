@@ -888,6 +888,9 @@
   "people.noMatch": "Niemand passt.",
   "people.unassign": "Zuordnung aufheben",
   "people.faceUpdated": "Gesicht aktualisiert",
+  "people.nameSuggested": "Namen aus Ihrer Gruppe",
+  "people.nameSuggestedBy": "{by} nennt diese Person {name}",
+  "people.nameUse": "Namen übernehmen",
   "people.usePhoto": "Als Personenfoto verwenden",
   "people.photoSet": "Foto festgelegt",
   "people.filter": "Person",
@@ -1325,5 +1328,14 @@
   "lb.showTools": "Werkzeuge zeigen",
   "lb.hideTools": "Werkzeuge ausblenden",
   "lb.keyTools": "Werkzeuge zeigen / ausblenden",
-  "lb.loadFailed": "Dieses Foto konnte nicht geladen werden."
+  "lb.loadFailed": "Dieses Foto konnte nicht geladen werden.",
+  "inbox.title": "Benachrichtigungen",
+  "inbox.empty": "Keine Benachrichtigungen.",
+  "inbox.markAll": "Alle als gelesen markieren",
+  "inbox.clear": "Leeren",
+  "inbox.share": "{by} hat den Ordner {name} mit Ihnen geteilt",
+  "inbox.albumShare": "{by} hat das Album {name} mit Ihnen geteilt",
+  "inbox.newPeople": "In Ihren Fotos wurden neue Personen gefunden",
+  "inbox.sharedAdd": "{by} hat Fotos zu {name} hinzugefügt",
+  "inbox.linkOpened": "Ihr Link {name} wurde geöffnet"
 }

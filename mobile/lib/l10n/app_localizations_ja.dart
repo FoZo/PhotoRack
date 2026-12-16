@@ -2397,4 +2397,47 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get peopleSelect => '選択';
+
+  @override
+  String personNameSuggestedBy(String by, String name) {
+    return '$by はこの人を $name と呼んでいます';
+  }
+
+  @override
+  String get personNameUse => 'この名前を使う';
+
+  @override
+  String get inboxTitle => '通知';
+
+  @override
+  String get inboxEmpty => '通知はありません。';
+
+  @override
+  String get inboxMarkAll => 'すべて既読にする';
+
+  @override
+  String get inboxClear => 'クリア';
+
+  @override
+  String inboxShare(String by, String name) {
+    return '$by がフォルダー $name を共有しました';
+  }
+
+  @override
+  String inboxAlbumShare(String by, String name) {
+    return '$by がアルバム $name を共有しました';
+  }
+
+  @override
+  String get inboxNewPeople => '写真に新しい人物が見つかりました';
+
+  @override
+  String inboxSharedAdd(String by, String name) {
+    return '$by が $name に写真を追加しました';
+  }
+
+  @override
+  String inboxLinkOpened(String name) {
+    return 'リンク $name が開かれました';
+  }
 }

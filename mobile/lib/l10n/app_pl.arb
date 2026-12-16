@@ -659,5 +659,16 @@
   "peopleMergeChoose": "Wybierz osobę do zachowania. Pozostałe zostaną z nią scalone.",
   "peopleMergeInto": "Scal z inną osobą",
   "peopleMergeSelected": "Scal zaznaczone",
-  "peopleSelect": "Zaznacz"
+  "peopleSelect": "Zaznacz",
+  "personNameSuggestedBy": "{by} nazywa tę osobę {name}",
+  "personNameUse": "Użyj imienia",
+  "inboxTitle": "Powiadomienia",
+  "inboxEmpty": "Brak powiadomień.",
+  "inboxMarkAll": "Oznacz wszystkie jako przeczytane",
+  "inboxClear": "Wyczyść",
+  "inboxShare": "{by} udostępnił(a) Ci folder {name}",
+  "inboxAlbumShare": "{by} udostępnił(a) Ci album {name}",
+  "inboxNewPeople": "W Twoich zdjęciach znaleziono nowe osoby",
+  "inboxSharedAdd": "{by} dodał(a) zdjęcia do {name}",
+  "inboxLinkOpened": "Twój link {name} został otwarty"
 }

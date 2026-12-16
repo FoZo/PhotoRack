@@ -2374,4 +2374,47 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get peopleSelect => '选择';
+
+  @override
+  String personNameSuggestedBy(String by, String name) {
+    return '$by 称此人为 $name';
+  }
+
+  @override
+  String get personNameUse => '使用此名字';
+
+  @override
+  String get inboxTitle => '通知';
+
+  @override
+  String get inboxEmpty => '没有通知。';
+
+  @override
+  String get inboxMarkAll => '全部标为已读';
+
+  @override
+  String get inboxClear => '清除';
+
+  @override
+  String inboxShare(String by, String name) {
+    return '$by 与您共享了文件夹 $name';
+  }
+
+  @override
+  String inboxAlbumShare(String by, String name) {
+    return '$by 与您共享了相册 $name';
+  }
+
+  @override
+  String get inboxNewPeople => '在您的照片中发现了新的人物';
+
+  @override
+  String inboxSharedAdd(String by, String name) {
+    return '$by 向 $name 添加了照片';
+  }
+
+  @override
+  String inboxLinkOpened(String name) {
+    return '您的链接 $name 已被打开';
+  }
 }

@@ -888,6 +888,9 @@
   "people.noMatch": "Няма съвпадение.",
   "people.unassign": "Премахни от човек",
   "people.faceUpdated": "Лицето е обновено",
+  "people.nameSuggested": "Имена от групата ви",
+  "people.nameSuggestedBy": "{by} нарича този човек {name}",
+  "people.nameUse": "Използвай името",
   "people.usePhoto": "Да е снимката на човека",
   "people.photoSet": "Снимката е зададена",
   "people.filter": "Човек",
@@ -1325,5 +1328,14 @@
   "lb.showTools": "Покажи инструментите",
   "lb.hideTools": "Скрий инструментите",
   "lb.keyTools": "Показва / скрива инструментите",
-  "lb.loadFailed": "Снимката не можа да се зареди."
+  "lb.loadFailed": "Снимката не можа да се зареди.",
+  "inbox.title": "Известия",
+  "inbox.empty": "Няма известия.",
+  "inbox.markAll": "Отбележи всички като прочетени",
+  "inbox.clear": "Изчисти",
+  "inbox.share": "{by} сподели с вас папката {name}",
+  "inbox.albumShare": "{by} сподели с вас албума {name}",
+  "inbox.newPeople": "В снимките ви има нови хора",
+  "inbox.sharedAdd": "{by} добави снимки в {name}",
+  "inbox.linkOpened": "Вашият линк {name} беше отворен"
 }

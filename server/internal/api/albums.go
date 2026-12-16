@@ -743,6 +743,15 @@ func (s *Server) albumSharesCreate(w http.ResponseWriter, r *http.Request) error
 	s.touchAlbum(r.Context(), alb.ID)
 	rq := getReq(r)
 	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "album_share", strconv.FormatInt(alb.ID, 10), in.Permission)
+	if status == 201 {
+		var to []int64
+		if in.Username != nil {
+			to = []int64{val.(int64)}
+		} else {
+			to = s.groupUserIDs(r.Context(), *in.GroupID, alb.OwnerID)
+		}
+		s.inboxAdd(r.Context(), to, inboxAlbumShare, "", 1, map[string]any{"by": displayName(rq.User.Username, rq.User.DisplayName), "name": alb.Name, "albumId": alb.ID})
+	}
 	return s.writeAlbumShare(w, r, id, status)
 }
 

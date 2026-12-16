@@ -659,5 +659,16 @@
   "peopleMergeChoose": "残す人物を選択してください。他の人物はその人物に統合されます。",
   "peopleMergeInto": "別の人物に統合",
   "peopleMergeSelected": "選択した人物を統合",
-  "peopleSelect": "選択"
+  "peopleSelect": "選択",
+  "personNameSuggestedBy": "{by} はこの人を {name} と呼んでいます",
+  "personNameUse": "この名前を使う",
+  "inboxTitle": "通知",
+  "inboxEmpty": "通知はありません。",
+  "inboxMarkAll": "すべて既読にする",
+  "inboxClear": "クリア",
+  "inboxShare": "{by} がフォルダー {name} を共有しました",
+  "inboxAlbumShare": "{by} がアルバム {name} を共有しました",
+  "inboxNewPeople": "写真に新しい人物が見つかりました",
+  "inboxSharedAdd": "{by} が {name} に写真を追加しました",
+  "inboxLinkOpened": "リンク {name} が開かれました"
 }

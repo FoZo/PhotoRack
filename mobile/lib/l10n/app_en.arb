@@ -1316,5 +1316,63 @@
   "peopleMergeChoose": "Choose the person to keep. The others are merged into it.",
   "peopleMergeInto": "Merge into another person",
   "peopleMergeSelected": "Merge selected",
-  "peopleSelect": "Select"
+  "peopleSelect": "Select",
+  "personNameSuggestedBy": "{by} calls this person {name}",
+  "personNameUse": "Use the name",
+  "@personNameSuggestedBy": {
+    "placeholders": {
+      "by": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxTitle": "Notifications",
+  "inboxEmpty": "No notifications.",
+  "inboxMarkAll": "Mark all as read",
+  "inboxClear": "Clear",
+  "inboxShare": "{by} shared the folder {name} with you",
+  "inboxAlbumShare": "{by} shared the album {name} with you",
+  "inboxNewPeople": "New people were found in your photos",
+  "inboxSharedAdd": "{by} added photos to {name}",
+  "inboxLinkOpened": "Your link {name} was opened",
+  "@inboxShare": {
+    "placeholders": {
+      "by": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@inboxAlbumShare": {
+    "placeholders": {
+      "by": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@inboxSharedAdd": {
+    "placeholders": {
+      "by": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@inboxLinkOpened": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

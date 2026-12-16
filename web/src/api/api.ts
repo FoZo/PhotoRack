@@ -4,7 +4,7 @@ import type {
   AclEntry, AclRuleInput, AdminSettings, ProcessingSettings, ProcessingStatus, DedupeSettings, DedupeStatus, DedupeJob, BackupDevice, CoverFolder, AdminStatus, StorageStatus, Album, AlbumFolder, AlbumShare, Folder, AllowedIps, AppInfo, AuditEntry, NotifyChannelInput, NotifyEvent, PowAnswer, SecuritySettings, SecurityStatus, Bucket, BrowseResult, ConflictPolicy,
   DevelopSettings, DevelopState, EditOp, EffectiveAccess, Face, FormatsResponse, Group, GroupRef, LoginResponse, MapPoint, Media, MediaDetail, MetaInfo,
   MeResponse, Memory, MoveResult, Person, PlaceCountry, PlaybackInfo, PublicInfo, PublicLink, ReceivedShare, Right,
-  PrivacyInfo, SessionInfo, Settings, Share, TrashItem, User, UserRef, Vault, VaultBrowse, VaultItem, ExifDetail,
+  PrivacyInfo, SessionInfo, Settings, Share, TrashItem, User, UserRef, Vault, VaultBrowse, VaultItem, ExifDetail, NameSuggestion, InboxItem,
 } from './types'
 
 export type { Scope } from '../lib/scope'
@@ -167,11 +167,15 @@ export const api = {
       query: { hidden: p.hidden ? 'true' : undefined, named: p.named ? 'true' : undefined, scope: p.scope === 'library' ? 'library' : undefined, offset: p.offset, limit: p.limit },
     }),
   person: (id: number | string, offset = 0, limit = 200, scope?: Scope, o: { order?: 'asc' | 'desc'; albums?: boolean } = {}) =>
-    request<{ person: Person; media: Media[]; total: number; albums?: Record<string, { id: number; name: string }[]> }>(`/people/${id}`, {
+    request<{ person: Person; media: Media[]; total: number; albums?: Record<string, { id: number; name: string }[]>; nameSuggestions?: NameSuggestion[] }>(`/people/${id}`, {
       query: { offset, limit, scope: scope === 'library' ? 'library' : undefined, order: o.order === 'asc' ? 'asc' : undefined, albums: o.albums ? '1' : undefined },
     }),
   updatePerson: (id: number, b: { name?: string; hidden?: boolean; coverFaceId?: number }) =>
     request<Person>(`/people/${id}`, { method: 'PATCH', body: b }),
+  inbox: (limit = 50) => request<{ items: InboxItem[]; unread: number }>('/inbox', { query: { limit } }),
+  inboxUnread: () => request<{ unread: number }>('/inbox/unread'),
+  inboxRead: (b: { ids?: number[]; all?: boolean }) => request<void>('/inbox/read', { method: 'POST', body: b }),
+  inboxClear: () => request<void>('/inbox', { method: 'DELETE' }),
   mergePeople: (id: number, sourceIds: number[]) => request<Person>(`/people/${id}/merge`, { method: 'POST', body: { sourceIds } }),
   /** People who may be the same person, most similar first. */
   similarPeople: (id: number | string, scope?: Scope) =>

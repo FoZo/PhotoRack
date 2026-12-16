@@ -888,6 +888,9 @@
   "people.noMatch": "Κανένα αποτέλεσμα.",
   "people.unassign": "Κατάργηση αντιστοίχισης",
   "people.faceUpdated": "Το πρόσωπο ενημερώθηκε",
+  "people.nameSuggested": "Ονόματα από την ομάδα σας",
+  "people.nameSuggestedBy": "Ο/Η {by} αποκαλεί αυτό το άτομο {name}",
+  "people.nameUse": "Χρήση του ονόματος",
   "people.usePhoto": "Ορισμός ως φωτογραφία του",
   "people.photoSet": "Η φωτογραφία ορίστηκε",
   "people.filter": "Άτομο",
@@ -1325,5 +1328,14 @@
   "lb.showTools": "Εμφάνιση εργαλείων",
   "lb.hideTools": "Απόκρυψη εργαλείων",
   "lb.keyTools": "Εμφάνιση / απόκρυψη εργαλείων",
-  "lb.loadFailed": "Δεν ήταν δυνατή η φόρτωση αυτής της φωτογραφίας."
+  "lb.loadFailed": "Δεν ήταν δυνατή η φόρτωση αυτής της φωτογραφίας.",
+  "inbox.title": "Ειδοποιήσεις",
+  "inbox.empty": "Καμία ειδοποίηση.",
+  "inbox.markAll": "Σήμανση όλων ως αναγνωσμένων",
+  "inbox.clear": "Εκκαθάριση",
+  "inbox.share": "Ο/Η {by} μοιράστηκε μαζί σας τον φάκελο {name}",
+  "inbox.albumShare": "Ο/Η {by} μοιράστηκε μαζί σας το άλμπουμ {name}",
+  "inbox.newPeople": "Βρέθηκαν νέα άτομα στις φωτογραφίες σας",
+  "inbox.sharedAdd": "Ο/Η {by} πρόσθεσε φωτογραφίες στο {name}",
+  "inbox.linkOpened": "Ο σύνδεσμός σας {name} άνοιξε"
 }

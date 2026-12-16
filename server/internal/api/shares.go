@@ -149,12 +149,14 @@ func (s *Server) sharesCreate(w http.ResponseWriter, r *http.Request) error {
 	var granteeUser, granteeGroup any
 	var notify func()
 	var label string
+	var to []int64 // who gets a notification in their inbox
 	if in.Username != nil {
 		g, err := s.Auth.GetUserByName(r.Context(), strings.ToLower(*in.Username))
 		if err != nil || g.Disabled || g.ID == rq.User.ID {
 			return errBad("unknown user")
 		}
 		granteeUser, label = g.ID, g.Username
+		to = []int64{g.ID}
 		notify = func() { s.Hub.NotifyUser(g.ID, []string{"/", "/with-me"}) }
 	} else {
 		var name string
@@ -162,6 +164,7 @@ func (s *Server) sharesCreate(w http.ResponseWriter, r *http.Request) error {
 			return errBad("unknown group")
 		}
 		granteeGroup, label = *in.GroupID, "group:"+name
+		to = s.groupUserIDs(r.Context(), *in.GroupID, rq.User.ID)
 		notify = func() { s.Hub.NotifyAll([]string{"/", "/with-me"}) }
 	}
 	col := "grantee_user_id"
@@ -193,6 +196,9 @@ func (s *Server) sharesCreate(w http.ResponseWriter, r *http.Request) error {
 	}
 	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "share_create", t.Rel, label+":"+strings.Join(rights.Names(), ","))
 	notify()
+	if status == 201 {
+		s.inboxAdd(r.Context(), to, inboxShare, "", 1, map[string]any{"by": displayName(rq.User.Username, rq.User.DisplayName), "name": t.Rel[strings.LastIndex(t.Rel, "/")+1:]})
+	}
 	return s.writeShare(w, r, a, id, status)
 }
 

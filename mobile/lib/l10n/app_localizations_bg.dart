@@ -2461,4 +2461,47 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get peopleSelect => 'Избор';
+
+  @override
+  String personNameSuggestedBy(String by, String name) {
+    return '$by нарича този човек $name';
+  }
+
+  @override
+  String get personNameUse => 'Използвай името';
+
+  @override
+  String get inboxTitle => 'Известия';
+
+  @override
+  String get inboxEmpty => 'Няма известия.';
+
+  @override
+  String get inboxMarkAll => 'Отбележи всички като прочетени';
+
+  @override
+  String get inboxClear => 'Изчисти';
+
+  @override
+  String inboxShare(String by, String name) {
+    return '$by сподели с вас папката $name';
+  }
+
+  @override
+  String inboxAlbumShare(String by, String name) {
+    return '$by сподели с вас албума $name';
+  }
+
+  @override
+  String get inboxNewPeople => 'В снимките ви има нови хора';
+
+  @override
+  String inboxSharedAdd(String by, String name) {
+    return '$by добави снимки в $name';
+  }
+
+  @override
+  String inboxLinkOpened(String name) {
+    return 'Вашият линк $name беше отворен';
+  }
 }

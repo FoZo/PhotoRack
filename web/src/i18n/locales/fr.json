@@ -897,6 +897,9 @@
   "people.noMatch": "Aucune correspondance.",
   "people.unassign": "Retirer l'attribution",
   "people.faceUpdated": "Visage mis à jour",
+  "people.nameSuggested": "Noms de votre groupe",
+  "people.nameSuggestedBy": "{by} appelle cette personne {name}",
+  "people.nameUse": "Utiliser le nom",
   "people.usePhoto": "Utiliser comme sa photo",
   "people.photoSet": "Photo définie",
   "people.filter": "Personne",
@@ -1339,5 +1342,14 @@
   "lb.showTools": "Afficher les outils",
   "lb.hideTools": "Masquer les outils",
   "lb.keyTools": "Afficher / masquer les outils",
-  "lb.loadFailed": "Impossible de charger cette photo."
+  "lb.loadFailed": "Impossible de charger cette photo.",
+  "inbox.title": "Notifications",
+  "inbox.empty": "Aucune notification.",
+  "inbox.markAll": "Tout marquer comme lu",
+  "inbox.clear": "Effacer",
+  "inbox.share": "{by} a partagé le dossier {name} avec vous",
+  "inbox.albumShare": "{by} a partagé l'album {name} avec vous",
+  "inbox.newPeople": "De nouvelles personnes ont été trouvées dans vos photos",
+  "inbox.sharedAdd": "{by} a ajouté des photos à {name}",
+  "inbox.linkOpened": "Votre lien {name} a été ouvert"
 }

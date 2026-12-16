@@ -897,6 +897,9 @@
   "people.noMatch": "Nadie coincide.",
   "people.unassign": "Desasignar",
   "people.faceUpdated": "Cara actualizada",
+  "people.nameSuggested": "Nombres de tu grupo",
+  "people.nameSuggestedBy": "{by} llama a esta persona {name}",
+  "people.nameUse": "Usar el nombre",
   "people.usePhoto": "Usar como su foto",
   "people.photoSet": "Foto establecida",
   "people.filter": "Persona",
@@ -1339,5 +1342,14 @@
   "lb.showTools": "Mostrar herramientas",
   "lb.hideTools": "Ocultar herramientas",
   "lb.keyTools": "Mostrar / ocultar las herramientas",
-  "lb.loadFailed": "No se pudo cargar esta foto."
+  "lb.loadFailed": "No se pudo cargar esta foto.",
+  "inbox.title": "Notificaciones",
+  "inbox.empty": "No hay notificaciones.",
+  "inbox.markAll": "Marcar todas como leídas",
+  "inbox.clear": "Borrar",
+  "inbox.share": "{by} compartió contigo la carpeta {name}",
+  "inbox.albumShare": "{by} compartió contigo el álbum {name}",
+  "inbox.newPeople": "Se encontraron personas nuevas en tus fotos",
+  "inbox.sharedAdd": "{by} añadió fotos a {name}",
+  "inbox.linkOpened": "Se abrió tu enlace {name}"
 }

@@ -888,6 +888,9 @@
   "people.noMatch": "Nobody matches.",
   "people.unassign": "Unassign",
   "people.faceUpdated": "Face updated",
+  "people.nameSuggested": "Names from your group",
+  "people.nameSuggestedBy": "{by} calls this person {name}",
+  "people.nameUse": "Use the name",
   "people.usePhoto": "Use as their photo",
   "people.photoSet": "Photo set",
   "people.filter": "Person",
@@ -1325,5 +1328,14 @@
   "lb.showTools": "Show tools",
   "lb.hideTools": "Hide tools",
   "lb.keyTools": "Show / hide the tools",
-  "lb.loadFailed": "This photo could not be loaded."
+  "lb.loadFailed": "This photo could not be loaded.",
+  "inbox.title": "Notifications",
+  "inbox.empty": "No notifications.",
+  "inbox.markAll": "Mark all as read",
+  "inbox.clear": "Clear",
+  "inbox.share": "{by} shared the folder {name} with you",
+  "inbox.albumShare": "{by} shared the album {name} with you",
+  "inbox.newPeople": "New people were found in your photos",
+  "inbox.sharedAdd": "{by} added photos to {name}",
+  "inbox.linkOpened": "Your link {name} was opened"
 }

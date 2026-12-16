@@ -2535,4 +2535,47 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get peopleSelect => 'Zaznacz';
+
+  @override
+  String personNameSuggestedBy(String by, String name) {
+    return '$by nazywa tę osobę $name';
+  }
+
+  @override
+  String get personNameUse => 'Użyj imienia';
+
+  @override
+  String get inboxTitle => 'Powiadomienia';
+
+  @override
+  String get inboxEmpty => 'Brak powiadomień.';
+
+  @override
+  String get inboxMarkAll => 'Oznacz wszystkie jako przeczytane';
+
+  @override
+  String get inboxClear => 'Wyczyść';
+
+  @override
+  String inboxShare(String by, String name) {
+    return '$by udostępnił(a) Ci folder $name';
+  }
+
+  @override
+  String inboxAlbumShare(String by, String name) {
+    return '$by udostępnił(a) Ci album $name';
+  }
+
+  @override
+  String get inboxNewPeople => 'W Twoich zdjęciach znaleziono nowe osoby';
+
+  @override
+  String inboxSharedAdd(String by, String name) {
+    return '$by dodał(a) zdjęcia do $name';
+  }
+
+  @override
+  String inboxLinkOpened(String name) {
+    return 'Twój link $name został otwarty';
+  }
 }

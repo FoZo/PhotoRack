@@ -1258,5 +1258,16 @@
   "peopleMergeChoose": "Изберете човека, който да остане. Останалите се сливат в него.",
   "peopleMergeInto": "Слей с друг човек",
   "peopleMergeSelected": "Слей избраните",
-  "peopleSelect": "Избор"
+  "peopleSelect": "Избор",
+  "personNameSuggestedBy": "{by} нарича този човек {name}",
+  "personNameUse": "Използвай името",
+  "inboxTitle": "Известия",
+  "inboxEmpty": "Няма известия.",
+  "inboxMarkAll": "Отбележи всички като прочетени",
+  "inboxClear": "Изчисти",
+  "inboxShare": "{by} сподели с вас папката {name}",
+  "inboxAlbumShare": "{by} сподели с вас албума {name}",
+  "inboxNewPeople": "В снимките ви има нови хора",
+  "inboxSharedAdd": "{by} добави снимки в {name}",
+  "inboxLinkOpened": "Вашият линк {name} беше отворен"
 }

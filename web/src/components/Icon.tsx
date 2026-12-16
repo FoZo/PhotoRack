@@ -54,6 +54,7 @@ const P: Record<string, string> = {
   globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z|M3 12h18|M12 3c3 3 3 15 0 18|M12 3c-3 3-3 15 0 18',
   warn: 'M12 4l9 16H3z|M12 10v4|M12 17h.01',
   fullscreen: 'M4 9V4h5|M20 9V4h-5|M4 15v5h5|M20 15v5h-5',
+  bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z|M10 20.5a2 2 0 0 0 4 0',
   user: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8z|M4.5 20a7.5 7.5 0 0 1 15 0',
   refresh: 'M20 11a8 8 0 1 0-2.3 5.7|M20 4v7h-7',
   camera: 'M4 8h3l2-3h6l2 3h3v11H4z|M12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z',

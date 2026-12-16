@@ -2460,4 +2460,47 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get peopleSelect => 'Seç';
+
+  @override
+  String personNameSuggestedBy(String by, String name) {
+    return '$by bu kişiye $name diyor';
+  }
+
+  @override
+  String get personNameUse => 'Bu adı kullan';
+
+  @override
+  String get inboxTitle => 'Bildirimler';
+
+  @override
+  String get inboxEmpty => 'Bildirim yok.';
+
+  @override
+  String get inboxMarkAll => 'Tümünü okundu işaretle';
+
+  @override
+  String get inboxClear => 'Temizle';
+
+  @override
+  String inboxShare(String by, String name) {
+    return '$by sizinle $name klasörünü paylaştı';
+  }
+
+  @override
+  String inboxAlbumShare(String by, String name) {
+    return '$by sizinle $name albümünü paylaştı';
+  }
+
+  @override
+  String get inboxNewPeople => 'Fotoğraflarınızda yeni kişiler bulundu';
+
+  @override
+  String inboxSharedAdd(String by, String name) {
+    return '$by, $name klasörüne fotoğraf ekledi';
+  }
+
+  @override
+  String inboxLinkOpened(String name) {
+    return '$name bağlantınız açıldı';
+  }
 }

@@ -63,6 +63,11 @@ type Service struct {
 	userMu    sync.Map // userID -> *sync.Mutex
 	bgCluster sync.Map // userID -> struct{}: a background pass of ClusterForRequest runs
 	manualGen sync.Map // userID -> *atomic.Int64, see manualCount
+
+	// OnNewPeople is told how many new people a clustering pass found for the user (not on the
+	// first pass, nor when everything is grouped again for a new model). May be nil.
+	OnNewPeople func(userID int64, n int)
+
 	reachMu   sync.Mutex
 	reachAt   time.Time
 	reachable bool
@@ -688,7 +693,7 @@ func (s *Service) recluster(ctx context.Context, userID int64, cond string, args
 	for _, f := range fs {
 		score[f.ID] = f.Score
 	}
-	return model, s.DB.Tx(ctx, func(tx *sql.Tx) error {
+	err = s.DB.Tx(ctx, func(tx *sql.Tx) error {
 		// A merge or a reassignment since the people were read: this pass was computed from
 		// the people before it and would undo it.
 		if s.manualCount(userID).Load() != manual {
@@ -727,6 +732,15 @@ func (s *Service) recluster(ctx context.Context, userID int64, cond string, args
 		_, err := tx.ExecContext(ctx, `DELETE FROM people WHERE user_id=? AND name='' AND NOT EXISTS (SELECT 1 FROM face_assign a WHERE a.person_id=people.id)`, userID)
 		return err
 	})
+	if err == nil && len(res.NewPeople) > 0 && !in.Rebuild && s.OnNewPeople != nil {
+		// Not on the user's first pass: then everybody is new.
+		var at sql.NullInt64
+		s.DB.R.QueryRowContext(ctx, `SELECT clustered_at FROM face_user_state WHERE user_id=?`, userID).Scan(&at)
+		if at.Valid {
+			s.OnNewPeople(userID, len(res.NewPeople))
+		}
+	}
+	return model, err
 }
 
 // ---- queries ----

@@ -354,7 +354,7 @@ export function PersonPage() {
         media.push(...next.media)
         Object.assign(albums, next.albums)
       }
-      return { person: first.person, total: first.total, media, albums }
+      return { person: first.person, total: first.total, media, albums, nameSuggestions: first.nameSuggestions }
     },
     enabled: features.faces && !byDate,
     retry: false,
@@ -362,6 +362,16 @@ export function PersonPage() {
   const q = byDate ? res : grouped
   const person = byDate ? res.data?.pages[0].person : grouped.data?.person
   const total = byDate ? res.data?.pages[0].total : grouped.data?.total
+  const nameSuggestions = (byDate ? res.data?.pages[0].nameSuggestions : grouped.data?.nameSuggestions) ?? []
+  const applyName = async (name: string) => {
+    if (!person) return
+    try {
+      await api.updatePerson(person.id, { name })
+      await inval()
+    } catch (e) {
+      toast.error(errorMessage(e))
+    }
+  }
   const media = useMemo(() => res.data?.pages.flatMap((p) => p.media) ?? [], [res.data])
   const sections = useMemo(() => {
     if (byDate) return byMonth(media, locale)
@@ -424,6 +434,16 @@ export function PersonPage() {
         {person && <button className="btn small" onClick={() => void hide()}>{person.hidden ? t('people.unhide') : t('people.hide')}</button>}
         {person && <button className="btn small" onClick={() => setTargetOpen(true)}>{t('people.mergeInto')}</button>}
       </PageBar>
+      {person && !person.name && nameSuggestions.length > 0 && (
+        <section className="name-suggestions pad-x" aria-label={t('people.nameSuggested')}>
+          {nameSuggestions.map((n) => (
+            <span key={`${n.name}|${n.by}`} className="row">
+              <span>{t('people.nameSuggestedBy', { by: n.by, name: n.name })}</span>
+              <button className="btn small primary" onClick={() => void applyName(n.name)}>{t('people.nameUse')}</button>
+            </span>
+          ))}
+        </section>
+      )}
       {person && (similar.data?.people.length ?? 0) > 0 && (
         <section className="similar-people pad-x" aria-label={t('people.similarTitle')}>
           <h2 className="small-text muted">{t('people.similarTitle')}</h2>

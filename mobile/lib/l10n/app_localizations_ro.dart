@@ -2505,4 +2505,48 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get peopleSelect => 'Selectează';
+
+  @override
+  String personNameSuggestedBy(String by, String name) {
+    return '$by numește această persoană $name';
+  }
+
+  @override
+  String get personNameUse => 'Folosește numele';
+
+  @override
+  String get inboxTitle => 'Notificări';
+
+  @override
+  String get inboxEmpty => 'Nicio notificare.';
+
+  @override
+  String get inboxMarkAll => 'Marchează toate ca citite';
+
+  @override
+  String get inboxClear => 'Șterge';
+
+  @override
+  String inboxShare(String by, String name) {
+    return '$by a partajat cu tine dosarul $name';
+  }
+
+  @override
+  String inboxAlbumShare(String by, String name) {
+    return '$by a partajat cu tine albumul $name';
+  }
+
+  @override
+  String get inboxNewPeople =>
+      'Au fost găsite persoane noi în fotografiile tale';
+
+  @override
+  String inboxSharedAdd(String by, String name) {
+    return '$by a adăugat fotografii în $name';
+  }
+
+  @override
+  String inboxLinkOpened(String name) {
+    return 'Linkul tău $name a fost deschis';
+  }
 }

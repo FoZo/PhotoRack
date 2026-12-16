@@ -2529,4 +2529,47 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get peopleSelect => 'Выбрать';
+
+  @override
+  String personNameSuggestedBy(String by, String name) {
+    return '$by называет этого человека $name';
+  }
+
+  @override
+  String get personNameUse => 'Использовать имя';
+
+  @override
+  String get inboxTitle => 'Уведомления';
+
+  @override
+  String get inboxEmpty => 'Уведомлений нет.';
+
+  @override
+  String get inboxMarkAll => 'Отметить все как прочитанные';
+
+  @override
+  String get inboxClear => 'Очистить';
+
+  @override
+  String inboxShare(String by, String name) {
+    return '$by поделился(-ась) с вами папкой $name';
+  }
+
+  @override
+  String inboxAlbumShare(String by, String name) {
+    return '$by поделился(-ась) с вами альбомом $name';
+  }
+
+  @override
+  String get inboxNewPeople => 'В ваших фото найдены новые люди';
+
+  @override
+  String inboxSharedAdd(String by, String name) {
+    return '$by добавил(а) фото в $name';
+  }
+
+  @override
+  String inboxLinkOpened(String name) {
+    return 'Ваша ссылка $name была открыта';
+  }
 }

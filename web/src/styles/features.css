@@ -59,6 +59,8 @@
 .person-pick { max-height: 320px; overflow: auto; }
 .person-mini { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: var(--surface-2); flex: none; }
 .person-mini.big { width: 44px; height: 44px; }
+.name-suggestions { flex: none; display: flex; flex-direction: column; gap: 6px; padding-top: 6px; padding-bottom: 6px; }
+.name-suggestions .row { gap: 10px; align-items: center; }
 .similar-people { flex: none; padding-top: 4px; padding-bottom: 8px; }
 .similar-people h2 { margin: 0 0 6px; font-weight: 600; }
 .similar-people ul { list-style: none; margin: 0; padding: 0 0 4px; display: flex; gap: 12px; overflow-x: auto; }
@@ -272,3 +274,10 @@
 .release-notes .rn-li { padding-left: 12px; }
 .admin-footer { margin-top: 24px; padding-bottom: 16px; text-align: center; }
 .kv dd { overflow-wrap: anywhere; min-width: 0; }
+
+/* The bell in the top bar and its list */
+.bell-btn { position: relative; }
+.bell-badge { position: absolute; top: 2px; right: 0; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--danger, #e03131); color: #fff; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; pointer-events: none; }
+.inbox-list .list-btn .grow { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
+.inbox-list li.unread .inbox-text { font-weight: 600; }
+.inbox-list li.read .inbox-text { opacity: 0.75; }

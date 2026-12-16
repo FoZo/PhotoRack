@@ -888,6 +888,9 @@
   "people.noMatch": "Niemand gevonden.",
   "people.unassign": "Toewijzing opheffen",
   "people.faceUpdated": "Gezicht bijgewerkt",
+  "people.nameSuggested": "Namen uit je groep",
+  "people.nameSuggestedBy": "{by} noemt deze persoon {name}",
+  "people.nameUse": "Naam gebruiken",
   "people.usePhoto": "Als foto van de persoon gebruiken",
   "people.photoSet": "Foto ingesteld",
   "people.filter": "Persoon",
@@ -1325,5 +1328,14 @@
   "lb.showTools": "Hulpmiddelen tonen",
   "lb.hideTools": "Hulpmiddelen verbergen",
   "lb.keyTools": "Hulpmiddelen tonen / verbergen",
-  "lb.loadFailed": "Deze foto kon niet worden geladen."
+  "lb.loadFailed": "Deze foto kon niet worden geladen.",
+  "inbox.title": "Meldingen",
+  "inbox.empty": "Geen meldingen.",
+  "inbox.markAll": "Alles als gelezen markeren",
+  "inbox.clear": "Wissen",
+  "inbox.share": "{by} heeft de map {name} met je gedeeld",
+  "inbox.albumShare": "{by} heeft het album {name} met je gedeeld",
+  "inbox.newPeople": "Er zijn nieuwe personen in je foto's gevonden",
+  "inbox.sharedAdd": "{by} heeft foto's aan {name} toegevoegd",
+  "inbox.linkOpened": "Je link {name} is geopend"
 }

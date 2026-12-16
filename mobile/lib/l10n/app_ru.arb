@@ -659,5 +659,16 @@
   "peopleMergeChoose": "Выберите, кого оставить. Остальные будут объединены с ним.",
   "peopleMergeInto": "Объединить с другим человеком",
   "peopleMergeSelected": "Объединить выбранных",
-  "peopleSelect": "Выбрать"
+  "peopleSelect": "Выбрать",
+  "personNameSuggestedBy": "{by} называет этого человека {name}",
+  "personNameUse": "Использовать имя",
+  "inboxTitle": "Уведомления",
+  "inboxEmpty": "Уведомлений нет.",
+  "inboxMarkAll": "Отметить все как прочитанные",
+  "inboxClear": "Очистить",
+  "inboxShare": "{by} поделился(-ась) с вами папкой {name}",
+  "inboxAlbumShare": "{by} поделился(-ась) с вами альбомом {name}",
+  "inboxNewPeople": "В ваших фото найдены новые люди",
+  "inboxSharedAdd": "{by} добавил(а) фото в {name}",
+  "inboxLinkOpened": "Ваша ссылка {name} была открыта"
 }

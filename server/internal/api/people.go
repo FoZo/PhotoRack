@@ -217,6 +217,14 @@ func (s *Server) personGet(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	out := map[string]any{"person": toPersonJSON(*p), "media": toMediaList(a, items), "total": total}
+	if p.Name == "" && off == 0 {
+		// Names the other members of the user's groups gave this person (same faces).
+		names, err := s.Faces.NameSuggestions(r.Context(), u.ID, id, where, args)
+		if err != nil {
+			return err
+		}
+		out["nameSuggestions"] = names
+	}
 	if r.URL.Query().Get("albums") == "1" {
 		// The albums each item is in (that the caller can see), for showing the photos by album.
 		albums := make(map[string][]albumRef, len(items))

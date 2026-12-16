@@ -888,6 +888,9 @@
   "people.noMatch": "कोई मेल नहीं खाता।",
   "people.unassign": "पहचान हटाएँ",
   "people.faceUpdated": "चेहरा अपडेट हो गया",
+  "people.nameSuggested": "आपके समूह से नाम",
+  "people.nameSuggestedBy": "{by} इस व्यक्ति को {name} कहते हैं",
+  "people.nameUse": "यह नाम इस्तेमाल करें",
   "people.usePhoto": "इस व्यक्ति की फ़ोटो बनाएँ",
   "people.photoSet": "फ़ोटो सेट हो गई",
   "people.filter": "व्यक्ति",
@@ -1325,5 +1328,14 @@
   "lb.showTools": "टूल दिखाएँ",
   "lb.hideTools": "टूल छिपाएँ",
   "lb.keyTools": "टूल दिखाएँ / छिपाएँ",
-  "lb.loadFailed": "यह फ़ोटो लोड नहीं हो सकी।"
+  "lb.loadFailed": "यह फ़ोटो लोड नहीं हो सकी।",
+  "inbox.title": "सूचनाएँ",
+  "inbox.empty": "कोई सूचना नहीं।",
+  "inbox.markAll": "सभी को पढ़ा हुआ चिह्नित करें",
+  "inbox.clear": "साफ़ करें",
+  "inbox.share": "{by} ने आपके साथ फ़ोल्डर {name} साझा किया",
+  "inbox.albumShare": "{by} ने आपके साथ एल्बम {name} साझा किया",
+  "inbox.newPeople": "आपकी फ़ोटो में नए लोग मिले",
+  "inbox.sharedAdd": "{by} ने {name} में फ़ोटो जोड़ीं",
+  "inbox.linkOpened": "आपका लिंक {name} खोला गया"
 }

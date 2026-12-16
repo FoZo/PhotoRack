@@ -2524,4 +2524,47 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get peopleSelect => 'Вибрати';
+
+  @override
+  String personNameSuggestedBy(String by, String name) {
+    return '$by називає цю людину $name';
+  }
+
+  @override
+  String get personNameUse => 'Використати ім\'я';
+
+  @override
+  String get inboxTitle => 'Сповіщення';
+
+  @override
+  String get inboxEmpty => 'Сповіщень немає.';
+
+  @override
+  String get inboxMarkAll => 'Позначити всі як прочитані';
+
+  @override
+  String get inboxClear => 'Очистити';
+
+  @override
+  String inboxShare(String by, String name) {
+    return '$by поділився(-лася) з вами папкою $name';
+  }
+
+  @override
+  String inboxAlbumShare(String by, String name) {
+    return '$by поділився(-лася) з вами альбомом $name';
+  }
+
+  @override
+  String get inboxNewPeople => 'У ваших фото знайдено нових людей';
+
+  @override
+  String inboxSharedAdd(String by, String name) {
+    return '$by додав(ла) фото до $name';
+  }
+
+  @override
+  String inboxLinkOpened(String name) {
+    return 'Ваше посилання $name відкрито';
+  }
 }

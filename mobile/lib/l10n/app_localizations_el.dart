@@ -2485,4 +2485,47 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get peopleSelect => 'Επιλογή';
+
+  @override
+  String personNameSuggestedBy(String by, String name) {
+    return 'Ο/Η $by αποκαλεί αυτό το άτομο $name';
+  }
+
+  @override
+  String get personNameUse => 'Χρήση του ονόματος';
+
+  @override
+  String get inboxTitle => 'Ειδοποιήσεις';
+
+  @override
+  String get inboxEmpty => 'Καμία ειδοποίηση.';
+
+  @override
+  String get inboxMarkAll => 'Σήμανση όλων ως αναγνωσμένων';
+
+  @override
+  String get inboxClear => 'Εκκαθάριση';
+
+  @override
+  String inboxShare(String by, String name) {
+    return 'Ο/Η $by μοιράστηκε μαζί σας τον φάκελο $name';
+  }
+
+  @override
+  String inboxAlbumShare(String by, String name) {
+    return 'Ο/Η $by μοιράστηκε μαζί σας το άλμπουμ $name';
+  }
+
+  @override
+  String get inboxNewPeople => 'Βρέθηκαν νέα άτομα στις φωτογραφίες σας';
+
+  @override
+  String inboxSharedAdd(String by, String name) {
+    return 'Ο/Η $by πρόσθεσε φωτογραφίες στο $name';
+  }
+
+  @override
+  String inboxLinkOpened(String name) {
+    return 'Ο σύνδεσμός σας $name άνοιξε';
+  }
 }

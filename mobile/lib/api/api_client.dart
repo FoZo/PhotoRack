@@ -585,6 +585,16 @@ class ApiClient {
     return _arr(d['people']).whereType<Map>().map((e) => Person.fromJson(e.cast<String, dynamic>())).toList();
   }
 
+  Future<List<InboxItem>> inbox({int limit = 100}) async =>
+      [for (final j in ((_map(await _send('GET', '/inbox', query: {'limit': limit}))['items'] as List?) ?? const []).whereType<Map>()) InboxItem.fromJson(j.cast<String, dynamic>())];
+
+  Future<int> inboxUnread() async => (_map(await _send('GET', '/inbox/unread'))['unread'] as num?)?.toInt() ?? 0;
+
+  /// Marks the given notifications, or all of them, as read.
+  Future<void> inboxRead({List<int>? ids, bool all = false}) async => _send('POST', '/inbox/read', data: all ? {'all': true} : {'ids': ids ?? const []});
+
+  Future<void> inboxClear() async => _send('DELETE', '/inbox');
+
   /// Remembers that [id] and [other] are different persons.
   Future<void> notSamePerson(int id, int other) async => _send('POST', '/people/$id/not-same', data: {'personId': other});
 

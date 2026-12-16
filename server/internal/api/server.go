@@ -62,6 +62,7 @@ type Server struct {
 	Develop *develop.Engine  // RAW editor; created with LibRaw when nil
 	Storage *storage.Manager // nil only in tests
 	Hub     *Hub
+	adds    sharedAdds // uploads to the shared space waiting to be announced (inbox.go)
 	Log     *slog.Logger
 	Rescan  chan string
 	Quit    chan struct{}
@@ -121,6 +122,11 @@ func NewServer(s *Server) *Server {
 		s.Auth.OnRevoke = func(ids ...string) {
 			s.vaults.lockSessions(ids...)
 			s.Hub.CloseSessions(ids...)
+		}
+	}
+	if s.Faces != nil {
+		s.Faces.OnNewPeople = func(userID int64, n int) {
+			s.inboxAdd(context.Background(), []int64{userID}, inboxNewPeople, "people", n, map[string]any{})
 		}
 	}
 	go s.vaults.janitor()
@@ -575,6 +581,10 @@ func (s *Server) routes(r chi.Router) {
 	r.Post("/trash/restore", s.authed(s.trashRestore))
 	r.Post("/trash/purge", s.authed(s.trashPurge))
 	// uploads
+	r.Get("/inbox", s.authed(s.inboxList))
+	r.Get("/inbox/unread", s.authed(s.inboxCount))
+	r.Post("/inbox/read", s.authed(s.inboxRead))
+	r.Delete("/inbox", s.authed(s.inboxClear))
 	r.Post("/uploads", s.authed(s.uploadCreate))
 	r.Get("/uploads/{id}", s.authed(s.uploadStatus))
 	r.Put("/uploads/{id}", s.authed(s.uploadChunk))

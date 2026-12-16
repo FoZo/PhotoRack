@@ -659,5 +659,16 @@
   "peopleMergeChoose": "Alegeți persoana care rămâne. Celelalte sunt combinate în ea.",
   "peopleMergeInto": "Combină cu altă persoană",
   "peopleMergeSelected": "Combină selecția",
-  "peopleSelect": "Selectează"
+  "peopleSelect": "Selectează",
+  "personNameSuggestedBy": "{by} numește această persoană {name}",
+  "personNameUse": "Folosește numele",
+  "inboxTitle": "Notificări",
+  "inboxEmpty": "Nicio notificare.",
+  "inboxMarkAll": "Marchează toate ca citite",
+  "inboxClear": "Șterge",
+  "inboxShare": "{by} a partajat cu tine dosarul {name}",
+  "inboxAlbumShare": "{by} a partajat cu tine albumul {name}",
+  "inboxNewPeople": "Au fost găsite persoane noi în fotografiile tale",
+  "inboxSharedAdd": "{by} a adăugat fotografii în {name}",
+  "inboxLinkOpened": "Linkul tău {name} a fost deschis"
 }

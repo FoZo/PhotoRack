@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'features/inbox/inbox_page.dart';
 import 'features/accounts/accounts.dart';
 import 'core/providers.dart';
 import 'features/albums/album_detail_page.dart';
@@ -112,6 +113,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(path: 'browse', builder: (_, s) => FoldersPage(path: s.uri.queryParameters['path'] ?? '/')),
                 ]),
                 GoRoute(path: 'trash', builder: (_, _) => const TrashPage()),
+                GoRoute(path: 'inbox', builder: (_, _) => const InboxPage()),
                 GoRoute(path: 'settings', builder: (_, _) => const SettingsPage()),
                 GoRoute(path: 'backup', builder: (_, _) => const BackupPage()),
                 GoRoute(path: 'people', builder: (_, _) => const PeoplePage(), routes: [

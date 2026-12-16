@@ -2448,4 +2448,47 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get peopleSelect => 'चुनें';
+
+  @override
+  String personNameSuggestedBy(String by, String name) {
+    return '$by इस व्यक्ति को $name कहते हैं';
+  }
+
+  @override
+  String get personNameUse => 'यह नाम इस्तेमाल करें';
+
+  @override
+  String get inboxTitle => 'सूचनाएँ';
+
+  @override
+  String get inboxEmpty => 'कोई सूचना नहीं।';
+
+  @override
+  String get inboxMarkAll => 'सभी को पढ़ा हुआ चिह्नित करें';
+
+  @override
+  String get inboxClear => 'साफ़ करें';
+
+  @override
+  String inboxShare(String by, String name) {
+    return '$by ने आपके साथ फ़ोल्डर $name साझा किया';
+  }
+
+  @override
+  String inboxAlbumShare(String by, String name) {
+    return '$by ने आपके साथ एल्बम $name साझा किया';
+  }
+
+  @override
+  String get inboxNewPeople => 'आपकी फ़ोटो में नए लोग मिले';
+
+  @override
+  String inboxSharedAdd(String by, String name) {
+    return '$by ने $name में फ़ोटो जोड़ीं';
+  }
+
+  @override
+  String inboxLinkOpened(String name) {
+    return 'आपका लिंक $name खोला गया';
+  }
 }

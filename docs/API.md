@@ -425,6 +425,23 @@ Public links also accept `{"albumId":5}` instead of `path` (owner only). The lin
 `"albumId"` and `"path":null`; `GET /public/{token}` returns `"isAlbum":true` and its `browse`
 contains the album's media (no folders; media `path` is null); `/public/{token}/browse?path=/` works the same way.
 
+## Notifications (the bell)
+
+Each user's own notifications. Events of the same kind and key join one unread item (its `count` grows) until it is read; a user keeps the newest 200. A new item also sends a live `change` event to the user.
+
+| Method | Path | Body / query | Response |
+|---|---|---|---|
+| GET | `/inbox` | `?limit=` (1..200, default 50) | `{"items":[InboxItem],"unread":N}` newest first |
+| GET | `/inbox/unread` | - | `{"unread":N}` |
+| POST | `/inbox/read` | `{"ids":[...]}` or `{"all":true}` | 204; 400 when neither is given |
+| DELETE | `/inbox` | - | 204, removes all the caller's items |
+
+InboxItem: `{"id","kind","data":{...},"count","createdAt","updatedAt","read"}`. Kinds and their data:
+`share` (a folder was shared with the user: `by`, `name`), `album_share` (`by`, `name`, `albumId`),
+`new_people` (new unnamed people were found in the user's photos; `count` people; not on the first grouping),
+`shared_add` (someone added files to a shared folder the user can read: `by`, `name`, `path` (real); `count` files,
+announced after 45 s without more), `link_opened` (the user's public link was opened: `name`, `linkId`; `count` times).
+
 ## People (faces)
 
 All endpoints return 404 `not_found` when faces are disabled. People are per user.
@@ -438,7 +455,7 @@ All endpoints return 404 `not_found` when faces are disabled. People are per use
 | Method | Path | Body | Response |
 |---|---|---|---|
 | GET | `/people` | `?hidden=true` to include hidden, `?named=true` only named, `?offset=&limit=` (1..500) one page | `{"people":[Person],"total":N,"unnamed":N}` named first by name, then by faceCount desc; `total` counts the matching people, `unnamed` those without a name (hidden only with `hidden=true`); without `limit` all |
-| GET | `/people/{id}` | `?offset&limit&order=desc\|asc&albums=1` | `{"person":Person,"media":[Media],"total":N}` newest first (`order=asc`: oldest first); with `albums=1` also `"albums":{"<mediaId>":[{"id","name"}]}`, the albums each returned item is in that the caller can see |
+| GET | `/people/{id}` | `?offset&limit&order=desc\|asc&albums=1` | `{"person":Person,"media":[Media],"total":N}` newest first (`order=asc`: oldest first); with `albums=1` also `"albums":{"<mediaId>":[{"id","name"}]}`, the albums each returned item is in that the caller can see. For an unnamed person, on the first page, also `"nameSuggestions":[{"name","by","faces"}]`: names that members of the caller's own groups (not Everyone) gave to people with the same faces, counting only faces on media the caller can read |
 | GET | `/people/{id}/thumb` | - | `image/webp` 256x256 face crop |
 | PATCH | `/people/{id}` | `{"name"?,"hidden"?,"coverFaceId"?}` | Person (setting a name equal to an existing person's name does NOT merge) |
 | POST | `/people/{id}/merge` | `{"sourceIds":[...]}` | Person (sources deleted, their faces moved, become manual) |

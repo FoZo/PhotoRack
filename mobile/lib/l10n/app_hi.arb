@@ -659,5 +659,16 @@
   "peopleMergeChoose": "वह व्यक्ति चुनें जिसे रखना है। बाकी उसमें मिला दिए जाएँगे।",
   "peopleMergeInto": "किसी दूसरे व्यक्ति में मिलाएँ",
   "peopleMergeSelected": "चुने गए को मिलाएँ",
-  "peopleSelect": "चुनें"
+  "peopleSelect": "चुनें",
+  "personNameSuggestedBy": "{by} इस व्यक्ति को {name} कहते हैं",
+  "personNameUse": "यह नाम इस्तेमाल करें",
+  "inboxTitle": "सूचनाएँ",
+  "inboxEmpty": "कोई सूचना नहीं।",
+  "inboxMarkAll": "सभी को पढ़ा हुआ चिह्नित करें",
+  "inboxClear": "साफ़ करें",
+  "inboxShare": "{by} ने आपके साथ फ़ोल्डर {name} साझा किया",
+  "inboxAlbumShare": "{by} ने आपके साथ एल्बम {name} साझा किया",
+  "inboxNewPeople": "आपकी फ़ोटो में नए लोग मिले",
+  "inboxSharedAdd": "{by} ने {name} में फ़ोटो जोड़ीं",
+  "inboxLinkOpened": "आपका लिंक {name} खोला गया"
 }

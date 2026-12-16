@@ -906,6 +906,9 @@
   "people.noMatch": "Нікого не знайдено.",
   "people.unassign": "Скасувати призначення",
   "people.faceUpdated": "Обличчя оновлено",
+  "people.nameSuggested": "Імена з вашої групи",
+  "people.nameSuggestedBy": "{by} називає цю людину {name}",
+  "people.nameUse": "Використати ім'я",
   "people.usePhoto": "Зробити фото людини",
   "people.photoSet": "Фото встановлено",
   "people.filter": "Особа",
@@ -1353,5 +1356,14 @@
   "lb.showTools": "Показати інструменти",
   "lb.hideTools": "Сховати інструменти",
   "lb.keyTools": "Показати / сховати інструменти",
-  "lb.loadFailed": "Не вдалося завантажити це фото."
+  "lb.loadFailed": "Не вдалося завантажити це фото.",
+  "inbox.title": "Сповіщення",
+  "inbox.empty": "Сповіщень немає.",
+  "inbox.markAll": "Позначити всі як прочитані",
+  "inbox.clear": "Очистити",
+  "inbox.share": "{by} поділився(-лася) з вами папкою {name}",
+  "inbox.albumShare": "{by} поділився(-лася) з вами альбомом {name}",
+  "inbox.newPeople": "У ваших фото знайдено нових людей",
+  "inbox.sharedAdd": "{by} додав(ла) фото до {name}",
+  "inbox.linkOpened": "Ваше посилання {name} відкрито"
 }

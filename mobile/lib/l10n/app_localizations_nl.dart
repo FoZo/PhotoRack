@@ -2469,4 +2469,47 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get peopleSelect => 'Selecteren';
+
+  @override
+  String personNameSuggestedBy(String by, String name) {
+    return '$by noemt deze persoon $name';
+  }
+
+  @override
+  String get personNameUse => 'Naam gebruiken';
+
+  @override
+  String get inboxTitle => 'Meldingen';
+
+  @override
+  String get inboxEmpty => 'Geen meldingen.';
+
+  @override
+  String get inboxMarkAll => 'Alles als gelezen markeren';
+
+  @override
+  String get inboxClear => 'Wissen';
+
+  @override
+  String inboxShare(String by, String name) {
+    return '$by heeft de map $name met je gedeeld';
+  }
+
+  @override
+  String inboxAlbumShare(String by, String name) {
+    return '$by heeft het album $name met je gedeeld';
+  }
+
+  @override
+  String get inboxNewPeople => 'Er zijn nieuwe personen in je foto\'s gevonden';
+
+  @override
+  String inboxSharedAdd(String by, String name) {
+    return '$by heeft foto\'s aan $name toegevoegd';
+  }
+
+  @override
+  String inboxLinkOpened(String name) {
+    return 'Je link $name is geopend';
+  }
 }

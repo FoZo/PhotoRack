@@ -879,6 +879,9 @@
   "people.noMatch": "没有匹配的人物。",
   "people.unassign": "取消分配",
   "people.faceUpdated": "人脸已更新",
+  "people.nameSuggested": "来自您群组的名字",
+  "people.nameSuggestedBy": "{by} 称此人为 {name}",
+  "people.nameUse": "使用此名字",
   "people.usePhoto": "设为此人的照片",
   "people.photoSet": "照片已设置",
   "people.filter": "人物",
@@ -1311,5 +1314,14 @@
   "lb.showTools": "显示工具",
   "lb.hideTools": "隐藏工具",
   "lb.keyTools": "显示 / 隐藏工具",
-  "lb.loadFailed": "无法加载这张照片。"
+  "lb.loadFailed": "无法加载这张照片。",
+  "inbox.title": "通知",
+  "inbox.empty": "没有通知。",
+  "inbox.markAll": "全部标为已读",
+  "inbox.clear": "清除",
+  "inbox.share": "{by} 与您共享了文件夹 {name}",
+  "inbox.albumShare": "{by} 与您共享了相册 {name}",
+  "inbox.newPeople": "在您的照片中发现了新的人物",
+  "inbox.sharedAdd": "{by} 向 {name} 添加了照片",
+  "inbox.linkOpened": "您的链接 {name} 已被打开"
 }

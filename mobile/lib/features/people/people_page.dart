@@ -501,6 +501,7 @@ class _PersonDetailPageState extends ConsumerState<PersonDetailPage> {
   late String _groupOrder;
   final Map<int, List<AlbumRef>> _albums = {};
   List<Person> _similar = const [];
+  List<NameSuggestion> _names = const [];
 
   @override
   void initState() {
@@ -552,6 +553,34 @@ class _PersonDetailPageState extends ConsumerState<PersonDetailPage> {
     } catch (e) {
       if (mounted) showError(context, e);
     }
+  }
+
+  Future<void> _useName(Person me, String name) async {
+    try {
+      await ref.read(apiProvider)!.updatePerson(me.id, name: name);
+      ref.read(libraryRevisionProvider.notifier).bump();
+      if (mounted) setState(() => _names = const []);
+    } catch (e) {
+      if (mounted) showError(context, e);
+    }
+  }
+
+  /// Names from the user's groups and people who may be the same, above the photos.
+  Widget? _header(ApiClient? api, Person? me) {
+    if (me == null) return null;
+    final names = me.named ? const <NameSuggestion>[] : _names;
+    final similar = _similarRow(api, me);
+    if (names.isEmpty) return similar;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      for (final n in names)
+        ListTile(
+          dense: true,
+          leading: const Icon(Icons.group_outlined),
+          title: Text(context.l.personNameSuggestedBy(n.by, n.name)),
+          trailing: FilledButton.tonal(onPressed: () => _useName(me, n.name), child: Text(context.l.personNameUse)),
+        ),
+      ?similar,
+    ]);
   }
 
   Widget? _similarRow(ApiClient? api, Person? me) {
@@ -608,7 +637,11 @@ class _PersonDetailPageState extends ConsumerState<PersonDetailPage> {
     if (offset == 0) _albums.clear();
     _albums.addAll(p.albums);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) setState(() => _person = p.person);
+      if (!mounted) return;
+      setState(() {
+        _person = p.person;
+        if (offset == 0) _names = p.nameSuggestions;
+      });
     });
     return MediaPage(p.media, p.total);
   }
@@ -638,7 +671,7 @@ class _PersonDetailPageState extends ConsumerState<PersonDetailPage> {
       fetch: _fetch,
       fetchKey: (widget.personId, _sort),
       groups: _byDate ? null : _groups,
-      header: _similarRow(ref.watch(apiProvider), p),
+      header: _header(ref.watch(apiProvider), p),
       emptyIcon: Icons.face_outlined,
       emptyTitle: l.searchNoResults,
       appBarActions: [

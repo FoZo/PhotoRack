@@ -906,6 +906,9 @@
   "people.noMatch": "Никого не найдено.",
   "people.unassign": "Отвязать",
   "people.faceUpdated": "Лицо обновлено",
+  "people.nameSuggested": "Имена из вашей группы",
+  "people.nameSuggestedBy": "{by} называет этого человека {name}",
+  "people.nameUse": "Использовать имя",
   "people.usePhoto": "Сделать фото человека",
   "people.photoSet": "Фото установлено",
   "people.filter": "Человек",
@@ -1353,5 +1356,14 @@
   "lb.showTools": "Показать инструменты",
   "lb.hideTools": "Скрыть инструменты",
   "lb.keyTools": "Показать / скрыть инструменты",
-  "lb.loadFailed": "Не удалось загрузить это фото."
+  "lb.loadFailed": "Не удалось загрузить это фото.",
+  "inbox.title": "Уведомления",
+  "inbox.empty": "Уведомлений нет.",
+  "inbox.markAll": "Отметить все как прочитанные",
+  "inbox.clear": "Очистить",
+  "inbox.share": "{by} поделился(-ась) с вами папкой {name}",
+  "inbox.albumShare": "{by} поделился(-ась) с вами альбомом {name}",
+  "inbox.newPeople": "В ваших фото найдены новые люди",
+  "inbox.sharedAdd": "{by} добавил(а) фото в {name}",
+  "inbox.linkOpened": "Ваша ссылка {name} была открыта"
 }

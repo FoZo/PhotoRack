@@ -659,5 +659,16 @@
   "peopleMergeChoose": "Wähle die Person, die bleiben soll. Die anderen werden mit ihr zusammengeführt.",
   "peopleMergeInto": "Mit anderer Person zusammenführen",
   "peopleMergeSelected": "Auswahl zusammenführen",
-  "peopleSelect": "Auswählen"
+  "peopleSelect": "Auswählen",
+  "personNameSuggestedBy": "{by} nennt diese Person {name}",
+  "personNameUse": "Namen übernehmen",
+  "inboxTitle": "Benachrichtigungen",
+  "inboxEmpty": "Keine Benachrichtigungen.",
+  "inboxMarkAll": "Alle als gelesen markieren",
+  "inboxClear": "Leeren",
+  "inboxShare": "{by} hat den Ordner {name} mit Ihnen geteilt",
+  "inboxAlbumShare": "{by} hat das Album {name} mit Ihnen geteilt",
+  "inboxNewPeople": "In Ihren Fotos wurden neue Personen gefunden",
+  "inboxSharedAdd": "{by} hat Fotos zu {name} hinzugefügt",
+  "inboxLinkOpened": "Ihr Link {name} wurde geöffnet"
 }

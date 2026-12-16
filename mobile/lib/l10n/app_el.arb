@@ -659,5 +659,16 @@
   "peopleMergeChoose": "Επιλέξτε το άτομο που θα διατηρηθεί. Τα υπόλοιπα συγχωνεύονται σε αυτό.",
   "peopleMergeInto": "Συγχώνευση με άλλο άτομο",
   "peopleMergeSelected": "Συγχώνευση επιλεγμένων",
-  "peopleSelect": "Επιλογή"
+  "peopleSelect": "Επιλογή",
+  "personNameSuggestedBy": "Ο/Η {by} αποκαλεί αυτό το άτομο {name}",
+  "personNameUse": "Χρήση του ονόματος",
+  "inboxTitle": "Ειδοποιήσεις",
+  "inboxEmpty": "Καμία ειδοποίηση.",
+  "inboxMarkAll": "Σήμανση όλων ως αναγνωσμένων",
+  "inboxClear": "Εκκαθάριση",
+  "inboxShare": "Ο/Η {by} μοιράστηκε μαζί σας τον φάκελο {name}",
+  "inboxAlbumShare": "Ο/Η {by} μοιράστηκε μαζί σας το άλμπουμ {name}",
+  "inboxNewPeople": "Βρέθηκαν νέα άτομα στις φωτογραφίες σας",
+  "inboxSharedAdd": "Ο/Η {by} πρόσθεσε φωτογραφίες στο {name}",
+  "inboxLinkOpened": "Ο σύνδεσμός σας {name} άνοιξε"
 }

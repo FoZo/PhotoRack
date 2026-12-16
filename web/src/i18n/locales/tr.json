@@ -888,6 +888,9 @@
   "people.noMatch": "Eşleşen kimse yok.",
   "people.unassign": "Atamayı kaldır",
   "people.faceUpdated": "Yüz güncellendi",
+  "people.nameSuggested": "Grubunuzdan isimler",
+  "people.nameSuggestedBy": "{by} bu kişiye {name} diyor",
+  "people.nameUse": "Bu adı kullan",
   "people.usePhoto": "Kişinin fotoğrafı yap",
   "people.photoSet": "Fotoğraf ayarlandı",
   "people.filter": "Kişi",
@@ -1325,5 +1328,14 @@
   "lb.showTools": "Araçları göster",
   "lb.hideTools": "Araçları gizle",
   "lb.keyTools": "Araçları göster / gizle",
-  "lb.loadFailed": "Bu fotoğraf yüklenemedi."
+  "lb.loadFailed": "Bu fotoğraf yüklenemedi.",
+  "inbox.title": "Bildirimler",
+  "inbox.empty": "Bildirim yok.",
+  "inbox.markAll": "Tümünü okundu işaretle",
+  "inbox.clear": "Temizle",
+  "inbox.share": "{by} sizinle {name} klasörünü paylaştı",
+  "inbox.albumShare": "{by} sizinle {name} albümünü paylaştı",
+  "inbox.newPeople": "Fotoğraflarınızda yeni kişiler bulundu",
+  "inbox.sharedAdd": "{by}, {name} klasörüne fotoğraf ekledi",
+  "inbox.linkOpened": "{name} bağlantınız açıldı"
 }

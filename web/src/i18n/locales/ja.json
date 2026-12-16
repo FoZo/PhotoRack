@@ -879,6 +879,9 @@
   "people.noMatch": "一致する人物はいません。",
   "people.unassign": "割り当てを解除",
   "people.faceUpdated": "顔を更新しました",
+  "people.nameSuggested": "グループからの名前",
+  "people.nameSuggestedBy": "{by} はこの人を {name} と呼んでいます",
+  "people.nameUse": "この名前を使う",
   "people.usePhoto": "この人の写真にする",
   "people.photoSet": "写真を設定しました",
   "people.filter": "人物",
@@ -1311,5 +1314,14 @@
   "lb.showTools": "ツールを表示",
   "lb.hideTools": "ツールを隠す",
   "lb.keyTools": "ツールの表示 / 非表示",
-  "lb.loadFailed": "この写真を読み込めませんでした。"
+  "lb.loadFailed": "この写真を読み込めませんでした。",
+  "inbox.title": "通知",
+  "inbox.empty": "通知はありません。",
+  "inbox.markAll": "すべて既読にする",
+  "inbox.clear": "クリア",
+  "inbox.share": "{by} がフォルダー {name} を共有しました",
+  "inbox.albumShare": "{by} がアルバム {name} を共有しました",
+  "inbox.newPeople": "写真に新しい人物が見つかりました",
+  "inbox.sharedAdd": "{by} が {name} に写真を追加しました",
+  "inbox.linkOpened": "リンク {name} が開かれました"
 }

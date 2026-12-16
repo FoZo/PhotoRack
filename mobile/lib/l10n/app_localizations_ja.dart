@@ -2254,5 +2254,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get viewerShowTools => 'ツールを表示';
 
   @override
+  String get viewerOpenRaw => 'RAW ファイルを開く';
+
+  @override
+  String get viewerBackFromRaw => '写真に戻る';
+
+  @override
   String get viewerHideTools => 'ツールを隠す';
 }

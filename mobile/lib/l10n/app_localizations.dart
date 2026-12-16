@@ -3817,6 +3817,18 @@ abstract class AppLocalizations {
   /// **'Show tools'**
   String get viewerShowTools;
 
+  /// No description provided for @viewerOpenRaw.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the RAW file'**
+  String get viewerOpenRaw;
+
+  /// No description provided for @viewerBackFromRaw.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the photo'**
+  String get viewerBackFromRaw;
+
   /// No description provided for @viewerHideTools.
   ///
   /// In en, this message translates to:

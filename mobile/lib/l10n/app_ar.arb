@@ -615,5 +615,7 @@
   "backupLayoutNone": "بدون، كل شيء في مجلد واحد",
   "backupLayoutHint": "ينطبق على عمليات الرفع الجديدة؛ تبقى الملفات المنسوخة سابقًا في مكانها.",
   "viewerShowTools": "إظهار الأدوات",
+  "viewerOpenRaw": "فتح ملف RAW",
+  "viewerBackFromRaw": "العودة إلى الصورة",
   "viewerHideTools": "إخفاء الأدوات"
 }

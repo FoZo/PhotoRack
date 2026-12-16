@@ -2303,5 +2303,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get viewerShowTools => 'टूल दिखाएँ';
 
   @override
+  String get viewerOpenRaw => 'RAW फ़ाइल खोलें';
+
+  @override
+  String get viewerBackFromRaw => 'फ़ोटो पर वापस जाएँ';
+
+  @override
   String get viewerHideTools => 'टूल छिपाएँ';
 }

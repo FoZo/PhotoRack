@@ -260,6 +260,8 @@
   "lb.downloadOriginal": "Origineel downloaden",
   "lb.downloadRaw": "RAW-bestand downloaden",
   "lb.rawHint": "Er bestaat een RAW-bestand voor deze foto",
+  "lb.openRaw": "RAW-bestand openen",
+  "lb.backFromRaw": "Terug naar de foto",
   "lb.rotate": "90 graden draaien",
   "lb.rotated": "Gedraaid",
   "lb.edit": "Bewerken",

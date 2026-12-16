@@ -1214,5 +1214,7 @@
   "backupLayoutNone": "Без, всичко в една папка",
   "backupLayoutHint": "Важи за новите качвания; вече архивираните файлове остават, където са.",
   "viewerShowTools": "Покажи инструментите",
+  "viewerOpenRaw": "Отвори RAW файла",
+  "viewerBackFromRaw": "Обратно към снимката",
   "viewerHideTools": "Скрий инструментите"
 }

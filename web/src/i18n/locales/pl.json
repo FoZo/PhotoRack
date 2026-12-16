@@ -268,6 +268,8 @@
   "lb.downloadOriginal": "Pobierz oryginał",
   "lb.downloadRaw": "Pobierz plik RAW",
   "lb.rawHint": "Dla tego zdjęcia istnieje plik RAW",
+  "lb.openRaw": "Otwórz plik RAW",
+  "lb.backFromRaw": "Wróć do zdjęcia",
   "lb.rotate": "Obróć o 90 stopni",
   "lb.rotated": "Obrócono",
   "lb.edit": "Edytuj",

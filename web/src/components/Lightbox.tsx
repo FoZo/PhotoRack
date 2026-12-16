@@ -85,6 +85,25 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
   const vaults = useVaultsOptional()
 
   const media = items[index]
+  // A photo shown in place of its RAW file can be swapped for that RAW (and back): RAW id -> the photo.
+  const rawOf = useRef(new Map<number, Media>())
+  const openRaw = async () => {
+    const m = media
+    if (!m?.rawId) return
+    try {
+      const raw = await api.media(m.rawId)
+      rawOf.current.set(raw.id, m)
+      setItems((cur) => cur.map((x) => (x.id === m.id ? raw : x)))
+    } catch (e) {
+      toast.error(errorMessage(e))
+    }
+  }
+  const backFromRaw = () => {
+    const photo = media && rawOf.current.get(media.id)
+    if (!photo) return
+    rawOf.current.delete(media.id)
+    setItems((cur) => cur.map((x) => (x.id === media.id ? photo : x)))
+  }
   const detail = useQuery({
     queryKey: ['media', media?.id, media?.thumbVersion],
     queryFn: async (): Promise<MediaDetail> => {
@@ -506,7 +525,13 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
             </>
           )}
         </div>
-        {tools && rawBadge && <span className="badge raw" title={media.category === 'raw' ? undefined : t('lb.rawHint')}>{media.category === 'raw' ? 'RAW' : '+RAW'}</span>}
+        {tools && rawBadge && (media.category !== 'raw' && media.rawId && !vault && !readOnly ? (
+          <button type="button" className="badge raw" onClick={() => void openRaw()} title={t('lb.openRaw')}>+RAW</button>
+        ) : media.category === 'raw' && rawOf.current.has(media.id) ? (
+          <button type="button" className="badge raw" onClick={backFromRaw} title={t('lb.backFromRaw')}>RAW ✕</button>
+        ) : (
+          <span className="badge raw" title={media.category === 'raw' ? undefined : t('lb.rawHint')}>{media.category === 'raw' ? 'RAW' : '+RAW'}</span>
+        ))}
         {tools && <div className="lb-actions">
           {isImage && !playing && (
             <div className="lb-zoom" role="group" aria-label={t('lb.zoomLevel')}>

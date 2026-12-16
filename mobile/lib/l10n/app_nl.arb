@@ -615,5 +615,7 @@
   "backupLayoutNone": "Geen, alles in één map",
   "backupLayoutHint": "Geldt voor nieuwe uploads; al geback-upte bestanden blijven waar ze zijn.",
   "viewerShowTools": "Hulpmiddelen tonen",
+  "viewerOpenRaw": "RAW-bestand openen",
+  "viewerBackFromRaw": "Terug naar de foto",
   "viewerHideTools": "Hulpmiddelen verbergen"
 }

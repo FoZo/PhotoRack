@@ -2315,5 +2315,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get viewerShowTools => 'Araçları göster';
 
   @override
+  String get viewerOpenRaw => 'RAW dosyasını aç';
+
+  @override
+  String get viewerBackFromRaw => 'Fotoğrafa dön';
+
+  @override
   String get viewerHideTools => 'Araçları gizle';
 }

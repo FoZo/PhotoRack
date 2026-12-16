@@ -7,6 +7,22 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.5.1]
+
+### Added
+- Photo viewer (web and app): when a photo has a RAW file beside it, the yellow "+RAW" button in the tools
+  opens the RAW file in its place, to view or edit it (an edit of a RAW is saved as a new file); "RAW ✕"
+  goes back to the photo.
+
+### Changed
+- A photo with a RAW file beside it is marked "+RAW" instead of "RAW" in the web viewer, so it no longer
+  looks as if the RAW were shown. The app's photo grid no longer marks it at all.
+
+### Fixed
+- App: the Backup icon in More moved into the corner of its box while a backup was running.
+- Release images: the web UI, the server binary and the place dataset are built without arm64 emulation,
+  which could hang the build for hours.
+
 ## [1.5.0]
 
 ### Added
@@ -266,7 +282,8 @@ All notable changes to PhotoRack are documented here. The format follows
 - Android app with background backup of the camera roll.
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
-[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.5.1...HEAD
+[1.5.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.5.1
 [1.5.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.5.0
 [1.4.2]: https://github.com/FoZo/PhotoRack/releases/tag/v1.4.2
 [1.4.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.4.1

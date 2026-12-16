@@ -615,5 +615,7 @@
   "backupLayoutNone": "Κανένας, όλα σε έναν φάκελο",
   "backupLayoutHint": "Ισχύει για νέα ανεβάσματα· τα αρχεία που έχουν ήδη αντίγραφο μένουν όπου είναι.",
   "viewerShowTools": "Εμφάνιση εργαλείων",
+  "viewerOpenRaw": "Άνοιγμα του αρχείου RAW",
+  "viewerBackFromRaw": "Επιστροφή στη φωτογραφία",
   "viewerHideTools": "Απόκρυψη εργαλείων"
 }

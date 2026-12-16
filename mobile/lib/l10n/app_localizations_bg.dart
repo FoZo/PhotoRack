@@ -2315,5 +2315,11 @@ class AppLocalizationsBg extends AppLocalizations {
   String get viewerShowTools => 'Покажи инструментите';
 
   @override
+  String get viewerOpenRaw => 'Отвори RAW файла';
+
+  @override
+  String get viewerBackFromRaw => 'Обратно към снимката';
+
+  @override
   String get viewerHideTools => 'Скрий инструментите';
 }

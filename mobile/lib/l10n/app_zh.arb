@@ -615,5 +615,7 @@
   "backupLayoutNone": "不用，全部放在一个文件夹",
   "backupLayoutHint": "适用于新的上传；已备份的文件保持原位。",
   "viewerShowTools": "显示工具",
+  "viewerOpenRaw": "打开 RAW 文件",
+  "viewerBackFromRaw": "返回照片",
   "viewerHideTools": "隐藏工具"
 }

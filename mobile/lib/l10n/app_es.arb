@@ -615,5 +615,7 @@
   "backupLayoutNone": "Ninguna, todo en una carpeta",
   "backupLayoutHint": "Se aplica a las nuevas subidas; los archivos ya copiados se quedan donde están.",
   "viewerShowTools": "Mostrar herramientas",
+  "viewerOpenRaw": "Abrir el archivo RAW",
+  "viewerBackFromRaw": "Volver a la foto",
   "viewerHideTools": "Ocultar herramientas"
 }

@@ -2360,5 +2360,11 @@ class AppLocalizationsRo extends AppLocalizations {
   String get viewerShowTools => 'Arată instrumentele';
 
   @override
+  String get viewerOpenRaw => 'Deschide fișierul RAW';
+
+  @override
+  String get viewerBackFromRaw => 'Înapoi la fotografie';
+
+  @override
   String get viewerHideTools => 'Ascunde instrumentele';
 }

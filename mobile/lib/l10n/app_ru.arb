@@ -615,5 +615,7 @@
   "backupLayoutNone": "Нет, всё в одной папке",
   "backupLayoutHint": "Касается новых загрузок; уже сохранённые файлы остаются на месте.",
   "viewerShowTools": "Показать инструменты",
+  "viewerOpenRaw": "Открыть RAW-файл",
+  "viewerBackFromRaw": "Назад к фото",
   "viewerHideTools": "Скрыть инструменты"
 }

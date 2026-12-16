@@ -615,5 +615,7 @@
   "backupLayoutNone": "なし（すべて 1 つのフォルダー）",
   "backupLayoutHint": "新しいアップロードに適用されます。バックアップ済みのファイルはそのままです。",
   "viewerShowTools": "ツールを表示",
+  "viewerOpenRaw": "RAW ファイルを開く",
+  "viewerBackFromRaw": "写真に戻る",
   "viewerHideTools": "ツールを隠す"
 }

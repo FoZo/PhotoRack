@@ -276,6 +276,8 @@
   "lb.downloadOriginal": "تنزيل الأصل",
   "lb.downloadRaw": "تنزيل ملف RAW",
   "lb.rawHint": "يوجد ملف RAW لهذه الصورة",
+  "lb.openRaw": "فتح ملف RAW",
+  "lb.backFromRaw": "العودة إلى الصورة",
   "lb.rotate": "تدوير 90 درجة",
   "lb.rotated": "تم التدوير",
   "lb.edit": "تعديل",

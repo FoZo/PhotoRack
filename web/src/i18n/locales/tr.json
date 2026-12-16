@@ -260,6 +260,8 @@
   "lb.downloadOriginal": "Orijinali indir",
   "lb.downloadRaw": "RAW dosyasını indir",
   "lb.rawHint": "Bu fotoğrafın bir RAW dosyası var",
+  "lb.openRaw": "RAW dosyasını aç",
+  "lb.backFromRaw": "Fotoğrafa dön",
   "lb.rotate": "90 derece döndür",
   "lb.rotated": "Döndürüldü",
   "lb.edit": "Düzenle",

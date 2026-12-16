@@ -256,6 +256,8 @@
   "lb.downloadOriginal": "オリジナルをダウンロード",
   "lb.downloadRaw": "RAW ファイルをダウンロード",
   "lb.rawHint": "この写真には RAW ファイルがあります",
+  "lb.openRaw": "RAW ファイルを開く",
+  "lb.backFromRaw": "写真に戻る",
   "lb.rotate": "90 度回転",
   "lb.rotated": "回転しました",
   "lb.edit": "編集",

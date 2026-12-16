@@ -615,5 +615,7 @@
   "backupLayoutNone": "Yok, hepsi tek klasörde",
   "backupLayoutHint": "Yeni yüklemeler için geçerlidir; zaten yedeklenmiş dosyalar yerinde kalır.",
   "viewerShowTools": "Araçları göster",
+  "viewerOpenRaw": "RAW dosyasını aç",
+  "viewerBackFromRaw": "Fotoğrafa dön",
   "viewerHideTools": "Araçları gizle"
 }

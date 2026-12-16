@@ -2336,5 +2336,11 @@ class AppLocalizationsEl extends AppLocalizations {
   String get viewerShowTools => 'Εμφάνιση εργαλείων';
 
   @override
+  String get viewerOpenRaw => 'Άνοιγμα του αρχείου RAW';
+
+  @override
+  String get viewerBackFromRaw => 'Επιστροφή στη φωτογραφία';
+
+  @override
   String get viewerHideTools => 'Απόκρυψη εργαλείων';
 }

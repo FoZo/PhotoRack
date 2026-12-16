@@ -2324,5 +2324,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get viewerShowTools => 'Hulpmiddelen tonen';
 
   @override
+  String get viewerOpenRaw => 'RAW-bestand openen';
+
+  @override
+  String get viewerBackFromRaw => 'Terug naar de foto';
+
+  @override
   String get viewerHideTools => 'Hulpmiddelen verbergen';
 }

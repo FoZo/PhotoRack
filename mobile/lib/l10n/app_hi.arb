@@ -615,5 +615,7 @@
   "backupLayoutNone": "कोई नहीं, सब एक फ़ोल्डर में",
   "backupLayoutHint": "नए अपलोड पर लागू होता है; पहले से बैकअप हुई फ़ाइलें अपनी जगह रहती हैं।",
   "viewerShowTools": "टूल दिखाएँ",
+  "viewerOpenRaw": "RAW फ़ाइल खोलें",
+  "viewerBackFromRaw": "फ़ोटो पर वापस जाएँ",
   "viewerHideTools": "टूल छिपाएँ"
 }

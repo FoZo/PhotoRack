@@ -195,6 +195,9 @@ button.badge.raw:hover { filter: brightness(1.1); }
 .page-back { margin-left: -8px; flex: none; }
 .page-title { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
 .page-title h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.page-lead { display: flex; align-items: center; gap: 4px; flex: 1 1 240px; min-width: 0; }
+.page-lead .crumbs { margin-bottom: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.page-lead .crumb { white-space: nowrap; }
 .page-tools { --tool-h: 34px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 /* Every control in a page bar has the same height: buttons, dropdowns, segmented switches, icons. */
 .page-tools > .btn, .page-tools > select, .page-tools > .segmented, .page-tools .icon-btn { height: var(--tool-h); }

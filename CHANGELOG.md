@@ -17,6 +17,8 @@ All notable changes to PhotoRack are documented here. The format follows
 ### Changed
 - A photo with a RAW file beside it is marked "+RAW" instead of "RAW" in the web viewer, so it no longer
   looks as if the RAW were shown. The app's photo grid no longer marks it at all.
+- Web, Folders: the folder path sits in the top bar after the folder tree button, the "Up" button is gone
+  (the path does that), and New folder and Upload here moved into the "..." menu at the right end.
 
 ### Fixed
 - App: the Backup icon in More moved into the corner of its box while a backup was running.

@@ -55,7 +55,7 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
 }
 
 /** Page header: optional back arrow, title and subtitle on the left, tools on the right. */
-export function PageBar({ title, children, subtitle, back }: { title: ReactNode; subtitle?: ReactNode; children?: ReactNode; back?: { to: string; label: string } }) {
+export function PageBar({ title, children, subtitle, back, lead }: { title: ReactNode; subtitle?: ReactNode; children?: ReactNode; back?: { to: string; label: string }; lead?: ReactNode }) {
   return (
     <div className="page-bar">
       <div className="page-head">
@@ -69,6 +69,8 @@ export function PageBar({ title, children, subtitle, back }: { title: ReactNode;
           {subtitle && <span className="muted">{subtitle}</span>}
         </div>
       </div>
+      {/* lead: what belongs next to the title (the folder path), taking the free width */}
+      {lead && <div className="page-lead">{lead}</div>}
       <div className="page-tools">{children}</div>
     </div>
   )

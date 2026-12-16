@@ -7,6 +7,8 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.6.1]
+
 ### Changed
 - People: two faces of the same photo are never put into the same person, and a face that looks almost
   equally like two people (often brothers and sisters) is left unnamed instead of being given to one of
@@ -321,7 +323,8 @@ All notable changes to PhotoRack are documented here. The format follows
 - Android app with background backup of the camera roll.
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
-[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.6.1...HEAD
+[1.6.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.6.1
 [1.6.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.6.0
 [1.5.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.5.1
 [1.5.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.5.0

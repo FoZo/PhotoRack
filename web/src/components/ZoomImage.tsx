@@ -1,4 +1,5 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
+import { useI18n } from '../i18n'
 import type { Face } from '../api/types'
 
 export interface ZoomHandle {
@@ -46,6 +47,14 @@ export const ZoomImage = forwardRef<ZoomHandle, Props>(function ZoomImage({ src,
   const [dragging, setDragging] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const [hi, setHi] = useState(false)
+  // Loading the picture failed: retried twice (a busy server answers later), then given up.
+  const [attempt, setAttempt] = useState(0)
+  const tries = useRef(0)
+  const hiBroken = useRef(false)
+  const [failed, setFailed] = useState(false)
+  const [phFailed, setPhFailed] = useState(false)
+  const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const { t } = useI18n()
   const [rect, setRect] = useState<{ left: number; top: number; width: number; height: number } | null>(null)
   const pointers = useRef(new Map<number, { x: number; y: number }>())
   const pinch = useRef<{ dist: number; scale: number } | null>(null)
@@ -53,6 +62,7 @@ export const ZoomImage = forwardRef<ZoomHandle, Props>(function ZoomImage({ src,
   const tapTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(() => () => {
     if (tapTimer.current) clearTimeout(tapTimer.current)
+    if (retryTimer.current) clearTimeout(retryTimer.current)
   }, [])
 
   const setView = useCallback(
@@ -61,7 +71,7 @@ export const ZoomImage = forwardRef<ZoomHandle, Props>(function ZoomImage({ src,
       setViewState(v)
       onZoomed(v.s > 1.02)
       onScale?.(v.s)
-      if (v.s > 1.5) setHi(true)
+      if (v.s > 1.5 && !hiBroken.current) setHi(true)
     },
     [onZoomed, onScale],
   )
@@ -96,8 +106,35 @@ export const ZoomImage = forwardRef<ZoomHandle, Props>(function ZoomImage({ src,
     setView({ s: 1, x: 0, y: 0 })
     setLoaded(false)
     setHi(false)
+    hiBroken.current = false
+    tries.current = 0
+    setFailed(false)
+    setPhFailed(false)
+    if (retryTimer.current) clearTimeout(retryTimer.current)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resetKey])
+
+  const again = (url: string) => (attempt ? `${url}${url.includes('?') ? '&' : '?'}r=${attempt}` : url)
+  const onError = () => {
+    if (hi && hiSrc) {
+      // The original cannot be shown (too large, a format the browser lacks): keep the preview.
+      hiBroken.current = true
+      setHi(false)
+      return
+    }
+    if (tries.current < 2) {
+      tries.current++
+      retryTimer.current = setTimeout(() => setAttempt((a) => a + 1), 2000 * tries.current)
+      return
+    }
+    setFailed(true)
+  }
+  const retry = () => {
+    tries.current = 0
+    setFailed(false)
+    setPhFailed(false)
+    setAttempt((a) => a + 1)
+  }
 
   // Position of the displayed image inside the stage, used to place the face overlay.
   const measure = useCallback(() => {
@@ -135,7 +172,7 @@ export const ZoomImage = forwardRef<ZoomHandle, Props>(function ZoomImage({ src,
       actual: () => {
         const im = img.current
         if (!im || !im.clientWidth) return
-        setHi(true)
+        if (!hiBroken.current) setHi(true)
         zoomAt(Math.max(1, im.naturalWidth / im.clientWidth), ...center())
       },
     }),
@@ -247,14 +284,21 @@ export const ZoomImage = forwardRef<ZoomHandle, Props>(function ZoomImage({ src,
         }, 260)
       }}
     >
-      {placeholder && !loaded && <img className="zoom-img ph" src={placeholder} alt="" draggable={false} />}
+      {placeholder && !loaded && !phFailed && <img className="zoom-img ph" src={again(placeholder)} alt="" draggable={false} onError={() => setPhFailed(true)} />}
+      {failed && (!placeholder || phFailed) && (
+        <div className="zoom-failed" onPointerDown={(e) => e.stopPropagation()}>
+          <p>{t('lb.loadFailed')}</p>
+          <button type="button" className="btn" onClick={retry}>{t('common.retry')}</button>
+        </div>
+      )}
       <img
         ref={img}
         className={`zoom-img${loaded ? '' : ' hidden'}`}
-        src={hi && hiSrc ? hiSrc : src}
+        src={hi && hiSrc ? hiSrc : again(src)}
         alt={alt}
         draggable={false}
         onLoad={() => setLoaded(true)}
+        onError={onError}
         style={{
           transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})`,
           transition: dragging || faces ? 'none' : 'transform 0.18s ease-out',

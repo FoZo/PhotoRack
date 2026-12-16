@@ -1315,5 +1315,6 @@
   "err.vault_backup": "The backup folder cannot be a vault or inside one. Choose another folder.",
   "lb.showTools": "Show tools",
   "lb.hideTools": "Hide tools",
-  "lb.keyTools": "Show / hide the tools"
+  "lb.keyTools": "Show / hide the tools",
+  "lb.loadFailed": "This photo could not be loaded."
 }

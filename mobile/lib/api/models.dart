@@ -947,13 +947,23 @@ class Person {
 
 /// GET /people/{id}
 class PersonPage {
-  const PersonPage(this.person, this.media, this.total);
+  const PersonPage(this.person, this.media, this.total, [this.albums = const {}]);
   final Person person;
   final List<Media> media;
   final int total;
+
+  /// The albums each photo is in, by media id (only when asked for).
+  final Map<int, List<AlbumRef>> albums;
   factory PersonPage.fromJson(Map<String, dynamic> j) {
     final m = _list(j['media']).map(Media.fromJson).toList();
-    return PersonPage(Person.fromJson(j['person'] is Map ? (j['person'] as Map).cast<String, dynamic>() : const {}), m, _int(j['total']) ?? m.length);
+    final albums = <int, List<AlbumRef>>{};
+    if (j['albums'] is Map) {
+      (j['albums'] as Map).forEach((k, v) {
+        final id = int.tryParse('$k');
+        if (id != null && v is List) albums[id] = [for (final a in v.whereType<Map>()) AlbumRef.fromJson(a.cast<String, dynamic>())];
+      });
+    }
+    return PersonPage(Person.fromJson(j['person'] is Map ? (j['person'] as Map).cast<String, dynamic>() : const {}), m, _int(j['total']) ?? m.length, albums);
   }
 }
 

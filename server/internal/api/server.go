@@ -66,30 +66,31 @@ type Server struct {
 	Rescan  chan string
 	Quit    chan struct{}
 
-	started   time.Time
-	loginRL   *auth.Limiter
-	apiRL     *auth.Limiter
-	publicRL  *auth.Limiter
-	userLock  *auth.Lockout
-	pairLock  *auth.Lockout
-	ipLock    *auth.Lockout
-	linkLock  *auth.Lockout
-	downloads *downloadStore
-	upLocks   sync.Map
-	acl       aclCache
-	app       appCache
-	now       func() time.Time // test hook; nil = time.Now
-	privMu    sync.Mutex
-	privSeen  map[string]time.Time
-	vaults    *vaultMgr
-	pow       *auth.Pow
-	notify    *notify.Service
-	sec       atomic.Pointer[securityState]
-	secMu     sync.Mutex // serialises changes of the security settings
-	ipMu      sync.Mutex
-	ipSeen    map[string]bool // session + address pairs already checked by noteSessionIP
-	dupOnce   sync.Once
-	dupJob    *dupJob
+	started     time.Time
+	loginRL     *auth.Limiter
+	apiRL       *auth.Limiter
+	publicRL    *auth.Limiter
+	userLock    *auth.Lockout
+	pairLock    *auth.Lockout
+	ipLock      *auth.Lockout
+	linkLock    *auth.Lockout
+	downloads   *downloadStore
+	upLocks     sync.Map
+	thumbFailed sync.Map // previews (md, lg) that failed, logged once each
+	acl         aclCache
+	app         appCache
+	now         func() time.Time // test hook; nil = time.Now
+	privMu      sync.Mutex
+	privSeen    map[string]time.Time
+	vaults      *vaultMgr
+	pow         *auth.Pow
+	notify      *notify.Service
+	sec         atomic.Pointer[securityState]
+	secMu       sync.Mutex // serialises changes of the security settings
+	ipMu        sync.Mutex
+	ipSeen      map[string]bool // session + address pairs already checked by noteSessionIP
+	dupOnce     sync.Once
+	dupJob      *dupJob
 }
 
 // NewServer creates the API server.

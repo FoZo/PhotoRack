@@ -1301,5 +1301,6 @@
   "err.vault_backup": "备份文件夹不能是保险箱，也不能位于保险箱中。请选择其他文件夹。",
   "lb.showTools": "显示工具",
   "lb.hideTools": "隐藏工具",
-  "lb.keyTools": "显示 / 隐藏工具"
+  "lb.keyTools": "显示 / 隐藏工具",
+  "lb.loadFailed": "无法加载这张照片。"
 }

@@ -1329,6 +1329,33 @@ class AppLocalizationsAr extends AppLocalizations {
   String get personUnnamed => 'بلا اسم';
 
   @override
+  String get personSortNewest => 'الأحدث أولًا';
+
+  @override
+  String get personSortOldest => 'الأقدم أولًا';
+
+  @override
+  String get personSortAlbum => 'حسب الألبوم';
+
+  @override
+  String get personSortFolder => 'حسب المجلد';
+
+  @override
+  String get personNoAlbum => 'ليست في ألبوم';
+
+  @override
+  String get personNoFolder => 'عبر الألبومات المشتركة فقط';
+
+  @override
+  String get personGroupOrder => 'ترتيب المجموعات';
+
+  @override
+  String get personGroupName => 'حسب الاسم';
+
+  @override
+  String get personGroupCount => 'الأكثر صورًا أولًا';
+
+  @override
   String get renamePerson => 'تعيين الاسم';
 
   @override

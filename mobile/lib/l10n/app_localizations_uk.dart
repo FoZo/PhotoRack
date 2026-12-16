@@ -1302,6 +1302,33 @@ class AppLocalizationsUk extends AppLocalizations {
   String get personUnnamed => 'Без імені';
 
   @override
+  String get personSortNewest => 'Спершу нові';
+
+  @override
+  String get personSortOldest => 'Спершу старі';
+
+  @override
+  String get personSortAlbum => 'За альбомами';
+
+  @override
+  String get personSortFolder => 'За папками';
+
+  @override
+  String get personNoAlbum => 'Не в альбомі';
+
+  @override
+  String get personNoFolder => 'Лише через спільні альбоми';
+
+  @override
+  String get personGroupOrder => 'Порядок груп';
+
+  @override
+  String get personGroupName => 'За назвою';
+
+  @override
+  String get personGroupCount => 'Спершу з найбільшою кількістю фото';
+
+  @override
   String get renamePerson => 'Указати ім\'я';
 
   @override

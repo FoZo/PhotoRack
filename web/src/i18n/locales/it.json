@@ -1329,5 +1329,6 @@
   "err.vault_backup": "La cartella di backup non può essere una cassaforte né trovarsi in una. Scegli un'altra cartella.",
   "lb.showTools": "Mostra strumenti",
   "lb.hideTools": "Nascondi strumenti",
-  "lb.keyTools": "Mostra / nascondi gli strumenti"
+  "lb.keyTools": "Mostra / nascondi gli strumenti",
+  "lb.loadFailed": "Impossibile caricare questa foto."
 }

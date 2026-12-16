@@ -49,8 +49,15 @@ func (s *Server) serveThumb(w http.ResponseWriter, r *http.Request, it *library.
 		}
 		if errors.Is(err, media.ErrBusy) {
 			// Not the file's fault: the client may try again shortly.
+			s.Log.Warn("thumbnail not ready in time", "id", it.ID, "path", it.Path, "size", size, "err", err)
 			w.Header().Set("Retry-After", "10")
 			return &apiError{Status: 503, Code: "busy", Msg: "the thumbnail is not ready yet"}
+		}
+		if size != "sm" {
+			// The previews are not tracked in the database: log each file and size once per run.
+			if _, seen := s.thumbFailed.LoadOrStore(it.FP+"-"+size, true); !seen {
+				s.Log.Warn("thumbnail failed", "id", it.ID, "path", it.Path, "ext", it.Ext, "category", it.Category, "size", size, "err", err)
+			}
 		}
 		if size == "sm" {
 			// Logged once per file (when it is first marked failed), with the tool's reason.

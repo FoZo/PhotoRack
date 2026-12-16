@@ -254,6 +254,12 @@ class LocalPrefs {
   String get language => matchLanguage(p.getString('language')) ?? deviceLanguage();
   set language(String v) => p.setString('language', v);
 
+  String get personSort => p.getString('person_sort') ?? 'newest';
+  set personSort(String v) => p.setString('person_sort', v);
+
+  String get personGroupOrder => p.getString('person_group_order') ?? 'name';
+  set personGroupOrder(String v) => p.setString('person_group_order', v);
+
   int get columns => p.getInt('columns') ?? 4;
   set columns(int v) => p.setInt('columns', v);
 

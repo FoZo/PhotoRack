@@ -1329,5 +1329,6 @@
   "err.vault_backup": "Dosarul de backup nu poate fi un seif sau să fie într-un seif. Alegeți alt dosar.",
   "lb.showTools": "Arată instrumentele",
   "lb.hideTools": "Ascunde instrumentele",
-  "lb.keyTools": "Arată / ascunde instrumentele"
+  "lb.keyTools": "Arată / ascunde instrumentele",
+  "lb.loadFailed": "Fotografia nu a putut fi încărcată."
 }

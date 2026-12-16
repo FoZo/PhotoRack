@@ -1329,5 +1329,6 @@
   "err.vault_backup": "La carpeta de copias no puede ser una bóveda ni estar dentro de una. Elige otra carpeta.",
   "lb.showTools": "Mostrar herramientas",
   "lb.hideTools": "Ocultar herramientas",
-  "lb.keyTools": "Mostrar / ocultar las herramientas"
+  "lb.keyTools": "Mostrar / ocultar las herramientas",
+  "lb.loadFailed": "No se pudo cargar esta foto."
 }

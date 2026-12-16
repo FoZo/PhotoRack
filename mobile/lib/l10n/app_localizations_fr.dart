@@ -1292,6 +1292,33 @@ class AppLocalizationsFr extends AppLocalizations {
   String get personUnnamed => 'Sans nom';
 
   @override
+  String get personSortNewest => 'Plus récentes d\'abord';
+
+  @override
+  String get personSortOldest => 'Plus anciennes d\'abord';
+
+  @override
+  String get personSortAlbum => 'Par album';
+
+  @override
+  String get personSortFolder => 'Par dossier';
+
+  @override
+  String get personNoAlbum => 'Dans aucun album';
+
+  @override
+  String get personNoFolder => 'Uniquement via des albums partagés';
+
+  @override
+  String get personGroupOrder => 'Ordre des groupes';
+
+  @override
+  String get personGroupName => 'Par nom';
+
+  @override
+  String get personGroupCount => 'Plus de photos d\'abord';
+
+  @override
   String get renamePerson => 'Définir le nom';
 
   @override

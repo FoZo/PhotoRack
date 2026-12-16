@@ -1269,6 +1269,33 @@ class AppLocalizationsBg extends AppLocalizations {
   String get personUnnamed => 'Без име';
 
   @override
+  String get personSortNewest => 'Първо най-новите';
+
+  @override
+  String get personSortOldest => 'Първо най-старите';
+
+  @override
+  String get personSortAlbum => 'По албуми';
+
+  @override
+  String get personSortFolder => 'По папки';
+
+  @override
+  String get personNoAlbum => 'Не са в албум';
+
+  @override
+  String get personNoFolder => 'Само чрез споделени албуми';
+
+  @override
+  String get personGroupOrder => 'Подредба на групите';
+
+  @override
+  String get personGroupName => 'По име';
+
+  @override
+  String get personGroupCount => 'Първо с най-много снимки';
+
+  @override
   String get renamePerson => 'Задай име';
 
   @override

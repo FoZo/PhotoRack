@@ -1234,6 +1234,33 @@ class AppLocalizationsZh extends AppLocalizations {
   String get personUnnamed => '未命名';
 
   @override
+  String get personSortNewest => '最新的在前';
+
+  @override
+  String get personSortOldest => '最早的在前';
+
+  @override
+  String get personSortAlbum => '按相册';
+
+  @override
+  String get personSortFolder => '按文件夹';
+
+  @override
+  String get personNoAlbum => '不在相册中';
+
+  @override
+  String get personNoFolder => '仅通过共享相册';
+
+  @override
+  String get personGroupOrder => '分组顺序';
+
+  @override
+  String get personGroupName => '按名称';
+
+  @override
+  String get personGroupCount => '照片最多的在前';
+
+  @override
   String get renamePerson => '设置名称';
 
   @override

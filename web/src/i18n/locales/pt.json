@@ -1329,5 +1329,6 @@
   "err.vault_backup": "A pasta de backup não pode ser um cofre nem ficar dentro de um cofre. Escolha outra pasta.",
   "lb.showTools": "Mostrar ferramentas",
   "lb.hideTools": "Ocultar ferramentas",
-  "lb.keyTools": "Mostrar / ocultar as ferramentas"
+  "lb.keyTools": "Mostrar / ocultar as ferramentas",
+  "lb.loadFailed": "Não foi possível carregar esta foto."
 }

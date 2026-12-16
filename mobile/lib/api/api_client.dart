@@ -568,8 +568,9 @@ class ApiClient {
     return _arr(d['people']).whereType<Map>().map((e) => Person.fromJson(e.cast<String, dynamic>())).toList();
   }
 
-  Future<PersonPage> person(int id, {int offset = 0, int limit = 200, String? scope}) async =>
-      PersonPage.fromJson(_map(await _send('GET', '/people/$id', query: {'offset': offset, 'limit': limit, if (scope == 'library') 'scope': 'library'})));
+  /// [order] 'asc' lists the oldest first; [albums] adds the albums each photo is in.
+  Future<PersonPage> person(int id, {int offset = 0, int limit = 200, String? scope, String? order, bool albums = false}) async => PersonPage.fromJson(_map(await _send('GET', '/people/$id',
+      query: {'offset': offset, 'limit': limit, if (scope == 'library') 'scope': 'library', 'order': ?order, if (albums) 'albums': '1'})));
 
   Future<Person> updatePerson(int id, {String? name, bool? hidden, int? coverFaceId}) async =>
       Person.fromJson(_map(await _send('PATCH', '/people/$id', data: {'name': ?name, 'hidden': ?hidden, 'coverFaceId': ?coverFaceId})));

@@ -1271,6 +1271,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get personUnnamed => 'Adsız';
 
   @override
+  String get personSimilarTitle => 'Belki aynı kişi';
+
+  @override
+  String get personSimilarMerge => 'Birleştir';
+
+  @override
+  String get personSimilarNot => 'Değil';
+
+  @override
   String get peopleShowUnnamed => 'Adsızları göster';
 
   @override

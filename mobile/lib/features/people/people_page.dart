@@ -369,16 +369,100 @@ class _PersonDetailPageState extends ConsumerState<PersonDetailPage> {
   late String _sort;
   late String _groupOrder;
   final Map<int, List<AlbumRef>> _albums = {};
+  List<Person> _similar = const [];
 
   @override
   void initState() {
     super.initState();
+    _loadSimilar();
+    ref.listenManual(libraryRevisionProvider, (_, _) => _loadSimilar());
     final prefs = ref.read(localPrefsProvider);
     _sort = personSorts.contains(prefs.personSort) ? prefs.personSort : 'newest';
     _groupOrder = groupOrders.contains(prefs.personGroupOrder) ? prefs.personGroupOrder : 'name';
   }
 
   bool get _byDate => _sort == 'newest' || _sort == 'oldest';
+
+  Future<void> _loadSimilar() async {
+    final api = ref.read(apiProvider);
+    if (api == null) return;
+    try {
+      final s = await api.similarPeople(widget.personId, scope: ref.read(effectiveScopeProvider));
+      if (mounted) setState(() => _similar = s);
+    } catch (_) {
+      // suggestions are optional
+    }
+  }
+
+  /// Merges [other] with this person: the named one (else the larger one) keeps the photos.
+  Future<void> _mergeSimilar(Person me, Person other) async {
+    final l = context.l;
+    final keepOther = (!me.named && other.named) || (me.named == other.named && other.faceCount > me.faceCount);
+    final target = keepOther ? other : me;
+    final src = keepOther ? me : other;
+    final tn = target.named ? target.name : l.personUnnamed;
+    final sn = src.named ? src.name : l.personUnnamed;
+    if (!await confirm(context, l.mergeConfirm(sn, tn), action: l.mergePerson) || !mounted) return;
+    try {
+      await ref.read(apiProvider)!.mergePeople(target.id, [src.id]);
+      ref.read(libraryRevisionProvider.notifier).bump();
+      if (!mounted) return;
+      showSnack(context, l.mergeDone);
+      if (keepOther) context.pushReplacement('/more/people/${target.id}');
+    } catch (e) {
+      if (mounted) showError(context, e);
+    }
+  }
+
+  Future<void> _notSame(Person other) async {
+    try {
+      await ref.read(apiProvider)!.notSamePerson(widget.personId, other.id);
+      if (mounted) setState(() => _similar = [for (final p in _similar) if (p.id != other.id) p]);
+    } catch (e) {
+      if (mounted) showError(context, e);
+    }
+  }
+
+  Widget? _similarRow(ApiClient? api, Person? me) {
+    if (api == null || me == null || _similar.isEmpty) return null;
+    final l = context.l;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(l.personSimilarTitle, style: context.tt.labelLarge?.copyWith(color: context.cs.outline)),
+        const SizedBox(height: 6),
+        SizedBox(
+          height: 178,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: _similar.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 12),
+            itemBuilder: (c, i) {
+              final p = _similar[i];
+              return SizedBox(
+                width: 120,
+                child: Column(children: [
+                  InkWell(
+                    borderRadius: BorderRadius.circular(40),
+                    onTap: () => context.push('/more/people/${p.id}'),
+                    child: PersonAvatar(api: api, person: p, size: 72),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(p.named ? p.name : l.personUnnamed, maxLines: 1, overflow: TextOverflow.ellipsis, style: c.tt.labelLarge),
+                  Text(l.facesCount(p.faceCount), style: c.tt.bodySmall?.copyWith(color: c.cs.outline)),
+                  const Spacer(),
+                  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    IconButton.filledTonal(tooltip: l.personSimilarMerge, icon: const Icon(Icons.call_merge), onPressed: () => _mergeSimilar(me, p)),
+                    IconButton(tooltip: l.personSimilarNot, icon: const Icon(Icons.close), onPressed: () => _notSame(p)),
+                  ]),
+                ]),
+              );
+            },
+          ),
+        ),
+      ]),
+    );
+  }
 
   Future<MediaPage> _fetch(int offset, int limit) async {
     final sort = _sort;
@@ -423,6 +507,7 @@ class _PersonDetailPageState extends ConsumerState<PersonDetailPage> {
       fetch: _fetch,
       fetchKey: (widget.personId, _sort),
       groups: _byDate ? null : _groups,
+      header: _similarRow(ref.watch(apiProvider), p),
       emptyIcon: Icons.face_outlined,
       emptyTitle: l.searchNoResults,
       appBarActions: [

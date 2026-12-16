@@ -1329,6 +1329,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get personUnnamed => 'بلا اسم';
 
   @override
+  String get personSimilarTitle => 'ربما الشخص نفسه';
+
+  @override
+  String get personSimilarMerge => 'دمج';
+
+  @override
+  String get personSimilarNot => 'ليس هو';
+
+  @override
   String get peopleShowUnnamed => 'إظهار غير المسمَّين';
 
   @override

@@ -1234,6 +1234,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get personUnnamed => '未命名';
 
   @override
+  String get personSimilarTitle => '可能是同一个人';
+
+  @override
+  String get personSimilarMerge => '合并';
+
+  @override
+  String get personSimilarNot => '不是';
+
+  @override
   String get peopleShowUnnamed => '显示未命名';
 
   @override

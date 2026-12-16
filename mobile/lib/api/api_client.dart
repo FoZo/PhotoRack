@@ -579,6 +579,15 @@ class ApiClient {
   Future<Person> updatePerson(int id, {String? name, bool? hidden, int? coverFaceId}) async =>
       Person.fromJson(_map(await _send('PATCH', '/people/$id', data: {'name': ?name, 'hidden': ?hidden, 'coverFaceId': ?coverFaceId})));
 
+  /// People who may be the same person as [id], most similar first.
+  Future<List<Person>> similarPeople(int id, {String? scope}) async {
+    final d = _map(await _send('GET', '/people/$id/similar', query: {if (scope == 'library') 'scope': 'library'}));
+    return _arr(d['people']).whereType<Map>().map((e) => Person.fromJson(e.cast<String, dynamic>())).toList();
+  }
+
+  /// Remembers that [id] and [other] are different persons.
+  Future<void> notSamePerson(int id, int other) async => _send('POST', '/people/$id/not-same', data: {'personId': other});
+
   Future<Person> mergePeople(int id, List<int> sourceIds) async =>
       Person.fromJson(_map(await _send('POST', '/people/$id/merge', data: {'sourceIds': sourceIds})));
 

@@ -1242,6 +1242,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get personUnnamed => '名前なし';
 
   @override
+  String get personSimilarTitle => '同じ人物かもしれません';
+
+  @override
+  String get personSimilarMerge => '統合';
+
+  @override
+  String get personSimilarNot => '別人';
+
+  @override
   String get peopleShowUnnamed => '名前のない人を表示';
 
   @override

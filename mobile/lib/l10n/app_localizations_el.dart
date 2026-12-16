@@ -1278,6 +1278,15 @@ class AppLocalizationsEl extends AppLocalizations {
   String get personUnnamed => 'Χωρίς όνομα';
 
   @override
+  String get personSimilarTitle => 'Ίσως το ίδιο πρόσωπο';
+
+  @override
+  String get personSimilarMerge => 'Συγχώνευση';
+
+  @override
+  String get personSimilarNot => 'Δεν είναι';
+
+  @override
   String get peopleShowUnnamed => 'Εμφάνιση χωρίς όνομα';
 
   @override

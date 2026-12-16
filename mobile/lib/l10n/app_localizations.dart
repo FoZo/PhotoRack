@@ -2197,6 +2197,24 @@ abstract class AppLocalizations {
   /// **'Unnamed'**
   String get personUnnamed;
 
+  /// No description provided for @personSimilarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Maybe the same person'**
+  String get personSimilarTitle;
+
+  /// No description provided for @personSimilarMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get personSimilarMerge;
+
+  /// No description provided for @personSimilarNot.
+  ///
+  /// In en, this message translates to:
+  /// **'Not them'**
+  String get personSimilarNot;
+
   /// No description provided for @peopleShowUnnamed.
   ///
   /// In en, this message translates to:

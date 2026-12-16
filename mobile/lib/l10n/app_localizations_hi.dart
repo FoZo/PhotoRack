@@ -1263,6 +1263,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get personUnnamed => 'बिना नाम';
 
   @override
+  String get personSimilarTitle => 'शायद वही व्यक्ति';
+
+  @override
+  String get personSimilarMerge => 'मिलाएँ';
+
+  @override
+  String get personSimilarNot => 'यह नहीं';
+
+  @override
   String get peopleShowUnnamed => 'बिना नाम वाले दिखाएँ';
 
   @override

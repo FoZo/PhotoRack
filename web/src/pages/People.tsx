@@ -315,6 +315,17 @@ export function PersonPage() {
   }, [byDate, media, locale, grouped.data, sort, t, groupOrder])
   const others = (all.data?.people ?? []).filter((p) => p.id !== person?.id)
   const [target, setTarget] = useState<number | null>(null)
+  const similar = useQuery({ queryKey: ['person', id, 'similar', pscope], queryFn: () => api.similarPeople(id, pscope), enabled: features.faces && !!person, retry: false })
+  const [mergeWith, setMergeWith] = useState<Person | null>(null)
+  const notSame = async (p: Person) => {
+    if (!person) return
+    try {
+      await api.notSamePerson(person.id, p.id)
+      await similar.refetch()
+    } catch (e) {
+      toast.error(errorMessage(e))
+    }
+  }
 
   const hide = async () => {
     if (!person) return
@@ -357,6 +368,26 @@ export function PersonPage() {
         {person && <button className="btn small" onClick={() => void hide()}>{person.hidden ? t('people.unhide') : t('people.hide')}</button>}
         {person && <button className="btn small" onClick={() => setTargetOpen(true)}>{t('people.mergeInto')}</button>}
       </PageBar>
+      {person && (similar.data?.people.length ?? 0) > 0 && (
+        <section className="similar-people pad-x" aria-label={t('people.similarTitle')}>
+          <h2 className="small-text muted">{t('people.similarTitle')}</h2>
+          <ul>
+            {similar.data!.people.map((p) => (
+              <li key={p.id}>
+                <Link to={pscope === 'library' ? `/people/${p.id}?scope=library` : `/people/${p.id}`} className="similar-link">
+                  <img src={personThumbUrl(p)} alt="" loading="lazy" />
+                  <span className="similar-name">{p.name || t('people.unnamed')}</span>
+                  <span className="muted small-text">{tn('people.photos', p.faceCount)}</span>
+                </Link>
+                <span className="similar-actions">
+                  <button className="btn small primary" onClick={() => setMergeWith(p)}>{t('people.similarMerge')}</button>
+                  <button className="btn small" onClick={() => void notSame(p)}>{t('people.similarNot')}</button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {q.isLoading ? (
         <Spinner />
       ) : q.isError ? (
@@ -399,6 +430,18 @@ export function PersonPage() {
           </ul>
         )}
       </Dialog>
+      {mergeWith && person && (
+        <MergeDialog
+          title={t('people.similarMerge')}
+          people={person.name || !mergeWith.name ? [person, mergeWith] : [mergeWith, person]}
+          onClose={() => setMergeWith(null)}
+          onDone={(keep) => {
+            setMergeWith(null)
+            void inval()
+            if (keep.id !== person.id) navigate(`/people/${keep.id}`, { replace: true })
+          }}
+        />
+      )}
       {merging && person && target !== null && (
         <MergeDialog
           title={t('people.mergeInto')}

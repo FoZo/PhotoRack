@@ -442,6 +442,8 @@ All endpoints return 404 `not_found` when faces are disabled. People are per use
 | GET | `/people/{id}/thumb` | - | `image/webp` 256x256 face crop |
 | PATCH | `/people/{id}` | `{"name"?,"hidden"?,"coverFaceId"?}` | Person (setting a name equal to an existing person's name does NOT merge) |
 | POST | `/people/{id}/merge` | `{"sourceIds":[...]}` | Person (sources deleted, their faces moved, become manual) |
+| GET | `/people/{id}/similar` | `?limit=` (1..50, default 8), `?scope=library` | `{"people":[Person+{"similarity":0.42}]}` people who may be the same person: not hidden, not marked different, similarity (closest mean faces of each period of the photos) at least 0.3, most similar first; only faces of media the caller can read are compared |
+| POST | `/people/{id}/not-same` | `{"personId":N}` | 204; the two people are not suggested for each other again |
 | GET | `/media/{id}/faces` | - | `[{"faceId","box","personId","personName"}]` |
 | GET | `/media/{id}/cover-folders` | - | `{"folders":[{"path","name","isCover"}]}`: the folders on the item's branch, from its own folder up to the root of its space (nearest first), whose cover the caller may set to it (`edit`, no vaults); `isCover` = the item is that folder's cover now. Empty for items reachable only through an album |
 | PATCH | `/faces/{faceId}` | `{"personId":12}` or `{"newPersonName":"Ivan"}` or `{"personId":null}` | `{"faceId","box","personId","personName"}` (manual assignment) |

@@ -173,6 +173,11 @@ export const api = {
   updatePerson: (id: number, b: { name?: string; hidden?: boolean; coverFaceId?: number }) =>
     request<Person>(`/people/${id}`, { method: 'PATCH', body: b }),
   mergePeople: (id: number, sourceIds: number[]) => request<Person>(`/people/${id}/merge`, { method: 'POST', body: { sourceIds } }),
+  /** People who may be the same person, most similar first. */
+  similarPeople: (id: number | string, scope?: Scope) =>
+    request<{ people: (Person & { similarity: number })[] }>(`/people/${id}/similar`, { query: { scope: scope === 'library' ? 'library' : undefined } }),
+  /** Remembers that two people are different persons (no longer suggested). */
+  notSamePerson: (id: number, personId: number) => request<void>(`/people/${id}/not-same`, { method: 'POST', body: { personId } }),
   mediaFaces: (id: number) => request<Face[]>(`/media/${id}/faces`),
   assignFace: (faceId: number, b: { personId: number | null } | { newPersonName: string }) =>
     request<Face>(`/faces/${faceId}`, { method: 'PATCH', body: b }),

@@ -1273,6 +1273,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get personUnnamed => 'Ohne Namen';
 
   @override
+  String get personSimilarTitle => 'Vielleicht dieselbe Person';
+
+  @override
+  String get personSimilarMerge => 'Zusammenführen';
+
+  @override
+  String get personSimilarNot => 'Ist es nicht';
+
+  @override
   String get peopleShowUnnamed => 'Unbenannte anzeigen';
 
   @override

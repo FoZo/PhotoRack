@@ -65,6 +65,8 @@ type Service struct {
 	reachable bool
 	model     string // recognition model of the ML service, "" = not known yet
 	cropSem   chan struct{}
+
+	protoCache map[int64]protoCache // userID -> prototypes of the people (see similar.go), guarded by protoMu
 }
 
 // Init prepares internal channels; call before Run.

@@ -7,6 +7,12 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- People (web and Android app): Maybe the same person. A person's page suggests people who may be the
+  same person (the grouping keeps a person apart when it is not sure). Merge them, or mark them as not
+  the same, which is remembered. Nothing is merged automatically. Only faces in photos you can open are
+  compared.
+
 ### Changed
 - People (web and Android app): only the named people are shown at first; Show unnamed lists the others
   too. With thousands of people found in a large library the page was huge. The list loads in pages

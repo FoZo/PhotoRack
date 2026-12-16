@@ -1269,6 +1269,15 @@ class AppLocalizationsBg extends AppLocalizations {
   String get personUnnamed => 'Без име';
 
   @override
+  String get personSimilarTitle => 'Може би е същият човек';
+
+  @override
+  String get personSimilarMerge => 'Слей';
+
+  @override
+  String get personSimilarNot => 'Не е';
+
+  @override
   String get peopleShowUnnamed => 'Покажи неименуваните';
 
   @override

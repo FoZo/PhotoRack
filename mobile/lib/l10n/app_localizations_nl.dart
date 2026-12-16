@@ -1270,6 +1270,15 @@ class AppLocalizationsNl extends AppLocalizations {
   String get personUnnamed => 'Naamloos';
 
   @override
+  String get personSimilarTitle => 'Misschien dezelfde persoon';
+
+  @override
+  String get personSimilarMerge => 'Samenvoegen';
+
+  @override
+  String get personSimilarNot => 'Is het niet';
+
+  @override
   String get peopleShowUnnamed => 'Naamlozen tonen';
 
   @override

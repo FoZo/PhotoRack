@@ -1291,6 +1291,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get personUnnamed => 'Senza nome';
 
   @override
+  String get personSimilarTitle => 'Forse la stessa persona';
+
+  @override
+  String get personSimilarMerge => 'Unisci';
+
+  @override
+  String get personSimilarNot => 'Non è';
+
+  @override
   String get peopleShowUnnamed => 'Mostra senza nome';
 
   @override

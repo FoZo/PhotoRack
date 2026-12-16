@@ -58,6 +58,14 @@
 .person-pick { max-height: 320px; overflow: auto; }
 .person-mini { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: var(--surface-2); flex: none; }
 .person-mini.big { width: 44px; height: 44px; }
+.similar-people { flex: none; padding-top: 4px; padding-bottom: 8px; }
+.similar-people h2 { margin: 0 0 6px; font-weight: 600; }
+.similar-people ul { list-style: none; margin: 0; padding: 0 0 4px; display: flex; gap: 12px; overflow-x: auto; }
+.similar-people li { flex: none; width: 132px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.similar-link { display: flex; flex-direction: column; align-items: center; gap: 2px; color: inherit; text-decoration: none; max-width: 100%; }
+.similar-link img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; background: var(--surface-2); }
+.similar-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.similar-actions { display: flex; gap: 4px; }
 .person-title { display: inline-flex; align-items: center; gap: 12px; }
 .people-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; padding-bottom: 24px; }
 .people-more { grid-column: 1 / -1; min-height: 48px; display: flex; justify-content: center; }

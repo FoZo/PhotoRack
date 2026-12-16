@@ -542,6 +542,8 @@ func (s *Server) routes(r chi.Router) {
 	r.Get("/people/{id}/thumb", s.authed(s.personThumb))
 	r.Patch("/people/{id}", s.authed(s.personPatch))
 	r.Post("/people/{id}/merge", s.authed(s.personMerge))
+	r.Get("/people/{id}/similar", s.authed(s.personSimilar))
+	r.Post("/people/{id}/not-same", s.authed(s.personNotSame))
 	r.Get("/media/{id}/faces", s.authed(s.mediaFaces))
 	r.Get("/media/{id}/cover-folders", s.authed(s.mediaCoverFolders))
 	r.Patch("/faces/{faceId}", s.authed(s.facePatch))

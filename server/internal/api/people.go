@@ -522,3 +522,54 @@ func (s *Server) personSearchCond(r *http.Request, raw string) (string, []any, e
 	c, ca := faces.PersonMediaClause(u.ID, id)
 	return c, ca, nil
 }
+
+// personSimilar suggests people who may be the same person (GET /people/{id}/similar).
+func (s *Server) personSimilar(w http.ResponseWriter, r *http.Request) error {
+	_, _, where, args, err := s.peopleCtx(r)
+	if err != nil {
+		return err
+	}
+	id, err := personID(r)
+	if err != nil {
+		return err
+	}
+	list, err := s.Faces.SimilarPeople(r.Context(), getReq(r).User.ID, id, where, args, queryInt(r, "limit", 8, 1, 50))
+	if err != nil {
+		return mapFacesErr(err)
+	}
+	type similarJSON struct {
+		personJSON
+		Similarity float32 `json:"similarity"`
+	}
+	out := make([]similarJSON, 0, len(list))
+	for _, p := range list {
+		out = append(out, similarJSON{toPersonJSON(p.Person), p.Similarity})
+	}
+	writeJSON(w, 200, map[string]any{"people": out})
+	return nil
+}
+
+// personNotSame marks two people as different persons (POST /people/{id}/not-same).
+func (s *Server) personNotSame(w http.ResponseWriter, r *http.Request) error {
+	if err := s.facesEnabled(); err != nil {
+		return err
+	}
+	id, err := personID(r)
+	if err != nil {
+		return err
+	}
+	var in struct {
+		PersonID int64 `json:"personId"`
+	}
+	if err := decodeJSON(w, r, &in); err != nil {
+		return err
+	}
+	if in.PersonID <= 0 || in.PersonID == id {
+		return errBad("personId must be another person")
+	}
+	if err := s.Faces.NotSame(r.Context(), getReq(r).User.ID, id, in.PersonID); err != nil {
+		return mapFacesErr(err)
+	}
+	w.WriteHeader(204)
+	return nil
+}

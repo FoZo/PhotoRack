@@ -1292,6 +1292,15 @@ class AppLocalizationsRo extends AppLocalizations {
   String get personUnnamed => 'Fără nume';
 
   @override
+  String get personSimilarTitle => 'Poate aceeași persoană';
+
+  @override
+  String get personSimilarMerge => 'Unește';
+
+  @override
+  String get personSimilarNot => 'Nu e';
+
+  @override
   String get peopleShowUnnamed => 'Arată fără nume';
 
   @override

@@ -337,3 +337,80 @@ func TestPeopleListPagesAndNamed(t *testing.T) {
 		t.Fatalf("past the end: %v", page)
 	}
 }
+
+func TestPeopleSimilarAndNotSame(t *testing.T) {
+	e := newEnv(t)
+	fs := &faces.Service{DB: e.srv.DB, Client: faces.NewClient("http://127.0.0.1:1", "0123456789abcdef"), Log: slog.New(slog.NewTextHandler(io.Discard, nil)),
+		StateDir: e.srv.Cfg.StateDir, Threshold: 0.9, MinCluster: 3, Workers: 1, Access: e.srv.FacesAccess}
+	fs.Init()
+	e.srv.Faces = fs
+	alice, bob := e.login("alice"), e.login("bob")
+	r := rand.New(rand.NewSource(9))
+	c1 := randUnit(r, nil, 1)
+	c2 := randUnit(r, c1, 0.1) // about 0.65 similar to c1: kept apart at 0.9, suggested
+	c3 := randUnit(r, nil, 1)  // unrelated
+	for p, c := range [][]float32{c1, c2, c3} {
+		for i := 0; i < 4; i++ {
+			m := e.insertMedia(fmt.Sprintf("users/alice/s%d-%d.jpg", p, i), nil, nil)
+			e.insertFace(m, randUnit(r, c, 0.005))
+		}
+	}
+	code, b := alice.do("GET", "/people", nil, nil)
+	if code != 200 {
+		t.Fatalf("people: %d %s", code, b)
+	}
+	people := jsonOf(t, b)["people"].([]any)
+	if len(people) != 3 {
+		t.Fatalf("want 3 people, got %s", b)
+	}
+	// people of equal size: find who is who through the similar lists
+	ids := []int64{}
+	for _, p := range people {
+		ids = append(ids, int64(p.(map[string]any)["id"].(float64)))
+	}
+	similar := func(id int64) []map[string]any {
+		code, b := alice.do("GET", fmt.Sprintf("/people/%d/similar", id), nil, nil)
+		if code != 200 {
+			t.Fatalf("similar: %d %s", code, b)
+		}
+		var out []map[string]any
+		for _, p := range jsonOf(t, b)["people"].([]any) {
+			out = append(out, p.(map[string]any))
+		}
+		return out
+	}
+	pairs := 0
+	var a, other int64
+	for _, id := range ids {
+		s := similar(id)
+		if len(s) > 1 {
+			t.Fatalf("person %d: only one suggestion expected: %v", id, s)
+		}
+		if len(s) == 1 {
+			pairs++
+			a, other = id, int64(s[0]["id"].(float64))
+			if sim := s[0]["similarity"].(float64); sim < 0.5 || sim > 0.85 {
+				t.Fatalf("similarity %v", sim)
+			}
+		}
+	}
+	if pairs != 2 {
+		t.Fatalf("the two close people must suggest each other, got %d", pairs)
+	}
+	// bob cannot see alice's people
+	if code, _ := bob.do("POST", fmt.Sprintf("/people/%d/not-same", a), map[string]any{"personId": other}, nil); code != 404 {
+		t.Fatalf("bob not-same: %d", code)
+	}
+	if code, b := alice.do("POST", fmt.Sprintf("/people/%d/not-same", a), map[string]any{"personId": other}, nil); code != 204 {
+		t.Fatalf("not-same: %d %s", code, b)
+	}
+	if s := similar(a); len(s) != 0 {
+		t.Fatalf("still suggested after not-same: %v", s)
+	}
+	if s := similar(other); len(s) != 0 {
+		t.Fatalf("still suggested the other way: %v", s)
+	}
+	if code, _ := alice.do("POST", fmt.Sprintf("/people/%d/not-same", a), map[string]any{"personId": a}, nil); code != 400 {
+		t.Fatalf("self not-same: %d", code)
+	}
+}

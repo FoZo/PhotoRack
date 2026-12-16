@@ -1302,6 +1302,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get personUnnamed => 'Без імені';
 
   @override
+  String get personSimilarTitle => 'Можливо, та сама людина';
+
+  @override
+  String get personSimilarMerge => 'Об\'єднати';
+
+  @override
+  String get personSimilarNot => 'Не він';
+
+  @override
   String get peopleShowUnnamed => 'Показати без імені';
 
   @override

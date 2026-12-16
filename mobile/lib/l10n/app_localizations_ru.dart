@@ -1303,6 +1303,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get personUnnamed => 'Без имени';
 
   @override
+  String get personSimilarTitle => 'Возможно, тот же человек';
+
+  @override
+  String get personSimilarMerge => 'Объединить';
+
+  @override
+  String get personSimilarNot => 'Не он';
+
+  @override
   String get peopleShowUnnamed => 'Показать без имени';
 
   @override

@@ -223,9 +223,9 @@ func TestClientRetriesAndNormalizes(t *testing.T) {
 		}
 		w.Write(faceJSON())
 	})
-	got, err := c.Detect(context.Background(), []byte("img"))
-	if err != nil || len(got) != 1 || *n != 3 {
-		t.Fatalf("err=%v got=%d calls=%d", err, len(got), *n)
+	got, model, err := c.Detect(context.Background(), []byte("img"))
+	if err != nil || len(got) != 1 || *n != 3 || model != "sface" {
+		t.Fatalf("err=%v got=%d calls=%d model=%q", err, len(got), *n, model)
 	}
 	if math.Abs(float64(got[0].Embedding[0])-1) > 1e-6 {
 		t.Fatal("embedding must be normalized")
@@ -237,12 +237,12 @@ func TestClientPermanentAndAuth(t *testing.T) {
 		w.WriteHeader(422)
 		io.WriteString(w, `{"error":"cannot decode image"}`)
 	})
-	_, err := c.Detect(context.Background(), []byte("x"))
+	_, _, err := c.Detect(context.Background(), []byte("x"))
 	if _, ok := err.(*PermanentError); !ok || *n != 1 {
 		t.Fatalf("want permanent without retry: %v calls=%d", err, *n)
 	}
 	c.Token = "wrong"
-	if _, err := c.Detect(context.Background(), []byte("x")); err == nil {
+	if _, _, err := c.Detect(context.Background(), []byte("x")); err == nil {
 		t.Fatal("token rejection must fail")
 	} else if _, ok := err.(*PermanentError); ok {
 		t.Fatal("auth failure is not a per-image error")
@@ -256,7 +256,7 @@ func TestClientCircuitBreaker(t *testing.T) {
 		c.Detect(context.Background(), []byte("x"))
 	}
 	before := *n
-	if _, err := c.Detect(context.Background(), []byte("x")); err != ErrCircuitOpen {
+	if _, _, err := c.Detect(context.Background(), []byte("x")); err != ErrCircuitOpen {
 		t.Fatalf("want circuit open, got %v", err)
 	}
 	if *n != before || !c.Open() {
@@ -472,7 +472,7 @@ func TestStoreFacesKeepsIdsOnRedetect(t *testing.T) {
 	emb[1] = 1
 	same := DetectedFace{Box: [4]float64{0.11, 0.1, 0.2, 0.2}, Score: 0.95, Embedding: emb}
 	other := DetectedFace{Box: [4]float64{0.7, 0.7, 0.2, 0.2}, Score: 0.9, Embedding: emb}
-	if err := e.svc.storeFaces(e.ctx, ref, []DetectedFace{same, other}); err != nil {
+	if err := e.svc.storeFaces(e.ctx, ref, []DetectedFace{same, other}, "sface"); err != nil {
 		t.Fatal(err)
 	}
 	var n int
@@ -482,7 +482,7 @@ func TestStoreFacesKeepsIdsOnRedetect(t *testing.T) {
 		t.Fatalf("n=%d first=%d want kept id %d", n, firstID, fid)
 	}
 	// Dropping a face removes it; the scan row records the fingerprint.
-	if err := e.svc.storeFaces(e.ctx, ref, []DetectedFace{same}); err != nil {
+	if err := e.svc.storeFaces(e.ctx, ref, []DetectedFace{same}, "sface"); err != nil {
 		t.Fatal(err)
 	}
 	e.d.R.QueryRow(`SELECT COUNT(*) FROM faces WHERE media_id=?`, mid).Scan(&n)

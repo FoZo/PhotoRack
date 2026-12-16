@@ -30,6 +30,23 @@ All notable changes to PhotoRack are documented here. The format follows
   shows a warning with an Allow button while it is missing (on Samsung phones also with where to take
   PhotoRack out of the sleeping apps).
 
+### Changed
+- Faces are recognized with ArcFace (InsightFace), which tells look-alikes such as brothers and sisters
+  apart much better than SFace: in a test with two sisters SFace could not separate them at any threshold,
+  ArcFace with a clear margin. Its licence allows non-commercial use only, so the model is not in the image:
+  the new one-shot `ml-models` service of the compose file downloads it once (about 290 MB, checked against
+  a pinned SHA-256) and the ML service, still without internet access, reads it from the new `ml-models`
+  volume. **Take the new compose file** (or copy those parts into yours, see docs/UPGRADING.md); without it
+  the ML service keeps using SFace. The ML memory default rises to 1.5 GB.
+- After the switch every image with faces is recognized again in the background (Admin > Server status
+  shows the queue). The people stay as they are until that is done; then they are grouped again once:
+  a person that turns out to be two keeps its name for the larger part, and names and manual assignments
+  are kept.
+- Faces are compared with how a person looked around the date of the photo instead of with all of their
+  photos, and new people are formed in date order: a younger child's baby photos no longer join an older
+  brother or sister, whose baby photos they resemble. Grouping is also faster, and uses all CPU cores.
+- Admin > Server status (`/admin/status`) also reports the face model.
+
 ## [1.6.1]
 
 ### Changed

@@ -448,7 +448,7 @@ All endpoints return 404 `not_found` when faces are disabled. People are per use
 | GET | `/search` | additionally `personId=` | media of that person |
 | POST | `/admin/faces/reindex` | - | 202, re-detect faces in all images |
 
-`/admin/status` additionally returns `"faces":{"enabled":bool,"mlReachable":bool,"detected":N,"queue":N}`. `detected` = images analysed so far, `queue` = images waiting for detection. Re-detecting (`/admin/faces/reindex`) keeps face ids and manual assignments when the detected box still matches (IoU >= 0.5); faces of a file whose content changed are re-detected and unmatched faces are dropped.
+`/admin/status` additionally returns `"faces":{"enabled":bool,"mlReachable":bool,"model":"arcface"|"sface"|"","detected":N,"queue":N}`. `model` = the ML service's face recognition model (`""` until it has answered), `detected` = images analysed so far, `queue` = images waiting for detection (after a model change also the images with faces that are recognized again with the new model). Re-detecting (`/admin/faces/reindex`) keeps face ids and manual assignments when the detected box still matches (IoU >= 0.5); faces of a file whose content changed are re-detected and unmatched faces are dropped.
 
 ## Vaults (locked & encrypted folders)
 

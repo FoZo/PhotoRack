@@ -22,6 +22,7 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ### Fixed
 - App: the Backup icon in More moved into the corner of its box while a backup was running.
+- App: the More tab always opens on its list; it used to come back to the page last opened from it.
 - Release images: the web UI, the server binary and the place dataset are built without arm64 emulation,
   which could hang the build for hours.
 

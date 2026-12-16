@@ -127,7 +127,9 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
           overflow: TextOverflow.ellipsis,
           child: NavigationBar(
             selectedIndex: widget.shell.currentIndex,
-            onDestinationSelected: (i) => widget.shell.goBranch(i, initialLocation: i == widget.shell.currentIndex),
+            // Tapping the open tab goes to its start. More always opens on its list: it is a menu,
+            // and coming back to the page last opened from it hid the other options.
+            onDestinationSelected: (i) => widget.shell.goBranch(i, initialLocation: i == widget.shell.currentIndex || i == _moreBranch),
             destinations: [
               NavigationDestination(icon: const Icon(Icons.photo_outlined), selectedIcon: const Icon(Icons.photo), label: l.navTimeline),
               NavigationDestination(icon: const Icon(Icons.folder_outlined), selectedIcon: const Icon(Icons.folder), label: l.navFolders),
@@ -145,6 +147,9 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
     );
   }
 }
+
+/// Index of the More tab (the last branch in router.dart).
+const _moreBranch = 3;
 
 /// Back handling for the tabs.
 ///

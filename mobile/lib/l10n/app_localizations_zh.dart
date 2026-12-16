@@ -1234,6 +1234,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get personUnnamed => '未命名';
 
   @override
+  String get personSimilarTitle => '可能是同一个人';
+
+  @override
+  String get personSimilarMerge => '合并';
+
+  @override
+  String get personSimilarNot => '不是';
+
+  @override
+  String get peopleShowUnnamed => '显示未命名';
+
+  @override
+  String get peopleNoNamed => '还没有已命名的人物';
+
+  @override
+  String get peopleNoNamedHint => '为人物命名后即可在此看到。其他人物也已找到：点击“显示未命名”即可查看。';
+
+  @override
   String get personSortNewest => '最新的在前';
 
   @override
@@ -2337,5 +2355,66 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String backupTargetOtherAccount(String name) {
     return '在 $name 中设置：切换到该账户即可更改';
+  }
+
+  @override
+  String get personUsePhoto => '设为此人的照片';
+
+  @override
+  String get personPhotoSet => '照片已设置';
+
+  @override
+  String get peopleMergeChoose => '选择要保留的人物，其他人物将合并到其中。';
+
+  @override
+  String get peopleMergeInto => '合并到其他人物';
+
+  @override
+  String get peopleMergeSelected => '合并所选';
+
+  @override
+  String get peopleSelect => '选择';
+
+  @override
+  String personNameSuggestedBy(String by, String name) {
+    return '$by 称此人为 $name';
+  }
+
+  @override
+  String get personNameUse => '使用此名字';
+
+  @override
+  String get inboxTitle => '通知';
+
+  @override
+  String get inboxEmpty => '没有通知。';
+
+  @override
+  String get inboxMarkAll => '全部标为已读';
+
+  @override
+  String get inboxClear => '清除';
+
+  @override
+  String inboxShare(String by, String name) {
+    return '$by 与您共享了文件夹 $name';
+  }
+
+  @override
+  String inboxAlbumShare(String by, String name) {
+    return '$by 与您共享了相册 $name';
+  }
+
+  @override
+  String get inboxNewPeople => '在您的照片中发现了新的人物';
+
+  @override
+  String inboxSharedAdd(String by, String name) {
+    return '$by 向 $name 添加了照片';
+  }
+
+  @override
+  String inboxLinkOpened(String name) {
+    return '您的链接 $name 已被打开';
   }
 }

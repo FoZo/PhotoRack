@@ -1292,6 +1292,25 @@ class AppLocalizationsRo extends AppLocalizations {
   String get personUnnamed => 'Fără nume';
 
   @override
+  String get personSimilarTitle => 'Poate aceeași persoană';
+
+  @override
+  String get personSimilarMerge => 'Unește';
+
+  @override
+  String get personSimilarNot => 'Nu e';
+
+  @override
+  String get peopleShowUnnamed => 'Arată fără nume';
+
+  @override
+  String get peopleNoNamed => 'Încă nu există persoane cu nume';
+
+  @override
+  String get peopleNoNamedHint =>
+      'Dă nume persoanelor ca să le vezi aici. Și celelalte au fost găsite: arată-le cu Arată fără nume.';
+
+  @override
   String get personSortNewest => 'Cele mai noi întâi';
 
   @override
@@ -2466,5 +2485,68 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String backupTargetOtherAccount(String name) {
     return 'Se setează în $name: comută la acel cont pentru a-l schimba';
+  }
+
+  @override
+  String get personUsePhoto => 'Folosește ca fotografia persoanei';
+
+  @override
+  String get personPhotoSet => 'Fotografie setată';
+
+  @override
+  String get peopleMergeChoose =>
+      'Alegeți persoana care rămâne. Celelalte sunt combinate în ea.';
+
+  @override
+  String get peopleMergeInto => 'Combină cu altă persoană';
+
+  @override
+  String get peopleMergeSelected => 'Combină selecția';
+
+  @override
+  String get peopleSelect => 'Selectează';
+
+  @override
+  String personNameSuggestedBy(String by, String name) {
+    return '$by numește această persoană $name';
+  }
+
+  @override
+  String get personNameUse => 'Folosește numele';
+
+  @override
+  String get inboxTitle => 'Notificări';
+
+  @override
+  String get inboxEmpty => 'Nicio notificare.';
+
+  @override
+  String get inboxMarkAll => 'Marchează toate ca citite';
+
+  @override
+  String get inboxClear => 'Șterge';
+
+  @override
+  String inboxShare(String by, String name) {
+    return '$by a partajat cu tine dosarul $name';
+  }
+
+  @override
+  String inboxAlbumShare(String by, String name) {
+    return '$by a partajat cu tine albumul $name';
+  }
+
+  @override
+  String get inboxNewPeople =>
+      'Au fost găsite persoane noi în fotografiile tale';
+
+  @override
+  String inboxSharedAdd(String by, String name) {
+    return '$by a adăugat fotografii în $name';
+  }
+
+  @override
+  String inboxLinkOpened(String name) {
+    return 'Linkul tău $name a fost deschis';
   }
 }

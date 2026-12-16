@@ -246,6 +246,7 @@ func (s *Server) publicInfo(w http.ResponseWriter, r *http.Request) error {
 		}
 		out["browse"] = res
 		s.DB.W.ExecContext(r.Context(), `UPDATE links SET views=views+1 WHERE id=?`, pc.link.ID)
+		s.inboxAdd(r.Context(), []int64{pc.link.OwnerID}, inboxLinkOpened, itoa64(pc.link.ID), 1, map[string]any{"name": pc.name, "linkId": pc.link.ID})
 	}
 	writeJSON(w, 200, out)
 	return nil

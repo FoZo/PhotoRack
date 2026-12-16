@@ -1271,6 +1271,25 @@ class AppLocalizationsTr extends AppLocalizations {
   String get personUnnamed => 'Adsız';
 
   @override
+  String get personSimilarTitle => 'Belki aynı kişi';
+
+  @override
+  String get personSimilarMerge => 'Birleştir';
+
+  @override
+  String get personSimilarNot => 'Değil';
+
+  @override
+  String get peopleShowUnnamed => 'Adsızları göster';
+
+  @override
+  String get peopleNoNamed => 'Henüz adı verilmiş kişi yok';
+
+  @override
+  String get peopleNoNamedHint =>
+      'Kişileri burada görmek için onlara ad verin. Diğerleri de bulundu: Adsızları göster ile görüntüleyin.';
+
+  @override
   String get personSortNewest => 'Önce en yeni';
 
   @override
@@ -2421,5 +2440,67 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String backupTargetOtherAccount(String name) {
     return '$name hesabında ayarlanır: değiştirmek için o hesaba geçin';
+  }
+
+  @override
+  String get personUsePhoto => 'Kişinin fotoğrafı yap';
+
+  @override
+  String get personPhotoSet => 'Fotoğraf ayarlandı';
+
+  @override
+  String get peopleMergeChoose =>
+      'Tutulacak kişiyi seçin. Diğerleri bu kişiyle birleştirilir.';
+
+  @override
+  String get peopleMergeInto => 'Başka bir kişiyle birleştir';
+
+  @override
+  String get peopleMergeSelected => 'Seçilenleri birleştir';
+
+  @override
+  String get peopleSelect => 'Seç';
+
+  @override
+  String personNameSuggestedBy(String by, String name) {
+    return '$by bu kişiye $name diyor';
+  }
+
+  @override
+  String get personNameUse => 'Bu adı kullan';
+
+  @override
+  String get inboxTitle => 'Bildirimler';
+
+  @override
+  String get inboxEmpty => 'Bildirim yok.';
+
+  @override
+  String get inboxMarkAll => 'Tümünü okundu işaretle';
+
+  @override
+  String get inboxClear => 'Temizle';
+
+  @override
+  String inboxShare(String by, String name) {
+    return '$by sizinle $name klasörünü paylaştı';
+  }
+
+  @override
+  String inboxAlbumShare(String by, String name) {
+    return '$by sizinle $name albümünü paylaştı';
+  }
+
+  @override
+  String get inboxNewPeople => 'Fotoğraflarınızda yeni kişiler bulundu';
+
+  @override
+  String inboxSharedAdd(String by, String name) {
+    return '$by, $name klasörüne fotoğraf ekledi';
+  }
+
+  @override
+  String inboxLinkOpened(String name) {
+    return '$name bağlantınız açıldı';
   }
 }

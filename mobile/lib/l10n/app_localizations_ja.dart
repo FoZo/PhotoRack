@@ -1242,6 +1242,25 @@ class AppLocalizationsJa extends AppLocalizations {
   String get personUnnamed => '名前なし';
 
   @override
+  String get personSimilarTitle => '同じ人物かもしれません';
+
+  @override
+  String get personSimilarMerge => '統合';
+
+  @override
+  String get personSimilarNot => '別人';
+
+  @override
+  String get peopleShowUnnamed => '名前のない人を表示';
+
+  @override
+  String get peopleNoNamed => '名前の付いた人物はまだいません';
+
+  @override
+  String get peopleNoNamedHint =>
+      '人物に名前を付けるとここに表示されます。ほかの人物も見つかっています：「名前のない人を表示」で表示できます。';
+
+  @override
   String get personSortNewest => '新しい順';
 
   @override
@@ -2359,5 +2378,66 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String backupTargetOtherAccount(String name) {
     return '$name で設定：変更するにはそのアカウントに切り替えてください';
+  }
+
+  @override
+  String get personUsePhoto => 'この人の写真にする';
+
+  @override
+  String get personPhotoSet => '写真を設定しました';
+
+  @override
+  String get peopleMergeChoose => '残す人物を選択してください。他の人物はその人物に統合されます。';
+
+  @override
+  String get peopleMergeInto => '別の人物に統合';
+
+  @override
+  String get peopleMergeSelected => '選択した人物を統合';
+
+  @override
+  String get peopleSelect => '選択';
+
+  @override
+  String personNameSuggestedBy(String by, String name) {
+    return '$by はこの人を $name と呼んでいます';
+  }
+
+  @override
+  String get personNameUse => 'この名前を使う';
+
+  @override
+  String get inboxTitle => '通知';
+
+  @override
+  String get inboxEmpty => '通知はありません。';
+
+  @override
+  String get inboxMarkAll => 'すべて既読にする';
+
+  @override
+  String get inboxClear => 'クリア';
+
+  @override
+  String inboxShare(String by, String name) {
+    return '$by がフォルダー $name を共有しました';
+  }
+
+  @override
+  String inboxAlbumShare(String by, String name) {
+    return '$by がアルバム $name を共有しました';
+  }
+
+  @override
+  String get inboxNewPeople => '写真に新しい人物が見つかりました';
+
+  @override
+  String inboxSharedAdd(String by, String name) {
+    return '$by が $name に写真を追加しました';
+  }
+
+  @override
+  String inboxLinkOpened(String name) {
+    return 'リンク $name が開かれました';
   }
 }

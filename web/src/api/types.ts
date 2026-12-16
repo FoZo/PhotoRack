@@ -721,3 +721,21 @@ export interface AllowedIps {
   allowedIps: string[]
   yourIp: string
 }
+
+/** A name another member of the user's groups gave to the same person (same faces). */
+export interface NameSuggestion {
+  name: string
+  by: string
+  faces: number
+}
+
+/** One of the user's notifications (the bell). Items of the same event join while unread (count). */
+export interface InboxItem {
+  id: number
+  kind: 'share' | 'album_share' | 'new_people' | 'shared_add' | 'link_opened' | string
+  data: Record<string, string | number | undefined>
+  count: number
+  createdAt: string
+  updatedAt: string
+  read: boolean
+}

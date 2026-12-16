@@ -569,11 +569,34 @@ class ApiClient {
   }
 
   /// [order] 'asc' lists the oldest first; [albums] adds the albums each photo is in.
+  /// One page of the people list; [named] lists only the named people.
+  Future<PeopleList> peoplePage({bool includeHidden = false, bool named = false, String? scope, int offset = 0, int limit = 60}) async => PeopleList.fromJson(_map(await _send('GET', '/people',
+      query: {if (includeHidden) 'hidden': 'true', if (named) 'named': 'true', if (scope == 'library') 'scope': 'library', 'offset': offset, 'limit': limit})));
+
   Future<PersonPage> person(int id, {int offset = 0, int limit = 200, String? scope, String? order, bool albums = false}) async => PersonPage.fromJson(_map(await _send('GET', '/people/$id',
       query: {'offset': offset, 'limit': limit, if (scope == 'library') 'scope': 'library', 'order': ?order, if (albums) 'albums': '1'})));
 
   Future<Person> updatePerson(int id, {String? name, bool? hidden, int? coverFaceId}) async =>
       Person.fromJson(_map(await _send('PATCH', '/people/$id', data: {'name': ?name, 'hidden': ?hidden, 'coverFaceId': ?coverFaceId})));
+
+  /// People who may be the same person as [id], most similar first.
+  Future<List<Person>> similarPeople(int id, {String? scope}) async {
+    final d = _map(await _send('GET', '/people/$id/similar', query: {if (scope == 'library') 'scope': 'library'}));
+    return _arr(d['people']).whereType<Map>().map((e) => Person.fromJson(e.cast<String, dynamic>())).toList();
+  }
+
+  Future<List<InboxItem>> inbox({int limit = 100}) async =>
+      [for (final j in ((_map(await _send('GET', '/inbox', query: {'limit': limit}))['items'] as List?) ?? const []).whereType<Map>()) InboxItem.fromJson(j.cast<String, dynamic>())];
+
+  Future<int> inboxUnread() async => (_map(await _send('GET', '/inbox/unread'))['unread'] as num?)?.toInt() ?? 0;
+
+  /// Marks the given notifications, or all of them, as read.
+  Future<void> inboxRead({List<int>? ids, bool all = false}) async => _send('POST', '/inbox/read', data: all ? {'all': true} : {'ids': ids ?? const []});
+
+  Future<void> inboxClear() async => _send('DELETE', '/inbox');
+
+  /// Remembers that [id] and [other] are different persons.
+  Future<void> notSamePerson(int id, int other) async => _send('POST', '/people/$id/not-same', data: {'personId': other});
 
   Future<Person> mergePeople(int id, List<int> sourceIds) async =>
       Person.fromJson(_map(await _send('POST', '/people/$id/merge', data: {'sourceIds': sourceIds})));

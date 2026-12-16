@@ -946,11 +946,34 @@ class Person {
 }
 
 /// GET /people/{id}
+/// A page of GET /people: [total] people match, [unnamed] of all (named or not) have no name.
+class PeopleList {
+  const PeopleList(this.people, this.total, this.unnamed);
+  final List<Person> people;
+  final int total;
+  final int unnamed;
+  factory PeopleList.fromJson(Map<String, dynamic> j) {
+    final p = _list(j['people']).map(Person.fromJson).toList();
+    return PeopleList(p, _int(j['total']) ?? p.length, _int(j['unnamed']) ?? 0);
+  }
+}
+
+/// A name another member of the user's groups gave to the same person (same faces).
+class NameSuggestion {
+  const NameSuggestion(this.name, this.by);
+  final String name;
+  final String by;
+  factory NameSuggestion.fromJson(Map<String, dynamic> j) => NameSuggestion('${j['name'] ?? ''}', '${j['by'] ?? ''}');
+}
+
 class PersonPage {
-  const PersonPage(this.person, this.media, this.total, [this.albums = const {}]);
+  const PersonPage(this.person, this.media, this.total, [this.albums = const {}, this.nameSuggestions = const []]);
   final Person person;
   final List<Media> media;
   final int total;
+
+  /// Only for an unnamed person, on the first page.
+  final List<NameSuggestion> nameSuggestions;
 
   /// The albums each photo is in, by media id (only when asked for).
   final Map<int, List<AlbumRef>> albums;
@@ -963,7 +986,8 @@ class PersonPage {
         if (id != null && v is List) albums[id] = [for (final a in v.whereType<Map>()) AlbumRef.fromJson(a.cast<String, dynamic>())];
       });
     }
-    return PersonPage(Person.fromJson(j['person'] is Map ? (j['person'] as Map).cast<String, dynamic>() : const {}), m, _int(j['total']) ?? m.length, albums);
+    final names = [for (final n in _list(j['nameSuggestions'])) NameSuggestion.fromJson(n)];
+    return PersonPage(Person.fromJson(j['person'] is Map ? (j['person'] as Map).cast<String, dynamic>() : const {}), m, _int(j['total']) ?? m.length, albums, names);
   }
 }
 
@@ -1154,4 +1178,23 @@ class VaultBrowse {
       );
 
   static String _joinRel(String dir, String name) => dir == '/' || dir.isEmpty ? '/$name' : '$dir/$name';
+}
+
+/// One of the account's notifications (GET /inbox). Events of the same kind join while unread.
+class InboxItem {
+  const InboxItem({required this.id, required this.kind, this.data = const {}, this.count = 1, this.updatedAt, this.read = false});
+  final int id;
+  final String kind;
+  final Map<String, dynamic> data;
+  final int count;
+  final DateTime? updatedAt;
+  final bool read;
+  factory InboxItem.fromJson(Map<String, dynamic> j) => InboxItem(
+        id: _int(j['id']) ?? 0,
+        kind: '${j['kind'] ?? ''}',
+        data: j['data'] is Map ? (j['data'] as Map).cast<String, dynamic>() : const {},
+        count: _int(j['count']) ?? 1,
+        updatedAt: _dt(j['updatedAt']),
+        read: j['read'] == true,
+      );
 }

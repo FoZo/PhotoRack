@@ -9,6 +9,7 @@ import '../backup/backup_controller.dart';
 import '../core/providers.dart';
 import '../api/models.dart';
 import '../ui/common.dart';
+import 'inbox/inbox_page.dart';
 import 'update/update_logic.dart';
 import 'update/update_service.dart';
 
@@ -31,7 +32,11 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
     });
     Future.delayed(const Duration(seconds: 4), _startupUpdateCheck);
     unawaited(_refreshServerInfo());
+    // The notification count, now and then while the app is open.
+    _inboxTimer = Timer.periodic(const Duration(minutes: 2), (_) => ref.invalidate(inboxUnreadProvider));
   }
+
+  Timer? _inboxTimer;
 
   ServerInfo? _serverInfo;
 
@@ -77,6 +82,7 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _inboxTimer?.cancel();
     super.dispose();
   }
 
@@ -85,6 +91,7 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
     if (state == AppLifecycleState.resumed) {
       unawaited(ref.read(backupControllerProvider.notifier).autoStart());
       unawaited(_refreshServerInfo());
+      ref.invalidate(inboxUnreadProvider);
     }
   }
 
@@ -92,6 +99,7 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
   Widget build(BuildContext context) {
     final l = context.l;
     final backup = ref.watch(backupControllerProvider);
+    final unread = ref.watch(inboxUnreadProvider).value ?? 0;
     return TabBackScope(
       shell: widget.shell,
       homeBranch: ref.watch(authProvider.select((a) => a.settings.defaultView)) == 'folders' ? 1 : 0,
@@ -135,9 +143,10 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
               NavigationDestination(icon: const Icon(Icons.folder_outlined), selectedIcon: const Icon(Icons.folder), label: l.navFolders),
               NavigationDestination(icon: const Icon(Icons.photo_album_outlined), selectedIcon: const Icon(Icons.photo_album), label: l.albums),
               // Backup lives in More; the dot shows while it runs.
+              // Unread notifications show their count; otherwise a dot while the backup runs.
               NavigationDestination(
-                icon: Badge(isLabelVisible: backup.running, smallSize: 8, child: const Icon(Icons.menu)),
-                selectedIcon: Badge(isLabelVisible: backup.running, smallSize: 8, child: const Icon(Icons.menu_open)),
+                icon: Badge(isLabelVisible: unread > 0 || backup.running, smallSize: 8, label: unread > 0 ? Text(unread > 99 ? '99+' : '$unread') : null, child: const Icon(Icons.menu)),
+                selectedIcon: Badge(isLabelVisible: unread > 0 || backup.running, smallSize: 8, label: unread > 0 ? Text(unread > 99 ? '99+' : '$unread') : null, child: const Icon(Icons.menu_open)),
                 label: l.navMore,
               ),
             ],

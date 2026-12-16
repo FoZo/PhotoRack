@@ -504,8 +504,8 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
     const w = media.width
     return im && w ? Math.round(scale * (im.clientWidth / w) * 100) : Math.round(scale * 100)
   })()
-  const btn = (label: string, icon: Parameters<typeof Icon>[0]['name'], onClick: () => void, extra?: { on?: boolean; fav?: boolean; hideSm?: boolean; disabled?: boolean }) => (
-    <button className={`icon-btn${extra?.on ? (extra.fav ? ' fav-on' : ' on') : ''}${extra?.hideSm ? ' hide-sm' : ''}`} onClick={onClick} aria-label={label} title={label} aria-pressed={extra?.on} disabled={extra?.disabled}>
+  const btn = (label: string, icon: Parameters<typeof Icon>[0]['name'], onClick: () => void, extra?: { on?: boolean; fav?: boolean; hideSm?: boolean; disabled?: boolean; accent?: boolean }) => (
+    <button className={`icon-btn${extra?.on ? (extra.fav ? ' fav-on' : ' on') : ''}${extra?.hideSm ? ' hide-sm' : ''}${extra?.accent ? ' accent-raw' : ''}`} onClick={onClick} aria-label={label} title={label} aria-pressed={extra?.on} disabled={extra?.disabled}>
       <Icon name={icon} filled={!!extra?.fav && !!extra.on} />
     </button>
   )
@@ -534,11 +534,11 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
           )}
         </div>
         {tools && rawBadge && (media.category !== 'raw' && media.rawId && !vault && !readOnly ? (
-          <button type="button" className="badge raw" onClick={() => void openRaw()} title={t('lb.openRaw')}>+RAW</button>
+          <button type="button" className="raw-dot" onClick={() => void openRaw()} title={t('lb.rawHiddenOpen')} aria-label={t('lb.rawHiddenOpen')} />
         ) : media.category === 'raw' && rawOf.current.has(media.id) ? (
           <button type="button" className="badge raw" onClick={backFromRaw} title={t('lb.backFromRaw')}>RAW ✕</button>
         ) : (
-          <span className="badge raw" title={media.category === 'raw' ? undefined : t('lb.rawHint')}>{media.category === 'raw' ? 'RAW' : '+RAW'}</span>
+          media.category === 'raw' ? <span className="badge raw">RAW</span> : <span className="raw-dot" role="img" title={t('lb.rawHidden')} aria-label={t('lb.rawHidden')} />
         ))}
         {tools && <div className="lb-actions">
           {isImage && !playing && (
@@ -572,7 +572,7 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
           {btn(isFs ? t('lb.exitFullscreen') : t('lb.fullscreen'), 'expand', toggleFullscreen, { on: isFs, hideSm: true })}
           {btn(`${t('lb.info')} (I)`, 'info', () => setInfo((v) => { localStorage.setItem('photorack_info', v ? '0' : '1'); return !v }), { on: info })}
           {!playing && !readOnly && vaultWritable && (act.editOverwrite || act.editCopy) && btn(t('lb.edit'), 'edit', () => setEditing(true))}
-          {!playing && rawTarget && btn(t('develop.open'), 'sun', () => setDeveloping(rawTarget))}
+          {!playing && rawTarget && btn(t('develop.open'), 'sun', () => setDeveloping(rawTarget), { accent: true })}
           {!playing && !readOnly && !vault && act.share && hasPath && btn(t('common.share'), 'share', () => setSharing(true))}
           {!playing && !readOnly && vaultWritable && act.remove && hasPath && btn(vault ? `${t('vault.deleteForever')} (Del)` : `${t('common.delete')} (Del)`, 'trash', () => void remove())}
           {opts.allowDownload && (

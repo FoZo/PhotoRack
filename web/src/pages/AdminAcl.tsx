@@ -77,8 +77,33 @@ function FolderRules({ path, entries }: { path: string; entries: AclEntry[] }) {
   const [busy, setBusy] = useState(false)
   useEffect(() => setDraft(saved), [saved])
   const dirty = !sameRules(draft, saved)
-  const inherited = path !== ROOT && draft.length === 0 ? inheritedFrom(path, entries) : null
+  const inherited = path !== ROOT ? inheritedFrom(path, entries) : null
   const inheritedRules = inherited ? entries.filter((e) => e.path === inherited).map(toRule) : []
+  // A user decides at the deepest folder with a rule for them, personal or through a group: a rule
+  // here replaces the inherited ones of everybody it applies to (the others keep inheriting).
+  const inGroup = (gid: number, uid: number) => {
+    const g = groups.data?.find((x) => x.id === gid)
+    return !!g && (g.builtin || g.members.some((m) => m.id === uid))
+  }
+  const overridden = (r: Rule) =>
+    r.type === 'user'
+      ? draft.some((d) => (d.type === 'user' && d.id === r.id) || (d.type === 'group' && inGroup(d.id, r.id)))
+      : draft.some((d) => d.type === 'group' && d.id === r.id)
+  const inheritedList = inherited && (
+    <div className="inherited">
+      <strong className="small-text">{t('admin.aclInheritedFrom', { path: inherited })}</strong>
+      {draft.length > 0 && <p className="muted small-text">{t('admin.aclInheritedNote')}</p>}
+      <ul className="list">
+        {inheritedRules.map((r) => (
+          <li key={`${r.type}${r.id}`} className={overridden(r) ? 'dim' : undefined}>
+            <Icon name={r.type === 'group' ? 'users' : 'user'} size={16} /> <span className="grow">{r.name}</span>
+            {overridden(r) && <span className="badge">{t('admin.aclOverridden')}</span>}
+            <span className="badge">{r.rights.length ? rightsLabel(t, r.rights) : t('preset.none')}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
 
   const taken = (type: string, id: number) => draft.some((r) => r.type === type && r.id === id)
   const add = () => {
@@ -108,21 +133,7 @@ function FolderRules({ path, entries }: { path: string; entries: AclEntry[] }) {
       {draft.length === 0 ? (
         <>
           <p className="muted">{t('admin.aclNoRules')}</p>
-          {path === ROOT || !inherited ? (
-            <p className="muted">{t('admin.aclInheritedNone')}</p>
-          ) : (
-            <div className="inherited">
-              <strong className="small-text">{t('admin.aclInheritedFrom', { path: inherited })}</strong>
-              <ul className="list">
-                {inheritedRules.map((r) => (
-                  <li key={`${r.type}${r.id}`}>
-                    <Icon name={r.type === 'group' ? 'users' : 'user'} size={16} /> <span className="grow">{r.name}</span>
-                    <span className="badge">{r.rights.length ? rightsLabel(t, r.rights) : t('preset.none')}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          {path === ROOT || !inherited ? <p className="muted">{t('admin.aclInheritedNone')}</p> : inheritedList}
         </>
       ) : (
         <ul className="list acl-rules">
@@ -141,6 +152,7 @@ function FolderRules({ path, entries }: { path: string; entries: AclEntry[] }) {
           ))}
         </ul>
       )}
+      {draft.length > 0 && inheritedList}
       <div className="row wrap">
         <label className="field grow">
           <span>{t('admin.aclSubject')}</span>

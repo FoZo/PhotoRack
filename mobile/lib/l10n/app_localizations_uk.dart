@@ -1302,6 +1302,25 @@ class AppLocalizationsUk extends AppLocalizations {
   String get personUnnamed => 'Без імені';
 
   @override
+  String get personSimilarTitle => 'Можливо, та сама людина';
+
+  @override
+  String get personSimilarMerge => 'Об\'єднати';
+
+  @override
+  String get personSimilarNot => 'Не він';
+
+  @override
+  String get peopleShowUnnamed => 'Показати без імені';
+
+  @override
+  String get peopleNoNamed => 'Ще немає людей з іменами';
+
+  @override
+  String get peopleNoNamedHint =>
+      'Дайте людям імена, щоб бачити їх тут. Інших теж знайдено: покажіть їх через «Показати без імені».';
+
+  @override
   String get personSortNewest => 'Спершу нові';
 
   @override
@@ -2485,5 +2504,67 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String backupTargetOtherAccount(String name) {
     return 'Задається в $name: перейдіть до цього облікового запису, щоб змінити';
+  }
+
+  @override
+  String get personUsePhoto => 'Зробити фото людини';
+
+  @override
+  String get personPhotoSet => 'Фото встановлено';
+
+  @override
+  String get peopleMergeChoose =>
+      'Виберіть особу, яку слід залишити. Інших буде об\'єднано з нею.';
+
+  @override
+  String get peopleMergeInto => 'Об\'єднати з іншою особою';
+
+  @override
+  String get peopleMergeSelected => 'Об\'єднати вибраних';
+
+  @override
+  String get peopleSelect => 'Вибрати';
+
+  @override
+  String personNameSuggestedBy(String by, String name) {
+    return '$by називає цю людину $name';
+  }
+
+  @override
+  String get personNameUse => 'Використати ім\'я';
+
+  @override
+  String get inboxTitle => 'Сповіщення';
+
+  @override
+  String get inboxEmpty => 'Сповіщень немає.';
+
+  @override
+  String get inboxMarkAll => 'Позначити всі як прочитані';
+
+  @override
+  String get inboxClear => 'Очистити';
+
+  @override
+  String inboxShare(String by, String name) {
+    return '$by поділився(-лася) з вами папкою $name';
+  }
+
+  @override
+  String inboxAlbumShare(String by, String name) {
+    return '$by поділився(-лася) з вами альбомом $name';
+  }
+
+  @override
+  String get inboxNewPeople => 'У ваших фото знайдено нових людей';
+
+  @override
+  String inboxSharedAdd(String by, String name) {
+    return '$by додав(ла) фото до $name';
+  }
+
+  @override
+  String inboxLinkOpened(String name) {
+    return 'Ваше посилання $name відкрито';
   }
 }

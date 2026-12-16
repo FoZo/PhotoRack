@@ -6,6 +6,7 @@ import '../../backup/backup_controller.dart';
 import '../accounts/accounts.dart';
 import '../../core/providers.dart';
 import '../../ui/common.dart';
+import '../inbox/inbox_page.dart';
 import '../people/people_page.dart';
 
 class MorePage extends ConsumerWidget {
@@ -17,14 +18,17 @@ class MorePage extends ConsumerWidget {
     final auth = ref.watch(authProvider);
     final faces = ref.watch(facesEnabledProvider).value ?? false;
     final backup = ref.watch(backupControllerProvider);
-    Widget item(IconData icon, String title, String route, {String? subtitle, bool dot = false}) => ListTile(
+    final unread = ref.watch(inboxUnreadProvider).value ?? 0;
+    Widget item(IconData icon, String title, String route, {String? subtitle, bool dot = false, int count = 0}) => ListTile(
           leading: Container(
             width: 40,
             height: 40,
             // Centred: with the dot shown, Badge no longer stretches the icon over the box.
             alignment: Alignment.center,
             decoration: BoxDecoration(color: context.cs.primaryContainer, borderRadius: BorderRadius.circular(12)),
-            child: Badge(isLabelVisible: dot, smallSize: 8, child: Icon(icon, color: context.cs.onPrimaryContainer)),
+            child: count > 0
+                ? Badge(label: Text(count > 99 ? '99+' : '$count'), child: Icon(icon, color: context.cs.onPrimaryContainer))
+                : Badge(isLabelVisible: dot, smallSize: 8, child: Icon(icon, color: context.cs.onPrimaryContainer)),
           ),
           title: Text(title),
           subtitle: subtitle == null ? null : Text(subtitle),
@@ -45,6 +49,7 @@ class MorePage extends ConsumerWidget {
             onTap: () => showAccountsSheet(context, ref),
           ),
         ),
+        item(Icons.notifications_outlined, l.inboxTitle, '/more/inbox', count: unread),
         item(
           Icons.cloud_upload_outlined,
           l.navBackup,

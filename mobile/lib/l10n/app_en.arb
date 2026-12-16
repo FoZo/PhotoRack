@@ -640,6 +640,12 @@
   "peopleEmpty": "No people recognised yet",
   "peopleEmptyHint": "Faces are grouped automatically once photos have been processed.",
   "personUnnamed": "Unnamed",
+  "personSimilarTitle": "Maybe the same person",
+  "personSimilarMerge": "Merge",
+  "personSimilarNot": "Not them",
+  "peopleShowUnnamed": "Show unnamed",
+  "peopleNoNamed": "No named people yet",
+  "peopleNoNamedHint": "Name people to see them here first. The others are found too: show them with Show unnamed.",
   "personSortNewest": "Newest first",
   "personSortOldest": "Oldest first",
   "personSortAlbum": "By album",
@@ -1299,6 +1305,70 @@
   "backupServerPick": "Which server receives the phone backup?",
   "backupTargetOtherAccount": "Set on {name}: switch to that account to change it",
   "@backupTargetOtherAccount": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "personUsePhoto": "Use as their photo",
+  "personPhotoSet": "Photo set",
+  "peopleMergeChoose": "Choose the person to keep. The others are merged into it.",
+  "peopleMergeInto": "Merge into another person",
+  "peopleMergeSelected": "Merge selected",
+  "peopleSelect": "Select",
+  "personNameSuggestedBy": "{by} calls this person {name}",
+  "personNameUse": "Use the name",
+  "@personNameSuggestedBy": {
+    "placeholders": {
+      "by": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxTitle": "Notifications",
+  "inboxEmpty": "No notifications.",
+  "inboxMarkAll": "Mark all as read",
+  "inboxClear": "Clear",
+  "inboxShare": "{by} shared the folder {name} with you",
+  "inboxAlbumShare": "{by} shared the album {name} with you",
+  "inboxNewPeople": "New people were found in your photos",
+  "inboxSharedAdd": "{by} added photos to {name}",
+  "inboxLinkOpened": "Your link {name} was opened",
+  "@inboxShare": {
+    "placeholders": {
+      "by": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@inboxAlbumShare": {
+    "placeholders": {
+      "by": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@inboxSharedAdd": {
+    "placeholders": {
+      "by": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@inboxLinkOpened": {
     "placeholders": {
       "name": {
         "type": "String"

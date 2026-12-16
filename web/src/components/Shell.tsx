@@ -12,6 +12,7 @@ import { vaultSession } from '../state/vaultSession'
 import { selection } from '../state/selection'
 import { useTheme } from '../state/theme'
 import { Icon, type IconName } from './Icon'
+import { Bell } from './Bell'
 import { Menu } from './Menu'
 import { LanguageSelect } from './LanguageSelect'
 import { DragLayer } from './DragLayer'
@@ -180,6 +181,7 @@ export function Shell() {
               { label: t('upload.folderButton'), icon: 'folderPlus', onClick: () => upload.pickFolder() },
             ]}
           />
+          <Bell />
           <LanguageSelect />
           <button className="icon-btn" onClick={theme.toggle} aria-label={t('theme.toggle')} title={t(`theme.${theme.mode}`)}>
             <Icon name={theme.appearance === 'dark' ? 'moon' : 'sun'} />

@@ -1295,6 +1295,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String get personUnnamed => 'Sin nombre';
 
   @override
+  String get personSimilarTitle => 'Quizá la misma persona';
+
+  @override
+  String get personSimilarMerge => 'Unir';
+
+  @override
+  String get personSimilarNot => 'No es';
+
+  @override
+  String get peopleShowUnnamed => 'Mostrar sin nombre';
+
+  @override
+  String get peopleNoNamed => 'Aún no hay personas con nombre';
+
+  @override
+  String get peopleNoNamedHint =>
+      'Pon nombre a las personas para verlas aquí. Las demás también se han encontrado: muéstralas con Mostrar sin nombre.';
+
+  @override
   String get personSortNewest => 'Más recientes primero';
 
   @override
@@ -2471,5 +2490,67 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String backupTargetOtherAccount(String name) {
     return 'Se configura en $name: cambia a esa cuenta para modificarlo';
+  }
+
+  @override
+  String get personUsePhoto => 'Usar como su foto';
+
+  @override
+  String get personPhotoSet => 'Foto establecida';
+
+  @override
+  String get peopleMergeChoose =>
+      'Elige la persona que quieres conservar. Las demás se combinarán con ella.';
+
+  @override
+  String get peopleMergeInto => 'Combinar con otra persona';
+
+  @override
+  String get peopleMergeSelected => 'Combinar seleccionadas';
+
+  @override
+  String get peopleSelect => 'Seleccionar';
+
+  @override
+  String personNameSuggestedBy(String by, String name) {
+    return '$by llama a esta persona $name';
+  }
+
+  @override
+  String get personNameUse => 'Usar el nombre';
+
+  @override
+  String get inboxTitle => 'Notificaciones';
+
+  @override
+  String get inboxEmpty => 'No hay notificaciones.';
+
+  @override
+  String get inboxMarkAll => 'Marcar todas como leídas';
+
+  @override
+  String get inboxClear => 'Borrar';
+
+  @override
+  String inboxShare(String by, String name) {
+    return '$by compartió contigo la carpeta $name';
+  }
+
+  @override
+  String inboxAlbumShare(String by, String name) {
+    return '$by compartió contigo el álbum $name';
+  }
+
+  @override
+  String get inboxNewPeople => 'Se encontraron personas nuevas en tus fotos';
+
+  @override
+  String inboxSharedAdd(String by, String name) {
+    return '$by añadió fotos a $name';
+  }
+
+  @override
+  String inboxLinkOpened(String name) {
+    return 'Se abrió tu enlace $name';
   }
 }

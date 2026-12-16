@@ -118,7 +118,7 @@ func (s *Server) peopleCtx(r *http.Request) (*vfs.Access, library.Filter, string
 		return nil, library.Filter{}, "", nil, err
 	}
 	u := getReq(r).User
-	if err := s.Faces.EnsureClustered(r.Context(), u.ID); err != nil {
+	if err := s.Faces.ClusterForRequest(r.Context(), u.ID); err != nil {
 		return nil, library.Filter{}, "", nil, err
 	}
 	f := filterFor(u)
@@ -151,15 +151,33 @@ func (s *Server) peopleList(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	q := r.URL.Query()
-	list, err := s.Faces.ListPeople(r.Context(), getReq(r).User.ID, where, args, q.Get("hidden") == "true", q.Get("named") == "true")
+	hidden, named := q.Get("hidden") == "true", q.Get("named") == "true"
+	list, err := s.Faces.ListPeople(r.Context(), getReq(r).User.ID, where, args, hidden, false)
 	if err != nil {
 		return err
+	}
+	// Named people sort first, so the named ones are a prefix of the list.
+	nNamed := 0
+	for nNamed < len(list) && list[nNamed].Name != "" {
+		nNamed++
+	}
+	resp := map[string]any{"total": len(list), "unnamed": len(list) - nNamed}
+	if named {
+		list = list[:nNamed]
+		resp["total"] = nNamed
+	}
+	if q.Has("limit") {
+		// A page of the list (load on scroll); without limit everything, as older clients expect.
+		offset := queryInt(r, "offset", 0, 0, 1<<30)
+		limit := queryInt(r, "limit", 100, 1, 500)
+		list = list[min(offset, len(list)):min(offset+limit, len(list))]
 	}
 	out := make([]personJSON, 0, len(list))
 	for _, p := range list {
 		out = append(out, toPersonJSON(p))
 	}
-	writeJSON(w, 200, map[string]any{"people": out})
+	resp["people"] = out
+	writeJSON(w, 200, resp)
 	return nil
 }
 
@@ -199,6 +217,14 @@ func (s *Server) personGet(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	out := map[string]any{"person": toPersonJSON(*p), "media": toMediaList(a, items), "total": total}
+	if p.Name == "" && off == 0 {
+		// Names the other members of the user's groups gave this person (same faces).
+		names, err := s.Faces.NameSuggestions(r.Context(), u.ID, id, where, args)
+		if err != nil {
+			return err
+		}
+		out["nameSuggestions"] = names
+	}
 	if r.URL.Query().Get("albums") == "1" {
 		// The albums each item is in (that the caller can see), for showing the photos by album.
 		albums := make(map[string][]albumRef, len(items))
@@ -490,7 +516,7 @@ func (s *Server) personSearchCond(r *http.Request, raw string) (string, []any, e
 		return "", nil, errBad("personId must be a number")
 	}
 	u := getReq(r).User
-	if err := s.Faces.EnsureClustered(r.Context(), u.ID); err != nil {
+	if err := s.Faces.ClusterForRequest(r.Context(), u.ID); err != nil {
 		return "", nil, err
 	}
 	a, err := s.access(r)
@@ -503,4 +529,55 @@ func (s *Server) personSearchCond(r *http.Request, raw string) (string, []any, e
 	}
 	c, ca := faces.PersonMediaClause(u.ID, id)
 	return c, ca, nil
+}
+
+// personSimilar suggests people who may be the same person (GET /people/{id}/similar).
+func (s *Server) personSimilar(w http.ResponseWriter, r *http.Request) error {
+	_, _, where, args, err := s.peopleCtx(r)
+	if err != nil {
+		return err
+	}
+	id, err := personID(r)
+	if err != nil {
+		return err
+	}
+	list, err := s.Faces.SimilarPeople(r.Context(), getReq(r).User.ID, id, where, args, queryInt(r, "limit", 8, 1, 50))
+	if err != nil {
+		return mapFacesErr(err)
+	}
+	type similarJSON struct {
+		personJSON
+		Similarity float32 `json:"similarity"`
+	}
+	out := make([]similarJSON, 0, len(list))
+	for _, p := range list {
+		out = append(out, similarJSON{toPersonJSON(p.Person), p.Similarity})
+	}
+	writeJSON(w, 200, map[string]any{"people": out})
+	return nil
+}
+
+// personNotSame marks two people as different persons (POST /people/{id}/not-same).
+func (s *Server) personNotSame(w http.ResponseWriter, r *http.Request) error {
+	if err := s.facesEnabled(); err != nil {
+		return err
+	}
+	id, err := personID(r)
+	if err != nil {
+		return err
+	}
+	var in struct {
+		PersonID int64 `json:"personId"`
+	}
+	if err := decodeJSON(w, r, &in); err != nil {
+		return err
+	}
+	if in.PersonID <= 0 || in.PersonID == id {
+		return errBad("personId must be another person")
+	}
+	if err := s.Faces.NotSame(r.Context(), getReq(r).User.ID, id, in.PersonID); err != nil {
+		return mapFacesErr(err)
+	}
+	w.WriteHeader(204)
+	return nil
 }

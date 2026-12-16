@@ -2197,6 +2197,42 @@ abstract class AppLocalizations {
   /// **'Unnamed'**
   String get personUnnamed;
 
+  /// No description provided for @personSimilarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Maybe the same person'**
+  String get personSimilarTitle;
+
+  /// No description provided for @personSimilarMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get personSimilarMerge;
+
+  /// No description provided for @personSimilarNot.
+  ///
+  /// In en, this message translates to:
+  /// **'Not them'**
+  String get personSimilarNot;
+
+  /// No description provided for @peopleShowUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Show unnamed'**
+  String get peopleShowUnnamed;
+
+  /// No description provided for @peopleNoNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'No named people yet'**
+  String get peopleNoNamed;
+
+  /// No description provided for @peopleNoNamedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name people to see them here first. The others are found too: show them with Show unnamed.'**
+  String get peopleNoNamedHint;
+
   /// No description provided for @personSortNewest.
   ///
   /// In en, this message translates to:
@@ -4014,6 +4050,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set on {name}: switch to that account to change it'**
   String backupTargetOtherAccount(String name);
+
+  /// No description provided for @personUsePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Use as their photo'**
+  String get personUsePhoto;
+
+  /// No description provided for @personPhotoSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo set'**
+  String get personPhotoSet;
+
+  /// No description provided for @peopleMergeChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the person to keep. The others are merged into it.'**
+  String get peopleMergeChoose;
+
+  /// No description provided for @peopleMergeInto.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge into another person'**
+  String get peopleMergeInto;
+
+  /// No description provided for @peopleMergeSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge selected'**
+  String get peopleMergeSelected;
+
+  /// No description provided for @peopleSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get peopleSelect;
+
+  /// No description provided for @personNameSuggestedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{by} calls this person {name}'**
+  String personNameSuggestedBy(String by, String name);
+
+  /// No description provided for @personNameUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the name'**
+  String get personNameUse;
+
+  /// No description provided for @inboxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get inboxTitle;
+
+  /// No description provided for @inboxEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications.'**
+  String get inboxEmpty;
+
+  /// No description provided for @inboxMarkAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all as read'**
+  String get inboxMarkAll;
+
+  /// No description provided for @inboxClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get inboxClear;
+
+  /// No description provided for @inboxShare.
+  ///
+  /// In en, this message translates to:
+  /// **'{by} shared the folder {name} with you'**
+  String inboxShare(String by, String name);
+
+  /// No description provided for @inboxAlbumShare.
+  ///
+  /// In en, this message translates to:
+  /// **'{by} shared the album {name} with you'**
+  String inboxAlbumShare(String by, String name);
+
+  /// No description provided for @inboxNewPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'New people were found in your photos'**
+  String get inboxNewPeople;
+
+  /// No description provided for @inboxSharedAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'{by} added photos to {name}'**
+  String inboxSharedAdd(String by, String name);
+
+  /// No description provided for @inboxLinkOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Your link {name} was opened'**
+  String inboxLinkOpened(String name);
 }
 
 class _AppLocalizationsDelegate

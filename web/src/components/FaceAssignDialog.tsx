@@ -40,6 +40,22 @@ export function FaceAssignDialog({ face, onClose }: Props) {
     }
   }
 
+  // this face becomes the picture of its person (the round photo on the people pages)
+  const makeCover = async () => {
+    if (face.personId === null) return
+    setBusy(true)
+    try {
+      await api.updatePerson(face.personId, { coverFaceId: face.faceId })
+      toast.success(t('people.photoSet'))
+      await qc.invalidateQueries({ queryKey: ['people'] })
+      await qc.invalidateQueries({ queryKey: ['person'] })
+      onClose()
+    } catch (e) {
+      toast.error(errorMessage(e))
+      setBusy(false)
+    }
+  }
+
   return (
     <Dialog
       open
@@ -49,6 +65,11 @@ export function FaceAssignDialog({ face, onClose }: Props) {
         <>
           {face.personId !== null && (
             <button className="btn danger" disabled={busy} onClick={() => void run({ personId: null })}>{t('people.unassign')}</button>
+          )}
+          {face.personId !== null && (
+            <button className="btn" disabled={busy} onClick={() => void makeCover()}>
+              <Icon name="user" size={16} /> {t('people.usePhoto')}
+            </button>
           )}
           <span className="grow" />
           <button className="btn" onClick={onClose}>{t('common.cancel')}</button>

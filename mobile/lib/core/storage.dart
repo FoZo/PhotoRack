@@ -254,6 +254,9 @@ class LocalPrefs {
   String get language => matchLanguage(p.getString('language')) ?? deviceLanguage();
   set language(String v) => p.setString('language', v);
 
+  bool get peopleUnnamed => p.getBool('people_unnamed') ?? false;
+  set peopleUnnamed(bool v) => p.setBool('people_unnamed', v);
+
   String get personSort => p.getString('person_sort') ?? 'newest';
   set personSort(String v) => p.setString('person_sort', v);
 

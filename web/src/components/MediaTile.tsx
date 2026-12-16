@@ -80,7 +80,7 @@ export const MediaTile = memo(function MediaTile({ media, width, height, selecte
       <div className="tile-badges">
         {media.favorite && <Icon name="heart" size={14} filled className="fav" />}
         {media.category === 'raw' && <span className="badge raw">RAW</span>}
-        {media.category !== 'raw' && media.hasRaw && <span className="badge raw" title={t('media.hasRawTitle')}>+RAW</span>}
+        {media.category !== 'raw' && media.hasRaw && <span className="raw-dot" role="img" title={t('lb.rawHidden')} aria-label={t('lb.rawHidden')} />}
         {media.type === 'video' && (
           <span className="badge video">
             <Icon name="play" size={10} filled /> {formatDuration(media.durationMs)}

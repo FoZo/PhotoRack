@@ -7,6 +7,56 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Notifications (a bell in the web's top bar; "Notifications" in the app's More, with the count on the
+  More tab): a folder or an album was shared with you, new people were found in your photos, someone
+  added photos to a shared folder you can read (one notification per batch), your public link was opened.
+- People: names from your group. When a member of one of your groups (not Everyone) named a person with
+  the same faces, an unnamed person shows "Miri calls this person Maria" with a button to use the name
+  (only faces on photos you can see count).
+- People: a face in a photo can be made the picture of its person (click the face, "Use as their photo";
+  in the app, in the faces list under the photo).
+- People: the selected people can be merged into another person that is not selected; the Android app
+  can select several people too ("Select" in the top bar) and merge them into one of them or into
+  another person.
+- People (web and Android app): Maybe the same person. A person's page suggests people who may be the
+  same person (the grouping keeps a person apart when it is not sure). Merge them, or mark them as not
+  the same, which is remembered. Nothing is merged automatically. Only faces in photos you can open are
+  compared.
+
+### Changed
+- Web: a photo with a hidden RAW file (RAW + JPEG pair) is marked with a small black dot instead of the
+  +RAW label, in the grid and in the viewer; hovering it says so, clicking it in the viewer opens the
+  RAW file. The RAW editor button (sun) in the viewer is orange.
+- People (web and Android app): only the named people are shown at first; Show unnamed lists the others
+  too. With thousands of people found in a large library the page was huge. The list loads in pages
+  while scrolling instead of all at once. `GET /people` takes `offset` and `limit` and returns `total`
+  and `unnamed`; without `limit` it still returns everybody.
+
+### Fixed
+- People: a merge could come undone a moment later: the next grouping of the faces split the person's
+  own faces off into a new unnamed person. A merge now confirms all the faces of the person that
+  stays, and a grouping pass that started before a merge or a face change no longer writes over it.
+- People: after a merge, rename or hide the pages waited for all the user's faces to be grouped again
+  (long with tens of thousands of faces), so they seemed not to refresh. The grouping now runs in the
+  background; only a change of what the user can see still waits for it.
+- People: when an unnamed person is merged with a named one, the named one stays (web and app).
+- Viewer: the large preview of big JPEG photos (about 30 MP and more, e.g. 40 MP Fujifilm) failed with
+  415 on slower servers: the photo was decoded at full size and the preview timed out. It is decoded at a
+  fraction of the size again, about ten times faster: 2.5 to 3 s for the large preview of a 40, 61 or
+  102 MP photo. Photos up to 300 MP (was 100 MP) get previews, so medium format (102 MP) and pixel-shift
+  images too.
+- Web: tables with buttons (groups, users, ...) were out of line: the button cell was not a table cell,
+  so borders and rows did not match. The buttons stay on one line where there is room, the many buttons
+  of a user wrap in two or three rows on narrower screens, and a user's groups no longer spread across
+  the row on a phone.
+- Shared space rights: once a folder got a rule of its own, the rules it inherits disappeared from the
+  page although they still apply to everybody without a rule there. They are always shown now, and those
+  replaced by the folder's own rules (a rule for the user, or for a group the user is in) are marked.
+- Android app viewer: when the large preview cannot be made the app no longer tries again in a loop
+  (the photo seemed to vanish and come back); the medium preview stays, drawn over the small one.
+
+
 ## [1.7.2]
 
 ### Added

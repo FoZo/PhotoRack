@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/providers.dart';
 import 'features/shell.dart';
+import 'ui/fast_scroller.dart';
 import 'l10n/app_localizations.dart';
 import 'l10n/languages.dart';
 import 'router.dart';
@@ -56,6 +57,8 @@ class PhotoRackApp extends ConsumerWidget {
       title: 'PhotoRack',
       debugShowCheckedModeBanner: false,
       routerConfig: router,
+      // A fast scroll thumb on every long list and grid.
+      scrollBehavior: const FastScrollBehavior(),
       theme: _theme(Brightness.light, compact: compact),
       darkTheme: _theme(Brightness.dark, compact: compact),
       themeMode: ref.watch(themeProvider),

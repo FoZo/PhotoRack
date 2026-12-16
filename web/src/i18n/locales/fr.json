@@ -327,6 +327,7 @@
   "editor.imageHint": "La luminosité, le contraste et la saturation sont prévisualisés en direct.",
   "editor.videoHint": "Les modifications vidéo sont traitées sur le serveur et peuvent être lentes.",
   "develop.open": "Modifier le RAW",
+  "develop.noCreateRight": "L'éditeur RAW enregistre un nouveau JPEG à côté du fichier RAW : il faut le droit de créer des fichiers dans ce dossier.",
   "develop.title": "Éditeur RAW",
   "develop.light": "Lumière",
   "develop.exposure": "Exposition",

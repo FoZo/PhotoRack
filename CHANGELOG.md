@@ -8,6 +8,18 @@ All notable changes to PhotoRack are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Android app: a fast scroll thumb on every long list and grid (folders, albums, people, search,
+  favorites, trash, a person's photos, ...), shown while scrolling; dragging it shows the month (or the
+  album/folder) where it is. The photos of a person in date order have month headings.
+- Web: the photos of a person in date order have the date scrubber of the timeline; all their pages
+  load one after the other so that it reaches the whole history.
+
+### Changed
+- Web: the RAW editor button shows whenever a photo has a RAW file. Without the right to create files
+  in the folder (the developed photo is a new JPEG beside the RAW) it says so when clicked, instead of
+  being missing while the editor of the photo itself was offered.
+
+### Added
 - Notifications (a bell in the web's top bar; "Notifications" in the app's More, with the count on the
   More tab): a folder or an album was shared with you, new people were found in your photos, someone
   added photos to a shared folder you can read (one notification per batch), your public link was opened.

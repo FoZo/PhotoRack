@@ -9,6 +9,8 @@ const shape = (s: ReturnType<typeof byMonth>) => s.map((x) => (x.level === 'plai
 describe('person sections', () => {
   it('groups by month in the given order', () => {
     const s = byMonth([m(1, '2024-07-03T10:00:00Z'), m(2, '2024-07-01T10:00:00Z'), m(3, '2023-12-31T23:00:00Z')], 'en')
+    // every month heading is a mark of the date scrubber
+    expect(s.filter((x) => x.scrub).map((x) => [x.scrub!.year, x.scrub!.month])).toEqual([[2024, 7], [2023, 12]])
     expect(shape(s)).toEqual(['July 2024', [1, 2], 'December 2023', [3]])
   })
 

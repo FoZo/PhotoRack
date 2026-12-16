@@ -468,7 +468,9 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
   const hasPath = !!media?.path
   const rawBadge = media && (media.category === 'raw' || media.hasRaw)
   // The RAW file the RAW editor opens: the item itself, or the RAW file of a RAW + JPEG pair.
-  const rawTarget = !media || vault || readOnly || !features.rawEditor || !act.editCopy ? null
+  // Shown whenever there is a RAW file; without the right to create files in the folder (the
+  // developed photo is a new JPEG beside the RAW) the button is there but disabled, with the reason.
+  const rawTarget = !media || vault || readOnly || !features.rawEditor ? null
     : media.category === 'raw' ? media.id
       : media.hasRaw && media.rawId ? media.rawId
         : null
@@ -572,7 +574,7 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
           {btn(isFs ? t('lb.exitFullscreen') : t('lb.fullscreen'), 'expand', toggleFullscreen, { on: isFs, hideSm: true })}
           {btn(`${t('lb.info')} (I)`, 'info', () => setInfo((v) => { localStorage.setItem('photorack_info', v ? '0' : '1'); return !v }), { on: info })}
           {!playing && !readOnly && vaultWritable && (act.editOverwrite || act.editCopy) && btn(t('lb.edit'), 'edit', () => setEditing(true))}
-          {!playing && rawTarget && btn(t('develop.open'), 'sun', () => setDeveloping(rawTarget), { accent: true })}
+          {!playing && rawTarget && btn(act.editCopy ? t('develop.open') : t('develop.noCreateRight'), 'sun', () => (act.editCopy ? setDeveloping(rawTarget) : toast.error(t('develop.noCreateRight'))), { accent: act.editCopy })}
           {!playing && !readOnly && !vault && act.share && hasPath && btn(t('common.share'), 'share', () => setSharing(true))}
           {!playing && !readOnly && vaultWritable && act.remove && hasPath && btn(vault ? `${t('vault.deleteForever')} (Del)` : `${t('common.delete')} (Del)`, 'trash', () => void remove())}
           {opts.allowDownload && (

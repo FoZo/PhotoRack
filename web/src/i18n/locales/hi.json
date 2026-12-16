@@ -323,6 +323,7 @@
   "editor.imageHint": "चमक, कंट्रास्ट और सैचुरेशन का प्रीव्यू तुरंत दिखता है।",
   "editor.videoHint": "वीडियो के बदलाव सर्वर पर प्रोसेस होते हैं और इनमें समय लग सकता है।",
   "develop.open": "RAW संपादित करें",
+  "develop.noCreateRight": "RAW संपादक RAW फ़ाइल के पास एक नई JPEG सहेजता है: इस फ़ोल्डर में फ़ाइलें बनाने का अधिकार चाहिए।",
   "develop.title": "RAW संपादक",
   "develop.light": "प्रकाश",
   "develop.exposure": "एक्सपोज़र",

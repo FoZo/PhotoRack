@@ -12,9 +12,9 @@ export interface AlbumRef {
 }
 
 /** A heading followed by its photos (the layout Memories uses); `verbatim` for names. */
-function group(key: string, title: string, items: Media[], verbatim = true): Section[] {
+function group(key: string, title: string, items: Media[], verbatim = true, scrub?: Section['scrub']): Section[] {
   return [
-    { key: `h:${key}`, title, level: 'month', verbatim, items: [], count: items.length },
+    { key: `h:${key}`, title, level: 'month', verbatim, items: [], count: items.length, scrub },
     { key: `s:${key}`, level: 'plain', items, count: items.length },
   ]
 }
@@ -28,7 +28,10 @@ export function byMonth(media: Media[], locale: string): Section[] {
   const flush = () => {
     if (!cur.length) return
     const [y, m] = month.split('-').map(Number)
-    out.push(...group(month, Number.isFinite(y) && Number.isFinite(m) ? fmt.format(new Date(Date.UTC(y, m - 1, 1))) : month, cur, false))
+    const ok = Number.isFinite(y) && Number.isFinite(m)
+    const title = ok ? fmt.format(new Date(Date.UTC(y, m - 1, 1))) : month
+    // The month is also a mark of the date scrubber.
+    out.push(...group(month, title, cur, false, ok ? { year: y, month: m, label: title } : undefined))
     cur = []
   }
   for (const it of media) {

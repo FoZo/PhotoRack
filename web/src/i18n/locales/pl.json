@@ -331,6 +331,7 @@
   "editor.imageHint": "Jasność, kontrast i nasycenie są widoczne na żywo w podglądzie.",
   "editor.videoHint": "Edycja filmów jest przetwarzana na serwerze i może trwać długo.",
   "develop.open": "Edytuj RAW",
+  "develop.noCreateRight": "Edytor RAW zapisuje nowy plik JPEG obok pliku RAW: potrzebne jest prawo tworzenia plików w tym folderze.",
   "develop.title": "Edytor RAW",
   "develop.light": "Światło",
   "develop.exposure": "Ekspozycja",

@@ -319,6 +319,7 @@
   "editor.imageHint": "亮度、对比度和饱和度可实时预览。",
   "editor.videoHint": "视频编辑在服务器上处理，可能较慢。",
   "develop.open": "编辑 RAW",
+  "develop.noCreateRight": "RAW 编辑器会在 RAW 文件旁保存一个新的 JPEG：需要在此文件夹中创建文件的权限。",
   "develop.title": "RAW 编辑器",
   "develop.light": "光线",
   "develop.exposure": "曝光",

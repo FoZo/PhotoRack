@@ -319,6 +319,7 @@
   "editor.imageHint": "明るさ、コントラスト、彩度はリアルタイムでプレビューされます。",
   "editor.videoHint": "動画の編集はサーバーで処理されるため、時間がかかる場合があります。",
   "develop.open": "RAW を編集",
+  "develop.noCreateRight": "RAW エディターは RAW ファイルの隣に新しい JPEG を保存します。このフォルダーでファイルを作成する権限が必要です。",
   "develop.title": "RAW エディター",
   "develop.light": "ライト",
   "develop.exposure": "露光量",

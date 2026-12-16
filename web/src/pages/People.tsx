@@ -333,7 +333,8 @@ export function PersonPage() {
   // group can take photos from anywhere in the list.
   const res = useInfiniteQuery({
     queryKey: ['person', id, pscope, order],
-    queryFn: ({ pageParam }) => api.person(id, pageParam, PAGE, pscope, { order }),
+    // The first page quickly, then the rest in bigger ones (all are loaded, see below).
+    queryFn: ({ pageParam }) => api.person(id, pageParam, pageParam === 0 ? PAGE : 1000, pscope, { order }),
     initialPageParam: 0,
     enabled: features.faces && byDate,
     retry: false,
@@ -342,6 +343,12 @@ export function PersonPage() {
       return n < last.total ? n : undefined
     },
   })
+  // In date order every page is loaded one after the other, so that the date scrubber reaches
+  // the person's whole history (the months show as the pages come).
+  const { hasNextPage: moreDated, isFetchingNextPage: fetchingDated, fetchNextPage: nextDated } = res
+  useEffect(() => {
+    if (byDate && moreDated && !fetchingDated) void nextDated()
+  }, [byDate, moreDated, fetchingDated, nextDated])
   const grouped = useQuery({
     queryKey: ['person', id, pscope, 'all', sort === 'album'],
     queryFn: async () => {
@@ -472,6 +479,7 @@ export function PersonPage() {
         <MediaSections
           key={`${sort}:${byDate ? '' : groupOrder}`}
           sections={sections}
+          scrubber={byDate}
           onEndReached={byDate ? () => res.hasNextPage && !res.isFetchingNextPage && void res.fetchNextPage() : undefined}
           loadMore={byDate ? async (offset) => (await api.person(id, offset, PAGE, pscope, { order })).media : undefined}
           empty={<EmptyState icon="timeline" title={t('search.noResults')} />}

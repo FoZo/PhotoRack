@@ -323,6 +323,7 @@
   "editor.imageHint": "Helderheid, contrast en verzadiging zie je direct in het voorbeeld.",
   "editor.videoHint": "Videobewerkingen worden op de server verwerkt en kunnen traag zijn.",
   "develop.open": "RAW bewerken",
+  "develop.noCreateRight": "De RAW-editor slaat een nieuwe JPEG naast het RAW-bestand op: daarvoor is het recht nodig om bestanden in deze map te maken.",
   "develop.title": "RAW-editor",
   "develop.light": "Licht",
   "develop.exposure": "Belichting",

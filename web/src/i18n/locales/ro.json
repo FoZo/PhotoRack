@@ -327,6 +327,7 @@
   "editor.imageHint": "Luminozitatea, contrastul și saturația sunt previzualizate în timp real.",
   "editor.videoHint": "Editările video sunt procesate pe server și pot fi lente.",
   "develop.open": "Editează RAW",
+  "develop.noCreateRight": "Editorul RAW salvează un JPEG nou lângă fișierul RAW: este nevoie de dreptul de a crea fișiere în acest dosar.",
   "develop.title": "Editor RAW",
   "develop.light": "Lumină",
   "develop.exposure": "Expunere",

@@ -1315,5 +1315,6 @@
   "err.vault_backup": "Yedek klasörü bir kasa olamaz veya bir kasanın içinde bulunamaz. Başka bir klasör seçin.",
   "lb.showTools": "Araçları göster",
   "lb.hideTools": "Araçları gizle",
-  "lb.keyTools": "Araçları göster / gizle"
+  "lb.keyTools": "Araçları göster / gizle",
+  "lb.loadFailed": "Bu fotoğraf yüklenemedi."
 }

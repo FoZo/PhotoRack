@@ -1329,5 +1329,6 @@
   "err.vault_backup": "Le dossier de sauvegarde ne peut pas être un coffre-fort ni se trouver dans un coffre-fort. Choisissez un autre dossier.",
   "lb.showTools": "Afficher les outils",
   "lb.hideTools": "Masquer les outils",
-  "lb.keyTools": "Afficher / masquer les outils"
+  "lb.keyTools": "Afficher / masquer les outils",
+  "lb.loadFailed": "Impossible de charger cette photo."
 }

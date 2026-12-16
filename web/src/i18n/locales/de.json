@@ -1315,5 +1315,6 @@
   "err.vault_backup": "Der Sicherungsordner darf kein Tresor sein und nicht in einem Tresor liegen. Wählen Sie einen anderen Ordner.",
   "lb.showTools": "Werkzeuge zeigen",
   "lb.hideTools": "Werkzeuge ausblenden",
-  "lb.keyTools": "Werkzeuge zeigen / ausblenden"
+  "lb.keyTools": "Werkzeuge zeigen / ausblenden",
+  "lb.loadFailed": "Dieses Foto konnte nicht geladen werden."
 }

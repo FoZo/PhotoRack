@@ -1343,5 +1343,6 @@
   "err.vault_backup": "Folder kopii nie może być sejfem ani znajdować się w sejfie. Wybierz inny folder.",
   "lb.showTools": "Pokaż narzędzia",
   "lb.hideTools": "Ukryj narzędzia",
-  "lb.keyTools": "Pokaż / ukryj narzędzia"
+  "lb.keyTools": "Pokaż / ukryj narzędzia",
+  "lb.loadFailed": "Nie udało się wczytać tego zdjęcia."
 }

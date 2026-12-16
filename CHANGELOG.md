@@ -11,6 +11,11 @@ All notable changes to PhotoRack are documented here. The format follows
 - Android app: a person's photos can be sorted like on the web: newest or oldest first, by album or by
   folder, and the albums or folders ordered by name, date or number of photos. The choice is remembered.
 
+### Fixed
+- Web viewer: when the preview of a photo could not be loaded (the server busy), a broken image was shown.
+  It now tries again twice, falls back to the smaller preview, and otherwise says so with a Try again button.
+- Server: a preview that cannot be made is now logged with the reason (before, only small thumbnails were).
+
 ## [1.7.1]
 
 ### Added

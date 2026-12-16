@@ -307,6 +307,9 @@ func (w *Workers) thumbLoop(ctx context.Context) {
 					if ctx.Err() != nil {
 						return
 					}
+					if err == media.ErrBusy {
+						return // only waited too long for a slot: the next round tries again
+					}
 					state = 2
 					// Once per file (it is not tried again until it changes): the reason helps the admin.
 					w.Log.Warn("thumbnail failed", "id", j.id, "path", j.path, "ext", j.ext, "category", j.cat, "err", err)

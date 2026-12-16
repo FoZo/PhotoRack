@@ -23,6 +23,10 @@ var ThumbSizes = map[string]int{"sm": 360, "md": 1280, "lg": 2560}
 // ErrUnsupported is returned when a file cannot be decoded.
 var ErrUnsupported = errors.New("cannot decode file")
 
+// ErrBusy is returned when a thumbnail could not be made in time (a long queue, slow storage):
+// unlike ErrUnsupported it is worth trying again later.
+var ErrBusy = errors.New("thumbnail not ready in time")
+
 // Fingerprint computes hex sha256 of (size || first 64 KiB || last 64 KiB).
 func Fingerprint(path string, size int64) (string, error) {
 	f, err := os.Open(path)
@@ -189,16 +193,23 @@ func (t *Thumbs) Ensure(ctx context.Context, fp, size, src, ext, category string
 	t.flight[key] = f
 	t.mu.Unlock()
 	// The generation itself must not depend on the first caller's context being cancelled
-	// midway for everyone waiting; use a detached context with its own timeout.
-	gctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+	// midway for everyone waiting; use a detached context with its own timeout. The time spent
+	// waiting for a free slot does not count: a folder full of RAW files on slow storage queues
+	// dozens of thumbnails, and the last ones used to time out before they even started.
 	go func() {
-		defer cancel()
+		wait, stopWait := context.WithTimeout(context.Background(), 30*time.Minute)
+		defer stopWait()
 		select {
 		case t.sem <- struct{}{}:
+			gctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 			f.err = t.generate(gctx, out, src, ext, category, edge, durationMs)
+			if f.err != nil && gctx.Err() != nil {
+				f.err = fmt.Errorf("%w: %v", ErrBusy, f.err)
+			}
+			cancel()
 			<-t.sem
-		case <-gctx.Done():
-			f.err = gctx.Err()
+		case <-wait.Done():
+			f.err = ErrBusy
 		}
 		t.mu.Lock()
 		delete(t.flight, key)
@@ -258,6 +269,12 @@ func (t *Thumbs) magickThumb(ctx context.Context, out, coder, src string, edge i
 		return err
 	}
 	args := append([]string{}, ThumbLimits...)
+	if coder == "jpeg" {
+		// libjpeg decodes straight at a fraction of the size (at least twice the edge): a 24 MP
+		// photo, or the full-size preview inside a RAW file, then takes a fraction of the time
+		// and memory.
+		args = append(args, "-define", fmt.Sprintf("jpeg:size=%dx%d", 2*edge, 2*edge))
+	}
 	args = append(args, in, "-auto-orient", "-thumbnail", geom, "-strip", "-quality", "80", "-define", "webp:method=4", "webp:"+out)
 	_, _, err := runMagick(ctx, 2*time.Minute, t.tools, args...)
 	return err

@@ -17,6 +17,11 @@ All notable changes to PhotoRack are documented here. The format follows
 - Places (web and app): a country or city whose newest photo has no thumbnail (it could not be made)
   showed a broken image as its cover; the newest photo with a thumbnail is used instead, and the web shows
   the map icon if a cover still fails to load.
+- Thumbnails: in a folder with many RAW files on slow storage, some thumbnails failed for good ("not
+  supported") because their time limit ran while they were still waiting in the queue. Waiting no longer
+  counts, a thumbnail that is not ready in time is tried again, the web grid retries it and shows a
+  placeholder instead of a broken image, and JPEG thumbnails are made about three times faster. The
+  server log now says why a thumbnail could not be made.
 
 ## [1.6.0]
 

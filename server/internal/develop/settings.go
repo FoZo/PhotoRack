@@ -7,6 +7,7 @@
 package develop
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"math"
@@ -53,6 +54,18 @@ type Settings struct {
 	Denoise     int     `json:"denoise"` // 0..100
 	Curves      Curves  `json:"curves"`
 	HSL         HSL     `json:"hsl"`
+}
+
+// MarshalJSON writes empty curves as [] (not null), so clients need not tell them apart.
+func (c Curves) MarshalJSON() ([]byte, error) {
+	type plain Curves
+	nz := func(p []Point) []Point {
+		if p == nil {
+			return []Point{}
+		}
+		return p
+	}
+	return json.Marshal(plain{RGB: nz(c.RGB), R: nz(c.R), G: nz(c.G), B: nz(c.B)})
 }
 
 // ErrBad marks invalid settings.

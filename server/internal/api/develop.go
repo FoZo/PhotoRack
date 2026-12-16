@@ -80,7 +80,7 @@ func (s *Server) developGet(w http.ResponseWriter, r *http.Request) error {
 			out = m
 		}
 	}
-	writeJSON(w, 200, map[string]any{"settings": row.settings, "saved": row.saved, "output": out})
+	writeJSON(w, 200, map[string]any{"name": ia.It.Name, "settings": row.settings, "saved": row.saved, "output": out})
 	return nil
 }
 

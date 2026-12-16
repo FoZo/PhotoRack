@@ -31,6 +31,7 @@ import { VideoPlayer } from './VideoPlayer'
 import { ZoomImage, type ZoomHandle } from './ZoomImage'
 
 const Editor = lazy(() => import('./Editor').then((m) => ({ default: m.Editor })))
+const Develop = lazy(() => import('./Develop').then((m) => ({ default: m.Develop })))
 
 interface Props {
   initialItems: Media[]
@@ -54,6 +55,8 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
   const [info, setInfo] = useState(() => window.innerWidth > 1000 && localStorage.getItem('photorack_info') === '1')
   const [zoomed, setZoomed] = useState(false)
   const [editing, setEditing] = useState(false)
+  // The RAW file open in the RAW editor.
+  const [developing, setDeveloping] = useState<number | null>(null)
   const [sharing, setSharing] = useState(false)
   const [chrome, setChrome] = useState(true)
   const root = useRef<HTMLDivElement>(null)
@@ -400,7 +403,7 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (editing || sharing) return
+      if (editing || sharing || developing) return
       const tag = (e.target as HTMLElement)?.tagName
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
       if (document.querySelector('dialog[open]')) return
@@ -459,11 +462,16 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [editing, sharing, info, help, zoomed, items.length, strip, setStrip, tools, setTools, poke, toggleFullscreen, go, onClose, remove, setFavorite])
+  }, [editing, sharing, developing, info, help, zoomed, items.length, strip, setStrip, tools, setTools, poke, toggleFullscreen, go, onClose, remove, setFavorite])
 
   const act = actionsFor(rightsOf(media))
   const hasPath = !!media?.path
   const rawBadge = media && (media.category === 'raw' || media.hasRaw)
+  // The RAW file the RAW editor opens: the item itself, or the RAW file of a RAW + JPEG pair.
+  const rawTarget = !media || vault || readOnly || !features.rawEditor || !act.editCopy ? null
+    : media.category === 'raw' ? media.id
+      : media.hasRaw && media.rawId ? media.rawId
+        : null
   const mediaView = useMemo(() => {
     if (!media) return null
     if (media.type === 'video') return <VideoPlayer key={media.id} media={media} urls={urls} onEnded={onVideoEnded} />
@@ -564,6 +572,7 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
           {btn(isFs ? t('lb.exitFullscreen') : t('lb.fullscreen'), 'expand', toggleFullscreen, { on: isFs, hideSm: true })}
           {btn(`${t('lb.info')} (I)`, 'info', () => setInfo((v) => { localStorage.setItem('photorack_info', v ? '0' : '1'); return !v }), { on: info })}
           {!playing && !readOnly && vaultWritable && (act.editOverwrite || act.editCopy) && btn(t('lb.edit'), 'edit', () => setEditing(true))}
+          {!playing && rawTarget && btn(t('develop.open'), 'sun', () => setDeveloping(rawTarget))}
           {!playing && !readOnly && !vault && act.share && hasPath && btn(t('common.share'), 'share', () => setSharing(true))}
           {!playing && !readOnly && vaultWritable && act.remove && hasPath && btn(vault ? `${t('vault.deleteForever')} (Del)` : `${t('common.delete')} (Del)`, 'trash', () => void remove())}
           {opts.allowDownload && (
@@ -655,6 +664,19 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
               setEditing(false)
               if (mode === 'overwrite') setItems((l) => l.map((x) => (x.id === media.id ? m : x)))
               toast.success(t('editor.saved'))
+              void invalidate()
+            }}
+          />
+        </Suspense>
+      )}
+      {developing && (
+        <Suspense fallback={null}>
+          <Develop
+            rawId={developing}
+            onClose={() => setDeveloping(null)}
+            onSaved={(_m, replaced) => {
+              setDeveloping(null)
+              toast.success(replaced ? t('develop.replaced') : t('develop.saved'))
               void invalidate()
             }}
           />

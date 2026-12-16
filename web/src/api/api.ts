@@ -1,8 +1,8 @@
-import { request } from './client'
+import { API, handleStatus, parseError, request } from './client'
 import type { Scope } from '../lib/scope'
 import type {
   AclEntry, AclRuleInput, AdminSettings, ProcessingSettings, ProcessingStatus, DedupeSettings, DedupeStatus, DedupeJob, BackupDevice, CoverFolder, AdminStatus, StorageStatus, Album, AlbumFolder, AlbumShare, Folder, AllowedIps, AppInfo, AuditEntry, NotifyChannelInput, NotifyEvent, PowAnswer, SecuritySettings, SecurityStatus, Bucket, BrowseResult, ConflictPolicy,
-  EditOp, EffectiveAccess, Face, FormatsResponse, Group, GroupRef, LoginResponse, MapPoint, Media, MediaDetail, MetaInfo,
+  DevelopSettings, DevelopState, EditOp, EffectiveAccess, Face, FormatsResponse, Group, GroupRef, LoginResponse, MapPoint, Media, MediaDetail, MetaInfo,
   MeResponse, Memory, MoveResult, Person, PlaceCountry, PlaybackInfo, PublicInfo, PublicLink, ReceivedShare, Right,
   PrivacyInfo, SessionInfo, Settings, Share, TrashItem, User, UserRef, Vault, VaultBrowse, VaultItem, ExifDetail,
 } from './types'
@@ -84,6 +84,25 @@ export const api = {
   playback: (id: number) => request<PlaybackInfo>(`/media/${id}/playback`),
   edit: (id: number, saveMode: 'overwrite' | 'copy', ops: EditOp[]) =>
     request<Media>(`/media/${id}/edit`, { method: 'POST', body: { saveMode, ops } }),
+  develop: (id: number) => request<DevelopState>(`/media/${id}/develop`),
+  developSave: (id: number, settings: DevelopSettings) =>
+    request<{ media: Media; replaced: boolean }>(`/media/${id}/develop`, { method: 'POST', body: { settings } }),
+  /** The preview JPEG of the settings (a blob; the caller makes an object URL). */
+  developPreview: async (id: number, settings: DevelopSettings, signal?: AbortSignal): Promise<Blob> => {
+    const res = await fetch(`${API}/media/${id}/develop/preview`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'X-PhotoRack-Request': '1', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ settings }),
+      signal,
+    })
+    if (!res.ok) {
+      const err = await parseError(res)
+      handleStatus(err)
+      throw err
+    }
+    return res.blob()
+  },
   patchMedia: (id: number, takenAt: string) => request<Media>(`/media/${id}`, { method: 'PATCH', body: { takenAt } }),
 
   // fs

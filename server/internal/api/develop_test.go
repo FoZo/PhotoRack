@@ -40,7 +40,8 @@ func TestRawDevelop(t *testing.T) {
 		t.Fatalf("rawEditor feature not reported: %v", info["features"])
 	}
 	got := alice.mustJSON("GET", base, nil, 200)
-	if got["saved"] != false || got["output"] != nil || got["settings"].(map[string]any)["exposure"].(float64) != 0 {
+	if got["name"] != "DSC_1.nef" || got["saved"] != false || got["output"] != nil || got["settings"].(map[string]any)["exposure"].(float64) != 0 ||
+		fmt.Sprint(got["settings"].(map[string]any)["curves"]) != "map[b:[] g:[] r:[] rgb:[]]" {
 		t.Fatalf("fresh develop state: %v", got)
 	}
 	// Preview: a JPEG of the preview size.

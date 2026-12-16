@@ -138,7 +138,7 @@ except `/auth/*` and `/meta/*` returns 403 `mfa_enrollment_required`.
 | GET | `/download/photorack.apk` | (not under /api/v1; no auth) | the APK from `$PHOTORACK_APP_DIR/photorack.apk` (or, when that has none or an older `versionCode`, the APK bundled in the image at `$PHOTORACK_BUNDLED_APP_DIR`, default `/usr/share/photorack/app`; the higher `versionCode` wins, a tie goes to `$PHOTORACK_APP_DIR`) with `Content-Type: application/vnd.android.package-archive`, `Content-Disposition: attachment`; 404 if absent. Version info is read from `$PHOTORACK_APP_DIR/photorack.apk.json` (`{"version","versionCode"}`), sha256 computed at start/on change |
 | GET | `/meta/privacy` | - (auth) | `{"fullAccessUsers":[{"id","username","displayName","active":bool}]}` accounts that can see every user's private space |
 | GET | `/meta/formats` | - (no auth) | `{"categories":[{"key":"image","extensions":[...]},{"key":"raw",...},{"key":"video",...}]}` |
-| GET | `/meta/info` | - (no auth) | `{"name":"PhotoRack","version":"x.y.z","commit":"abc1234","buildDate":"2026-01-31T12:00:00Z","apiMajor":1,"require2fa":bool,"storageOk":bool,"features":{"faces":bool,"places":bool},"geodataAttribution":"...","serverId":"32 hex"}` (`version` = contents of the repository `VERSION` file, `"dev"` for an unversioned build; `commit`/`buildDate` are `""` when unknown; `apiMajor` = major version of this API, bumped only for breaking changes; `storageOk` = false while the library is in storage safe mode (see "Storage health"), a bare flag without any path or detail; `faces` = ML service configured; `places` = GeoNames dataset loaded; `geodataAttribution` is the text the UI must show wherever place names appear, CC BY 4.0; `serverId` = random id of this server, created once and the same at every address: the app checks it before it sends its session to a new address of the server) |
+| GET | `/meta/info` | - (no auth) | `{"name":"PhotoRack","version":"x.y.z","commit":"abc1234","buildDate":"2026-01-31T12:00:00Z","apiMajor":1,"require2fa":bool,"storageOk":bool,"features":{"faces":bool,"places":bool,"rawEditor":bool},"geodataAttribution":"...","serverId":"32 hex"}` (`version` = contents of the repository `VERSION` file, `"dev"` for an unversioned build; `commit`/`buildDate` are `""` when unknown; `apiMajor` = major version of this API, bumped only for breaking changes; `storageOk` = false while the library is in storage safe mode (see "Storage health"), a bare flag without any path or detail; `faces` = ML service configured; `places` = GeoNames dataset loaded; `rawEditor` = LibRaw (`dcraw_emu`) is installed, see "RAW editor"; `geodataAttribution` is the text the UI must show wherever place names appear, CC BY 4.0; `serverId` = random id of this server, created once and the same at every address: the app checks it before it sends its session to a new address of the server) |
 | GET | `/meta/health` | - (no auth) | `{"status":"ok"\|"degraded"}`, HTTP 200 when ok and 503 when degraded (storage safe mode, scanner removal guard waiting for confirmation, state directory not writable, or a not-persistent verdict). No details; for uptime monitors. The container HEALTHCHECK deliberately does not use it (it stays healthy so admins can reach the UI) |
 
 ## Browsing
@@ -182,6 +182,9 @@ visibility filter.
 | PUT | `/media/{id}/favorite` | 204 |
 | DELETE | `/media/{id}/favorite` | 204 |
 | POST | `/media/{id}/edit` | see below, returns Media (the edited/new item) |
+| GET | `/media/{id}/develop` | RAW editor state of a RAW file: `{"name","settings":Settings,"saved":bool,"output":Media\|null}`, see "RAW editor" |
+| POST | `/media/{id}/develop/preview` | `{"settings":Settings}` -> `image/jpeg`, the settings rendered at 1600 px |
+| POST | `/media/{id}/develop` | `{"settings":Settings}` -> `{"media":Media,"replaced":bool}`: a full-size JPEG next to the RAW file |
 | PATCH | `/media/{id}` | `{"takenAt":"..."}` writes capture date into the file's metadata (exiftool), returns Media |
 
 ### Edit
@@ -200,6 +203,27 @@ visibility filter.
 ```
 RAW files can only be edited with `saveMode: "copy"` and the result is a JPEG.
 Video edits are slow; the request may take minutes (server timeout 30 min for this route).
+
+### RAW editor
+
+Develops a RAW file from its sensor data (LibRaw's `dcraw_emu`, then PhotoRack's own processing) instead of
+its embedded JPEG. All three routes need a RAW file (`category: "raw"`, else 400), the right to create files
+in its folder (as saving an edited copy; not through an album, else 403) and LibRaw on the server (else 501
+`unavailable`). The RAW file is never changed.
+
+```jsonc
+{"temperature": 0, "tint": 0,      // white balance on top of the camera's, -100..100 (warmer, magenta positive)
+ "exposure": 0.0,                  // stops, -5..5
+ "contrast": 0, "highlights": 0, "shadows": 0, "whites": 0, "blacks": 0,  // -100..100
+ "vibrance": 0, "saturation": 0,   // -100..100
+ "sharpen": 0, "denoise": 0,       // 0..100
+ "curves": {"rgb": [[0,0],[0.5,0.6],[1,1]], "r": [], "g": [], "b": []},  // 2-16 points, inputs increasing, 0..1; [] = unchanged
+ "hsl": {"hue": [8 x -100..100], "saturation": [...], "luminance": [...]}} // red, orange, yellow, green, aqua, blue, purple, magenta
+```
+Missing fields are 0 / empty. Saving writes `<name>_edited.jpg` with the RAW file's metadata (orientation
+reset) and remembers the settings; the next save replaces that JPEG (the old one goes to the trash) while it
+is still in the same folder, otherwise it makes a new one. The preview takes a second or two the first time
+(the RAW file is decoded) and a fraction of a second after that.
 
 ## Filesystem operations (rights per operation: see ARCHITECTURE.md)
 

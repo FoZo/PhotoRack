@@ -7,6 +7,20 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Web: RAW editor. A RAW file (or the RAW file of a RAW + JPEG pair) opens from the viewer's sun button
+  with sliders like a RAW converter's: exposure, contrast, highlights, shadows, whites, blacks, white
+  balance (temperature, tint), vibrance, saturation, sharpening and noise reduction, a tone curve (RGB
+  and per channel) and a color mixer (hue, saturation and luminance of eight colors). The picture is
+  developed from the RAW data on the server and updates while a slider moves; Before shows the photo as
+  shot. Save makes a full-size JPEG next to the RAW file with its metadata, and saving again replaces
+  that JPEG; the settings are remembered. The RAW file is never changed. The server image now includes
+  LibRaw (`libraw-tools`).
+
+### Fixed
+- Web: in the light theme, the photo editor's texts were almost invisible (light grey on white) when it was opened from the
+  viewer.
+
 ## [1.6.1]
 
 ### Changed

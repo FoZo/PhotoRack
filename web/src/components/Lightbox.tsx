@@ -506,7 +506,7 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
             </>
           )}
         </div>
-        {tools && rawBadge && <span className="badge raw" title={t('lb.rawHint')}>RAW</span>}
+        {tools && rawBadge && <span className="badge raw" title={media.category === 'raw' ? undefined : t('lb.rawHint')}>{media.category === 'raw' ? 'RAW' : '+RAW'}</span>}
         {tools && <div className="lb-actions">
           {isImage && !playing && (
             <div className="lb-zoom" role="group" aria-label={t('lb.zoomLevel')}>

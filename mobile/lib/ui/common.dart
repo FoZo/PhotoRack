@@ -378,8 +378,14 @@ class MediaTile extends StatelessWidget {
                   if (media.durationMs != null) Text(formatDuration(media.durationMs), style: const TextStyle(color: Colors.white, fontSize: 11)),
                 ]),
               ),
-            if (media.hasRaw)
-              const Positioned(left: 4, bottom: 4, child: _Badge(children: [Text('RAW', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700))])),
+            // As on the web: "RAW" is the RAW file itself, "+RAW" an image that has a RAW beside it.
+            if (media.isRaw || media.hasRaw)
+              Positioned(
+                  left: 4,
+                  bottom: 4,
+                  child: _Badge(children: [
+                    Text(media.isRaw ? 'RAW' : '+RAW', style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700))
+                  ])),
             if (media.favorite && !selecting)
               const Positioned(left: 4, top: 4, child: Icon(Icons.favorite, size: 16, color: Colors.white, shadows: [Shadow(blurRadius: 4)])),
             if (selecting)

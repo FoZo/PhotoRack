@@ -7,6 +7,19 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.7.1]
+
+### Added
+- Web: when a person's photos are shown by album or by folder, a second menu orders the albums or folders:
+  by name, newest or oldest first, or most photos first. The choice is remembered.
+
+### Fixed
+- People: while the faces were being recognized again with the new model, People, a person's photos and
+  even the people's pictures loaded very slowly, and renaming or hiding a person lagged: every request
+  loaded all faces of the library only to find that grouping had to wait. It now checks that first, at
+  almost no cost.
+- ML service: no more deprecation warnings in its log.
+
 ## [1.7.0]
 
 ### Added
@@ -366,7 +379,8 @@ All notable changes to PhotoRack are documented here. The format follows
 - Android app with background backup of the camera roll.
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
-[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.7.1...HEAD
+[1.7.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.7.1
 [1.7.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.7.0
 [1.6.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.6.1
 [1.6.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.6.0

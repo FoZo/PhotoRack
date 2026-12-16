@@ -228,6 +228,9 @@ func TestServiceModelChange(t *testing.T) {
 			t.Fatal(err)
 		}
 		if i == 2 { // half way: nothing changes yet
+			if !e.svc.recognizing(e.ctx, "arcface") {
+				t.Fatal("recognizing must be true half way")
+			}
 			if err := e.svc.EnsureClustered(e.ctx, uid); err != nil {
 				t.Fatal(err)
 			}
@@ -238,6 +241,9 @@ func TestServiceModelChange(t *testing.T) {
 	}
 	if q := e.svc.Queue(e.ctx); q != 0 {
 		t.Fatalf("queue after: %d", q)
+	}
+	if e.svc.recognizing(e.ctx, "arcface") {
+		t.Fatal("recognizing after every face has the new model")
 	}
 	var faceIDs int
 	e.d.R.QueryRow(`SELECT COUNT(*) FROM faces WHERE model='arcface'`).Scan(&faceIDs)

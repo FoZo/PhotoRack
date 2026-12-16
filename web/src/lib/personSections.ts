@@ -43,31 +43,60 @@ export function byMonth(media: Media[], locale: string): Section[] {
   return out
 }
 
+/** How the albums or folders are ordered. */
+export type GroupOrder = 'name' | 'newest' | 'oldest' | 'count'
+
+export const GROUP_ORDERS: GroupOrder[] = ['name', 'newest', 'oldest', 'count']
+
+interface Group {
+  key: string
+  title: string
+  items: Media[] // newest first
+}
+
+/** Orders the groups (ties by title); with 'oldest' also the photos in each group. */
+function ordered(groups: Group[], order: GroupOrder, locale: string): Group[] {
+  const coll = new Intl.Collator(locale, { sensitivity: 'base', numeric: true })
+  const newest = (g: Group) => g.items[0]?.takenAt ?? ''
+  const oldest = (g: Group) => g.items[g.items.length - 1]?.takenAt ?? ''
+  const cmp: Record<GroupOrder, (a: Group, b: Group) => number> = {
+    name: () => 0,
+    newest: (a, b) => newest(b).localeCompare(newest(a)),
+    oldest: (a, b) => oldest(a).localeCompare(oldest(b)),
+    count: (a, b) => b.items.length - a.items.length,
+  }
+  const out = [...groups].sort((a, b) => cmp[order](a, b) || coll.compare(a.title, b.title) || a.key.localeCompare(b.key))
+  return order === 'oldest' ? out.map((g) => ({ ...g, items: [...g.items].reverse() })) : out
+}
+
+function sections(groups: Group[], loose: Media[], none: string, order: GroupOrder, locale: string): Section[] {
+  const out = ordered(groups, order, locale).flatMap((g) => group(g.key, g.title, g.items))
+  if (loose.length) out.push(...group('none', none, order === 'oldest' ? [...loose].reverse() : loose))
+  return out
+}
+
 /**
- * One heading per album (by name), with the photos in it; a photo in two albums is in both.
- * Photos in no album come last, under `none`.
+ * One heading per album, with the photos in it (`media` newest first); a photo in two albums is in
+ * both. Photos in no album come last, under `none`.
  */
-export function byAlbum(media: Media[], albums: Record<string, AlbumRef[]>, none: string, locale: string): Section[] {
-  const groups = new Map<number, { name: string; items: Media[] }>()
+export function byAlbum(media: Media[], albums: Record<string, AlbumRef[]>, none: string, locale: string, order: GroupOrder = 'name'): Section[] {
+  const groups = new Map<number, Group>()
   const loose: Media[] = []
   for (const it of media) {
     const in_ = albums[String(it.id)] ?? []
     if (!in_.length) loose.push(it)
     for (const a of in_) {
-      const g = groups.get(a.id) ?? { name: a.name, items: [] }
+      const g = groups.get(a.id) ?? { key: `a${a.id}`, title: a.name, items: [] }
       g.items.push(it)
       groups.set(a.id, g)
     }
   }
-  const coll = new Intl.Collator(locale, { sensitivity: 'base', numeric: true })
-  const out = [...groups.entries()].sort((a, b) => coll.compare(a[1].name, b[1].name) || a[0] - b[0]).flatMap(([id, g]) => group(`a${id}`, g.name, g.items))
-  if (loose.length) out.push(...group('none', none, loose))
-  return out
+  return sections([...groups.values()], loose, none, order, locale)
 }
 
-/** One heading per folder (by path), with the photos in it. Photos reachable only through an album come last, under `none`. */
-export function byFolder(media: Media[], none: string, locale: string): Section[] {
-  const groups = new Map<string, Media[]>()
+/** One heading per folder, with the photos in it (`media` newest first). Photos reachable only through an album come last, under `none`. */
+export function byFolder(media: Media[], none: string, locale: string, order: GroupOrder = 'name'): Section[] {
+  const groups = new Map<string, Group>()
   const loose: Media[] = []
   for (const it of media) {
     if (!it.path) {
@@ -76,11 +105,8 @@ export function byFolder(media: Media[], none: string, locale: string): Section[
     }
     const dir = it.path.slice(0, it.path.lastIndexOf('/')) || '/'
     const g = groups.get(dir)
-    if (g) g.push(it)
-    else groups.set(dir, [it])
+    if (g) g.items.push(it)
+    else groups.set(dir, { key: `f${dir}`, title: dir, items: [it] })
   }
-  const coll = new Intl.Collator(locale, { sensitivity: 'base', numeric: true })
-  const out = [...groups.entries()].sort((a, b) => coll.compare(a[0], b[0])).flatMap(([dir, items]) => group(`f${dir}`, dir, items))
-  if (loose.length) out.push(...group('none', none, loose))
-  return out
+  return sections([...groups.values()], loose, none, order, locale)
 }

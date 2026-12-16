@@ -447,6 +447,12 @@ func (s *Service) EnsureClustered(ctx context.Context, userID int64) error {
 	// The clustering rules are part of the signature: changing them (or this program's rules,
 	// "v4": faces compared with the person around the same date) groups everybody's faces again.
 	model := s.Model(ctx)
+	if s.recognizing(ctx, model) {
+		// The people stay as they are until every face has the new model. Checked first and
+		// cheaply: while the faces are recognized again every stored image flags the users, and
+		// this runs on every request of the people pages.
+		return nil
+	}
 	sig := accessSig(cond, args) + fmt.Sprintf("|v4|t=%.3f|c=%d|px=%.0f|m=%s", s.Threshold, s.MinCluster, s.MinPx, model)
 	var dirty int
 	var gen int64
@@ -479,6 +485,19 @@ func (s *Service) EnsureClustered(ctx context.Context, userID int64) error {
 		ON CONFLICT(user_id) DO UPDATE SET dirty=CASE WHEN gen=? THEN 0 ELSE 1 END, access_sig=excluded.access_sig, clustered_at=excluded.clustered_at, model=excluded.model`,
 		gen, sig, time.Now().Unix(), used, userID, gen)
 	return err
+}
+
+// recognizing reports whether images with faces still wait to be recognized with model (after
+// the ML service changed its model). It stops at the first one, so it stays fast.
+func (s *Service) recognizing(ctx context.Context, model string) bool {
+	if model == "" {
+		return false
+	}
+	w, args := pendingWhere(model)
+	var one int
+	err := s.DB.R.QueryRowContext(ctx, `SELECT 1 FROM face_scans s JOIN media m ON m.id=s.media_id
+		WHERE s.state=1 AND s.face_count>0 AND s.model<>? AND `+w+` LIMIT 1`, append([]any{model}, args...)...).Scan(&one)
+	return err == nil
 }
 
 // errRecognizing: the faces are being recognized again with a new model; clustering waits.
@@ -555,7 +574,7 @@ func (s *Service) recluster(ctx context.Context, userID int64, cond string, args
 		}
 	}
 	if len(count) > 1 || (len(count) == 1 && count[model] == 0) {
-		if s.Queue(ctx) > 0 {
+		if s.recognizing(ctx, model) {
 			return "", errRecognizing
 		}
 		cur := fs[:0]

@@ -22,4 +22,17 @@ describe('person sections', () => {
     const media = [m(1, '2024-01-01T00:00:00Z', '/shared/b/1.jpg'), m(2, '2023-01-01T00:00:00Z', null), m(3, '2022-01-01T00:00:00Z', '/shared/a/3.jpg'), m(4, '2021-01-01T00:00:00Z', '/shared/b/4.jpg')]
     expect(shape(byFolder(media, 'No folder', 'en'))).toEqual(['/shared/a', [3], '/shared/b', [1, 4], 'No folder', [2]])
   })
+
+  it('orders the groups by date or size', () => {
+    const media = [
+      m(1, '2024-05-01T00:00:00Z', '/s/b/1.jpg'),
+      m(2, '2023-05-01T00:00:00Z', '/s/a/2.jpg'),
+      m(3, '2022-05-01T00:00:00Z', '/s/b/3.jpg'),
+      m(4, '2021-05-01T00:00:00Z', '/s/c/4.jpg'),
+    ]
+    expect(shape(byFolder(media, '-', 'en', 'newest'))).toEqual(['/s/b', [1, 3], '/s/a', [2], '/s/c', [4]])
+    expect(shape(byFolder(media, '-', 'en', 'oldest'))).toEqual(['/s/c', [4], '/s/b', [3, 1], '/s/a', [2]])
+    expect(shape(byFolder(media, '-', 'en', 'count'))).toEqual(['/s/b', [1, 3], '/s/a', [2], '/s/c', [4]])
+    expect(shape(byFolder(media, '-', 'en', 'name'))).toEqual(['/s/a', [2], '/s/b', [1, 3], '/s/c', [4]])
+  })
 })

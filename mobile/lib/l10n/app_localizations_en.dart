@@ -1265,6 +1265,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get personUnnamed => 'Unnamed';
 
   @override
+  String get peopleShowUnnamed => 'Show unnamed';
+
+  @override
+  String get peopleNoNamed => 'No named people yet';
+
+  @override
+  String get peopleNoNamedHint =>
+      'Name people to see them here first. The others are found too: show them with Show unnamed.';
+
+  @override
   String get personSortNewest => 'Newest first';
 
   @override

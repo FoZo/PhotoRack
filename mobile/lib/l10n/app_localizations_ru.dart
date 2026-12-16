@@ -1303,6 +1303,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get personUnnamed => 'Без имени';
 
   @override
+  String get peopleShowUnnamed => 'Показать без имени';
+
+  @override
+  String get peopleNoNamed => 'Пока нет людей с именами';
+
+  @override
+  String get peopleNoNamedHint =>
+      'Дайте людям имена, чтобы видеть их здесь. Остальные тоже найдены: покажите их с помощью «Показать без имени».';
+
+  @override
   String get personSortNewest => 'Сначала новые';
 
   @override

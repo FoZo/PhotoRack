@@ -1242,6 +1242,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get personUnnamed => '名前なし';
 
   @override
+  String get peopleShowUnnamed => '名前のない人を表示';
+
+  @override
+  String get peopleNoNamed => '名前の付いた人物はまだいません';
+
+  @override
+  String get peopleNoNamedHint =>
+      '人物に名前を付けるとここに表示されます。ほかの人物も見つかっています：「名前のない人を表示」で表示できます。';
+
+  @override
   String get personSortNewest => '新しい順';
 
   @override

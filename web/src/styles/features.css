@@ -60,6 +60,7 @@
 .person-mini.big { width: 44px; height: 44px; }
 .person-title { display: inline-flex; align-items: center; gap: 12px; }
 .people-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; padding-bottom: 24px; }
+.people-more { grid-column: 1 / -1; min-height: 48px; display: flex; justify-content: center; }
 .person-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px; border-radius: var(--radius); border: 2px solid transparent; }
 .person-card.selected { border-color: var(--accent); background: var(--accent-soft); }
 .person-card.hidden-person { opacity: 0.6; }

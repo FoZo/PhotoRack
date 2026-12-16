@@ -1273,6 +1273,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get personUnnamed => 'Ohne Namen';
 
   @override
+  String get peopleShowUnnamed => 'Unbenannte anzeigen';
+
+  @override
+  String get peopleNoNamed => 'Noch keine benannten Personen';
+
+  @override
+  String get peopleNoNamedHint =>
+      'Gib Personen Namen, um sie hier zu sehen. Die anderen wurden auch gefunden: zeige sie mit Unbenannte anzeigen.';
+
+  @override
   String get personSortNewest => 'Neueste zuerst';
 
   @override

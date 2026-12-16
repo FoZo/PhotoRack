@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api, personThumbUrl } from '../api/api'
 import { ApiError, errorMessage } from '../api/client'
@@ -117,6 +117,9 @@ function MergeDialog({ people, onClose, onDone, title }: { people: Person[]; onC
   )
 }
 
+/** People loaded per request while scrolling. */
+const PEOPLE_PAGE = 60
+
 export function PeoplePage() {
   const { t, tn } = useI18n()
   const features = useFeatures()
@@ -127,8 +130,31 @@ export function PeoplePage() {
   const [picked, setPicked] = useState<Set<number>>(new Set())
   const [merging, setMerging] = useState(false)
   const [scope, setScope, scopeOpts] = useScope('people_scope')
-  const q = useQuery({ queryKey: ['people', showHidden, scope], queryFn: () => api.people({ hidden: showHidden, scope }), enabled: features.faces })
-  const people = q.data?.people ?? []
+  // Named people only unless asked; the list loads in pages while scrolling.
+  const [showUnnamed, setShowUnnamed] = useStored<boolean>('people_unnamed', false)
+  const q = useInfiniteQuery({
+    queryKey: ['people', showHidden, scope, showUnnamed],
+    queryFn: ({ pageParam }) => api.people({ hidden: showHidden, scope, named: !showUnnamed, offset: pageParam, limit: PEOPLE_PAGE }),
+    initialPageParam: 0,
+    getNextPageParam: (last, pages) => {
+      const n = pages.reduce((s, p) => s + p.people.length, 0)
+      return last.people.length > 0 && n < last.total ? n : undefined
+    },
+    enabled: features.faces,
+  })
+  const people = useMemo(() => q.data?.pages.flatMap((p) => p.people) ?? [], [q.data])
+  const first = q.data?.pages[0]
+  const more = useRef<HTMLDivElement>(null)
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = q
+  useEffect(() => {
+    const el = more.current
+    if (!el || !hasNextPage) return
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting) && !isFetchingNextPage) void fetchNextPage()
+    }, { rootMargin: '600px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage, people.length])
   const chosen = people.filter((p) => picked.has(p.id))
 
   const toggle = (id: number) =>
@@ -154,10 +180,14 @@ export function PeoplePage() {
   if (!features.faces) return <EmptyState icon="warn" title={t('common.notFound')} text={t('common.notFoundText')} />
   return (
     <div className="page scroll">
-      <PageBar title={t('people.title')} subtitle={q.data ? tn('items', people.length) : undefined}>
+      <PageBar title={t('people.title')} subtitle={first ? tn('items', first.total) : undefined}>
         {scopeOpts.includes('library') && (
           <Segmented label={t('timeline.scope')} value={scope === 'library' ? 'library' : 'all'} onChange={(v) => setScope(v)} options={(['all', 'library'] as const).map((v) => ({ value: v, label: t(`scope.${v}`) }))} />
         )}
+        <label className="check">
+          <input type="checkbox" checked={showUnnamed} onChange={(e) => setShowUnnamed(e.target.checked)} /> {t('people.showUnnamed')}
+          {first && !showUnnamed && first.unnamed > 0 ? ` (${first.unnamed})` : ''}
+        </label>
         <label className="check">
           <input type="checkbox" checked={showHidden} onChange={(e) => setShowHidden(e.target.checked)} /> {t('people.showHidden')}
         </label>
@@ -176,6 +206,10 @@ export function PeoplePage() {
         <Spinner />
       ) : q.isError ? (
         <ErrorState error={q.error} onRetry={() => void q.refetch()} />
+      ) : people.length === 0 && !showUnnamed && (first?.unnamed ?? 0) > 0 ? (
+        <EmptyState icon="users" title={t('people.noNamedTitle')} text={t('people.noNamedText')}>
+          <button className="btn primary" onClick={() => setShowUnnamed(true)}>{t('people.showUnnamed')} ({first?.unnamed})</button>
+        </EmptyState>
       ) : people.length === 0 ? (
         <EmptyState icon="users" title={t('people.emptyTitle')} text={t('people.emptyText')} />
       ) : (
@@ -203,6 +237,7 @@ export function PeoplePage() {
               )}
             </div>
           ))}
+          {hasNextPage && <div ref={more} className="people-more">{isFetchingNextPage && <Spinner />}</div>}
         </div>
       )}
       {merging && (

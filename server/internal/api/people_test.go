@@ -287,3 +287,53 @@ func TestPeopleEndpointsAccessControl(t *testing.T) {
 		t.Fatalf("bob after revoke: %v", bp)
 	}
 }
+
+func TestPeopleListPagesAndNamed(t *testing.T) {
+	e := newEnv(t)
+	fs := &faces.Service{DB: e.srv.DB, Client: faces.NewClient("http://127.0.0.1:1", "0123456789abcdef"), Log: slog.New(slog.NewTextHandler(io.Discard, nil)),
+		StateDir: e.srv.Cfg.StateDir, Threshold: 0.4, MinCluster: 3, Workers: 1, Access: e.srv.FacesAccess}
+	fs.Init()
+	e.srv.Faces = fs
+	alice := e.login("alice")
+	r := rand.New(rand.NewSource(5))
+	// three people with 5, 4 and 3 photos
+	for p, n := range []int{5, 4, 3} {
+		c := randUnit(r, nil, 1)
+		for i := 0; i < n; i++ {
+			m := e.insertMedia(fmt.Sprintf("users/alice/p%d-%d.jpg", p, i), nil, nil)
+			e.insertFace(m, randUnit(r, c, 0.02))
+		}
+	}
+	list := func(q string) (map[string]any, []map[string]any) {
+		code, b := alice.do("GET", "/people"+q, nil, nil)
+		if code != 200 {
+			t.Fatalf("%s: %d %s", q, code, b)
+		}
+		d := jsonOf(t, b)
+		var out []map[string]any
+		for _, p := range d["people"].([]any) {
+			out = append(out, p.(map[string]any))
+		}
+		return d, out
+	}
+	d, all := list("")
+	if len(all) != 3 || d["total"] != float64(3) || d["unnamed"] != float64(3) {
+		t.Fatalf("all: %v", d)
+	}
+	// name the smallest one: named people come first
+	smallest := all[2]["id"].(float64)
+	if code, b := alice.do("PATCH", fmt.Sprintf("/people/%d", int64(smallest)), map[string]any{"name": "Zoe"}, nil); code != 200 {
+		t.Fatalf("rename: %d %s", code, b)
+	}
+	d, named := list("?named=true")
+	if len(named) != 1 || named[0]["name"] != "Zoe" || d["total"] != float64(1) || d["unnamed"] != float64(2) {
+		t.Fatalf("named: %v", d)
+	}
+	d, page := list("?limit=1&offset=1")
+	if len(page) != 1 || page[0]["faceCount"] != float64(5) || d["total"] != float64(3) {
+		t.Fatalf("page 2: %v", d)
+	}
+	if _, page = list("?limit=2&offset=5"); len(page) != 0 {
+		t.Fatalf("past the end: %v", page)
+	}
+}

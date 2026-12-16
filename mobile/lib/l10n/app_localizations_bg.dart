@@ -1269,6 +1269,16 @@ class AppLocalizationsBg extends AppLocalizations {
   String get personUnnamed => 'Без име';
 
   @override
+  String get peopleShowUnnamed => 'Покажи неименуваните';
+
+  @override
+  String get peopleNoNamed => 'Все още няма именувани хора';
+
+  @override
+  String get peopleNoNamedHint =>
+      'Дай имена на хората, за да ги виждаш тук. Останалите също са намерени: покажи ги с „Покажи неименуваните“.';
+
+  @override
   String get personSortNewest => 'Първо най-новите';
 
   @override

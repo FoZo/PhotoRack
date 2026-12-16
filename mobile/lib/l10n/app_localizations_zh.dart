@@ -1234,6 +1234,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get personUnnamed => '未命名';
 
   @override
+  String get peopleShowUnnamed => '显示未命名';
+
+  @override
+  String get peopleNoNamed => '还没有已命名的人物';
+
+  @override
+  String get peopleNoNamedHint => '为人物命名后即可在此看到。其他人物也已找到：点击“显示未命名”即可查看。';
+
+  @override
   String get personSortNewest => '最新的在前';
 
   @override

@@ -1263,6 +1263,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get personUnnamed => 'बिना नाम';
 
   @override
+  String get peopleShowUnnamed => 'बिना नाम वाले दिखाएँ';
+
+  @override
+  String get peopleNoNamed => 'अभी तक किसी व्यक्ति का नाम नहीं है';
+
+  @override
+  String get peopleNoNamedHint =>
+      'लोगों को यहाँ देखने के लिए उन्हें नाम दें। बाकी लोग भी मिल गए हैं: उन्हें «बिना नाम वाले दिखाएँ» से देखें।';
+
+  @override
   String get personSortNewest => 'सबसे नई पहले';
 
   @override

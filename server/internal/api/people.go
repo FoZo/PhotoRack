@@ -151,15 +151,33 @@ func (s *Server) peopleList(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	q := r.URL.Query()
-	list, err := s.Faces.ListPeople(r.Context(), getReq(r).User.ID, where, args, q.Get("hidden") == "true", q.Get("named") == "true")
+	hidden, named := q.Get("hidden") == "true", q.Get("named") == "true"
+	list, err := s.Faces.ListPeople(r.Context(), getReq(r).User.ID, where, args, hidden, false)
 	if err != nil {
 		return err
+	}
+	// Named people sort first, so the named ones are a prefix of the list.
+	nNamed := 0
+	for nNamed < len(list) && list[nNamed].Name != "" {
+		nNamed++
+	}
+	resp := map[string]any{"total": len(list), "unnamed": len(list) - nNamed}
+	if named {
+		list = list[:nNamed]
+		resp["total"] = nNamed
+	}
+	if q.Has("limit") {
+		// A page of the list (load on scroll); without limit everything, as older clients expect.
+		offset := queryInt(r, "offset", 0, 0, 1<<30)
+		limit := queryInt(r, "limit", 100, 1, 500)
+		list = list[min(offset, len(list)):min(offset+limit, len(list))]
 	}
 	out := make([]personJSON, 0, len(list))
 	for _, p := range list {
 		out = append(out, toPersonJSON(p))
 	}
-	writeJSON(w, 200, map[string]any{"people": out})
+	resp["people"] = out
+	writeJSON(w, 200, resp)
 	return nil
 }
 

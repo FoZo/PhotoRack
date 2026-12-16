@@ -161,8 +161,11 @@ export const api = {
   deleteAlbumShare: (id: number, shareId: number) => j<void>('DELETE', `/albums/${id}/shares/${shareId}`),
 
   // people
-  people: (p: { hidden?: boolean; named?: boolean; scope?: Scope } = {}) =>
-    request<{ people: Person[] }>('/people', { query: { hidden: p.hidden ? 'true' : undefined, named: p.named ? 'true' : undefined, scope: p.scope === 'library' ? 'library' : undefined } }),
+  /** Without `limit` every person; `total` counts the people matching, `unnamed` those without a name. */
+  people: (p: { hidden?: boolean; named?: boolean; scope?: Scope; offset?: number; limit?: number } = {}) =>
+    request<{ people: Person[]; total: number; unnamed: number }>('/people', {
+      query: { hidden: p.hidden ? 'true' : undefined, named: p.named ? 'true' : undefined, scope: p.scope === 'library' ? 'library' : undefined, offset: p.offset, limit: p.limit },
+    }),
   person: (id: number | string, offset = 0, limit = 200, scope?: Scope, o: { order?: 'asc' | 'desc'; albums?: boolean } = {}) =>
     request<{ person: Person; media: Media[]; total: number; albums?: Record<string, { id: number; name: string }[]> }>(`/people/${id}`, {
       query: { offset, limit, scope: scope === 'library' ? 'library' : undefined, order: o.order === 'asc' ? 'asc' : undefined, albums: o.albums ? '1' : undefined },

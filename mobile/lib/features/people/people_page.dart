@@ -22,13 +22,6 @@ final facesEnabledProvider = FutureProvider<bool>((ref) async {
   }
 });
 
-final peopleProvider = FutureProvider.autoDispose.family<List<Person>, bool>((ref, hidden) async {
-  ref.watch(libraryRevisionProvider);
-  final api = ref.watch(apiProvider);
-  if (api == null) return const [];
-  return api.people(includeHidden: hidden, scope: ref.watch(effectiveScopeProvider));
-});
-
 /// Round face crop of a person.
 class PersonAvatar extends StatelessWidget {
   const PersonAvatar({super.key, required this.api, required this.person, this.size = 72});
@@ -172,88 +165,197 @@ class PeoplePage extends ConsumerStatefulWidget {
 }
 
 class _PeoplePageState extends ConsumerState<PeoplePage> {
+  static const _pageSize = 60;
+  final _scroll = ScrollController();
   bool _hidden = false;
+  late bool _unnamed;
+  final List<Person> _items = [];
+  int _total = 0;
+  int _unnamedCount = 0;
+  bool _loading = true;
+  bool _busy = false;
+  Object? _error;
+  int _gen = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _unnamed = ref.read(localPrefsProvider).peopleUnnamed;
+    _scroll.addListener(() {
+      if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 800) _more();
+    });
+    ref.listenManual(libraryRevisionProvider, (_, _) => _reload());
+    ref.listenManual(effectiveScopeProvider, (_, _) => _reload());
+    ref.listenManual(apiProvider, (_, _) => _reload());
+    _reload();
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  Future<PeopleList> _fetch(int offset) =>
+      ref.read(apiProvider)!.peoplePage(includeHidden: _hidden, named: !_unnamed, scope: ref.read(effectiveScopeProvider), offset: offset, limit: _pageSize);
+
+  Future<void> _reload() async {
+    if (ref.read(apiProvider) == null) return;
+    final gen = ++_gen;
+    setState(() => _loading = _items.isEmpty);
+    try {
+      final p = await _fetch(0);
+      if (!mounted || gen != _gen) return;
+      setState(() {
+        _items
+          ..clear()
+          ..addAll(p.people);
+        _total = p.total;
+        _unnamedCount = p.unnamed;
+        _error = null;
+        _loading = false;
+      });
+    } catch (e) {
+      if (mounted && gen == _gen) {
+        setState(() {
+          _error = e;
+          _loading = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _more() async {
+    if (_busy || _loading || _items.length >= _total) return;
+    _busy = true;
+    final gen = _gen;
+    try {
+      final p = await _fetch(_items.length);
+      if (!mounted || gen != _gen) return;
+      setState(() {
+        _items.addAll(p.people);
+        _total = p.people.isEmpty ? _items.length : p.total;
+      });
+    } catch (_) {
+      // the next scroll tries again
+    } finally {
+      _busy = false;
+    }
+  }
+
+  void _setUnnamed(bool v) {
+    ref.read(localPrefsProvider).peopleUnnamed = v;
+    setState(() {
+      _unnamed = v;
+      _items.clear();
+    });
+    _reload();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l;
     final api = ref.watch(apiProvider);
-    final people = ref.watch(peopleProvider(_hidden));
     return Scaffold(
       appBar: AppBar(
         title: Text(l.people),
         actions: [
           const ScopeMenuButton(peopleOnly: true),
           IconButton(
+            tooltip: l.peopleShowUnnamed,
+            isSelected: _unnamed,
+            icon: const Icon(Icons.person_search_outlined),
+            selectedIcon: const Icon(Icons.person_search),
+            onPressed: () => _setUnnamed(!_unnamed),
+          ),
+          IconButton(
             tooltip: l.showHiddenPeople,
             icon: Icon(_hidden ? Icons.visibility : Icons.visibility_off_outlined),
-            onPressed: () => setState(() => _hidden = !_hidden),
+            onPressed: () {
+              setState(() {
+                _hidden = !_hidden;
+                _items.clear();
+              });
+              _reload();
+            },
           ),
         ],
       ),
-      body: api == null
+      body: api == null || _loading
           ? const LoadingView()
-          : people.when(
-              loading: () => const LoadingView(),
-              error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(peopleProvider(_hidden))),
-              data: (list) => list.isEmpty
-                  ? EmptyView(icon: Icons.face_outlined, title: l.peopleEmpty, subtitle: l.peopleEmptyHint)
-                  : RefreshIndicator(
-                      onRefresh: () async => ref.invalidate(peopleProvider(_hidden)),
-                      child: CustomScrollView(
-                        slivers: [
-                          SliverToBoxAdapter(
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                              child: Text(l.peopleActionsHint, style: context.tt.bodySmall?.copyWith(color: context.cs.outline)),
-                            ),
-                          ),
-                          SliverPadding(
-                            padding: const EdgeInsets.all(12),
-                            sliver: SliverGrid.builder(
-                              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                                maxCrossAxisExtent: 130,
-                                mainAxisSpacing: 12,
-                                crossAxisSpacing: 8,
-                                childAspectRatio: 0.8,
+          : _error != null && _items.isEmpty
+              ? ErrorView(error: _error!, onRetry: _reload)
+              : _items.isEmpty && !_unnamed && _unnamedCount > 0
+                  ? EmptyView(
+                      icon: Icons.face_outlined,
+                      title: l.peopleNoNamed,
+                      subtitle: l.peopleNoNamedHint,
+                      action: FilledButton(onPressed: () => _setUnnamed(true), child: Text('${l.peopleShowUnnamed} ($_unnamedCount)')),
+                    )
+                  : _items.isEmpty
+                      ? EmptyView(icon: Icons.face_outlined, title: l.peopleEmpty, subtitle: l.peopleEmptyHint)
+                      : RefreshIndicator(
+                          onRefresh: _reload,
+                          child: CustomScrollView(
+                            controller: _scroll,
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            slivers: [
+                              SliverToBoxAdapter(
+                                child: Padding(
+                                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                                  child: Text(l.peopleActionsHint, style: context.tt.bodySmall?.copyWith(color: context.cs.outline)),
+                                ),
                               ),
-                              itemCount: list.length,
-                              itemBuilder: (c, i) {
-                                final p = list[i];
-                                return InkWell(
-                                  borderRadius: BorderRadius.circular(16),
-                                  onTap: () => context.push('/more/people/${p.id}'),
-                                  onLongPress: () => showPersonActions(context, ref, p),
-                                  child: Opacity(
-                                    opacity: p.hidden ? 0.5 : 1,
-                                    child: Column(
-                                      children: [
-                                        LayoutBuilder(
-                                          builder: (c, box) => PersonAvatar(api: api, person: p, size: box.maxWidth.clamp(0, 110)),
-                                        ),
-                                        const SizedBox(height: 6),
-                                        Text(
-                                          p.named ? p.name : l.personUnnamed,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: p.named ? c.tt.labelLarge : c.tt.labelLarge?.copyWith(color: c.cs.primary),
-                                        ),
-                                        Text(l.facesCount(p.faceCount), style: c.tt.bodySmall?.copyWith(color: c.cs.outline)),
-                                      ],
-                                    ),
+                              SliverPadding(
+                                padding: const EdgeInsets.all(12),
+                                sliver: SliverGrid.builder(
+                                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                                    maxCrossAxisExtent: 130,
+                                    mainAxisSpacing: 12,
+                                    crossAxisSpacing: 8,
+                                    childAspectRatio: 0.8,
                                   ),
-                                );
-                              },
-                            ),
+                                  itemCount: _items.length,
+                                  itemBuilder: (c, i) {
+                                    final p = _items[i];
+                                    return InkWell(
+                                      borderRadius: BorderRadius.circular(16),
+                                      onTap: () => context.push('/more/people/${p.id}'),
+                                      onLongPress: () => showPersonActions(context, ref, p),
+                                      child: Opacity(
+                                        opacity: p.hidden ? 0.5 : 1,
+                                        child: Column(
+                                          children: [
+                                            LayoutBuilder(
+                                              builder: (c, box) => PersonAvatar(api: api, person: p, size: box.maxWidth.clamp(0, 110)),
+                                            ),
+                                            const SizedBox(height: 6),
+                                            Text(
+                                              p.named ? p.name : l.personUnnamed,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: p.named ? c.tt.labelLarge : c.tt.labelLarge?.copyWith(color: c.cs.primary),
+                                            ),
+                                            Text(l.facesCount(p.faceCount), style: c.tt.bodySmall?.copyWith(color: c.cs.outline)),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                              if (_items.length < _total)
+                                const SliverToBoxAdapter(
+                                  child: Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator())),
+                                ),
+                            ],
                           ),
-                        ],
-                      ),
-                    ),
-            ),
+                        ),
     );
   }
 }
 
+/// Photos of one person.
 class PersonDetailPage extends ConsumerStatefulWidget {
   const PersonDetailPage({super.key, required this.personId});
   final int personId;

@@ -1270,6 +1270,16 @@ class AppLocalizationsNl extends AppLocalizations {
   String get personUnnamed => 'Naamloos';
 
   @override
+  String get peopleShowUnnamed => 'Naamlozen tonen';
+
+  @override
+  String get peopleNoNamed => 'Nog geen personen met een naam';
+
+  @override
+  String get peopleNoNamedHint =>
+      'Geef personen een naam om ze hier te zien. De anderen zijn ook gevonden: toon ze met Naamlozen tonen.';
+
+  @override
   String get personSortNewest => 'Nieuwste eerst';
 
   @override

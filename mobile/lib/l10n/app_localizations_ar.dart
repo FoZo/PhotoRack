@@ -1329,6 +1329,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get personUnnamed => 'بلا اسم';
 
   @override
+  String get peopleShowUnnamed => 'إظهار غير المسمَّين';
+
+  @override
+  String get peopleNoNamed => 'لا يوجد أشخاص بأسماء بعد';
+
+  @override
+  String get peopleNoNamedHint =>
+      'سمِّ الأشخاص لتراهم هنا. تم العثور على الآخرين أيضًا: اعرضهم عبر «إظهار غير المسمَّين».';
+
+  @override
   String get personSortNewest => 'الأحدث أولًا';
 
   @override

@@ -569,6 +569,10 @@ class ApiClient {
   }
 
   /// [order] 'asc' lists the oldest first; [albums] adds the albums each photo is in.
+  /// One page of the people list; [named] lists only the named people.
+  Future<PeopleList> peoplePage({bool includeHidden = false, bool named = false, String? scope, int offset = 0, int limit = 60}) async => PeopleList.fromJson(_map(await _send('GET', '/people',
+      query: {if (includeHidden) 'hidden': 'true', if (named) 'named': 'true', if (scope == 'library') 'scope': 'library', 'offset': offset, 'limit': limit})));
+
   Future<PersonPage> person(int id, {int offset = 0, int limit = 200, String? scope, String? order, bool albums = false}) async => PersonPage.fromJson(_map(await _send('GET', '/people/$id',
       query: {'offset': offset, 'limit': limit, if (scope == 'library') 'scope': 'library', 'order': ?order, if (albums) 'albums': '1'})));
 

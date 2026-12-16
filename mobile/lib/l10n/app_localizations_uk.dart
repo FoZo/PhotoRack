@@ -1302,6 +1302,16 @@ class AppLocalizationsUk extends AppLocalizations {
   String get personUnnamed => 'Без імені';
 
   @override
+  String get peopleShowUnnamed => 'Показати без імені';
+
+  @override
+  String get peopleNoNamed => 'Ще немає людей з іменами';
+
+  @override
+  String get peopleNoNamedHint =>
+      'Дайте людям імена, щоб бачити їх тут. Інших теж знайдено: покажіть їх через «Показати без імені».';
+
+  @override
   String get personSortNewest => 'Спершу нові';
 
   @override

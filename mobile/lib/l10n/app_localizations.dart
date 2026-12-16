@@ -2197,6 +2197,24 @@ abstract class AppLocalizations {
   /// **'Unnamed'**
   String get personUnnamed;
 
+  /// No description provided for @peopleShowUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Show unnamed'**
+  String get peopleShowUnnamed;
+
+  /// No description provided for @peopleNoNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'No named people yet'**
+  String get peopleNoNamed;
+
+  /// No description provided for @peopleNoNamedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name people to see them here first. The others are found too: show them with Show unnamed.'**
+  String get peopleNoNamedHint;
+
   /// No description provided for @personSortNewest.
   ///
   /// In en, this message translates to:

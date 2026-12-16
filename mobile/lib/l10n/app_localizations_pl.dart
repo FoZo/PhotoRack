@@ -1307,6 +1307,16 @@ class AppLocalizationsPl extends AppLocalizations {
   String get personUnnamed => 'Bez nazwy';
 
   @override
+  String get peopleShowUnnamed => 'Pokaż bez nazwy';
+
+  @override
+  String get peopleNoNamed => 'Brak jeszcze nazwanych osób';
+
+  @override
+  String get peopleNoNamedHint =>
+      'Nadaj osobom imiona, aby widzieć je tutaj. Pozostałe też zostały znalezione: pokaż je przyciskiem Pokaż bez nazwy.';
+
+  @override
   String get personSortNewest => 'Najnowsze najpierw';
 
   @override

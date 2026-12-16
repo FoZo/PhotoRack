@@ -1271,6 +1271,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get personUnnamed => 'Adsız';
 
   @override
+  String get peopleShowUnnamed => 'Adsızları göster';
+
+  @override
+  String get peopleNoNamed => 'Henüz adı verilmiş kişi yok';
+
+  @override
+  String get peopleNoNamedHint =>
+      'Kişileri burada görmek için onlara ad verin. Diğerleri de bulundu: Adsızları göster ile görüntüleyin.';
+
+  @override
   String get personSortNewest => 'Önce en yeni';
 
   @override

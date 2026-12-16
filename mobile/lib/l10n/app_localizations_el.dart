@@ -1278,6 +1278,16 @@ class AppLocalizationsEl extends AppLocalizations {
   String get personUnnamed => 'Χωρίς όνομα';
 
   @override
+  String get peopleShowUnnamed => 'Εμφάνιση χωρίς όνομα';
+
+  @override
+  String get peopleNoNamed => 'Δεν υπάρχουν ακόμη πρόσωπα με όνομα';
+
+  @override
+  String get peopleNoNamedHint =>
+      'Δώστε ονόματα στα πρόσωπα για να τα βλέπετε εδώ. Βρέθηκαν και τα υπόλοιπα: εμφανίστε τα με «Εμφάνιση χωρίς όνομα».';
+
+  @override
   String get personSortNewest => 'Πρώτα οι νεότερες';
 
   @override

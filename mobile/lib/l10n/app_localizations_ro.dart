@@ -1292,6 +1292,16 @@ class AppLocalizationsRo extends AppLocalizations {
   String get personUnnamed => 'Fără nume';
 
   @override
+  String get peopleShowUnnamed => 'Arată fără nume';
+
+  @override
+  String get peopleNoNamed => 'Încă nu există persoane cu nume';
+
+  @override
+  String get peopleNoNamedHint =>
+      'Dă nume persoanelor ca să le vezi aici. Și celelalte au fost găsite: arată-le cu Arată fără nume.';
+
+  @override
   String get personSortNewest => 'Cele mai noi întâi';
 
   @override

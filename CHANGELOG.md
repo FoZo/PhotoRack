@@ -7,6 +7,12 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- People (web and Android app): only the named people are shown at first; Show unnamed lists the others
+  too. With thousands of people found in a large library the page was huge. The list loads in pages
+  while scrolling instead of all at once. `GET /people` takes `offset` and `limit` and returns `total`
+  and `unnamed`; without `limit` it still returns everybody.
+
 ## [1.7.2]
 
 ### Added

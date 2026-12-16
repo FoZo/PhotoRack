@@ -946,6 +946,18 @@ class Person {
 }
 
 /// GET /people/{id}
+/// A page of GET /people: [total] people match, [unnamed] of all (named or not) have no name.
+class PeopleList {
+  const PeopleList(this.people, this.total, this.unnamed);
+  final List<Person> people;
+  final int total;
+  final int unnamed;
+  factory PeopleList.fromJson(Map<String, dynamic> j) {
+    final p = _list(j['people']).map(Person.fromJson).toList();
+    return PeopleList(p, _int(j['total']) ?? p.length, _int(j['unnamed']) ?? 0);
+  }
+}
+
 class PersonPage {
   const PersonPage(this.person, this.media, this.total, [this.albums = const {}]);
   final Person person;

@@ -1,4 +1,4 @@
-import { memo } from 'react'
+import { memo, useEffect, useState } from 'react'
 import type { MediaUrls } from '../api/api'
 import type { Media } from '../api/types'
 import { useI18n } from '../i18n'
@@ -61,7 +61,7 @@ export const MediaTile = memo(function MediaTile({ media, width, height, selecte
         }
       }}
     >
-      <img src={urls.thumb(media, 'sm')} alt="" loading="lazy" decoding="async" draggable={false} />
+      <TileImage src={urls.thumb(media, 'sm')} />
       {selectable && (
         <button
           type="button"
@@ -90,3 +90,27 @@ export const MediaTile = memo(function MediaTile({ media, width, height, selecte
     </div>
   )
 })
+
+// Retry delays after a thumbnail fails to load: the server answers "busy" while a long queue of
+// thumbnails (a folder of RAW files) is being made.
+const RETRY_MS = [4000, 15000]
+
+/** The tile's thumbnail: tried again a couple of times, then a placeholder instead of a broken image. */
+function TileImage({ src }: { src: string }) {
+  const [state, setState] = useState({ src, tries: 0, failed: false })
+  const cur = state.src === src ? state : { src, tries: 0, failed: false }
+  useEffect(() => {
+    if (!cur.failed || cur.tries >= RETRY_MS.length) return
+    const t = window.setTimeout(() => setState({ src, tries: cur.tries + 1, failed: false }), RETRY_MS[cur.tries])
+    return () => window.clearTimeout(t)
+  }, [cur.failed, cur.tries, src])
+  if (cur.failed && cur.tries >= RETRY_MS.length) {
+    return (
+      <span className="tile-missing" aria-hidden="true">
+        <Icon name="camera" size={28} />
+      </span>
+    )
+  }
+  const url = cur.tries ? `${src}${src.includes('?') ? '&' : '?'}retry=${cur.tries}` : src
+  return <img src={url} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setState({ src, tries: cur.tries, failed: true })} />
+}

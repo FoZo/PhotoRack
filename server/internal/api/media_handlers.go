@@ -47,6 +47,11 @@ func (s *Server) serveThumb(w http.ResponseWriter, r *http.Request, it *library.
 		if r.Context().Err() != nil {
 			return nil
 		}
+		if errors.Is(err, media.ErrBusy) {
+			// Not the file's fault: the client may try again shortly.
+			w.Header().Set("Retry-After", "10")
+			return &apiError{Status: 503, Code: "busy", Msg: "the thumbnail is not ready yet"}
+		}
 		if size == "sm" {
 			// Logged once per file (when it is first marked failed), with the tool's reason.
 			if res, e := s.DB.W.ExecContext(r.Context(), `UPDATE media SET thumb_state=2 WHERE id=? AND fp=? AND thumb_state=0`, it.ID, it.FP); e == nil {
@@ -56,6 +61,10 @@ func (s *Server) serveThumb(w http.ResponseWriter, r *http.Request, it *library.
 			}
 		}
 		return &apiError{Status: 415, Code: "unsupported_type", Msg: "no thumbnail available for this file"}
+	}
+	if size == "sm" && it.ThumbState == 2 {
+		// It failed before (a timeout, a tool missing then): it works now.
+		s.DB.W.ExecContext(r.Context(), `UPDATE media SET thumb_state=1 WHERE id=? AND fp=? AND thumb_state=2`, it.ID, it.FP)
 	}
 	f, err := os.Open(p)
 	if err != nil {

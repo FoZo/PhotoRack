@@ -2389,4 +2389,61 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get viewerHideTools => 'Скрыть инструменты';
+
+  @override
+  String get accountsTitle => 'Серверы и аккаунты';
+
+  @override
+  String get accountAdd => 'Добавить сервер или аккаунт';
+
+  @override
+  String get accountSignedOut => 'Выход выполнен: нажмите, чтобы войти';
+
+  @override
+  String get accountBackupHere => 'Резервная копия телефона идёт сюда';
+
+  @override
+  String get accountRemove => 'Удалить с этого телефона';
+
+  @override
+  String accountRemoveConfirm(String name, String url) {
+    return 'Удалить $name ($url) с этого телефона? Вы выйдете из аккаунта, а запись о том, что этот телефон туда скопировал, будет забыта. На сервере ничего не удаляется.';
+  }
+
+  @override
+  String get accountSignInThere => 'Войти туда';
+
+  @override
+  String get changeAddress => 'Сменить адрес';
+
+  @override
+  String get changeAddressHint =>
+      'Новый адрес этого сервера, например после смены домена. Вход, резервное копирование и настройки сохраняются.';
+
+  @override
+  String get addressChanged => 'Адрес изменён';
+
+  @override
+  String get addressUnreachable =>
+      'По этому адресу не отвечает сервер PhotoRack.';
+
+  @override
+  String get addressOtherServer =>
+      'Этот адрес ведёт на другой сервер PhotoRack. Его можно добавить как отдельный аккаунт.';
+
+  @override
+  String get addressCannotVerify =>
+      'Невозможно проверить, что это тот же сервер (нужен PhotoRack 1.6.0 или новее, и старый адрес должен ещё отвечать). Вместо этого можно войти по новому адресу.';
+
+  @override
+  String get backupServer => 'Резервная копия на';
+
+  @override
+  String get backupServerPick =>
+      'Какой сервер получает резервную копию телефона?';
+
+  @override
+  String backupTargetOtherAccount(String name) {
+    return 'Задаётся в $name: переключитесь на этот аккаунт, чтобы изменить';
+  }
 }

@@ -2310,4 +2310,60 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get viewerHideTools => 'टूल छिपाएँ';
+
+  @override
+  String get accountsTitle => 'सर्वर और खाते';
+
+  @override
+  String get accountAdd => 'सर्वर या खाता जोड़ें';
+
+  @override
+  String get accountSignedOut => 'साइन आउट: साइन इन करने के लिए टैप करें';
+
+  @override
+  String get accountBackupHere => 'फ़ोन का बैकअप यहाँ जाता है';
+
+  @override
+  String get accountRemove => 'इस फ़ोन से हटाएँ';
+
+  @override
+  String accountRemoveConfirm(String name, String url) {
+    return '$name ($url) को इस फ़ोन से हटाएँ? आप उससे साइन आउट हो जाएँगे और इस फ़ोन ने वहाँ जो बैकअप किया उसका रिकॉर्ड भुला दिया जाएगा। सर्वर पर कुछ भी नहीं हटाया जाता।';
+  }
+
+  @override
+  String get accountSignInThere => 'वहाँ साइन इन करें';
+
+  @override
+  String get changeAddress => 'पता बदलें';
+
+  @override
+  String get changeAddressHint =>
+      'इस सर्वर का नया पता, जैसे डोमेन बदलने के बाद। साइन-इन, बैकअप और सेटिंग्स वैसे ही रहते हैं।';
+
+  @override
+  String get addressChanged => 'पता बदल गया';
+
+  @override
+  String get addressUnreachable =>
+      'इस पते पर कोई PhotoRack सर्वर जवाब नहीं देता।';
+
+  @override
+  String get addressOtherServer =>
+      'यह पता किसी दूसरे PhotoRack सर्वर पर ले जाता है। आप इसे दूसरे खाते के रूप में जोड़ सकते हैं।';
+
+  @override
+  String get addressCannotVerify =>
+      'जाँचा नहीं जा सकता कि यह वही सर्वर है (PhotoRack 1.6.0 या नया चाहिए और पुराना पता अभी भी जवाब देना चाहिए)। इसके बजाय आप नए पते पर साइन इन कर सकते हैं।';
+
+  @override
+  String get backupServer => 'बैकअप यहाँ';
+
+  @override
+  String get backupServerPick => 'फ़ोन का बैकअप कौन-सा सर्वर पाए?';
+
+  @override
+  String backupTargetOtherAccount(String name) {
+    return '$name में सेट है: बदलने के लिए उस खाते पर जाएँ';
+  }
 }

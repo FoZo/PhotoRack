@@ -1257,5 +1257,38 @@
   "viewerShowTools": "Show tools",
   "viewerOpenRaw": "Open the RAW file",
   "viewerBackFromRaw": "Back to the photo",
-  "viewerHideTools": "Hide tools"
+  "viewerHideTools": "Hide tools",
+  "accountsTitle": "Servers and accounts",
+  "accountAdd": "Add a server or account",
+  "accountSignedOut": "Signed out: tap to sign in",
+  "accountBackupHere": "Phone backup goes here",
+  "accountRemove": "Remove from this phone",
+  "accountRemoveConfirm": "Remove {name} ({url}) from this phone? You are signed out of it and the record of what this phone backed up there is forgotten. Nothing is deleted on the server.",
+  "@accountRemoveConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "accountSignInThere": "Sign in there",
+  "changeAddress": "Change address",
+  "changeAddressHint": "The new address of this server, for example after a domain change. Sign-in, backup and settings stay.",
+  "addressChanged": "Address changed",
+  "addressUnreachable": "No PhotoRack server answers at this address.",
+  "addressOtherServer": "This address leads to another PhotoRack server. You can add it as another account.",
+  "addressCannotVerify": "It cannot be checked that this is the same server (it needs PhotoRack 1.6.0 or newer and the old address must still answer). You can sign in at the new address instead.",
+  "backupServer": "Backup goes to",
+  "backupServerPick": "Which server receives the phone backup?",
+  "backupTargetOtherAccount": "Set on {name}: switch to that account to change it",
+  "@backupTargetOtherAccount": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

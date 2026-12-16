@@ -2370,4 +2370,61 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get viewerHideTools => 'Ocultar herramientas';
+
+  @override
+  String get accountsTitle => 'Servidores y cuentas';
+
+  @override
+  String get accountAdd => 'Añadir un servidor o una cuenta';
+
+  @override
+  String get accountSignedOut => 'Sesión cerrada: toca para iniciar sesión';
+
+  @override
+  String get accountBackupHere => 'La copia de seguridad del teléfono va aquí';
+
+  @override
+  String get accountRemove => 'Quitar de este teléfono';
+
+  @override
+  String accountRemoveConfirm(String name, String url) {
+    return '¿Quitar $name ($url) de este teléfono? Se cerrará la sesión y se olvidará el registro de lo que este teléfono copió allí. No se borra nada en el servidor.';
+  }
+
+  @override
+  String get accountSignInThere => 'Iniciar sesión allí';
+
+  @override
+  String get changeAddress => 'Cambiar dirección';
+
+  @override
+  String get changeAddressHint =>
+      'La nueva dirección de este servidor, por ejemplo tras un cambio de dominio. La sesión, la copia de seguridad y los ajustes se mantienen.';
+
+  @override
+  String get addressChanged => 'Dirección cambiada';
+
+  @override
+  String get addressUnreachable =>
+      'Ningún servidor PhotoRack responde en esta dirección.';
+
+  @override
+  String get addressOtherServer =>
+      'Esta dirección lleva a otro servidor PhotoRack. Puedes añadirlo como otra cuenta.';
+
+  @override
+  String get addressCannotVerify =>
+      'No se puede comprobar que sea el mismo servidor (requiere PhotoRack 1.6.0 o posterior y la dirección antigua debe seguir respondiendo). En su lugar, puedes iniciar sesión en la nueva dirección.';
+
+  @override
+  String get backupServer => 'Copia de seguridad en';
+
+  @override
+  String get backupServerPick =>
+      '¿Qué servidor recibe la copia de seguridad del teléfono?';
+
+  @override
+  String backupTargetOtherAccount(String name) {
+    return 'Se configura en $name: cambia a esa cuenta para modificarlo';
+  }
 }

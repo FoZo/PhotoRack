@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../backup/backup_controller.dart';
+import '../accounts/accounts.dart';
 import '../../core/providers.dart';
 import '../../ui/common.dart';
 import '../people/people_page.dart';
@@ -35,10 +36,13 @@ class MorePage extends ConsumerWidget {
       body: ListView(children: [
         Card(
           margin: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          // Tapping the account lists the servers and accounts of this phone (switch, add).
           child: ListTile(
             leading: CircleAvatar(child: Text((auth.user?.shownName ?? '?').characters.first.toUpperCase())),
             title: Text(auth.user?.shownName ?? ''),
             subtitle: Text(auth.serverUrl ?? ''),
+            trailing: Icon(auth.accounts.length > 1 ? Icons.swap_horiz : Icons.unfold_more),
+            onTap: () => showAccountsSheet(context, ref),
           ),
         ),
         item(

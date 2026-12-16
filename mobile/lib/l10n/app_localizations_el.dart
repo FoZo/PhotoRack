@@ -2343,4 +2343,62 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get viewerHideTools => 'Απόκρυψη εργαλείων';
+
+  @override
+  String get accountsTitle => 'Διακομιστές και λογαριασμοί';
+
+  @override
+  String get accountAdd => 'Προσθήκη διακομιστή ή λογαριασμού';
+
+  @override
+  String get accountSignedOut => 'Αποσυνδεδεμένος: πατήστε για σύνδεση';
+
+  @override
+  String get accountBackupHere =>
+      'Το αντίγραφο ασφαλείας του τηλεφώνου πηγαίνει εδώ';
+
+  @override
+  String get accountRemove => 'Αφαίρεση από αυτό το τηλέφωνο';
+
+  @override
+  String accountRemoveConfirm(String name, String url) {
+    return 'Να αφαιρεθεί ο $name ($url) από αυτό το τηλέφωνο; Θα αποσυνδεθείτε και η καταγραφή του τι αντέγραψε εκεί αυτό το τηλέφωνο θα ξεχαστεί. Δεν διαγράφεται τίποτα στον διακομιστή.';
+  }
+
+  @override
+  String get accountSignInThere => 'Σύνδεση εκεί';
+
+  @override
+  String get changeAddress => 'Αλλαγή διεύθυνσης';
+
+  @override
+  String get changeAddressHint =>
+      'Η νέα διεύθυνση αυτού του διακομιστή, για παράδειγμα μετά από αλλαγή τομέα. Η σύνδεση, τα αντίγραφα ασφαλείας και οι ρυθμίσεις παραμένουν.';
+
+  @override
+  String get addressChanged => 'Η διεύθυνση άλλαξε';
+
+  @override
+  String get addressUnreachable =>
+      'Κανένας διακομιστής PhotoRack δεν απαντά σε αυτή τη διεύθυνση.';
+
+  @override
+  String get addressOtherServer =>
+      'Αυτή η διεύθυνση οδηγεί σε άλλον διακομιστή PhotoRack. Μπορείτε να τον προσθέσετε ως άλλο λογαριασμό.';
+
+  @override
+  String get addressCannotVerify =>
+      'Δεν μπορεί να ελεγχθεί ότι πρόκειται για τον ίδιο διακομιστή (απαιτείται PhotoRack 1.6.0 ή νεότερο και η παλιά διεύθυνση πρέπει ακόμη να απαντά). Μπορείτε αντί γι\' αυτό να συνδεθείτε στη νέα διεύθυνση.';
+
+  @override
+  String get backupServer => 'Αντίγραφο ασφαλείας προς';
+
+  @override
+  String get backupServerPick =>
+      'Ποιος διακομιστής λαμβάνει το αντίγραφο ασφαλείας του τηλεφώνου;';
+
+  @override
+  String backupTargetOtherAccount(String name) {
+    return 'Ορίζεται στον $name: μεταβείτε σε αυτόν τον λογαριασμό για να το αλλάξετε';
+  }
 }

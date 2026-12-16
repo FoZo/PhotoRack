@@ -2322,4 +2322,60 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get viewerHideTools => 'Araçları gizle';
+
+  @override
+  String get accountsTitle => 'Sunucular ve hesaplar';
+
+  @override
+  String get accountAdd => 'Sunucu veya hesap ekle';
+
+  @override
+  String get accountSignedOut => 'Oturum kapalı: oturum açmak için dokunun';
+
+  @override
+  String get accountBackupHere => 'Telefon yedeği buraya gider';
+
+  @override
+  String get accountRemove => 'Bu telefondan kaldır';
+
+  @override
+  String accountRemoveConfirm(String name, String url) {
+    return '$name ($url) bu telefondan kaldırılsın mı? Oturumunuz kapatılır ve bu telefonun oraya yedeklediklerinin kaydı unutulur. Sunucuda hiçbir şey silinmez.';
+  }
+
+  @override
+  String get accountSignInThere => 'Orada oturum aç';
+
+  @override
+  String get changeAddress => 'Adresi değiştir';
+
+  @override
+  String get changeAddressHint =>
+      'Bu sunucunun yeni adresi, örneğin alan adı değişikliğinden sonra. Oturum, yedekleme ve ayarlar korunur.';
+
+  @override
+  String get addressChanged => 'Adres değiştirildi';
+
+  @override
+  String get addressUnreachable =>
+      'Bu adreste yanıt veren bir PhotoRack sunucusu yok.';
+
+  @override
+  String get addressOtherServer =>
+      'Bu adres başka bir PhotoRack sunucusuna gidiyor. Onu ayrı bir hesap olarak ekleyebilirsiniz.';
+
+  @override
+  String get addressCannotVerify =>
+      'Bunun aynı sunucu olduğu doğrulanamıyor (PhotoRack 1.6.0 veya üstü gerekir ve eski adres hâlâ yanıt vermelidir). Bunun yerine yeni adreste oturum açabilirsiniz.';
+
+  @override
+  String get backupServer => 'Yedekleme hedefi';
+
+  @override
+  String get backupServerPick => 'Telefon yedeğini hangi sunucu alsın?';
+
+  @override
+  String backupTargetOtherAccount(String name) {
+    return '$name hesabında ayarlanır: değiştirmek için o hesaba geçin';
+  }
 }

@@ -41,6 +41,7 @@ import (
 
 // Server wires all dependencies for the HTTP handlers.
 type Server struct {
+	sid     serverIDState // see serverID
 	Cfg     *config.Config
 	DB      *db.DB
 	Auth    *auth.Service
@@ -739,7 +740,8 @@ func (s *Server) spa(w http.ResponseWriter, r *http.Request) {
 func (s *Server) metaInfo(w http.ResponseWriter, r *http.Request) error {
 	v, commit, built := config.BuildInfo()
 	writeJSON(w, 200, map[string]any{"name": "PhotoRack", "version": v, "commit": commit, "buildDate": built, "apiMajor": config.APIMajor,
-		"storageOk": s.Storage == nil || !s.Storage.Blocked(), "require2fa": s.Cfg.Require2FA, "features": s.featureFlags(), "geodataAttribution": geo.Attribution})
+		"storageOk": s.Storage == nil || !s.Storage.Blocked(), "require2fa": s.Cfg.Require2FA, "features": s.featureFlags(), "geodataAttribution": geo.Attribution,
+		"serverId": s.serverID(r.Context())})
 	return nil
 }
 

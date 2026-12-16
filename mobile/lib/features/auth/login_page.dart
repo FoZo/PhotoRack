@@ -10,7 +10,13 @@ import '../../ui/common.dart';
 enum _Step { server, credentials, totp }
 
 class LoginPage extends ConsumerStatefulWidget {
-  const LoginPage({super.key});
+  const LoginPage({super.key, this.adding = false, this.initialUrl});
+
+  /// Adds another server or account (the current one stays signed in); can be closed.
+  final bool adding;
+
+  /// Address to start with (signing in to a known, signed-out account).
+  final String? initialUrl;
 
   @override
   ConsumerState<LoginPage> createState() => _LoginPageState();
@@ -32,7 +38,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   @override
   void initState() {
     super.initState();
-    _url.text = ref.read(authProvider).serverUrl ?? '';
+    _url.text = widget.initialUrl ?? (widget.adding ? '' : ref.read(authProvider).serverUrl ?? '');
     _url.addListener(() => setState(() {}));
   }
 
@@ -104,7 +110,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     if (r.knownDevice != null && r.knownDevice!.isNotEmpty) {
       await ref.read(secureStoreProvider).saveKnownDevice(ApiClient.normalizeServerUrl(_serverUrl), r.knownDevice!);
     }
-    await ref.read(authProvider.notifier).acceptLogin(_serverUrl, r);
+    await ref.read(authProvider.notifier).acceptLogin(_serverUrl, r, info: _info);
   }
 
   @override
@@ -112,6 +118,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     final l = context.l;
     final insecure = ApiClient.isInsecure(_step == _Step.server ? _url.text : _serverUrl);
     return Scaffold(
+      appBar: widget.adding ? AppBar(leading: CloseButton(onPressed: () => Navigator.of(context).maybePop())) : null,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(

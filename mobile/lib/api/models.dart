@@ -153,7 +153,7 @@ class MeResult {
 
 class ServerInfo {
   const ServerInfo(this.name, this.version, this.require2fa,
-      {this.faces = false, this.commit = '', this.buildDate = '', this.apiMajor = 1, this.storageOk = true});
+      {this.faces = false, this.commit = '', this.buildDate = '', this.apiMajor = 1, this.storageOk = true, this.serverId = ''});
   final String name;
   final String version;
   final bool require2fa;
@@ -169,6 +169,9 @@ class ServerInfo {
   /// `features.faces`: the ML service is configured on the server.
   final bool faces;
 
+  /// The server's own id (from 1.6.0; empty before): the same at every address of the server.
+  final String serverId;
+
   factory ServerInfo.fromJson(Map<String, dynamic> j) {
     final f = j['features'];
     return ServerInfo(_str(j['name'], 'PhotoRack'), _str(j['version']), _bool(j['require2fa']),
@@ -176,7 +179,8 @@ class ServerInfo {
         commit: _str(j['commit']),
         buildDate: _str(j['buildDate']),
         apiMajor: j['apiMajor'] is int ? j['apiMajor'] as int : 1,
-        storageOk: j['storageOk'] != false);
+        storageOk: j['storageOk'] != false,
+        serverId: _str(j['serverId']));
   }
 }
 

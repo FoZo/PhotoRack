@@ -617,5 +617,21 @@
   "viewerShowTools": "Mostra strumenti",
   "viewerOpenRaw": "Apri il file RAW",
   "viewerBackFromRaw": "Torna alla foto",
-  "viewerHideTools": "Nascondi strumenti"
+  "viewerHideTools": "Nascondi strumenti",
+  "accountsTitle": "Server e account",
+  "accountAdd": "Aggiungi un server o un account",
+  "accountSignedOut": "Disconnesso: tocca per accedere",
+  "accountBackupHere": "Il backup del telefono va qui",
+  "accountRemove": "Rimuovi da questo telefono",
+  "accountRemoveConfirm": "Rimuovere {name} ({url}) da questo telefono? Verrai disconnesso e la traccia di ciò che questo telefono vi ha salvato verrà dimenticata. Sul server non viene eliminato nulla.",
+  "accountSignInThere": "Accedi lì",
+  "changeAddress": "Cambia indirizzo",
+  "changeAddressHint": "Il nuovo indirizzo di questo server, ad esempio dopo un cambio di dominio. Accesso, backup e impostazioni restano.",
+  "addressChanged": "Indirizzo cambiato",
+  "addressUnreachable": "Nessun server PhotoRack risponde a questo indirizzo.",
+  "addressOtherServer": "Questo indirizzo porta a un altro server PhotoRack. Puoi aggiungerlo come altro account.",
+  "addressCannotVerify": "Non è possibile verificare che sia lo stesso server (serve PhotoRack 1.6.0 o successivo e il vecchio indirizzo deve ancora rispondere). Puoi invece accedere al nuovo indirizzo.",
+  "backupServer": "Backup su",
+  "backupServerPick": "Quale server riceve il backup del telefono?",
+  "backupTargetOtherAccount": "Impostato in {name}: passa a quell'account per modificarlo"
 }

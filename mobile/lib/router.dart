@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'features/accounts/accounts.dart';
 import 'core/providers.dart';
 import 'features/albums/album_detail_page.dart';
 import 'features/albums/albums_page.dart';
@@ -40,8 +41,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       final loc = state.matchedLocation;
       switch (auth.status) {
         case AuthStatus.loading:
-        case AuthStatus.error:
           return loc == '/splash' ? null : '/splash';
+        case AuthStatus.error:
+          // From the error screen another account can be signed in to (the server may have moved).
+          return loc == '/splash' || loc == '/add-account' ? null : '/splash';
         case AuthStatus.loggedOut:
           return loc == '/login' ? null : '/login';
         case AuthStatus.needsEnrollment:
@@ -56,6 +59,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: '/splash', builder: (_, _) => const _SplashPage()),
       GoRoute(path: '/login', builder: (_, _) => const LoginPage()),
+      // Another server or account, added while one is signed in.
+      GoRoute(path: '/add-account', builder: (_, s) => LoginPage(adding: true, initialUrl: s.uri.queryParameters['url'])),
       GoRoute(path: '/enroll', builder: (_, _) => const EnrollmentPage()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),
@@ -144,8 +149,11 @@ class _SplashPage extends ConsumerWidget {
           icon: Icons.cloud_off_outlined,
           title: errorCodeText(context.l, auth.error ?? 'network'),
           subtitle: auth.serverUrl,
-          action: Wrap(spacing: 8, children: [
+          action: Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
             FilledButton(onPressed: () => ref.read(authProvider.notifier).bootstrap(), child: Text(context.l.retry)),
+            // The server may have moved to another address.
+            OutlinedButton(onPressed: () => showChangeAddressDialog(context, ref), child: Text(context.l.changeAddress)),
+            if (auth.accounts.length > 1) OutlinedButton(onPressed: () => showAccountsSheet(context, ref), child: Text(context.l.accountsTitle)),
             OutlinedButton(onPressed: () => ref.read(authProvider.notifier).logout(), child: Text(context.l.logout)),
           ]),
         ),

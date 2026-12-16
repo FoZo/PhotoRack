@@ -8,7 +8,8 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../../api/models.dart';
-import '../../backup/backup_db.dart';
+import '../../backup/backup_controller.dart';
+import '../accounts/accounts.dart';
 import '../../core/providers.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/languages.dart';
@@ -244,6 +245,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         if (_info != null && !_info!.storageOk)
           ListTile(leading: Icon(Icons.warning_amber_rounded, color: context.cs.error), title: Text(l.storageUnavailableWarning)),
         ListTile(
+          leading: const Icon(Icons.edit_location_alt_outlined),
+          title: Text(l.changeAddress),
+          subtitle: Text(l.changeAddressHint),
+          onTap: () => showChangeAddressDialog(context, ref),
+        ),
+        ListTile(
           leading: const Icon(Icons.system_update_outlined),
           title: Text(l.checkUpdates),
           subtitle: Text('${l.appVersionLabel}: ${_appVersion ?? '-'}'),
@@ -390,7 +397,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           subtitle: Text(l.resetBackupStateHint),
           onTap: () async {
             if (await confirm(context, l.resetBackupState, body: l.resetBackupStateHint)) {
-              await (await BackupDb.open()).clear();
+              await ref.read(backupControllerProvider.notifier).resetState();
               if (context.mounted) showSnack(context, l.done);
             }
           },

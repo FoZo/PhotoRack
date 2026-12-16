@@ -2331,4 +2331,60 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get viewerHideTools => 'Hulpmiddelen verbergen';
+
+  @override
+  String get accountsTitle => 'Servers en accounts';
+
+  @override
+  String get accountAdd => 'Server of account toevoegen';
+
+  @override
+  String get accountSignedOut => 'Afgemeld: tik om aan te melden';
+
+  @override
+  String get accountBackupHere => 'De telefoonback-up gaat hierheen';
+
+  @override
+  String get accountRemove => 'Verwijderen van deze telefoon';
+
+  @override
+  String accountRemoveConfirm(String name, String url) {
+    return '$name ($url) van deze telefoon verwijderen? Je wordt afgemeld en de registratie van wat deze telefoon daar heeft geback-upt wordt vergeten. Op de server wordt niets verwijderd.';
+  }
+
+  @override
+  String get accountSignInThere => 'Daar aanmelden';
+
+  @override
+  String get changeAddress => 'Adres wijzigen';
+
+  @override
+  String get changeAddressHint =>
+      'Het nieuwe adres van deze server, bijvoorbeeld na een domeinwijziging. Aanmelding, back-up en instellingen blijven behouden.';
+
+  @override
+  String get addressChanged => 'Adres gewijzigd';
+
+  @override
+  String get addressUnreachable =>
+      'Op dit adres antwoordt geen PhotoRack-server.';
+
+  @override
+  String get addressOtherServer =>
+      'Dit adres leidt naar een andere PhotoRack-server. Je kunt hem als ander account toevoegen.';
+
+  @override
+  String get addressCannotVerify =>
+      'Er kan niet worden gecontroleerd of dit dezelfde server is (PhotoRack 1.6.0 of nieuwer is nodig en het oude adres moet nog antwoorden). Je kunt in plaats daarvan aanmelden op het nieuwe adres.';
+
+  @override
+  String get backupServer => 'Back-up naar';
+
+  @override
+  String get backupServerPick => 'Welke server ontvangt de telefoonback-up?';
+
+  @override
+  String backupTargetOtherAccount(String name) {
+    return 'Ingesteld in $name: schakel naar dat account om het te wijzigen';
+  }
 }

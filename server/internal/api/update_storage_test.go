@@ -1,6 +1,7 @@
 package api
 
 import (
+	"encoding/json"
 	"io"
 	"log/slog"
 	"net/http"
@@ -25,6 +26,20 @@ func TestMetaInfoVersionAndHealth(t *testing.T) {
 	for _, want := range []string{`"version":"` + config.Version + `"`, `"commit"`, `"buildDate"`, `"apiMajor":1`, `"storageOk":true`, `"require2fa"`, `"features"`} {
 		if !strings.Contains(s, want) {
 			t.Errorf("meta/info lacks %s: %s", want, s)
+		}
+	}
+	var info struct {
+		ServerID string `json:"serverId"`
+	}
+	json.Unmarshal(b, &info)
+	if len(info.ServerID) != 32 {
+		t.Errorf("serverId %q", info.ServerID)
+	}
+	if r2, err := http.Get(e.ts.URL + "/api/v1/meta/info"); err == nil {
+		b2, _ := io.ReadAll(r2.Body)
+		r2.Body.Close()
+		if !strings.Contains(string(b2), `"serverId":"`+info.ServerID+`"`) {
+			t.Errorf("serverId changed: %s", b2)
 		}
 	}
 	if strings.Contains(s, e.root) || strings.Contains(s, "/photos") {

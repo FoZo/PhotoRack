@@ -2335,4 +2335,60 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get viewerHideTools => 'Werkzeuge ausblenden';
+
+  @override
+  String get accountsTitle => 'Server und Konten';
+
+  @override
+  String get accountAdd => 'Server oder Konto hinzufügen';
+
+  @override
+  String get accountSignedOut => 'Abgemeldet: tippen zum Anmelden';
+
+  @override
+  String get accountBackupHere => 'Die Handy-Sicherung geht hierhin';
+
+  @override
+  String get accountRemove => 'Von diesem Handy entfernen';
+
+  @override
+  String accountRemoveConfirm(String name, String url) {
+    return '$name ($url) von diesem Handy entfernen? Du wirst abgemeldet und die Aufzeichnung, was dieses Handy dort gesichert hat, wird vergessen. Auf dem Server wird nichts gelöscht.';
+  }
+
+  @override
+  String get accountSignInThere => 'Dort anmelden';
+
+  @override
+  String get changeAddress => 'Adresse ändern';
+
+  @override
+  String get changeAddressHint =>
+      'Die neue Adresse dieses Servers, zum Beispiel nach einem Domainwechsel. Anmeldung, Sicherung und Einstellungen bleiben erhalten.';
+
+  @override
+  String get addressChanged => 'Adresse geändert';
+
+  @override
+  String get addressUnreachable =>
+      'Unter dieser Adresse antwortet kein PhotoRack-Server.';
+
+  @override
+  String get addressOtherServer =>
+      'Diese Adresse führt zu einem anderen PhotoRack-Server. Du kannst ihn als weiteres Konto hinzufügen.';
+
+  @override
+  String get addressCannotVerify =>
+      'Es lässt sich nicht prüfen, ob es derselbe Server ist (dafür ist PhotoRack 1.6.0 oder neuer nötig und die alte Adresse muss noch antworten). Du kannst dich stattdessen unter der neuen Adresse anmelden.';
+
+  @override
+  String get backupServer => 'Sicherung zu';
+
+  @override
+  String get backupServerPick => 'Welcher Server erhält die Handy-Sicherung?';
+
+  @override
+  String backupTargetOtherAccount(String name) {
+    return 'Wird in $name eingestellt: wechsle zu diesem Konto, um es zu ändern';
+  }
 }

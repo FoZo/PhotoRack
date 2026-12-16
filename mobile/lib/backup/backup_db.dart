@@ -8,11 +8,13 @@ class BackupDb {
   BackupDb._(this._db);
   final Database _db;
 
-  static BackupDb? _instance;
+  static final Map<String, BackupDb> _open = {};
 
-  static Future<BackupDb> open() async {
-    if (_instance != null) return _instance!;
-    final path = p.join(await getDatabasesPath(), 'backup_state.db');
+  /// The backup state of one account ([name] is its Account.backupDb).
+  static Future<BackupDb> open([String name = 'backup_state.db']) async {
+    final have = _open[name];
+    if (have != null) return have;
+    final path = p.join(await getDatabasesPath(), name);
     final db = await openDatabase(path, version: 1, onCreate: (db, v) async {
       await db.execute('''CREATE TABLE assets(
         id TEXT PRIMARY KEY,
@@ -25,7 +27,14 @@ class BackupDb {
         updated INTEGER NOT NULL DEFAULT 0)''');
       await db.execute('CREATE INDEX idx_assets_uploaded ON assets(uploaded)');
     });
-    return _instance = BackupDb._(db);
+    return _open[name] = BackupDb._(db);
+  }
+
+  /// Deletes the backup state of a removed account.
+  static Future<void> delete(String name) async {
+    final db = _open.remove(name);
+    await db?._db.close();
+    await deleteDatabase(p.join(await getDatabasesPath(), name));
   }
 
   static AssetRecord _row(Map<String, Object?> r) => AssetRecord(

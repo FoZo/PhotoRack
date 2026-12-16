@@ -617,5 +617,21 @@
   "viewerShowTools": "ツールを表示",
   "viewerOpenRaw": "RAW ファイルを開く",
   "viewerBackFromRaw": "写真に戻る",
-  "viewerHideTools": "ツールを隠す"
+  "viewerHideTools": "ツールを隠す",
+  "accountsTitle": "サーバーとアカウント",
+  "accountAdd": "サーバーまたはアカウントを追加",
+  "accountSignedOut": "サインアウト済み：タップしてサインイン",
+  "accountBackupHere": "スマホのバックアップ先",
+  "accountRemove": "このスマホから削除",
+  "accountRemoveConfirm": "{name}（{url}）をこのスマホから削除しますか？サインアウトされ、このスマホがそこへバックアップした記録は消去されます。サーバー上のものは削除されません。",
+  "accountSignInThere": "そこにサインイン",
+  "changeAddress": "アドレスを変更",
+  "changeAddressHint": "このサーバーの新しいアドレス（ドメイン変更後など）。サインイン、バックアップ、設定はそのまま残ります。",
+  "addressChanged": "アドレスを変更しました",
+  "addressUnreachable": "このアドレスで応答する PhotoRack サーバーがありません。",
+  "addressOtherServer": "このアドレスは別の PhotoRack サーバーです。別のアカウントとして追加できます。",
+  "addressCannotVerify": "同じサーバーかどうか確認できません（PhotoRack 1.6.0 以降が必要で、古いアドレスがまだ応答している必要があります）。代わりに新しいアドレスでサインインできます。",
+  "backupServer": "バックアップ先",
+  "backupServerPick": "スマホのバックアップを受け取るサーバーは？",
+  "backupTargetOtherAccount": "{name} で設定：変更するにはそのアカウントに切り替えてください"
 }

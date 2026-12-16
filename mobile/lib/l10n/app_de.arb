@@ -617,5 +617,21 @@
   "viewerShowTools": "Werkzeuge zeigen",
   "viewerOpenRaw": "RAW-Datei öffnen",
   "viewerBackFromRaw": "Zurück zum Foto",
-  "viewerHideTools": "Werkzeuge ausblenden"
+  "viewerHideTools": "Werkzeuge ausblenden",
+  "accountsTitle": "Server und Konten",
+  "accountAdd": "Server oder Konto hinzufügen",
+  "accountSignedOut": "Abgemeldet: tippen zum Anmelden",
+  "accountBackupHere": "Die Handy-Sicherung geht hierhin",
+  "accountRemove": "Von diesem Handy entfernen",
+  "accountRemoveConfirm": "{name} ({url}) von diesem Handy entfernen? Du wirst abgemeldet und die Aufzeichnung, was dieses Handy dort gesichert hat, wird vergessen. Auf dem Server wird nichts gelöscht.",
+  "accountSignInThere": "Dort anmelden",
+  "changeAddress": "Adresse ändern",
+  "changeAddressHint": "Die neue Adresse dieses Servers, zum Beispiel nach einem Domainwechsel. Anmeldung, Sicherung und Einstellungen bleiben erhalten.",
+  "addressChanged": "Adresse geändert",
+  "addressUnreachable": "Unter dieser Adresse antwortet kein PhotoRack-Server.",
+  "addressOtherServer": "Diese Adresse führt zu einem anderen PhotoRack-Server. Du kannst ihn als weiteres Konto hinzufügen.",
+  "addressCannotVerify": "Es lässt sich nicht prüfen, ob es derselbe Server ist (dafür ist PhotoRack 1.6.0 oder neuer nötig und die alte Adresse muss noch antworten). Du kannst dich stattdessen unter der neuen Adresse anmelden.",
+  "backupServer": "Sicherung zu",
+  "backupServerPick": "Welcher Server erhält die Handy-Sicherung?",
+  "backupTargetOtherAccount": "Wird in {name} eingestellt: wechsle zu diesem Konto, um es zu ändern"
 }

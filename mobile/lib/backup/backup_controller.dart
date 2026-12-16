@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:photo_manager/photo_manager.dart';
 
+import '../api/api_client.dart';
 import '../core/providers.dart';
 import '../core/storage.dart';
 import 'background.dart';
@@ -69,12 +70,25 @@ class BackupController extends Notifier<BackupProgress> {
     try {
       final perm = await PhotoManager.getPermissionState(requestOption: const PermissionRequestOption());
       if (!perm.hasAccess) return;
-      final c = await countBackup(cfg, await BackupDb.open());
+      final c = await countBackup(cfg, await _db());
       if (!running) state = state.copyWith(total: c.total, backedUp: c.backedUp);
     } catch (_) {}
   }
 
   void cancel() => _cancel = true;
+
+  /// The backup state of the account the backup goes to.
+  Future<BackupDb> _db() async {
+    final acc = await ref.read(secureStoreProvider).backupAccount();
+    return BackupDb.open(acc?.backupDb ?? 'backup_state.db');
+  }
+
+  /// Forgets what was uploaded to the backup account (everything is checked again next time).
+  Future<void> resetState() async {
+    await (await _db()).clear();
+    state = const BackupProgress();
+    unawaited(refreshCounts());
+  }
 
   /// The device folder name; stored the first time so it stays the same (see backupDeviceName).
   Future<String> _deviceName(BackupConfig cfg, BackupDb db) async {
@@ -86,9 +100,13 @@ class BackupController extends Notifier<BackupProgress> {
   /// Starts a foreground backup pass; [confirmUpload] is asked before a large upload.
   Future<void> start({Future<bool> Function(int send, int placed)? confirmUpload}) async {
     if (running) return;
-    final api = ref.read(apiProvider);
     final cfg = ref.read(backupConfigProvider);
-    if (api == null || cfg.albumIds.isEmpty) return;
+    final acc = await ref.read(secureStoreProvider).backupAccount();
+    if (acc == null || !acc.signedIn || cfg.albumIds.isEmpty) return;
+    // The backup may go to another account than the one shown: it uses that account's session.
+    final active = ref.read(authProvider).account?.id == acc.id;
+    final api = active ? ref.read(apiProvider) : ApiClient(serverUrl: acc.url, token: acc.token);
+    if (api == null) return;
     final prefs = ref.read(localPrefsProvider).p;
     if (!await BackupLock.tryAcquire(prefs)) {
       state = state.copyWith(phase: BackupPhase.failed, message: 'locked');
@@ -98,8 +116,9 @@ class BackupController extends Notifier<BackupProgress> {
     final notes = BackupNotifications.instance;
     final lang = ref.read(languageProvider);
     try {
-      final db = await BackupDb.open();
+      final db = await BackupDb.open(acc.backupDb);
       final device = await _deviceName(cfg, db);
+      final backupFolder = active ? ref.read(authProvider).settings.backupFolder : (await api.settings()).backupFolder;
       var version = '';
       try {
         version = (await PackageInfo.fromPlatform()).version;
@@ -108,7 +127,7 @@ class BackupController extends Notifier<BackupProgress> {
         api: api,
         db: db,
         config: ref.read(backupConfigProvider),
-        backupFolder: ref.read(authProvider).settings.backupFolder,
+        backupFolder: backupFolder,
         deviceName: device,
         appVersion: version,
         confirmUpload: confirmUpload,
@@ -122,7 +141,9 @@ class BackupController extends Notifier<BackupProgress> {
       final result = await engine.run();
       state = result;
       await notes.finished(result, lang);
-      if (result.uploadedThisRun > 0) ref.read(libraryRevisionProvider.notifier).bump();
+      if (result.uploadedThisRun > 0 && active) ref.read(libraryRevisionProvider.notifier).bump();
+    } catch (e) {
+      state = state.copyWith(phase: BackupPhase.failed, message: e is ApiException ? e.code : 'network');
     } finally {
       await BackupLock.release(prefs);
     }

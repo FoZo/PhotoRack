@@ -2365,4 +2365,60 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get viewerHideTools => 'Nascondi strumenti';
+
+  @override
+  String get accountsTitle => 'Server e account';
+
+  @override
+  String get accountAdd => 'Aggiungi un server o un account';
+
+  @override
+  String get accountSignedOut => 'Disconnesso: tocca per accedere';
+
+  @override
+  String get accountBackupHere => 'Il backup del telefono va qui';
+
+  @override
+  String get accountRemove => 'Rimuovi da questo telefono';
+
+  @override
+  String accountRemoveConfirm(String name, String url) {
+    return 'Rimuovere $name ($url) da questo telefono? Verrai disconnesso e la traccia di ciò che questo telefono vi ha salvato verrà dimenticata. Sul server non viene eliminato nulla.';
+  }
+
+  @override
+  String get accountSignInThere => 'Accedi lì';
+
+  @override
+  String get changeAddress => 'Cambia indirizzo';
+
+  @override
+  String get changeAddressHint =>
+      'Il nuovo indirizzo di questo server, ad esempio dopo un cambio di dominio. Accesso, backup e impostazioni restano.';
+
+  @override
+  String get addressChanged => 'Indirizzo cambiato';
+
+  @override
+  String get addressUnreachable =>
+      'Nessun server PhotoRack risponde a questo indirizzo.';
+
+  @override
+  String get addressOtherServer =>
+      'Questo indirizzo porta a un altro server PhotoRack. Puoi aggiungerlo come altro account.';
+
+  @override
+  String get addressCannotVerify =>
+      'Non è possibile verificare che sia lo stesso server (serve PhotoRack 1.6.0 o successivo e il vecchio indirizzo deve ancora rispondere). Puoi invece accedere al nuovo indirizzo.';
+
+  @override
+  String get backupServer => 'Backup su';
+
+  @override
+  String get backupServerPick => 'Quale server riceve il backup del telefono?';
+
+  @override
+  String backupTargetOtherAccount(String name) {
+    return 'Impostato in $name: passa a quell\'account per modificarlo';
+  }
 }

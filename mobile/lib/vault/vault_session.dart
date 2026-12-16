@@ -237,7 +237,8 @@ final biometricStoreProvider = Provider<PlatformBiometricKeyStore>((ref) => Plat
 /// Biometric lifecycle for the signed-in account on this server.
 final vaultBiometricsProvider = Provider<VaultBiometrics>((ref) {
   final auth = ref.watch(authProvider);
-  final prefix = 'pfv_${sha1.convert(utf8.encode(auth.serverUrl ?? '')).toString().substring(0, 10)}_${auth.user?.id ?? 0}';
+  // keyUrl, not the current address: biometric unlock survives a change of the server's address.
+  final prefix = 'pfv_${sha1.convert(utf8.encode(auth.account?.keyUrl ?? auth.serverUrl ?? '')).toString().substring(0, 10)}_${auth.user?.id ?? 0}';
   return VaultBiometrics(
     store: ref.watch(biometricStoreProvider),
     flags: PrefsBiometricFlags(ref.read(localPrefsProvider).p),

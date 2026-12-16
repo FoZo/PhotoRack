@@ -7,6 +7,8 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.6.0]
+
 ### Added
 - App: several servers and accounts. Tapping your name in More lists them: switch between them, sign in
   again, add another server or account, or remove one from the phone. Signing out keeps the account in
@@ -303,7 +305,8 @@ All notable changes to PhotoRack are documented here. The format follows
 - Android app with background backup of the camera roll.
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
-[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.5.1...HEAD
+[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.6.0
 [1.5.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.5.1
 [1.5.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.5.0
 [1.4.2]: https://github.com/FoZo/PhotoRack/releases/tag/v1.4.2

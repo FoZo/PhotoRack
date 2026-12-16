@@ -653,5 +653,11 @@
   "addressCannotVerify": "Non è possibile verificare che sia lo stesso server (serve PhotoRack 1.6.0 o successivo e il vecchio indirizzo deve ancora rispondere). Puoi invece accedere al nuovo indirizzo.",
   "backupServer": "Backup su",
   "backupServerPick": "Quale server riceve il backup del telefono?",
-  "backupTargetOtherAccount": "Impostato in {name}: passa a quell'account per modificarlo"
+  "backupTargetOtherAccount": "Impostato in {name}: passa a quell'account per modificarlo",
+  "personUsePhoto": "Usa come sua foto",
+  "personPhotoSet": "Foto impostata",
+  "peopleMergeChoose": "Scegli la persona da mantenere. Le altre verranno unite a essa.",
+  "peopleMergeInto": "Unisci a un'altra persona",
+  "peopleMergeSelected": "Unisci selezionati",
+  "peopleSelect": "Seleziona"
 }

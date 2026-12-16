@@ -23,6 +23,40 @@ function useInvalidatePeople() {
   return () => Promise.all([qc.invalidateQueries({ queryKey: ['people'] }), qc.invalidateQueries({ queryKey: ['person'] }), qc.invalidateQueries({ queryKey: ['search'] })])
 }
 
+/** Picks any person of the user (named ones first), to merge the selected people into. */
+function PickPersonDialog({ exclude, onPick, onClose }: { exclude: number[]; onPick: (p: Person) => void; onClose: () => void }) {
+  const { t, tn } = useI18n()
+  const [filter, setFilter] = useState('')
+  const all = useQuery({ queryKey: ['people', true], queryFn: () => api.people({ hidden: true }) })
+  const f = filter.trim().toLowerCase()
+  const list = (all.data?.people ?? []).filter((p) => !exclude.includes(p.id) && (f === '' || p.name.toLowerCase().includes(f)))
+  return (
+    <Dialog open onClose={onClose} title={t('people.mergeInto')} footer={<button className="btn" onClick={onClose}>{t('common.cancel')}</button>}>
+      {all.isLoading ? (
+        <Spinner />
+      ) : all.isError ? (
+        <ErrorState error={all.error} onRetry={() => void all.refetch()} />
+      ) : (
+        <>
+          <input type="search" autoFocus aria-label={t('people.search')} placeholder={t('people.search')} value={filter} onChange={(e) => setFilter(e.target.value)} />
+          <ul className="list person-pick">
+            {list.slice(0, 300).map((p) => (
+              <li key={p.id}>
+                <button className="list-btn" onClick={() => onPick(p)}>
+                  <img className="person-mini" src={personThumbUrl(p)} alt="" loading="lazy" />
+                  <span className="grow">{p.name || t('people.unnamed')}</span>
+                  <span className="muted small-text">{tn('people.photos', p.faceCount)}</span>
+                </button>
+              </li>
+            ))}
+            {list.length === 0 && <li className="muted">{t('people.noMatch')}</li>}
+          </ul>
+        </>
+      )}
+    </Dialog>
+  )
+}
+
 /** Inline rename: shows the name as a button, turns into an input on click. */
 function InlineName({ person, className }: { person: Person; className?: string }) {
   const { t } = useI18n()
@@ -72,10 +106,11 @@ function InlineName({ person, className }: { person: Person; className?: string 
   )
 }
 
-function MergeDialog({ people, onClose, onDone, title }: { people: Person[]; onClose: () => void; onDone: (target: Person) => void; title?: string }) {
+function MergeDialog({ people, onClose, onDone, title, keepId }: { people: Person[]; onClose: () => void; onDone: (target: Person) => void; title?: string; keepId?: number }) {
   const { t, tn } = useI18n()
   const toast = useToast()
-  const [keep, setKeep] = useState(people[0]?.id)
+  // the named one stays by default: an unnamed person merges into a named one
+  const [keep, setKeep] = useState(keepId ?? (people.find((p) => p.name) ?? people[0])?.id)
   const [busy, setBusy] = useState(false)
   const run = async () => {
     const target = people.find((p) => p.id === keep)
@@ -129,6 +164,9 @@ export function PeoplePage() {
   const [selecting, setSelecting] = useState(false)
   const [picked, setPicked] = useState<Set<number>>(new Set())
   const [merging, setMerging] = useState(false)
+  // merging the selected people into another person: picking it, then the merge dialog
+  const [intoOpen, setIntoOpen] = useState(false)
+  const [into, setInto] = useState<Person | null>(null)
   const [scope, setScope, scopeOpts] = useScope('people_scope')
   // Named people only unless asked; the list loads in pages while scrolling.
   const [showUnnamed, setShowUnnamed] = useStored<boolean>('people_unnamed', false)
@@ -196,6 +234,7 @@ export function PeoplePage() {
             <button className="btn small primary" disabled={chosen.length < 2} onClick={() => setMerging(true)}>
               <Icon name="users" size={16} /> {t('people.mergeSelected')} ({chosen.length})
             </button>
+            <button className="btn small" disabled={chosen.length < 1} onClick={() => setIntoOpen(true)}>{t('people.mergeInto')}</button>
             <button className="btn small" onClick={stopSelect}>{t('people.cancelSelect')}</button>
           </>
         ) : (
@@ -246,6 +285,23 @@ export function PeoplePage() {
           onClose={() => setMerging(false)}
           onDone={() => {
             setMerging(false)
+            stopSelect()
+            void inval()
+          }}
+        />
+      )}
+      {intoOpen && !into && (
+        <PickPersonDialog exclude={chosen.map((p) => p.id)} onClose={() => setIntoOpen(false)} onPick={setInto} />
+      )}
+      {into && (
+        <MergeDialog
+          title={t('people.mergeInto')}
+          people={[into, ...chosen]}
+          keepId={into.id}
+          onClose={() => setInto(null)}
+          onDone={() => {
+            setInto(null)
+            setIntoOpen(false)
             stopSelect()
             void inval()
           }}

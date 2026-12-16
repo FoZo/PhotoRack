@@ -653,5 +653,11 @@
   "addressCannotVerify": "同じサーバーかどうか確認できません（PhotoRack 1.6.0 以降が必要で、古いアドレスがまだ応答している必要があります）。代わりに新しいアドレスでサインインできます。",
   "backupServer": "バックアップ先",
   "backupServerPick": "スマホのバックアップを受け取るサーバーは？",
-  "backupTargetOtherAccount": "{name} で設定：変更するにはそのアカウントに切り替えてください"
+  "backupTargetOtherAccount": "{name} で設定：変更するにはそのアカウントに切り替えてください",
+  "personUsePhoto": "この人の写真にする",
+  "personPhotoSet": "写真を設定しました",
+  "peopleMergeChoose": "残す人物を選択してください。他の人物はその人物に統合されます。",
+  "peopleMergeInto": "別の人物に統合",
+  "peopleMergeSelected": "選択した人物を統合",
+  "peopleSelect": "選択"
 }

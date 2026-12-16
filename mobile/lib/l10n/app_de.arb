@@ -653,5 +653,11 @@
   "addressCannotVerify": "Es lässt sich nicht prüfen, ob es derselbe Server ist (dafür ist PhotoRack 1.6.0 oder neuer nötig und die alte Adresse muss noch antworten). Du kannst dich stattdessen unter der neuen Adresse anmelden.",
   "backupServer": "Sicherung zu",
   "backupServerPick": "Welcher Server erhält die Handy-Sicherung?",
-  "backupTargetOtherAccount": "Wird in {name} eingestellt: wechsle zu diesem Konto, um es zu ändern"
+  "backupTargetOtherAccount": "Wird in {name} eingestellt: wechsle zu diesem Konto, um es zu ändern",
+  "personUsePhoto": "Als Personenfoto verwenden",
+  "personPhotoSet": "Foto festgelegt",
+  "peopleMergeChoose": "Wähle die Person, die bleiben soll. Die anderen werden mit ihr zusammengeführt.",
+  "peopleMergeInto": "Mit anderer Person zusammenführen",
+  "peopleMergeSelected": "Auswahl zusammenführen",
+  "peopleSelect": "Auswählen"
 }

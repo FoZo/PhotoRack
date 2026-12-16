@@ -888,6 +888,8 @@
   "people.noMatch": "Няма съвпадение.",
   "people.unassign": "Премахни от човек",
   "people.faceUpdated": "Лицето е обновено",
+  "people.usePhoto": "Да е снимката на човека",
+  "people.photoSet": "Снимката е зададена",
   "people.filter": "Човек",
   "people.anyone": "Всеки",
   "app.page.title": "Мобилно приложение",

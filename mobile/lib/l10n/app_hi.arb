@@ -653,5 +653,11 @@
   "addressCannotVerify": "जाँचा नहीं जा सकता कि यह वही सर्वर है (PhotoRack 1.6.0 या नया चाहिए और पुराना पता अभी भी जवाब देना चाहिए)। इसके बजाय आप नए पते पर साइन इन कर सकते हैं।",
   "backupServer": "बैकअप यहाँ",
   "backupServerPick": "फ़ोन का बैकअप कौन-सा सर्वर पाए?",
-  "backupTargetOtherAccount": "{name} में सेट है: बदलने के लिए उस खाते पर जाएँ"
+  "backupTargetOtherAccount": "{name} में सेट है: बदलने के लिए उस खाते पर जाएँ",
+  "personUsePhoto": "इस व्यक्ति की फ़ोटो बनाएँ",
+  "personPhotoSet": "फ़ोटो सेट हो गई",
+  "peopleMergeChoose": "वह व्यक्ति चुनें जिसे रखना है। बाकी उसमें मिला दिए जाएँगे।",
+  "peopleMergeInto": "किसी दूसरे व्यक्ति में मिलाएँ",
+  "peopleMergeSelected": "चुने गए को मिलाएँ",
+  "peopleSelect": "चुनें"
 }

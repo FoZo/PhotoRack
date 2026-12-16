@@ -14,6 +14,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"photorack/internal/db"
@@ -60,6 +61,8 @@ type Service struct {
 
 	wake      chan struct{}
 	userMu    sync.Map // userID -> *sync.Mutex
+	bgCluster sync.Map // userID -> struct{}: a background pass of ClusterForRequest runs
+	manualGen sync.Map // userID -> *atomic.Int64, see manualCount
 	reachMu   sync.Mutex
 	reachAt   time.Time
 	reachable bool
@@ -455,7 +458,7 @@ func (s *Service) EnsureClustered(ctx context.Context, userID int64) error {
 		// this runs on every request of the people pages.
 		return nil
 	}
-	sig := accessSig(cond, args) + fmt.Sprintf("|v4|t=%.3f|c=%d|px=%.0f|m=%s", s.Threshold, s.MinCluster, s.MinPx, model)
+	sig := s.clusterSig(cond, args, model)
 	var dirty int
 	var gen int64
 	var last, lastModel string
@@ -476,9 +479,12 @@ func (s *Service) EnsureClustered(ctx context.Context, userID int64) error {
 	if err == sql.ErrNoRows {
 		gen, lastModel = 0, ""
 	}
-	used, err := s.recluster(ctx, userID, cond, args, model, lastModel)
+	used, err := s.recluster(ctx, userID, cond, args, model, lastModel, s.manualCount(userID).Load())
 	if err == errRecognizing {
 		return nil // the people stay as they are until every face has the new model
+	}
+	if err == errStale {
+		return nil // the user stays flagged: the next pass starts from what they did
 	}
 	if err != nil {
 		return err
@@ -487,6 +493,47 @@ func (s *Service) EnsureClustered(ctx context.Context, userID int64) error {
 		ON CONFLICT(user_id) DO UPDATE SET dirty=CASE WHEN gen=? THEN 0 ELSE 1 END, access_sig=excluded.access_sig, clustered_at=excluded.clustered_at, model=excluded.model`,
 		gen, sig, time.Now().Unix(), used, userID, gen)
 	return err
+}
+
+// clusterSig: what a clustering pass depends on besides the faces: the media the user can
+// read, the clustering rules (changing them, or this program's rules, "v4": faces compared with
+// the person around the same date, groups everybody's faces again) and the model.
+func (s *Service) clusterSig(cond string, args []any, model string) string {
+	return accessSig(cond, args) + fmt.Sprintf("|v4|t=%.3f|c=%d|px=%.0f|m=%s", s.Threshold, s.MinCluster, s.MinPx, model)
+}
+
+// ClusterForRequest is EnsureClustered for the people pages. The request waits for the pass
+// only when the user was never grouped or what they can read (or the rules) changed, so that
+// the people of newly readable photos appear at once. When the user is only flagged (a merge,
+// rename, hide or new faces) the pass runs in the background and the request shows the people
+// as they are: a pass over tens of thousands of faces takes long, the change is already in the
+// people, and waiting for it made the page hang after every merge.
+func (s *Service) ClusterForRequest(ctx context.Context, userID int64) error {
+	cond, args, err := s.Access(ctx, userID)
+	if err != nil {
+		return err
+	}
+	var at sql.NullInt64
+	var last string
+	err = s.DB.R.QueryRowContext(ctx, `SELECT clustered_at,access_sig FROM face_user_state WHERE user_id=?`, userID).Scan(&at, &last)
+	if err != nil && err != sql.ErrNoRows {
+		return err
+	}
+	if !at.Valid || last != s.clusterSig(cond, args, s.Model(ctx)) {
+		return s.EnsureClustered(ctx, userID)
+	}
+	if _, running := s.bgCluster.LoadOrStore(userID, struct{}{}); running {
+		return nil
+	}
+	go func() {
+		defer s.bgCluster.Delete(userID)
+		bg, cancel := context.WithTimeout(context.WithoutCancel(ctx), 30*time.Minute)
+		defer cancel()
+		if err := s.EnsureClustered(bg, userID); err != nil {
+			s.Log.Warn("face clustering failed", "user", userID, "err", err)
+		}
+	}()
+	return nil
 }
 
 // recognizing reports whether images with faces still wait to be recognized with model (after
@@ -500,6 +547,24 @@ func (s *Service) recognizing(ctx context.Context, model string) bool {
 	err := s.DB.R.QueryRowContext(ctx, `SELECT 1 FROM face_scans s JOIN media m ON m.id=s.media_id
 		WHERE s.state=1 AND s.face_count>0 AND s.model<>? AND `+w+` LIMIT 1`, append([]any{model}, args...)...).Scan(&one)
 	return err == nil
+}
+
+// errStale: the user changed their people while a clustering pass ran; it writes nothing.
+var errStale = errors.New("people changed during clustering")
+
+// manualCount counts the manual changes of the user's people (merge, reassigning a face). A
+// clustering pass notes it before reading the people and writes nothing when it moved (see
+// recluster). Not the dirty gen: new faces raise that all the time while photos are scanned.
+func (s *Service) manualCount(userID int64) *atomic.Int64 {
+	v, _ := s.manualGen.LoadOrStore(userID, new(atomic.Int64))
+	return v.(*atomic.Int64)
+}
+
+// bumpManual is called inside the transaction of a manual change, before it commits: a pass
+// whose transaction comes after it then sees the new count.
+func (s *Service) bumpManual(userID int64) error {
+	s.manualCount(userID).Add(1)
+	return nil
 }
 
 // errRecognizing: the faces are being recognized again with a new model; clustering waits.
@@ -543,7 +608,7 @@ func (s *Service) clusterLoop(ctx context.Context) {
 // still being recognized again with a new model it changes nothing (errRecognizing); once they
 // all are, the first pass with the new model regroups everything (ClusterInput.Rebuild). Faces
 // that keep an old model (their file can no longer be read) are left out.
-func (s *Service) recluster(ctx context.Context, userID int64, cond string, args []any, model, lastModel string) (string, error) {
+func (s *Service) recluster(ctx context.Context, userID int64, cond string, args []any, model, lastModel string, manual int64) (string, error) {
 	rows, err := s.DB.R.QueryContext(ctx, `SELECT f.id,f.media_id,f.embedding,f.score,f.w*f.h*COALESCE(m.width,0)*COALESCE(m.height,0),f.model,m.taken_at
 		FROM faces f JOIN media m ON m.id=f.media_id WHERE `+cond, args...)
 	if err != nil {
@@ -624,6 +689,11 @@ func (s *Service) recluster(ctx context.Context, userID int64, cond string, args
 		score[f.ID] = f.Score
 	}
 	return model, s.DB.Tx(ctx, func(tx *sql.Tx) error {
+		// A merge or a reassignment since the people were read: this pass was computed from
+		// the people before it and would undo it.
+		if s.manualCount(userID).Load() != manual {
+			return errStale
+		}
 		// Drops first: a face taken from one person may join another in the same pass.
 		for _, fid := range res.DropAuto {
 			if _, err := tx.ExecContext(ctx, `DELETE FROM face_assign WHERE user_id=? AND face_id=? AND manual=0`, userID, fid); err != nil {
@@ -932,7 +1002,13 @@ func (s *Service) MergePeople(ctx context.Context, userID, targetID int64, sourc
 				return err
 			}
 		}
-		return nil
+		// A merge says that all these faces are one person: the faces the target had are
+		// confirmed too, or the next clustering pass could split them off again (it keeps only
+		// confirmed faces and lets the automatic ones go when they no longer fit).
+		if _, err := tx.ExecContext(ctx, `UPDATE face_assign SET manual=1 WHERE user_id=? AND person_id=?`, userID, targetID); err != nil {
+			return err
+		}
+		return s.bumpManual(userID)
 	})
 	if err == nil {
 		s.MarkUserDirty(ctx, userID)
@@ -976,7 +1052,10 @@ func (s *Service) AssignFace(ctx context.Context, userID, faceID, personID int64
 		}
 		// Drop automatic people that lost their last face.
 		_, err = tx.ExecContext(ctx, `DELETE FROM people WHERE user_id=? AND name='' AND NOT EXISTS (SELECT 1 FROM face_assign a WHERE a.person_id=people.id)`, userID)
-		return err
+		if err != nil {
+			return err
+		}
+		return s.bumpManual(userID)
 	})
 	if err == nil {
 		s.MarkUserDirty(ctx, userID)

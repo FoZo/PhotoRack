@@ -653,5 +653,11 @@
   "addressCannotVerify": "Nie można sprawdzić, czy to ten sam serwer (wymaga PhotoRack 1.6.0 lub nowszego, a stary adres musi nadal odpowiadać). Zamiast tego możesz zalogować się pod nowym adresem.",
   "backupServer": "Kopia zapasowa do",
   "backupServerPick": "Który serwer ma otrzymywać kopię zapasową telefonu?",
-  "backupTargetOtherAccount": "Ustawiane w {name}: przełącz się na to konto, aby to zmienić"
+  "backupTargetOtherAccount": "Ustawiane w {name}: przełącz się na to konto, aby to zmienić",
+  "personUsePhoto": "Ustaw jako zdjęcie osoby",
+  "personPhotoSet": "Zdjęcie ustawione",
+  "peopleMergeChoose": "Wybierz osobę do zachowania. Pozostałe zostaną z nią scalone.",
+  "peopleMergeInto": "Scal z inną osobą",
+  "peopleMergeSelected": "Scal zaznaczone",
+  "peopleSelect": "Zaznacz"
 }

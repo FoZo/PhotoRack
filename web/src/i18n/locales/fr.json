@@ -897,6 +897,8 @@
   "people.noMatch": "Aucune correspondance.",
   "people.unassign": "Retirer l'attribution",
   "people.faceUpdated": "Visage mis à jour",
+  "people.usePhoto": "Utiliser comme sa photo",
+  "people.photoSet": "Photo définie",
   "people.filter": "Personne",
   "people.anyone": "N'importe qui",
   "app.page.title": "Application mobile",

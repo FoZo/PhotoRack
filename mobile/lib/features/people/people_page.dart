@@ -78,13 +78,15 @@ Future<bool> togglePersonHidden(BuildContext context, WidgetRef ref, Person p) a
   }
 }
 
-/// Lets the user pick another person whose faces move into [target].
-Future<void> mergeIntoPerson(BuildContext context, WidgetRef ref, Person target) async {
+/// Lets the user pick another person to merge with [me]. The named one keeps the photos (an
+/// unnamed person merges into a named one, never the other way round). Returns the person that
+/// stays, or null when nothing was merged.
+Future<Person?> mergeIntoPerson(BuildContext context, WidgetRef ref, Person me) async {
   final l = context.l;
   final api = ref.read(apiProvider)!;
-  final others = (await api.people(includeHidden: true, scope: ref.read(effectiveScopeProvider))).where((x) => x.id != target.id).toList();
-  if (!context.mounted) return;
-  final src = await showModalBottomSheet<Person>(
+  final others = (await api.people(includeHidden: true, scope: ref.read(effectiveScopeProvider))).where((x) => x.id != me.id).toList();
+  if (!context.mounted) return null;
+  final picked = await showModalBottomSheet<Person>(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
@@ -107,16 +109,21 @@ Future<void> mergeIntoPerson(BuildContext context, WidgetRef ref, Person target)
       ),
     ),
   );
-  if (src == null || !context.mounted) return;
+  if (picked == null || !context.mounted) return null;
+  final keepPicked = !me.named && picked.named;
+  final target = keepPicked ? picked : me;
+  final src = keepPicked ? me : picked;
   final tn = target.named ? target.name : l.personUnnamed;
   final sn = src.named ? src.name : l.personUnnamed;
-  if (!await confirm(context, l.mergeConfirm(sn, tn), action: l.mergePerson) || !context.mounted) return;
+  if (!await confirm(context, l.mergeConfirm(sn, tn), action: l.mergePerson) || !context.mounted) return null;
   try {
     await api.mergePeople(target.id, [src.id]);
     ref.read(libraryRevisionProvider.notifier).bump();
     if (context.mounted) showSnack(context, l.mergeDone);
+    return target;
   } catch (e) {
     if (context.mounted) showError(context, e);
+    return null;
   }
 }
 
@@ -176,6 +183,9 @@ class _PeoplePageState extends ConsumerState<PeoplePage> {
   bool _busy = false;
   Object? _error;
   int _gen = 0;
+  // selection mode: several people merged together or into another person
+  bool _selecting = false;
+  final Set<int> _sel = {};
 
   @override
   void initState() {
@@ -252,14 +262,124 @@ class _PeoplePageState extends ConsumerState<PeoplePage> {
     _reload();
   }
 
+  void _toggle(Person p) => setState(() => _sel.contains(p.id) ? _sel.remove(p.id) : _sel.add(p.id));
+
+  void _stopSelecting() => setState(() {
+    _selecting = false;
+    _sel.clear();
+  });
+
+  /// Merges the selected people: into the one picked among them (a named one is offered first),
+  /// or into another person.
+  Future<void> _mergeSelected() async {
+    final l = context.l;
+    final api = ref.read(apiProvider)!;
+    final chosen = [for (final p in _items) if (_sel.contains(p.id)) p];
+    if (chosen.isEmpty) return;
+    chosen.sort((a, b) => a.named == b.named ? b.faceCount.compareTo(a.faceCount) : (a.named ? -1 : 1));
+    final pick = await showModalBottomSheet<Object>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (c) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * 0.7),
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              ListTile(title: Text(l.peopleMergeChoose, style: c.tt.titleMedium)),
+              if (chosen.length > 1)
+                for (final p in chosen)
+                  ListTile(
+                    leading: PersonAvatar(api: api, person: p, size: 44),
+                    title: Text(p.named ? p.name : l.personUnnamed),
+                    subtitle: Text(l.facesCount(p.faceCount)),
+                    onTap: () => Navigator.pop(c, p),
+                  ),
+              ListTile(leading: const Icon(Icons.call_merge), title: Text(l.peopleMergeInto), onTap: () => Navigator.pop(c, 'other')),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (pick == null || !mounted) return;
+    Person target;
+    if (pick is Person) {
+      target = pick;
+    } else {
+      final List<Person> all;
+      try {
+        all = (await api.people(includeHidden: true, scope: ref.read(effectiveScopeProvider))).where((x) => !_sel.contains(x.id)).toList();
+      } catch (e) {
+        if (mounted) showError(context, e);
+        return;
+      }
+      if (!mounted) return;
+      final other = await showModalBottomSheet<Person>(
+        context: context,
+        showDragHandle: true,
+        isScrollControlled: true,
+        builder: (c) => SafeArea(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * 0.7),
+            child: ListView.builder(
+              itemCount: all.length + 1,
+              itemBuilder: (c, i) {
+                if (i == 0) return ListTile(title: Text(l.peopleMergeInto, style: c.tt.titleMedium));
+                final p = all[i - 1];
+                return ListTile(
+                  leading: PersonAvatar(api: api, person: p, size: 44),
+                  title: Text(p.named ? p.name : l.personUnnamed),
+                  subtitle: Text(l.facesCount(p.faceCount)),
+                  onTap: () => Navigator.pop(c, p),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+      if (other == null || !mounted) return;
+      target = other;
+    }
+    final sources = [for (final p in chosen) if (p.id != target.id) p];
+    if (sources.isEmpty) return;
+    final sn = sources.map((p) => p.named ? p.name : l.personUnnamed).join(', ');
+    final tn = target.named ? target.name : l.personUnnamed;
+    if (!await confirm(context, l.mergeConfirm(sn, tn), action: l.mergePerson) || !mounted) return;
+    try {
+      await api.mergePeople(target.id, [for (final p in sources) p.id]);
+      if (!mounted) return;
+      _stopSelecting();
+      showSnack(context, l.mergeDone);
+      ref.read(libraryRevisionProvider.notifier).bump();
+    } catch (e) {
+      if (mounted) showError(context, e);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l;
     final api = ref.watch(apiProvider);
     return Scaffold(
-      appBar: AppBar(
+      appBar: _selecting
+          ? AppBar(
+              leading: IconButton(tooltip: l.cancel, icon: const Icon(Icons.close), onPressed: _stopSelecting),
+              title: Text(l.selectedCount(_sel.length)),
+              actions: [
+                if (_sel.length == 1)
+                  IconButton(
+                    tooltip: l.more,
+                    icon: const Icon(Icons.more_vert),
+                    onPressed: () => showPersonActions(context, ref, _items.firstWhere((p) => _sel.contains(p.id))),
+                  ),
+                IconButton(tooltip: l.peopleMergeSelected, icon: const Icon(Icons.call_merge), onPressed: _sel.isEmpty ? null : _mergeSelected),
+              ],
+            )
+          : AppBar(
         title: Text(l.people),
         actions: [
+          IconButton(tooltip: l.peopleSelect, icon: const Icon(Icons.checklist), onPressed: _items.isEmpty ? null : () => setState(() => _selecting = true)),
           const ScopeMenuButton(peopleOnly: true),
           IconButton(
             tooltip: l.peopleShowUnnamed,
@@ -318,16 +438,27 @@ class _PeoplePageState extends ConsumerState<PeoplePage> {
                                   itemCount: _items.length,
                                   itemBuilder: (c, i) {
                                     final p = _items[i];
+                                    final on = _sel.contains(p.id);
                                     return InkWell(
                                       borderRadius: BorderRadius.circular(16),
-                                      onTap: () => context.push('/more/people/${p.id}'),
-                                      onLongPress: () => showPersonActions(context, ref, p),
+                                      onTap: _selecting ? () => _toggle(p) : () => context.push('/more/people/${p.id}'),
+                                      onLongPress: _selecting ? () => _toggle(p) : () => showPersonActions(context, ref, p),
                                       child: Opacity(
                                         opacity: p.hidden ? 0.5 : 1,
                                         child: Column(
                                           children: [
                                             LayoutBuilder(
-                                              builder: (c, box) => PersonAvatar(api: api, person: p, size: box.maxWidth.clamp(0, 110)),
+                                              builder: (c, box) => Stack(
+                                                children: [
+                                                  PersonAvatar(api: api, person: p, size: box.maxWidth.clamp(0, 110)),
+                                                  if (_selecting)
+                                                    Positioned(
+                                                      right: 0,
+                                                      bottom: 0,
+                                                      child: Icon(on ? Icons.check_circle : Icons.radio_button_unchecked, color: on ? c.cs.primary : c.cs.outline, size: 28),
+                                                    ),
+                                                ],
+                                              ),
                                             ),
                                             const SizedBox(height: 6),
                                             Text(
@@ -528,7 +659,15 @@ class _PersonDetailPageState extends ConsumerState<PersonDetailPage> {
         ),
         if (p != null) ...[
           IconButton(tooltip: l.renamePerson, icon: const Icon(Icons.edit_outlined), onPressed: () => renamePerson(context, ref, p)),
-          IconButton(tooltip: l.mergePerson, icon: const Icon(Icons.call_merge), onPressed: () => mergeIntoPerson(context, ref, p)),
+          IconButton(
+            tooltip: l.mergePerson,
+            icon: const Icon(Icons.call_merge),
+            onPressed: () async {
+              final kept = await mergeIntoPerson(context, ref, p);
+              // this person was merged away: show the one that stays
+              if (kept != null && kept.id != p.id && context.mounted) context.pushReplacement('/more/people/${kept.id}');
+            },
+          ),
           IconButton(
             tooltip: p.hidden ? l.unhidePerson : l.hidePerson,
             icon: Icon(p.hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined),
@@ -580,6 +719,8 @@ class _FacesSectionState extends ConsumerState<FacesSection> {
               ListTile(leading: const Icon(Icons.person_add_alt_outlined), title: Text(l.assignFaceNew), onTap: () => Navigator.pop(c, 'new')),
               if (f.personId != null)
                 ListTile(leading: const Icon(Icons.person_off_outlined), title: Text(l.unassignFace), onTap: () => Navigator.pop(c, 'none')),
+              if (f.personId != null)
+                ListTile(leading: const Icon(Icons.account_circle_outlined), title: Text(l.personUsePhoto), onTap: () => Navigator.pop(c, 'cover')),
               for (final p in people)
                 ListTile(
                   leading: PersonAvatar(api: api, person: p, size: 40),
@@ -592,6 +733,17 @@ class _FacesSectionState extends ConsumerState<FacesSection> {
       ),
     );
     if (choice == null || !mounted) return;
+    if (choice == 'cover') {
+      // this face becomes the picture of its person
+      try {
+        await api.updatePerson(f.personId!, coverFaceId: f.faceId);
+        ref.read(libraryRevisionProvider.notifier).bump();
+        if (mounted) showSnack(context, l.personPhotoSet);
+      } catch (e) {
+        if (mounted) showError(context, e);
+      }
+      return;
+    }
     try {
       Face updated;
       if (choice == 'new') {

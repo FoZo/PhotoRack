@@ -2429,4 +2429,23 @@ class AppLocalizationsHi extends AppLocalizations {
   String backupTargetOtherAccount(String name) {
     return '$name में सेट है: बदलने के लिए उस खाते पर जाएँ';
   }
+
+  @override
+  String get personUsePhoto => 'इस व्यक्ति की फ़ोटो बनाएँ';
+
+  @override
+  String get personPhotoSet => 'फ़ोटो सेट हो गई';
+
+  @override
+  String get peopleMergeChoose =>
+      'वह व्यक्ति चुनें जिसे रखना है। बाकी उसमें मिला दिए जाएँगे।';
+
+  @override
+  String get peopleMergeInto => 'किसी दूसरे व्यक्ति में मिलाएँ';
+
+  @override
+  String get peopleMergeSelected => 'चुने गए को मिलाएँ';
+
+  @override
+  String get peopleSelect => 'चुनें';
 }

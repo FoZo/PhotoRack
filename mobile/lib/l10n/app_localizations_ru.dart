@@ -2510,4 +2510,23 @@ class AppLocalizationsRu extends AppLocalizations {
   String backupTargetOtherAccount(String name) {
     return 'Задаётся в $name: переключитесь на этот аккаунт, чтобы изменить';
   }
+
+  @override
+  String get personUsePhoto => 'Сделать фото человека';
+
+  @override
+  String get personPhotoSet => 'Фото установлено';
+
+  @override
+  String get peopleMergeChoose =>
+      'Выберите, кого оставить. Остальные будут объединены с ним.';
+
+  @override
+  String get peopleMergeInto => 'Объединить с другим человеком';
+
+  @override
+  String get peopleMergeSelected => 'Объединить выбранных';
+
+  @override
+  String get peopleSelect => 'Выбрать';
 }

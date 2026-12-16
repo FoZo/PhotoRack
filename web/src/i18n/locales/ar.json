@@ -924,6 +924,8 @@
   "people.noMatch": "لا يوجد تطابق.",
   "people.unassign": "إلغاء التعيين",
   "people.faceUpdated": "تم تحديث الوجه",
+  "people.usePhoto": "استخدامها صورة للشخص",
+  "people.photoSet": "تم تعيين الصورة",
   "people.filter": "الشخص",
   "people.anyone": "أي شخص",
   "app.page.title": "تطبيق الهاتف",

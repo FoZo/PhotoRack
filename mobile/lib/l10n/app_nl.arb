@@ -653,5 +653,11 @@
   "addressCannotVerify": "Er kan niet worden gecontroleerd of dit dezelfde server is (PhotoRack 1.6.0 of nieuwer is nodig en het oude adres moet nog antwoorden). Je kunt in plaats daarvan aanmelden op het nieuwe adres.",
   "backupServer": "Back-up naar",
   "backupServerPick": "Welke server ontvangt de telefoonback-up?",
-  "backupTargetOtherAccount": "Ingesteld in {name}: schakel naar dat account om het te wijzigen"
+  "backupTargetOtherAccount": "Ingesteld in {name}: schakel naar dat account om het te wijzigen",
+  "personUsePhoto": "Als foto van de persoon gebruiken",
+  "personPhotoSet": "Foto ingesteld",
+  "peopleMergeChoose": "Kies de persoon die je wilt behouden. De anderen worden daarmee samengevoegd.",
+  "peopleMergeInto": "Samenvoegen met een andere persoon",
+  "peopleMergeSelected": "Selectie samenvoegen",
+  "peopleSelect": "Selecteren"
 }

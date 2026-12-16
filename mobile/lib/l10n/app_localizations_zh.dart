@@ -2356,4 +2356,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String backupTargetOtherAccount(String name) {
     return '在 $name 中设置：切换到该账户即可更改';
   }
+
+  @override
+  String get personUsePhoto => '设为此人的照片';
+
+  @override
+  String get personPhotoSet => '照片已设置';
+
+  @override
+  String get peopleMergeChoose => '选择要保留的人物，其他人物将合并到其中。';
+
+  @override
+  String get peopleMergeInto => '合并到其他人物';
+
+  @override
+  String get peopleMergeSelected => '合并所选';
+
+  @override
+  String get peopleSelect => '选择';
 }

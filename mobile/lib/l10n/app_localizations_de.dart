@@ -2454,4 +2454,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String backupTargetOtherAccount(String name) {
     return 'Wird in $name eingestellt: wechsle zu diesem Konto, um es zu ändern';
   }
+
+  @override
+  String get personUsePhoto => 'Als Personenfoto verwenden';
+
+  @override
+  String get personPhotoSet => 'Foto festgelegt';
+
+  @override
+  String get peopleMergeChoose =>
+      'Wähle die Person, die bleiben soll. Die anderen werden mit ihr zusammengeführt.';
+
+  @override
+  String get peopleMergeInto => 'Mit anderer Person zusammenführen';
+
+  @override
+  String get peopleMergeSelected => 'Auswahl zusammenführen';
+
+  @override
+  String get peopleSelect => 'Auswählen';
 }

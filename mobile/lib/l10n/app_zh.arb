@@ -653,5 +653,11 @@
   "addressCannotVerify": "无法确认这是同一台服务器（需要 PhotoRack 1.6.0 或更高版本，且旧地址仍须可以访问）。您可以改为在新地址登录。",
   "backupServer": "备份到",
   "backupServerPick": "哪台服务器接收手机备份？",
-  "backupTargetOtherAccount": "在 {name} 中设置：切换到该账户即可更改"
+  "backupTargetOtherAccount": "在 {name} 中设置：切换到该账户即可更改",
+  "personUsePhoto": "设为此人的照片",
+  "personPhotoSet": "照片已设置",
+  "peopleMergeChoose": "选择要保留的人物，其他人物将合并到其中。",
+  "peopleMergeInto": "合并到其他人物",
+  "peopleMergeSelected": "合并所选",
+  "peopleSelect": "选择"
 }

@@ -2379,4 +2379,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String backupTargetOtherAccount(String name) {
     return '$name で設定：変更するにはそのアカウントに切り替えてください';
   }
+
+  @override
+  String get personUsePhoto => 'この人の写真にする';
+
+  @override
+  String get personPhotoSet => '写真を設定しました';
+
+  @override
+  String get peopleMergeChoose => '残す人物を選択してください。他の人物はその人物に統合されます。';
+
+  @override
+  String get peopleMergeInto => '別の人物に統合';
+
+  @override
+  String get peopleMergeSelected => '選択した人物を統合';
+
+  @override
+  String get peopleSelect => '選択';
 }

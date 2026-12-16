@@ -8,6 +8,11 @@ All notable changes to PhotoRack are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- People: a face in a photo can be made the picture of its person (click the face, "Use as their photo";
+  in the app, in the faces list under the photo).
+- People: the selected people can be merged into another person that is not selected; the Android app
+  can select several people too ("Select" in the top bar) and merge them into one of them or into
+  another person.
 - People (web and Android app): Maybe the same person. A person's page suggests people who may be the
   same person (the grouping keeps a person apart when it is not sure). Merge them, or mark them as not
   the same, which is remembered. Nothing is merged automatically. Only faces in photos you can open are
@@ -23,6 +28,13 @@ All notable changes to PhotoRack are documented here. The format follows
   and `unnamed`; without `limit` it still returns everybody.
 
 ### Fixed
+- People: a merge could come undone a moment later: the next grouping of the faces split the person's
+  own faces off into a new unnamed person. A merge now confirms all the faces of the person that
+  stays, and a grouping pass that started before a merge or a face change no longer writes over it.
+- People: after a merge, rename or hide the pages waited for all the user's faces to be grouped again
+  (long with tens of thousands of faces), so they seemed not to refresh. The grouping now runs in the
+  background; only a change of what the user can see still waits for it.
+- People: when an unnamed person is merged with a named one, the named one stays (web and app).
 - Viewer: the large preview of big JPEG photos (about 30 MP and more, e.g. 40 MP Fujifilm) failed with
   415 on slower servers: the photo was decoded at full size and the preview timed out. It is decoded at a
   fraction of the size again, about ten times faster: 2.5 to 3 s for the large preview of a 40, 61 or
@@ -37,6 +49,7 @@ All notable changes to PhotoRack are documented here. The format follows
   replaced by the folder's own rules (a rule for the user, or for a group the user is in) are marked.
 - Android app viewer: when the large preview cannot be made the app no longer tries again in a loop
   (the photo seemed to vanish and come back); the medium preview stays, drawn over the small one.
+
 
 ## [1.7.2]
 

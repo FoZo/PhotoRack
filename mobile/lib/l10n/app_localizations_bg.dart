@@ -2442,4 +2442,23 @@ class AppLocalizationsBg extends AppLocalizations {
   String backupTargetOtherAccount(String name) {
     return 'Задава се в $name: превключете към този акаунт, за да го смените';
   }
+
+  @override
+  String get personUsePhoto => 'Да е снимката на човека';
+
+  @override
+  String get personPhotoSet => 'Снимката е зададена';
+
+  @override
+  String get peopleMergeChoose =>
+      'Изберете човека, който да остане. Останалите се сливат в него.';
+
+  @override
+  String get peopleMergeInto => 'Слей с друг човек';
+
+  @override
+  String get peopleMergeSelected => 'Слей избраните';
+
+  @override
+  String get peopleSelect => 'Избор';
 }

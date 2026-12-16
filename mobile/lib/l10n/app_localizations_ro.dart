@@ -2486,4 +2486,23 @@ class AppLocalizationsRo extends AppLocalizations {
   String backupTargetOtherAccount(String name) {
     return 'Se setează în $name: comută la acel cont pentru a-l schimba';
   }
+
+  @override
+  String get personUsePhoto => 'Folosește ca fotografia persoanei';
+
+  @override
+  String get personPhotoSet => 'Fotografie setată';
+
+  @override
+  String get peopleMergeChoose =>
+      'Alegeți persoana care rămâne. Celelalte sunt combinate în ea.';
+
+  @override
+  String get peopleMergeInto => 'Combină cu altă persoană';
+
+  @override
+  String get peopleMergeSelected => 'Combină selecția';
+
+  @override
+  String get peopleSelect => 'Selectează';
 }

@@ -879,6 +879,8 @@
   "people.noMatch": "一致する人物はいません。",
   "people.unassign": "割り当てを解除",
   "people.faceUpdated": "顔を更新しました",
+  "people.usePhoto": "この人の写真にする",
+  "people.photoSet": "写真を設定しました",
   "people.filter": "人物",
   "people.anyone": "すべての人物",
   "app.page.title": "モバイルアプリ",

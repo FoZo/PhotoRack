@@ -653,5 +653,11 @@
   "addressCannotVerify": "Nu se poate verifica dacă este același server (este nevoie de PhotoRack 1.6.0 sau mai nou, iar adresa veche trebuie să mai răspundă). Te poți conecta în schimb la noua adresă.",
   "backupServer": "Backup către",
   "backupServerPick": "Ce server primește backupul telefonului?",
-  "backupTargetOtherAccount": "Se setează în {name}: comută la acel cont pentru a-l schimba"
+  "backupTargetOtherAccount": "Se setează în {name}: comută la acel cont pentru a-l schimba",
+  "personUsePhoto": "Folosește ca fotografia persoanei",
+  "personPhotoSet": "Fotografie setată",
+  "peopleMergeChoose": "Alegeți persoana care rămâne. Celelalte sunt combinate în ea.",
+  "peopleMergeInto": "Combină cu altă persoană",
+  "peopleMergeSelected": "Combină selecția",
+  "peopleSelect": "Selectează"
 }

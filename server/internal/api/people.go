@@ -118,7 +118,7 @@ func (s *Server) peopleCtx(r *http.Request) (*vfs.Access, library.Filter, string
 		return nil, library.Filter{}, "", nil, err
 	}
 	u := getReq(r).User
-	if err := s.Faces.EnsureClustered(r.Context(), u.ID); err != nil {
+	if err := s.Faces.ClusterForRequest(r.Context(), u.ID); err != nil {
 		return nil, library.Filter{}, "", nil, err
 	}
 	f := filterFor(u)
@@ -508,7 +508,7 @@ func (s *Server) personSearchCond(r *http.Request, raw string) (string, []any, e
 		return "", nil, errBad("personId must be a number")
 	}
 	u := getReq(r).User
-	if err := s.Faces.EnsureClustered(r.Context(), u.ID); err != nil {
+	if err := s.Faces.ClusterForRequest(r.Context(), u.ID); err != nil {
 		return "", nil, err
 	}
 	a, err := s.access(r)

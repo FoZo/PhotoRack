@@ -888,6 +888,8 @@
   "people.noMatch": "Nobody matches.",
   "people.unassign": "Unassign",
   "people.faceUpdated": "Face updated",
+  "people.usePhoto": "Use as their photo",
+  "people.photoSet": "Photo set",
   "people.filter": "Person",
   "people.anyone": "Anyone",
   "app.page.title": "Mobile app",

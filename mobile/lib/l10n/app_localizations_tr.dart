@@ -2441,4 +2441,23 @@ class AppLocalizationsTr extends AppLocalizations {
   String backupTargetOtherAccount(String name) {
     return '$name hesabında ayarlanır: değiştirmek için o hesaba geçin';
   }
+
+  @override
+  String get personUsePhoto => 'Kişinin fotoğrafı yap';
+
+  @override
+  String get personPhotoSet => 'Fotoğraf ayarlandı';
+
+  @override
+  String get peopleMergeChoose =>
+      'Tutulacak kişiyi seçin. Diğerleri bu kişiyle birleştirilir.';
+
+  @override
+  String get peopleMergeInto => 'Başka bir kişiyle birleştir';
+
+  @override
+  String get peopleMergeSelected => 'Seçilenleri birleştir';
+
+  @override
+  String get peopleSelect => 'Seç';
 }

@@ -653,5 +653,11 @@
   "addressCannotVerify": "لا يمكن التحقق من أنه الخادم نفسه (يلزم PhotoRack 1.6.0 أو أحدث ويجب أن يظل العنوان القديم يستجيب). يمكنك بدلًا من ذلك تسجيل الدخول على العنوان الجديد.",
   "backupServer": "النسخ الاحتياطي إلى",
   "backupServerPick": "أي خادم يستقبل النسخ الاحتياطي للهاتف؟",
-  "backupTargetOtherAccount": "يُضبط في {name}: انتقل إلى ذلك الحساب لتغييره"
+  "backupTargetOtherAccount": "يُضبط في {name}: انتقل إلى ذلك الحساب لتغييره",
+  "personUsePhoto": "استخدامها صورة للشخص",
+  "personPhotoSet": "تم تعيين الصورة",
+  "peopleMergeChoose": "اختر الشخص الذي تريد الإبقاء عليه. سيُدمج الآخرون فيه.",
+  "peopleMergeInto": "الدمج في شخص آخر",
+  "peopleMergeSelected": "دمج المحددين",
+  "peopleSelect": "تحديد"
 }

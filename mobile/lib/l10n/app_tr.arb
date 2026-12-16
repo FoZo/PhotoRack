@@ -653,5 +653,11 @@
   "addressCannotVerify": "Bunun aynı sunucu olduğu doğrulanamıyor (PhotoRack 1.6.0 veya üstü gerekir ve eski adres hâlâ yanıt vermelidir). Bunun yerine yeni adreste oturum açabilirsiniz.",
   "backupServer": "Yedekleme hedefi",
   "backupServerPick": "Telefon yedeğini hangi sunucu alsın?",
-  "backupTargetOtherAccount": "{name} hesabında ayarlanır: değiştirmek için o hesaba geçin"
+  "backupTargetOtherAccount": "{name} hesabında ayarlanır: değiştirmek için o hesaba geçin",
+  "personUsePhoto": "Kişinin fotoğrafı yap",
+  "personPhotoSet": "Fotoğraf ayarlandı",
+  "peopleMergeChoose": "Tutulacak kişiyi seçin. Diğerleri bu kişiyle birleştirilir.",
+  "peopleMergeInto": "Başka bir kişiyle birleştir",
+  "peopleMergeSelected": "Seçilenleri birleştir",
+  "peopleSelect": "Seç"
 }

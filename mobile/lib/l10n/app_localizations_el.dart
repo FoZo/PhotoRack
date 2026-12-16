@@ -2466,4 +2466,23 @@ class AppLocalizationsEl extends AppLocalizations {
   String backupTargetOtherAccount(String name) {
     return 'Ορίζεται στον $name: μεταβείτε σε αυτόν τον λογαριασμό για να το αλλάξετε';
   }
+
+  @override
+  String get personUsePhoto => 'Ορισμός ως φωτογραφία του';
+
+  @override
+  String get personPhotoSet => 'Η φωτογραφία ορίστηκε';
+
+  @override
+  String get peopleMergeChoose =>
+      'Επιλέξτε το άτομο που θα διατηρηθεί. Τα υπόλοιπα συγχωνεύονται σε αυτό.';
+
+  @override
+  String get peopleMergeInto => 'Συγχώνευση με άλλο άτομο';
+
+  @override
+  String get peopleMergeSelected => 'Συγχώνευση επιλεγμένων';
+
+  @override
+  String get peopleSelect => 'Επιλογή';
 }

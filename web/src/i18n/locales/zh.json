@@ -879,6 +879,8 @@
   "people.noMatch": "没有匹配的人物。",
   "people.unassign": "取消分配",
   "people.faceUpdated": "人脸已更新",
+  "people.usePhoto": "设为此人的照片",
+  "people.photoSet": "照片已设置",
   "people.filter": "人物",
   "people.anyone": "任何人",
   "app.page.title": "手机应用",

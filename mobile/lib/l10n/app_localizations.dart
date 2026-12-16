@@ -4050,6 +4050,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set on {name}: switch to that account to change it'**
   String backupTargetOtherAccount(String name);
+
+  /// No description provided for @personUsePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Use as their photo'**
+  String get personUsePhoto;
+
+  /// No description provided for @personPhotoSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo set'**
+  String get personPhotoSet;
+
+  /// No description provided for @peopleMergeChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the person to keep. The others are merged into it.'**
+  String get peopleMergeChoose;
+
+  /// No description provided for @peopleMergeInto.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge into another person'**
+  String get peopleMergeInto;
+
+  /// No description provided for @peopleMergeSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge selected'**
+  String get peopleMergeSelected;
+
+  /// No description provided for @peopleSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get peopleSelect;
 }
 
 class _AppLocalizationsDelegate

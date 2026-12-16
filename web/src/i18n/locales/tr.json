@@ -888,6 +888,8 @@
   "people.noMatch": "Eşleşen kimse yok.",
   "people.unassign": "Atamayı kaldır",
   "people.faceUpdated": "Yüz güncellendi",
+  "people.usePhoto": "Kişinin fotoğrafı yap",
+  "people.photoSet": "Fotoğraf ayarlandı",
   "people.filter": "Kişi",
   "people.anyone": "Herkes",
   "app.page.title": "Mobil uygulama",

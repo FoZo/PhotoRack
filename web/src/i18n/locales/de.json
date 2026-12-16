@@ -888,6 +888,8 @@
   "people.noMatch": "Niemand passt.",
   "people.unassign": "Zuordnung aufheben",
   "people.faceUpdated": "Gesicht aktualisiert",
+  "people.usePhoto": "Als Personenfoto verwenden",
+  "people.photoSet": "Foto festgelegt",
   "people.filter": "Person",
   "people.anyone": "Beliebig",
   "app.page.title": "Mobile App",

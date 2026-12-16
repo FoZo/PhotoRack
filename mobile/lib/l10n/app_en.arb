@@ -1310,5 +1310,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "personUsePhoto": "Use as their photo",
+  "personPhotoSet": "Photo set",
+  "peopleMergeChoose": "Choose the person to keep. The others are merged into it.",
+  "peopleMergeInto": "Merge into another person",
+  "peopleMergeSelected": "Merge selected",
+  "peopleSelect": "Select"
 }

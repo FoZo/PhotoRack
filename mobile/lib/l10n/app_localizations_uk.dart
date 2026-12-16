@@ -2505,4 +2505,23 @@ class AppLocalizationsUk extends AppLocalizations {
   String backupTargetOtherAccount(String name) {
     return 'Задається в $name: перейдіть до цього облікового запису, щоб змінити';
   }
+
+  @override
+  String get personUsePhoto => 'Зробити фото людини';
+
+  @override
+  String get personPhotoSet => 'Фото встановлено';
+
+  @override
+  String get peopleMergeChoose =>
+      'Виберіть особу, яку слід залишити. Інших буде об\'єднано з нею.';
+
+  @override
+  String get peopleMergeInto => 'Об\'єднати з іншою особою';
+
+  @override
+  String get peopleMergeSelected => 'Об\'єднати вибраних';
+
+  @override
+  String get peopleSelect => 'Вибрати';
 }

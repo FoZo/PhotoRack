@@ -585,3 +585,44 @@ func addVecs(a, b Vec) Vec {
 	}
 	return out
 }
+
+// A merge of two different looking groups holds: the next clustering pass must not split the
+// target's own faces off again, and a pass computed before a manual change writes nothing.
+func TestServiceMergeSurvivesClustering(t *testing.T) {
+	e := newEnv(t)
+	r := rand.New(rand.NewSource(21))
+	a, b := randCenter(r), randCenter(r)
+	for i := 0; i < 3; i++ {
+		e.addMedia(t, "u1", unit(r, a, 0.02))
+		e.addMedia(t, "u1", unit(r, b, 0.02))
+	}
+	uid := e.user[1]
+	if err := e.svc.EnsureClustered(e.ctx, uid); err != nil {
+		t.Fatal(err)
+	}
+	list := e.people(t, uid)
+	if len(list) != 2 {
+		t.Fatalf("want 2 people, got %+v", list)
+	}
+	if err := e.svc.MergePeople(e.ctx, uid, list[0].ID, []int64{list[1].ID}); err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 2; i++ {
+		if err := e.svc.EnsureClustered(e.ctx, uid); err != nil {
+			t.Fatal(err)
+		}
+		if got := e.people(t, uid); len(got) != 1 || got[0].FaceCount != 6 {
+			t.Fatalf("pass %d after merge: %+v", i, got)
+		}
+	}
+
+	// A pass that read the people before a manual change gives up.
+	cond, args, _ := e.svc.Access(e.ctx, uid)
+	before := e.svc.manualCount(uid).Load()
+	if err := e.svc.bumpManual(uid); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.svc.recluster(e.ctx, uid, cond, args, "", "", before); err != errStale {
+		t.Fatalf("stale pass: %v", err)
+	}
+}

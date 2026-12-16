@@ -274,10 +274,11 @@ class ErrorView extends StatelessWidget {
 /// Authenticated thumbnail. The cache key contains the thumbVersion so edited
 /// files refresh while untouched ones are never re-downloaded.
 class PhotoThumb extends StatelessWidget {
-  const PhotoThumb({super.key, required this.api, required this.id, required this.version, this.size = 'sm', this.fit = BoxFit.cover, this.cacheWidth}) : media = null;
+  const PhotoThumb({super.key, required this.api, required this.id, required this.version, this.size = 'sm', this.fit = BoxFit.cover, this.cacheWidth, this.overlay = false})
+      : media = null;
 
   /// Thumbnail of any media; vault items use the in-memory-only provider.
-  PhotoThumb.media({super.key, required this.api, required Media this.media, this.size = 'sm', this.fit = BoxFit.cover, this.cacheWidth})
+  PhotoThumb.media({super.key, required this.api, required Media this.media, this.size = 'sm', this.fit = BoxFit.cover, this.cacheWidth, this.overlay = false})
       : id = media.id,
         version = media.thumbVersion;
   final Media? media;
@@ -287,6 +288,9 @@ class PhotoThumb extends StatelessWidget {
   final String size;
   final BoxFit fit;
   final int? cacheWidth;
+
+  /// Drawn over another picture: nothing while loading or after an error, so what is under it stays visible.
+  final bool overlay;
 
   @override
   Widget build(BuildContext context) {
@@ -300,8 +304,8 @@ class PhotoThumb extends StatelessWidget {
       fit: fit,
       memCacheWidth: cacheWidth,
       fadeInDuration: const Duration(milliseconds: 120),
-      placeholder: (_, _) => ColoredBox(color: bg),
-      errorWidget: (_, _, _) => ColoredBox(color: bg, child: Icon(Icons.broken_image_outlined, color: context.cs.outline)),
+      placeholder: (_, _) => overlay ? const SizedBox.shrink() : ColoredBox(color: bg),
+      errorWidget: (_, _, _) => overlay ? const SizedBox.shrink() : ColoredBox(color: bg, child: Icon(Icons.broken_image_outlined, color: context.cs.outline)),
     );
   }
 }

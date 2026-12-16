@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:chewie/chewie.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart' show HttpExceptionWithStatus;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -210,14 +211,20 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
     setState(() => _failures[m.id] = manual ? 0 : (_failures[m.id] ?? 0) + 1);
   }
 
-  Widget _imageFailed(ApiClient api, Media m) {
-    final n = _failures[m.id] ?? 0;
+  Widget _imageFailed(ApiClient api, Media m, Object error) {
+    // 415: the server cannot make the large preview of this file; trying again does not help.
+    final permanent = error is HttpExceptionWithStatus && error.statusCode == 415;
+    final n = permanent ? 2 : (_failures[m.id] ?? 0);
     if (n < 2 && _retrying.add(m.id)) {
       Timer(Duration(seconds: 2 * (n + 1)), () => _retryImage(api, m));
     }
     return Stack(fit: StackFit.expand, children: [
-      PhotoThumb.media(api: api, media: m, size: 'md', fit: BoxFit.contain),
-      if (n >= 2)
+      // the small preview (already shown while loading) stays under the medium one: no blank flash
+      PhotoThumb.media(api: api, media: m, fit: BoxFit.contain),
+      PhotoThumb.media(api: api, media: m, size: 'md', fit: BoxFit.contain, overlay: true),
+      if (permanent)
+        const SizedBox.shrink()
+      else if (n >= 2)
         Align(
           alignment: const Alignment(0, 0.8),
           child: FilledButton.tonalIcon(
@@ -641,7 +648,7 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
                     PhotoThumb.media(api: api, media: it, fit: BoxFit.contain),
                     const Center(child: CircularProgressIndicator()),
                   ]),
-                  errorBuilder: (c, e, s) => _imageFailed(api, it),
+                  errorBuilder: (c, e, s) => _imageFailed(api, it, e),
                 );
               },
             ),

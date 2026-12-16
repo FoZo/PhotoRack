@@ -128,7 +128,9 @@ var ThumbLimits = []string{"-limit", "memory", "256MiB", "-limit", "map", "512Mi
 
 // MaxThumbPixels is the largest image (width*height) that is decoded for a thumbnail.
 // Bigger images stay viewable as originals but get no generated thumbnail (decompression bombs).
-const MaxThumbPixels = 100_000_000
+// Room for medium format (102 MP), pixel-shift (240 MP) and stitched panoramas; JPEGs are decoded
+// at a fraction of their size anyway (see magickThumb).
+const MaxThumbPixels = 300_000_000
 
 // magickSem bounds concurrent ImageMagick processes independently of the thumbnail workers.
 var magickSem = make(chan struct{}, 2)

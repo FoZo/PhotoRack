@@ -25,7 +25,11 @@ All notable changes to PhotoRack are documented here. The format follows
 ### Fixed
 - Viewer: the large preview of big JPEG photos (about 30 MP and more, e.g. 40 MP Fujifilm) failed with
   415 on slower servers: the photo was decoded at full size and the preview timed out. It is decoded at a
-  fraction of the size again, about ten times faster.
+  fraction of the size again, about ten times faster: 2.5 to 3 s for the large preview of a 40, 61 or
+  102 MP photo. Photos up to 300 MP (was 100 MP) get previews, so medium format (102 MP) and pixel-shift
+  images too.
+- Android app viewer: when the large preview cannot be made the app no longer tries again in a loop
+  (the photo seemed to vanish and come back); the medium preview stays, drawn over the small one.
 
 ## [1.7.2]
 

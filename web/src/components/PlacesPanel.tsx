@@ -23,9 +23,12 @@ interface Props {
 const PAGE = 60
 
 function Cover({ id, version }: { id: number | null; version: string | null }) {
+  // A thumbnail that cannot be loaded shows the map icon, not a broken image.
+  const src = id ? appUrls.thumb({ id, thumbVersion: version ?? '' }, 'sm') : null
+  const [failed, setFailed] = useState<string | null>(null)
   return (
     <span className="place-cover">
-      {id ? <img src={appUrls.thumb({ id, thumbVersion: version ?? '' }, 'sm')} alt="" loading="lazy" /> : <Icon name="map" size={18} />}
+      {src && failed !== src ? <img src={src} alt="" loading="lazy" onError={() => setFailed(src)} /> : <Icon name="map" size={18} />}
     </span>
   )
 }

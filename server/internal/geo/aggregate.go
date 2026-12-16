@@ -11,6 +11,8 @@ type PlaceRow struct {
 	ThumbFP  string
 	TakenAt  int64
 	Lat, Lon float64
+	// NoThumb: its thumbnail could not be made; it is the cover only when nothing else has one.
+	NoThumb bool
 }
 
 // CityGroup is one city inside a country.
@@ -37,14 +39,16 @@ type acc struct {
 	coverID      int64
 	coverFP      string
 	coverTaken   int64
+	coverBad     bool
 	sumLat       float64
 	sumLon       float64
 	region, name string
 }
 
 func (a *acc) add(r PlaceRow) {
-	if a.count == 0 || r.TakenAt > a.coverTaken || (r.TakenAt == a.coverTaken && r.MediaID > a.coverID) {
-		a.coverID, a.coverFP, a.coverTaken = r.MediaID, r.ThumbFP, r.TakenAt
+	newer := r.TakenAt > a.coverTaken || (r.TakenAt == a.coverTaken && r.MediaID > a.coverID)
+	if a.count == 0 || (a.coverBad && !r.NoThumb) || (a.coverBad == r.NoThumb && newer) {
+		a.coverID, a.coverFP, a.coverTaken, a.coverBad = r.MediaID, r.ThumbFP, r.TakenAt, r.NoThumb
 	}
 	a.count++
 	a.sumLat += r.Lat

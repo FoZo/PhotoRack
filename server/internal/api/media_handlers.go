@@ -48,7 +48,12 @@ func (s *Server) serveThumb(w http.ResponseWriter, r *http.Request, it *library.
 			return nil
 		}
 		if size == "sm" {
-			s.DB.W.ExecContext(r.Context(), `UPDATE media SET thumb_state=2 WHERE id=? AND fp=? AND thumb_state=0`, it.ID, it.FP)
+			// Logged once per file (when it is first marked failed), with the tool's reason.
+			if res, e := s.DB.W.ExecContext(r.Context(), `UPDATE media SET thumb_state=2 WHERE id=? AND fp=? AND thumb_state=0`, it.ID, it.FP); e == nil {
+				if n, _ := res.RowsAffected(); n > 0 {
+					s.Log.Warn("thumbnail failed", "id", it.ID, "path", it.Path, "ext", it.Ext, "category", it.Category, "err", err)
+				}
+			}
 		}
 		return &apiError{Status: 415, Code: "unsupported_type", Msg: "no thumbnail available for this file"}
 	}

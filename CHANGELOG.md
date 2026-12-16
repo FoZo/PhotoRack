@@ -14,6 +14,9 @@ All notable changes to PhotoRack are documented here. The format follows
   compared.
 
 ### Changed
+- Web: a photo with a hidden RAW file (RAW + JPEG pair) is marked with a small black dot instead of the
+  +RAW label, in the grid and in the viewer; hovering it says so, clicking it in the viewer opens the
+  RAW file. The RAW editor button (sun) in the viewer is orange.
 - People (web and Android app): only the named people are shown at first; Show unnamed lists the others
   too. With thousands of people found in a large library the page was huge. The list loads in pages
   while scrolling instead of all at once. `GET /people` takes `offset` and `limit` and returns `total`

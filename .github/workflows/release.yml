@@ -74,9 +74,18 @@ jobs:
           cache: true
       - name: Build
         working-directory: mobile
+        # Maven Central sometimes refuses GitHub's runners for a while (429 Too Many Requests):
+        # try again after a pause instead of failing the release. Nothing is cached between runs,
+        # so every build downloads its libraries fresh.
         run: |
           flutter pub get
-          flutter build apk --release
+          for wait in 60 180 0; do
+            flutter build apk --release && exit 0
+            [ "$wait" -eq 0 ] && break
+            echo "::warning::APK build failed, trying again in ${wait}s"
+            sleep "$wait"
+          done
+          exit 1
       - name: Verify the APK is release-signed and name it
         env:
           VERSION: ${{ needs.verify.outputs.version }}

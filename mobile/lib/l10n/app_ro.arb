@@ -617,5 +617,21 @@
   "viewerShowTools": "Arată instrumentele",
   "viewerOpenRaw": "Deschide fișierul RAW",
   "viewerBackFromRaw": "Înapoi la fotografie",
-  "viewerHideTools": "Ascunde instrumentele"
+  "viewerHideTools": "Ascunde instrumentele",
+  "accountsTitle": "Servere și conturi",
+  "accountAdd": "Adaugă un server sau un cont",
+  "accountSignedOut": "Deconectat: atinge pentru a te conecta",
+  "accountBackupHere": "Backupul telefonului merge aici",
+  "accountRemove": "Elimină de pe acest telefon",
+  "accountRemoveConfirm": "Elimini {name} ({url}) de pe acest telefon? Vei fi deconectat, iar evidența a ce a salvat acest telefon acolo va fi uitată. Nimic nu se șterge pe server.",
+  "accountSignInThere": "Conectează-te acolo",
+  "changeAddress": "Schimbă adresa",
+  "changeAddressHint": "Noua adresă a acestui server, de exemplu după o schimbare de domeniu. Conectarea, backupul și setările rămân.",
+  "addressChanged": "Adresa a fost schimbată",
+  "addressUnreachable": "Niciun server PhotoRack nu răspunde la această adresă.",
+  "addressOtherServer": "Această adresă duce la un alt server PhotoRack. Îl poți adăuga ca alt cont.",
+  "addressCannotVerify": "Nu se poate verifica dacă este același server (este nevoie de PhotoRack 1.6.0 sau mai nou, iar adresa veche trebuie să mai răspundă). Te poți conecta în schimb la noua adresă.",
+  "backupServer": "Backup către",
+  "backupServerPick": "Ce server primește backupul telefonului?",
+  "backupTargetOtherAccount": "Se setează în {name}: comută la acel cont pentru a-l schimba"
 }

@@ -617,5 +617,21 @@
   "viewerShowTools": "Mostrar herramientas",
   "viewerOpenRaw": "Abrir el archivo RAW",
   "viewerBackFromRaw": "Volver a la foto",
-  "viewerHideTools": "Ocultar herramientas"
+  "viewerHideTools": "Ocultar herramientas",
+  "accountsTitle": "Servidores y cuentas",
+  "accountAdd": "Añadir un servidor o una cuenta",
+  "accountSignedOut": "Sesión cerrada: toca para iniciar sesión",
+  "accountBackupHere": "La copia de seguridad del teléfono va aquí",
+  "accountRemove": "Quitar de este teléfono",
+  "accountRemoveConfirm": "¿Quitar {name} ({url}) de este teléfono? Se cerrará la sesión y se olvidará el registro de lo que este teléfono copió allí. No se borra nada en el servidor.",
+  "accountSignInThere": "Iniciar sesión allí",
+  "changeAddress": "Cambiar dirección",
+  "changeAddressHint": "La nueva dirección de este servidor, por ejemplo tras un cambio de dominio. La sesión, la copia de seguridad y los ajustes se mantienen.",
+  "addressChanged": "Dirección cambiada",
+  "addressUnreachable": "Ningún servidor PhotoRack responde en esta dirección.",
+  "addressOtherServer": "Esta dirección lleva a otro servidor PhotoRack. Puedes añadirlo como otra cuenta.",
+  "addressCannotVerify": "No se puede comprobar que sea el mismo servidor (requiere PhotoRack 1.6.0 o posterior y la dirección antigua debe seguir respondiendo). En su lugar, puedes iniciar sesión en la nueva dirección.",
+  "backupServer": "Copia de seguridad en",
+  "backupServerPick": "¿Qué servidor recibe la copia de seguridad del teléfono?",
+  "backupTargetOtherAccount": "Se configura en {name}: cambia a esa cuenta para modificarlo"
 }

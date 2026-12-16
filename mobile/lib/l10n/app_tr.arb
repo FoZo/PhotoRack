@@ -617,5 +617,21 @@
   "viewerShowTools": "Araçları göster",
   "viewerOpenRaw": "RAW dosyasını aç",
   "viewerBackFromRaw": "Fotoğrafa dön",
-  "viewerHideTools": "Araçları gizle"
+  "viewerHideTools": "Araçları gizle",
+  "accountsTitle": "Sunucular ve hesaplar",
+  "accountAdd": "Sunucu veya hesap ekle",
+  "accountSignedOut": "Oturum kapalı: oturum açmak için dokunun",
+  "accountBackupHere": "Telefon yedeği buraya gider",
+  "accountRemove": "Bu telefondan kaldır",
+  "accountRemoveConfirm": "{name} ({url}) bu telefondan kaldırılsın mı? Oturumunuz kapatılır ve bu telefonun oraya yedeklediklerinin kaydı unutulur. Sunucuda hiçbir şey silinmez.",
+  "accountSignInThere": "Orada oturum aç",
+  "changeAddress": "Adresi değiştir",
+  "changeAddressHint": "Bu sunucunun yeni adresi, örneğin alan adı değişikliğinden sonra. Oturum, yedekleme ve ayarlar korunur.",
+  "addressChanged": "Adres değiştirildi",
+  "addressUnreachable": "Bu adreste yanıt veren bir PhotoRack sunucusu yok.",
+  "addressOtherServer": "Bu adres başka bir PhotoRack sunucusuna gidiyor. Onu ayrı bir hesap olarak ekleyebilirsiniz.",
+  "addressCannotVerify": "Bunun aynı sunucu olduğu doğrulanamıyor (PhotoRack 1.6.0 veya üstü gerekir ve eski adres hâlâ yanıt vermelidir). Bunun yerine yeni adreste oturum açabilirsiniz.",
+  "backupServer": "Yedekleme hedefi",
+  "backupServerPick": "Telefon yedeğini hangi sunucu alsın?",
+  "backupTargetOtherAccount": "{name} hesabında ayarlanır: değiştirmek için o hesaba geçin"
 }

@@ -2430,4 +2430,60 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get viewerHideTools => 'إخفاء الأدوات';
+
+  @override
+  String get accountsTitle => 'الخوادم والحسابات';
+
+  @override
+  String get accountAdd => 'إضافة خادم أو حساب';
+
+  @override
+  String get accountSignedOut => 'تم تسجيل الخروج: اضغط لتسجيل الدخول';
+
+  @override
+  String get accountBackupHere => 'النسخ الاحتياطي للهاتف يذهب إلى هنا';
+
+  @override
+  String get accountRemove => 'إزالة من هذا الهاتف';
+
+  @override
+  String accountRemoveConfirm(String name, String url) {
+    return 'هل تريد إزالة $name ($url) من هذا الهاتف؟ سيتم تسجيل خروجك ونسيان سجل ما نسخه هذا الهاتف احتياطيًا هناك. لا يُحذف شيء على الخادم.';
+  }
+
+  @override
+  String get accountSignInThere => 'تسجيل الدخول هناك';
+
+  @override
+  String get changeAddress => 'تغيير العنوان';
+
+  @override
+  String get changeAddressHint =>
+      'العنوان الجديد لهذا الخادم، مثلًا بعد تغيير النطاق. يبقى تسجيل الدخول والنسخ الاحتياطي والإعدادات كما هي.';
+
+  @override
+  String get addressChanged => 'تم تغيير العنوان';
+
+  @override
+  String get addressUnreachable =>
+      'لا يستجيب أي خادم PhotoRack على هذا العنوان.';
+
+  @override
+  String get addressOtherServer =>
+      'هذا العنوان يقود إلى خادم PhotoRack آخر. يمكنك إضافته كحساب آخر.';
+
+  @override
+  String get addressCannotVerify =>
+      'لا يمكن التحقق من أنه الخادم نفسه (يلزم PhotoRack 1.6.0 أو أحدث ويجب أن يظل العنوان القديم يستجيب). يمكنك بدلًا من ذلك تسجيل الدخول على العنوان الجديد.';
+
+  @override
+  String get backupServer => 'النسخ الاحتياطي إلى';
+
+  @override
+  String get backupServerPick => 'أي خادم يستقبل النسخ الاحتياطي للهاتف؟';
+
+  @override
+  String backupTargetOtherAccount(String name) {
+    return 'يُضبط في $name: انتقل إلى ذلك الحساب لتغييره';
+  }
 }

@@ -2261,4 +2261,59 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get viewerHideTools => 'ツールを隠す';
+
+  @override
+  String get accountsTitle => 'サーバーとアカウント';
+
+  @override
+  String get accountAdd => 'サーバーまたはアカウントを追加';
+
+  @override
+  String get accountSignedOut => 'サインアウト済み：タップしてサインイン';
+
+  @override
+  String get accountBackupHere => 'スマホのバックアップ先';
+
+  @override
+  String get accountRemove => 'このスマホから削除';
+
+  @override
+  String accountRemoveConfirm(String name, String url) {
+    return '$name（$url）をこのスマホから削除しますか？サインアウトされ、このスマホがそこへバックアップした記録は消去されます。サーバー上のものは削除されません。';
+  }
+
+  @override
+  String get accountSignInThere => 'そこにサインイン';
+
+  @override
+  String get changeAddress => 'アドレスを変更';
+
+  @override
+  String get changeAddressHint =>
+      'このサーバーの新しいアドレス（ドメイン変更後など）。サインイン、バックアップ、設定はそのまま残ります。';
+
+  @override
+  String get addressChanged => 'アドレスを変更しました';
+
+  @override
+  String get addressUnreachable => 'このアドレスで応答する PhotoRack サーバーがありません。';
+
+  @override
+  String get addressOtherServer =>
+      'このアドレスは別の PhotoRack サーバーです。別のアカウントとして追加できます。';
+
+  @override
+  String get addressCannotVerify =>
+      '同じサーバーかどうか確認できません（PhotoRack 1.6.0 以降が必要で、古いアドレスがまだ応答している必要があります）。代わりに新しいアドレスでサインインできます。';
+
+  @override
+  String get backupServer => 'バックアップ先';
+
+  @override
+  String get backupServerPick => 'スマホのバックアップを受け取るサーバーは？';
+
+  @override
+  String backupTargetOtherAccount(String name) {
+    return '$name で設定：変更するにはそのアカウントに切り替えてください';
+  }
 }

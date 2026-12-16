@@ -2396,4 +2396,61 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get viewerHideTools => 'Ukryj narzędzia';
+
+  @override
+  String get accountsTitle => 'Serwery i konta';
+
+  @override
+  String get accountAdd => 'Dodaj serwer lub konto';
+
+  @override
+  String get accountSignedOut => 'Wylogowano: dotknij, aby się zalogować';
+
+  @override
+  String get accountBackupHere => 'Kopia zapasowa telefonu trafia tutaj';
+
+  @override
+  String get accountRemove => 'Usuń z tego telefonu';
+
+  @override
+  String accountRemoveConfirm(String name, String url) {
+    return 'Usunąć $name ($url) z tego telefonu? Zostaniesz wylogowany, a zapis tego, co ten telefon tam skopiował, zostanie zapomniany. Na serwerze nic nie jest usuwane.';
+  }
+
+  @override
+  String get accountSignInThere => 'Zaloguj się tam';
+
+  @override
+  String get changeAddress => 'Zmień adres';
+
+  @override
+  String get changeAddressHint =>
+      'Nowy adres tego serwera, na przykład po zmianie domeny. Logowanie, kopia zapasowa i ustawienia pozostają.';
+
+  @override
+  String get addressChanged => 'Adres zmieniony';
+
+  @override
+  String get addressUnreachable =>
+      'Pod tym adresem nie odpowiada serwer PhotoRack.';
+
+  @override
+  String get addressOtherServer =>
+      'Ten adres prowadzi do innego serwera PhotoRack. Możesz dodać go jako osobne konto.';
+
+  @override
+  String get addressCannotVerify =>
+      'Nie można sprawdzić, czy to ten sam serwer (wymaga PhotoRack 1.6.0 lub nowszego, a stary adres musi nadal odpowiadać). Zamiast tego możesz zalogować się pod nowym adresem.';
+
+  @override
+  String get backupServer => 'Kopia zapasowa do';
+
+  @override
+  String get backupServerPick =>
+      'Który serwer ma otrzymywać kopię zapasową telefonu?';
+
+  @override
+  String backupTargetOtherAccount(String name) {
+    return 'Ustawiane w $name: przełącz się na to konto, aby to zmienić';
+  }
 }

@@ -2313,4 +2313,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viewerHideTools => 'Hide tools';
+
+  @override
+  String get accountsTitle => 'Servers and accounts';
+
+  @override
+  String get accountAdd => 'Add a server or account';
+
+  @override
+  String get accountSignedOut => 'Signed out: tap to sign in';
+
+  @override
+  String get accountBackupHere => 'Phone backup goes here';
+
+  @override
+  String get accountRemove => 'Remove from this phone';
+
+  @override
+  String accountRemoveConfirm(String name, String url) {
+    return 'Remove $name ($url) from this phone? You are signed out of it and the record of what this phone backed up there is forgotten. Nothing is deleted on the server.';
+  }
+
+  @override
+  String get accountSignInThere => 'Sign in there';
+
+  @override
+  String get changeAddress => 'Change address';
+
+  @override
+  String get changeAddressHint =>
+      'The new address of this server, for example after a domain change. Sign-in, backup and settings stay.';
+
+  @override
+  String get addressChanged => 'Address changed';
+
+  @override
+  String get addressUnreachable =>
+      'No PhotoRack server answers at this address.';
+
+  @override
+  String get addressOtherServer =>
+      'This address leads to another PhotoRack server. You can add it as another account.';
+
+  @override
+  String get addressCannotVerify =>
+      'It cannot be checked that this is the same server (it needs PhotoRack 1.6.0 or newer and the old address must still answer). You can sign in at the new address instead.';
+
+  @override
+  String get backupServer => 'Backup goes to';
+
+  @override
+  String get backupServerPick => 'Which server receives the phone backup?';
+
+  @override
+  String backupTargetOtherAccount(String name) {
+    return 'Set on $name: switch to that account to change it';
+  }
 }

@@ -77,19 +77,17 @@ Future<bool> runBackgroundBackup() async {
   final cfg = BackupConfig.read(prefs);
   if (!cfg.enabled || !cfg.background || cfg.albumIds.isEmpty) return true;
 
-  final store = SecureStore();
-  final url = await store.serverUrl();
-  final token = await store.token();
-  if (url == null || token == null || token.isEmpty) return true;
+  final acc = await SecureStore().backupAccount();
+  if (acc == null || !acc.signedIn) return true;
   if (!await BackupLock.tryAcquire(prefs)) return true;
 
   final lang = matchLanguage(prefs.getString('language')) ?? deviceLanguage();
   final notes = BackupNotifications.instance;
   var cancelledByOs = false;
   try {
-    final api = ApiClient(serverUrl: url, token: token);
+    final api = ApiClient(serverUrl: acc.url, token: acc.token);
     final settings = await api.settings();
-    final db = await BackupDb.open();
+    final db = await BackupDb.open(acc.backupDb);
     final device = await backupDeviceName(cfg, db);
     if (cfg.deviceName.isEmpty) await cfg.copyWith(deviceName: device).write(prefs);
     String version = '';

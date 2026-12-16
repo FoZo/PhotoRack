@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
@@ -7,8 +8,99 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../backup/backup_logic.dart';
 import '../l10n/languages.dart';
 
-/// Token and server URL live in the platform keystore. The same class is used
-/// from the background isolate, so it has no Flutter UI dependencies.
+/// One server and the account signed in to it. Several can be kept; one is active (what the app
+/// shows) and one receives the phone backup.
+class Account {
+  Account({
+    required this.id,
+    required this.url,
+    this.token = '',
+    String? keyUrl,
+    this.userId = 0,
+    this.username = '',
+    this.displayName = '',
+    this.serverName = '',
+    this.serverId = '',
+    String? backupDb,
+  })  : keyUrl = keyUrl ?? url,
+        backupDb = backupDb ?? 'backup_state_$id.db';
+
+  final String id;
+
+  /// Where the server is reached now; changes when its owner moves it to another address.
+  final String url;
+
+  /// Session token; empty while signed out (the account is kept for signing in again).
+  final String token;
+
+  /// The address when the account was added: a stable key for what is stored per account on the
+  /// phone (biometric vault unlock), so that it survives a change of address.
+  final String keyUrl;
+  final int userId;
+  final String username;
+  final String displayName;
+  final String serverName;
+
+  /// The server's own id (/meta/info serverId, servers from 1.6.0): proves that a new address
+  /// leads to the same server. Empty until known.
+  final String serverId;
+
+  /// File name of this account's backup state (what was already uploaded from this phone).
+  final String backupDb;
+
+  bool get signedIn => token.isNotEmpty;
+
+  /// What the account is called in lists: the user's name, else the username.
+  String get label => displayName.isNotEmpty ? displayName : (username.isNotEmpty ? username : url);
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'url': url,
+        'token': token,
+        'keyUrl': keyUrl,
+        'userId': userId,
+        'username': username,
+        'displayName': displayName,
+        'serverName': serverName,
+        'serverId': serverId,
+        'backupDb': backupDb,
+      };
+
+  static Account? fromJson(Object? j) {
+    if (j is! Map) return null;
+    final id = j['id'], url = j['url'];
+    if (id is! String || url is! String || id.isEmpty || url.isEmpty) return null;
+    String str(String k) => j[k] is String ? j[k] as String : '';
+    return Account(
+      id: id,
+      url: url,
+      token: str('token'),
+      keyUrl: str('keyUrl').isEmpty ? url : str('keyUrl'),
+      userId: j['userId'] is int ? j['userId'] as int : 0,
+      username: str('username'),
+      displayName: str('displayName'),
+      serverName: str('serverName'),
+      serverId: str('serverId'),
+      backupDb: str('backupDb').isEmpty ? null : str('backupDb'),
+    );
+  }
+
+  Account copyWith({String? url, String? token, int? userId, String? username, String? displayName, String? serverName, String? serverId}) => Account(
+        id: id,
+        url: url ?? this.url,
+        token: token ?? this.token,
+        keyUrl: keyUrl,
+        userId: userId ?? this.userId,
+        username: username ?? this.username,
+        displayName: displayName ?? this.displayName,
+        serverName: serverName ?? this.serverName,
+        serverId: serverId ?? this.serverId,
+        backupDb: backupDb,
+      );
+}
+
+/// Accounts (server, token) live in the platform keystore. The same class is used from the
+/// background isolate, so it has no Flutter UI dependencies.
 class SecureStore {
   SecureStore([FlutterSecureStorage? s])
       : _s = s ??
@@ -18,14 +110,87 @@ class SecureStore {
             );
   final FlutterSecureStorage _s;
 
+  static const _kAccounts = 'accounts';
+  static const _kActive = 'active_account';
+  static const _kBackup = 'backup_account';
+  // Before 1.6.0: a single server and token.
   static const _kUrl = 'server_url';
   static const _kToken = 'session_token';
 
-  Future<String?> serverUrl() => _s.read(key: _kUrl);
-  Future<String?> token() => _s.read(key: _kToken);
-  Future<void> saveServerUrl(String v) => _s.write(key: _kUrl, value: v);
-  Future<void> saveToken(String v) => _s.write(key: _kToken, value: v);
-  Future<void> clearToken() => _s.delete(key: _kToken);
+  /// All accounts, oldest first. The single server of versions before 1.6.0 becomes the first
+  /// account, keeping its backup state.
+  Future<List<Account>> accounts() async {
+    final raw = await _s.read(key: _kAccounts);
+    if (raw != null) {
+      try {
+        final list = jsonDecode(raw);
+        if (list is List) return [for (final j in list) ?Account.fromJson(j)];
+      } catch (_) {}
+      return [];
+    }
+    final url = await _s.read(key: _kUrl);
+    final out = <Account>[];
+    if (url != null && url.isNotEmpty) {
+      out.add(Account(id: 'a1', url: url, token: await _s.read(key: _kToken) ?? '', backupDb: 'backup_state.db'));
+      await _s.write(key: _kActive, value: 'a1');
+      await _s.write(key: _kBackup, value: 'a1');
+    }
+    await _write(out);
+    await _s.delete(key: _kToken);
+    return out;
+  }
+
+  Future<void> _write(List<Account> list) => _s.write(key: _kAccounts, value: jsonEncode([for (final a in list) a.toJson()]));
+
+  Future<Account?> _byKey(String key) async {
+    final id = await _s.read(key: key);
+    final list = await accounts();
+    for (final a in list) {
+      if (a.id == id) return a;
+    }
+    return null;
+  }
+
+  /// The account the app shows; null when there is none yet.
+  Future<Account?> activeAccount() => _byKey(_kActive);
+  Future<void> setActive(String id) => _s.write(key: _kActive, value: id);
+
+  /// The account the phone backup goes to: the chosen one, else the active one.
+  Future<Account?> backupAccount() async => await _byKey(_kBackup) ?? await activeAccount();
+  Future<void> setBackupAccount(String id) => _s.write(key: _kBackup, value: id);
+
+  /// The chosen backup account's id, null when none was chosen.
+  Future<String?> backupAccountId() => _s.read(key: _kBackup);
+
+  /// Adds the account, or replaces the one with its id.
+  Future<void> saveAccount(Account a) async {
+    final list = await accounts();
+    final i = list.indexWhere((x) => x.id == a.id);
+    if (i >= 0) {
+      list[i] = a;
+    } else {
+      list.add(a);
+    }
+    await _write(list);
+  }
+
+  Future<void> removeAccount(String id) async {
+    final list = await accounts();
+    list.removeWhere((a) => a.id == id);
+    await _write(list);
+    if (await _s.read(key: _kBackup) == id) await _s.delete(key: _kBackup);
+    if (await _s.read(key: _kActive) == id) await _s.delete(key: _kActive);
+  }
+
+  /// A new account id, unused on this phone.
+  Future<String> newAccountId() async {
+    final used = {for (final a in await accounts()) a.id};
+    var n = used.length + 1;
+    while (used.contains('a$n')) {
+      n++;
+    }
+    return 'a$n';
+  }
 
   /// Known-device marker per server origin: survives logout (it identifies the device, not a session).
   Future<String?> knownDevice(String origin) => _s.read(key: 'known_device_$origin');

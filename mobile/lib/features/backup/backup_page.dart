@@ -7,6 +7,7 @@ import '../../backup/backup_db.dart';
 import '../../backup/backup_engine.dart';
 import '../../backup/backup_logic.dart';
 import '../../core/providers.dart';
+import '../accounts/accounts.dart';
 import '../../core/storage.dart';
 import '../../ui/common.dart';
 import '../../ui/folder_picker.dart';
@@ -30,7 +31,8 @@ class _BackupPageState extends ConsumerState<BackupPage> with AutomaticKeepAlive
     super.initState();
     Future.microtask(() async {
       ref.read(backupControllerProvider.notifier).refreshCounts();
-      final d = await backupDeviceName(ref.read(backupConfigProvider), await BackupDb.open());
+      final acc = await ref.read(secureStoreProvider).backupAccount();
+      final d = await backupDeviceName(ref.read(backupConfigProvider), await BackupDb.open(acc?.backupDb ?? 'backup_state.db'));
       if (mounted) setState(() => _device = d);
     });
   }
@@ -203,6 +205,10 @@ class _BackupPageState extends ConsumerState<BackupPage> with AutomaticKeepAlive
     final cn = ref.read(backupConfigProvider.notifier);
     final api = ref.watch(apiProvider);
     if (api == null) return const LoadingView();
+    // The backup may go to another account of this phone than the one shown.
+    final backupAcc = ref.watch(backupAccountProvider).value;
+    final elsewhere = backupAcc != null && backupAcc.id != auth.account?.id;
+    final signedIn = auth.accounts.where((a) => a.signedIn).length;
     final fraction = p.total == 0 ? 0.0 : p.backedUp / p.total;
 
     return Scaffold(
@@ -271,6 +277,15 @@ class _BackupPageState extends ConsumerState<BackupPage> with AutomaticKeepAlive
         ),
         const SizedBox(height: 16),
         Text(l.backupSettings, style: context.tt.titleSmall?.copyWith(color: context.cs.primary)),
+        if (signedIn > 1 || elsewhere)
+          ListTile(
+            leading: const Icon(Icons.dns_outlined),
+            title: Text(l.backupServer),
+            subtitle: Text(backupAcc == null ? '' : '${backupAcc.label}\n${backupAcc.url}'),
+            isThreeLine: backupAcc != null,
+            trailing: const Icon(Icons.chevron_right),
+            onTap: p.running ? null : () => pickBackupAccount(context, ref),
+          ),
         ListTile(
           leading: const Icon(Icons.photo_album_outlined),
           title: Text(l.chooseAlbums),
@@ -306,13 +321,16 @@ class _BackupPageState extends ConsumerState<BackupPage> with AutomaticKeepAlive
         ListTile(
           leading: const Icon(Icons.folder_outlined),
           title: Text(l.backupTarget),
-          subtitle: Text([
-            '${backupDirectory(auth.settings.backupFolder)}/$_device',
-            if (cfg.layout != BackupLayout.none) 'YYYY',
-            if (cfg.layout == BackupLayout.yearMonth) 'MM',
-          ].join('/')),
-          trailing: const Icon(Icons.edit_outlined),
-          onTap: p.running ? null : _pickTarget,
+          // The folder is a setting of the backup account on its server: changed while it is shown.
+          subtitle: Text(elsewhere
+              ? l.backupTargetOtherAccount(backupAcc.label)
+              : [
+                  '${backupDirectory(auth.settings.backupFolder)}/$_device',
+                  if (cfg.layout != BackupLayout.none) 'YYYY',
+                  if (cfg.layout == BackupLayout.yearMonth) 'MM',
+                ].join('/')),
+          trailing: elsewhere ? null : const Icon(Icons.edit_outlined),
+          onTap: p.running || elsewhere ? null : _pickTarget,
         ),
         ListTile(
           leading: const Icon(Icons.account_tree_outlined),

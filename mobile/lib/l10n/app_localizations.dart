@@ -3834,6 +3834,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hide tools'**
   String get viewerHideTools;
+
+  /// No description provided for @accountsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Servers and accounts'**
+  String get accountsTitle;
+
+  /// No description provided for @accountAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a server or account'**
+  String get accountAdd;
+
+  /// No description provided for @accountSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed out: tap to sign in'**
+  String get accountSignedOut;
+
+  /// No description provided for @accountBackupHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone backup goes here'**
+  String get accountBackupHere;
+
+  /// No description provided for @accountRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from this phone'**
+  String get accountRemove;
+
+  /// No description provided for @accountRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} ({url}) from this phone? You are signed out of it and the record of what this phone backed up there is forgotten. Nothing is deleted on the server.'**
+  String accountRemoveConfirm(String name, String url);
+
+  /// No description provided for @accountSignInThere.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in there'**
+  String get accountSignInThere;
+
+  /// No description provided for @changeAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Change address'**
+  String get changeAddress;
+
+  /// No description provided for @changeAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The new address of this server, for example after a domain change. Sign-in, backup and settings stay.'**
+  String get changeAddressHint;
+
+  /// No description provided for @addressChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Address changed'**
+  String get addressChanged;
+
+  /// No description provided for @addressUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'No PhotoRack server answers at this address.'**
+  String get addressUnreachable;
+
+  /// No description provided for @addressOtherServer.
+  ///
+  /// In en, this message translates to:
+  /// **'This address leads to another PhotoRack server. You can add it as another account.'**
+  String get addressOtherServer;
+
+  /// No description provided for @addressCannotVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'It cannot be checked that this is the same server (it needs PhotoRack 1.6.0 or newer and the old address must still answer). You can sign in at the new address instead.'**
+  String get addressCannotVerify;
+
+  /// No description provided for @backupServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup goes to'**
+  String get backupServer;
+
+  /// No description provided for @backupServerPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Which server receives the phone backup?'**
+  String get backupServerPick;
+
+  /// No description provided for @backupTargetOtherAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Set on {name}: switch to that account to change it'**
+  String backupTargetOtherAccount(String name);
 }
 
 class _AppLocalizationsDelegate

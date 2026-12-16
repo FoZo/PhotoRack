@@ -2367,4 +2367,60 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get viewerHideTools => 'Ascunde instrumentele';
+
+  @override
+  String get accountsTitle => 'Servere și conturi';
+
+  @override
+  String get accountAdd => 'Adaugă un server sau un cont';
+
+  @override
+  String get accountSignedOut => 'Deconectat: atinge pentru a te conecta';
+
+  @override
+  String get accountBackupHere => 'Backupul telefonului merge aici';
+
+  @override
+  String get accountRemove => 'Elimină de pe acest telefon';
+
+  @override
+  String accountRemoveConfirm(String name, String url) {
+    return 'Elimini $name ($url) de pe acest telefon? Vei fi deconectat, iar evidența a ce a salvat acest telefon acolo va fi uitată. Nimic nu se șterge pe server.';
+  }
+
+  @override
+  String get accountSignInThere => 'Conectează-te acolo';
+
+  @override
+  String get changeAddress => 'Schimbă adresa';
+
+  @override
+  String get changeAddressHint =>
+      'Noua adresă a acestui server, de exemplu după o schimbare de domeniu. Conectarea, backupul și setările rămân.';
+
+  @override
+  String get addressChanged => 'Adresa a fost schimbată';
+
+  @override
+  String get addressUnreachable =>
+      'Niciun server PhotoRack nu răspunde la această adresă.';
+
+  @override
+  String get addressOtherServer =>
+      'Această adresă duce la un alt server PhotoRack. Îl poți adăuga ca alt cont.';
+
+  @override
+  String get addressCannotVerify =>
+      'Nu se poate verifica dacă este același server (este nevoie de PhotoRack 1.6.0 sau mai nou, iar adresa veche trebuie să mai răspundă). Te poți conecta în schimb la noua adresă.';
+
+  @override
+  String get backupServer => 'Backup către';
+
+  @override
+  String get backupServerPick => 'Ce server primește backupul telefonului?';
+
+  @override
+  String backupTargetOtherAccount(String name) {
+    return 'Se setează în $name: comută la acel cont pentru a-l schimba';
+  }
 }

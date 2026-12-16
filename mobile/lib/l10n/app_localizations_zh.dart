@@ -2242,4 +2242,57 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get viewerHideTools => '隐藏工具';
+
+  @override
+  String get accountsTitle => '服务器和账户';
+
+  @override
+  String get accountAdd => '添加服务器或账户';
+
+  @override
+  String get accountSignedOut => '已退出：点按以登录';
+
+  @override
+  String get accountBackupHere => '手机备份发送到此处';
+
+  @override
+  String get accountRemove => '从此手机移除';
+
+  @override
+  String accountRemoveConfirm(String name, String url) {
+    return '要从此手机移除 $name（$url）吗？您将退出该账户，并忘记此手机已备份到那里的记录。服务器上不会删除任何内容。';
+  }
+
+  @override
+  String get accountSignInThere => '在那里登录';
+
+  @override
+  String get changeAddress => '更改地址';
+
+  @override
+  String get changeAddressHint => '此服务器的新地址，例如更换域名后。登录、备份和设置都会保留。';
+
+  @override
+  String get addressChanged => '地址已更改';
+
+  @override
+  String get addressUnreachable => '此地址没有 PhotoRack 服务器响应。';
+
+  @override
+  String get addressOtherServer => '此地址指向另一个 PhotoRack 服务器。您可以将其添加为另一个账户。';
+
+  @override
+  String get addressCannotVerify =>
+      '无法确认这是同一台服务器（需要 PhotoRack 1.6.0 或更高版本，且旧地址仍须可以访问）。您可以改为在新地址登录。';
+
+  @override
+  String get backupServer => '备份到';
+
+  @override
+  String get backupServerPick => '哪台服务器接收手机备份？';
+
+  @override
+  String backupTargetOtherAccount(String name) {
+    return '在 $name 中设置：切换到该账户即可更改';
+  }
 }

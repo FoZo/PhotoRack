@@ -7,6 +7,21 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- App: several servers and accounts. Tapping your name in More lists them: switch between them, sign in
+  again, add another server or account, or remove one from the phone. Signing out keeps the account in
+  the list, so signing in again keeps what the phone already backed up there.
+- App: the phone backup goes to one chosen server (Backup -> Backup goes to, shown when there is more than
+  one); what was uploaded is remembered per server, so switching never makes the app skip or repeat files.
+- App: Settings -> Change address moves the app to a new address of the same server, for example after a
+  domain change, without signing in again; the error screen offers it too when the server cannot be
+  reached. The session is sent to the new address only after the server there proved to be the same one.
+- Server: `/meta/info` has `serverId`, a random id of the server that is the same at every address.
+
+### Fixed
+- App: after signing out and in to another server, the backup still counted the files uploaded to the
+  first one as done and did not upload them.
+
 ## [1.5.1]
 
 ### Added

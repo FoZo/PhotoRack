@@ -109,7 +109,7 @@ func (s *Server) places(w http.ResponseWriter, r *http.Request) error {
 	}
 	where, args := s.readableWhere(a, filterFor(u), which)
 	rows, err := s.DB.R.QueryContext(r.Context(), `SELECT p.country_code, COALESCE(p.country,''), COALESCE(p.region,''), COALESCE(p.city,''),
-		COALESCE(p.country_bg,''), COALESCE(p.region_bg,''), COALESCE(p.city_bg,''), m.id, m.fp, m.taken_at, m.lat, m.lon
+		COALESCE(p.country_bg,''), COALESCE(p.region_bg,''), COALESCE(p.city_bg,''), m.id, m.fp, m.taken_at, m.lat, m.lon, m.thumb_state=2
 		FROM media_place p JOIN media m ON m.id=p.media_id WHERE p.country_code IS NOT NULL AND m.lat IS NOT NULL AND m.lon IS NOT NULL AND (`+where+`)`, args...)
 	if err != nil {
 		return err
@@ -119,7 +119,7 @@ func (s *Server) places(w http.ResponseWriter, r *http.Request) error {
 	for rows.Next() {
 		var pr geo.PlaceRow
 		if err := rows.Scan(&pr.CountryCode, &pr.Country, &pr.Region, &pr.City, &pr.CountryBG, &pr.RegionBG, &pr.CityBG,
-			&pr.MediaID, &pr.ThumbFP, &pr.TakenAt, &pr.Lat, &pr.Lon); err != nil {
+			&pr.MediaID, &pr.ThumbFP, &pr.TakenAt, &pr.Lat, &pr.Lon, &pr.NoThumb); err != nil {
 			return err
 		}
 		list = append(list, pr)

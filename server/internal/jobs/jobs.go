@@ -308,7 +308,8 @@ func (w *Workers) thumbLoop(ctx context.Context) {
 						return
 					}
 					state = 2
-					w.Log.Debug("thumbnail failed", "id", j.id, "err", err)
+					// Once per file (it is not tried again until it changes): the reason helps the admin.
+					w.Log.Warn("thumbnail failed", "id", j.id, "path", j.path, "ext", j.ext, "category", j.cat, "err", err)
 				}
 				w.DB.W.ExecContext(ctx, `UPDATE media SET thumb_state=? WHERE id=? AND fp=?`, state, j.id, j.fp)
 			}(j)

@@ -101,10 +101,11 @@ func (c *Client) record(ok bool) {
 // Open reports whether the breaker is currently rejecting calls.
 func (c *Client) Open() bool { return c.allow() != nil }
 
-// Detect sends one image (JPEG or WebP bytes) and returns its faces.
-func (c *Client) Detect(ctx context.Context, img []byte) ([]DetectedFace, error) {
+// Detect sends one image (JPEG or WebP bytes) and returns its faces and the recognition
+// model that made their embeddings (see Models).
+func (c *Client) Detect(ctx context.Context, img []byte) ([]DetectedFace, string, error) {
 	if err := c.allow(); err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	var lastErr error
 	wait := c.Backoff
@@ -112,24 +113,24 @@ func (c *Client) Detect(ctx context.Context, img []byte) ([]DetectedFace, error)
 		if attempt > 0 {
 			select {
 			case <-ctx.Done():
-				return nil, ctx.Err()
+				return nil, "", ctx.Err()
 			case <-time.After(wait):
 			}
 			wait *= 2
 		}
-		out, retry, err := c.detectOnce(ctx, img)
+		out, model, retry, err := c.detectOnce(ctx, img)
 		if err == nil {
 			c.record(true)
-			return out, nil
+			return out, model, nil
 		}
 		var perm *PermanentError
 		if errors.As(err, &perm) {
 			// The service answered; the image is the problem. Not a health signal.
 			c.record(true)
-			return nil, err
+			return nil, "", err
 		}
 		if ctx.Err() != nil {
-			return nil, ctx.Err()
+			return nil, "", ctx.Err()
 		}
 		lastErr = err
 		if !retry {
@@ -137,19 +138,19 @@ func (c *Client) Detect(ctx context.Context, img []byte) ([]DetectedFace, error)
 		}
 	}
 	c.record(false)
-	return nil, lastErr
+	return nil, "", lastErr
 }
 
-func (c *Client) detectOnce(ctx context.Context, img []byte) ([]DetectedFace, bool, error) {
+func (c *Client) detectOnce(ctx context.Context, img []byte) ([]DetectedFace, string, bool, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.BaseURL+"/v1/faces", bytes.NewReader(img))
 	if err != nil {
-		return nil, false, err
+		return nil, "", false, err
 	}
 	req.Header.Set("X-PhotoRack-ML-Token", c.Token)
 	req.Header.Set("Content-Type", "application/octet-stream")
 	resp, err := c.HTTP.Do(req)
 	if err != nil {
-		return nil, true, err
+		return nil, "", true, err
 	}
 	defer resp.Body.Close()
 	limit := c.MaxResponse
@@ -158,35 +159,53 @@ func (c *Client) detectOnce(ctx context.Context, img []byte) ([]DetectedFace, bo
 	}
 	body, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
 	if err != nil {
-		return nil, true, err
+		return nil, "", true, err
 	}
 	if int64(len(body)) > limit {
-		return nil, false, errors.New("ml response too large")
+		return nil, "", false, errors.New("ml response too large")
 	}
 	switch {
 	case resp.StatusCode == 200:
 	case resp.StatusCode == 429 || resp.StatusCode == 503 || resp.StatusCode >= 500:
-		return nil, true, fmt.Errorf("ml service: HTTP %d", resp.StatusCode)
+		return nil, "", true, fmt.Errorf("ml service: HTTP %d", resp.StatusCode)
 	case resp.StatusCode == 401:
-		return nil, false, errors.New("ml service: token rejected (check PHOTORACK_ML_TOKEN)")
+		return nil, "", false, errors.New("ml service: token rejected (check PHOTORACK_ML_TOKEN)")
 	default:
-		return nil, false, &PermanentError{Status: resp.StatusCode, Msg: shortMsg(body)}
+		return nil, "", false, &PermanentError{Status: resp.StatusCode, Msg: shortMsg(body)}
 	}
 	var parsed struct {
 		Faces []DetectedFace `json:"faces"`
+		Model string         `json:"model"`
 	}
 	if err := json.Unmarshal(body, &parsed); err != nil {
-		return nil, false, fmt.Errorf("ml response: %w", err)
+		return nil, "", false, fmt.Errorf("ml response: %w", err)
+	}
+	model := modelName(parsed.Model)
+	dim, ok := Models[model]
+	if !ok {
+		return nil, "", false, fmt.Errorf("ml service: unknown face model %q", parsed.Model)
 	}
 	out := parsed.Faces[:0]
 	for _, f := range parsed.Faces {
-		if len(f.Embedding) != EmbeddingDim || !validBox(f.Box) {
+		if len(f.Embedding) != dim || !validBox(f.Box) {
 			continue
 		}
 		f.Embedding = normalize(f.Embedding)
 		out = append(out, f)
 	}
-	return out, false, nil
+	return out, model, false, nil
+}
+
+// Models maps the recognition models the ML service may use to their embedding sizes.
+// Embeddings of different models cannot be compared.
+var Models = map[string]int{"sface": 128, "arcface": 512}
+
+// modelName: ML services older than the model choice name none and use SFace.
+func modelName(m string) string {
+	if m == "" {
+		return "sface"
+	}
+	return m
 }
 
 func validBox(b [4]float64) bool {
@@ -208,19 +227,30 @@ func shortMsg(b []byte) string {
 	return ""
 }
 
-// Reachable checks GET /healthz (used for the admin status).
-func (c *Client) Reachable(ctx context.Context) bool {
+// Health checks GET /healthz: whether the service answers, and its recognition model.
+func (c *Client) Health(ctx context.Context) (ok bool, model string) {
 	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.BaseURL+"/healthz", nil)
 	if err != nil {
-		return false
+		return false, ""
 	}
 	resp, err := c.HTTP.Do(req)
 	if err != nil {
-		return false
+		return false, ""
 	}
-	io.Copy(io.Discard, io.LimitReader(resp.Body, 4096))
-	resp.Body.Close()
-	return resp.StatusCode == 200
+	defer resp.Body.Close()
+	var h struct {
+		Model string `json:"model"`
+	}
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
+	if resp.StatusCode != 200 {
+		return false, ""
+	}
+	json.Unmarshal(body, &h)
+	m := modelName(h.Model)
+	if _, known := Models[m]; !known {
+		return true, ""
+	}
+	return true, m
 }

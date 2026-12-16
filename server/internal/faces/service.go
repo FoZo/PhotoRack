@@ -63,6 +63,7 @@ type Service struct {
 	reachMu   sync.Mutex
 	reachAt   time.Time
 	reachable bool
+	model     string // recognition model of the ML service, "" = not known yet
 	cropSem   chan struct{}
 }
 
@@ -100,28 +101,59 @@ func (s *Service) sleep(ctx context.Context, d time.Duration) bool {
 
 // ---- detection job ----
 
-const pendingWhere = `m.meta_state<>0 AND (m.category='image' OR (m.category='raw' AND NOT EXISTS
+// pendingWhere selects the images (alias m, scans s) to detect: new or changed ones, and, once the
+// ML service's model is known, the images with faces that were recognized with another model.
+func pendingWhere(model string) (string, []any) {
+	w := `m.meta_state<>0 AND (m.category='image' OR (m.category='raw' AND NOT EXISTS
 	(SELECT 1 FROM media j WHERE j.dir=m.dir AND j.stem=m.stem AND j.category='image')))
-	AND (s.media_id IS NULL OR s.fp<>m.fp)`
+	AND (s.media_id IS NULL OR s.fp<>m.fp`
+	if model == "" {
+		return w + `)`, nil
+	}
+	return w + ` OR (s.state=1 AND s.face_count>0 AND s.model<>?))`, []any{model}
+}
 
 // Queue returns the number of images waiting for detection.
 func (s *Service) Queue(ctx context.Context) int {
 	var n int
-	s.DB.R.QueryRowContext(ctx, `SELECT COUNT(*) FROM media m LEFT JOIN face_scans s ON s.media_id=m.id WHERE `+pendingWhere).Scan(&n)
+	w, args := pendingWhere(s.Model(ctx))
+	s.DB.R.QueryRowContext(ctx, `SELECT COUNT(*) FROM media m LEFT JOIN face_scans s ON s.media_id=m.id WHERE `+w, args...).Scan(&n)
 	return n
 }
 
-// Status returns the numbers for /admin/status.
-func (s *Service) Status(ctx context.Context) (reachable bool, detected, queue int) {
+// health asks the ML service (at most every 10 seconds) whether it answers and which model it uses.
+func (s *Service) health(ctx context.Context) (bool, string) {
 	s.reachMu.Lock()
-	if time.Since(s.reachAt) > 10*time.Second {
-		s.reachable = s.Client.Reachable(ctx)
-		s.reachAt = time.Now()
+	defer s.reachMu.Unlock()
+	if s.Client != nil && time.Since(s.reachAt) > 10*time.Second {
+		ok, model := s.Client.Health(ctx)
+		s.reachable, s.reachAt = ok, time.Now()
+		if model != "" {
+			s.model = model
+		}
 	}
-	reachable = s.reachable
+	return s.reachable, s.model
+}
+
+// Model returns the ML service's recognition model as last seen by the detection loop ("" while
+// it has not answered yet). It never waits for the service.
+func (s *Service) Model(ctx context.Context) string {
+	s.reachMu.Lock()
+	defer s.reachMu.Unlock()
+	return s.model
+}
+
+func (s *Service) setModel(m string) {
+	s.reachMu.Lock()
+	s.model = m
 	s.reachMu.Unlock()
+}
+
+// Status returns the numbers for /admin/status.
+func (s *Service) Status(ctx context.Context) (reachable bool, model string, detected, queue int) {
+	reachable, model = s.health(ctx)
 	s.DB.R.QueryRowContext(ctx, `SELECT COUNT(*) FROM face_scans WHERE state=1`).Scan(&detected)
-	return reachable, detected, s.Queue(ctx)
+	return reachable, model, detected, s.Queue(ctx)
 }
 
 // Reindex queues every image for re-detection. Existing faces are kept until the new
@@ -160,6 +192,7 @@ func (s *Service) detectLoop(ctx context.Context) {
 			}
 			continue
 		}
+		s.health(ctx) // notices a changed model (the images with faces are then scanned again)
 		batch := s.pending(ctx, 16)
 		if len(batch) == 0 {
 			if !s.sleep(ctx, 20*time.Second) {
@@ -207,8 +240,9 @@ func (s *Service) detectLoop(ctx context.Context) {
 }
 
 func (s *Service) pending(ctx context.Context, n int) []MediaRef {
+	w, args := pendingWhere(s.Model(ctx))
 	rows, err := s.DB.R.QueryContext(ctx, `SELECT m.id,m.fp,m.path,m.ext,m.category,COALESCE(m.duration_ms,0) FROM media m
-		LEFT JOIN face_scans s ON s.media_id=m.id WHERE `+pendingWhere+` ORDER BY m.id LIMIT ?`, n)
+		LEFT JOIN face_scans s ON s.media_id=m.id WHERE `+w+` ORDER BY m.id LIMIT ?`, append(args, n)...)
 	if err != nil {
 		return nil
 	}
@@ -247,7 +281,7 @@ func (s *Service) processOne(ctx context.Context, ref MediaRef) error {
 	if len(data) > maxImageBytes {
 		return s.markScan(ctx, ref, 2, 0)
 	}
-	found, err := s.Client.Detect(ctx, data)
+	found, model, err := s.Client.Detect(ctx, data)
 	if err != nil {
 		var perm *PermanentError
 		if errors.As(err, &perm) {
@@ -256,7 +290,8 @@ func (s *Service) processOne(ctx context.Context, ref MediaRef) error {
 		}
 		return err
 	}
-	return s.storeFaces(ctx, ref, found)
+	s.setModel(model)
+	return s.storeFaces(ctx, ref, found, model)
 }
 
 func (s *Service) markScan(ctx context.Context, ref MediaRef, state, n int) error {
@@ -288,7 +323,7 @@ func encodeLandmarks(l []float64) any {
 	return EncodeVec(f)
 }
 
-func (s *Service) storeFaces(ctx context.Context, ref MediaRef, found []DetectedFace) error {
+func (s *Service) storeFaces(ctx context.Context, ref MediaRef, found []DetectedFace, model string) error {
 	return s.DB.Tx(ctx, func(tx *sql.Tx) error {
 		var cur string
 		if err := tx.QueryRowContext(ctx, `SELECT fp FROM media WHERE id=?`, ref.ID).Scan(&cur); err != nil || cur != ref.FP {
@@ -327,14 +362,14 @@ func (s *Service) storeFaces(ctx context.Context, ref MediaRef, found []Detected
 			}
 			if match != nil {
 				match.used = true
-				if _, err := tx.ExecContext(ctx, `UPDATE faces SET fp=?,x=?,y=?,w=?,h=?,score=?,landmarks=?,embedding=? WHERE id=?`,
-					ref.FP, d.Box[0], d.Box[1], d.Box[2], d.Box[3], d.Score, encodeLandmarks(d.Landmarks), EncodeVec(d.Embedding), match.id); err != nil {
+				if _, err := tx.ExecContext(ctx, `UPDATE faces SET fp=?,x=?,y=?,w=?,h=?,score=?,landmarks=?,embedding=?,model=? WHERE id=?`,
+					ref.FP, d.Box[0], d.Box[1], d.Box[2], d.Box[3], d.Score, encodeLandmarks(d.Landmarks), EncodeVec(d.Embedding), model, match.id); err != nil {
 					return err
 				}
 				continue
 			}
-			if _, err := tx.ExecContext(ctx, `INSERT INTO faces(media_id,fp,x,y,w,h,score,landmarks,embedding) VALUES(?,?,?,?,?,?,?,?,?)`,
-				ref.ID, ref.FP, d.Box[0], d.Box[1], d.Box[2], d.Box[3], d.Score, encodeLandmarks(d.Landmarks), EncodeVec(d.Embedding)); err != nil {
+			if _, err := tx.ExecContext(ctx, `INSERT INTO faces(media_id,fp,x,y,w,h,score,landmarks,embedding,model) VALUES(?,?,?,?,?,?,?,?,?,?)`,
+				ref.ID, ref.FP, d.Box[0], d.Box[1], d.Box[2], d.Box[3], d.Score, encodeLandmarks(d.Landmarks), EncodeVec(d.Embedding), model); err != nil {
 				return err
 			}
 		}
@@ -345,9 +380,9 @@ func (s *Service) storeFaces(ctx context.Context, ref MediaRef, found []Detected
 				}
 			}
 		}
-		if _, err := tx.ExecContext(ctx, `INSERT INTO face_scans(media_id,fp,state,face_count,scanned_at) VALUES(?,?,1,?,?)
-			ON CONFLICT(media_id) DO UPDATE SET fp=excluded.fp,state=1,face_count=excluded.face_count,scanned_at=excluded.scanned_at`,
-			ref.ID, ref.FP, len(found), time.Now().Unix()); err != nil {
+		if _, err := tx.ExecContext(ctx, `INSERT INTO face_scans(media_id,fp,state,face_count,scanned_at,model) VALUES(?,?,1,?,?,?)
+			ON CONFLICT(media_id) DO UPDATE SET fp=excluded.fp,state=1,face_count=excluded.face_count,scanned_at=excluded.scanned_at,model=excluded.model`,
+			ref.ID, ref.FP, len(found), time.Now().Unix(), model); err != nil {
 			return err
 		}
 		if changed {
@@ -410,12 +445,13 @@ func (s *Service) EnsureClustered(ctx context.Context, userID int64) error {
 		return err
 	}
 	// The clustering rules are part of the signature: changing them (or this program's rules,
-	// "v3": one person per photo, ambiguous faces unnamed) groups everybody's faces again.
-	sig := accessSig(cond, args) + fmt.Sprintf("|v3|t=%.3f|c=%d|px=%.0f", s.Threshold, s.MinCluster, s.MinPx)
+	// "v4": faces compared with the person around the same date) groups everybody's faces again.
+	model := s.Model(ctx)
+	sig := accessSig(cond, args) + fmt.Sprintf("|v4|t=%.3f|c=%d|px=%.0f|m=%s", s.Threshold, s.MinCluster, s.MinPx, model)
 	var dirty int
 	var gen int64
-	var last string
-	err = s.DB.R.QueryRowContext(ctx, `SELECT dirty,gen,access_sig FROM face_user_state WHERE user_id=?`, userID).Scan(&dirty, &gen, &last)
+	var last, lastModel string
+	err = s.DB.R.QueryRowContext(ctx, `SELECT dirty,gen,access_sig,model FROM face_user_state WHERE user_id=?`, userID).Scan(&dirty, &gen, &last, &lastModel)
 	if err == nil && dirty == 0 && last == sig {
 		return nil
 	}
@@ -425,21 +461,28 @@ func (s *Service) EnsureClustered(ctx context.Context, userID int64) error {
 	unlock := s.lockUser(userID)
 	defer unlock()
 	// Re-read under the lock: another goroutine may just have finished.
-	err = s.DB.R.QueryRowContext(ctx, `SELECT dirty,gen,access_sig FROM face_user_state WHERE user_id=?`, userID).Scan(&dirty, &gen, &last)
+	err = s.DB.R.QueryRowContext(ctx, `SELECT dirty,gen,access_sig,model FROM face_user_state WHERE user_id=?`, userID).Scan(&dirty, &gen, &last, &lastModel)
 	if err == nil && dirty == 0 && last == sig {
 		return nil
 	}
 	if err == sql.ErrNoRows {
-		gen = 0
+		gen, lastModel = 0, ""
 	}
-	if err := s.recluster(ctx, userID, cond, args); err != nil {
+	used, err := s.recluster(ctx, userID, cond, args, model, lastModel)
+	if err == errRecognizing {
+		return nil // the people stay as they are until every face has the new model
+	}
+	if err != nil {
 		return err
 	}
-	_, err = s.DB.W.ExecContext(ctx, `INSERT INTO face_user_state(user_id,dirty,gen,access_sig,clustered_at) SELECT id,0,?,?,? FROM users WHERE id=?
-		ON CONFLICT(user_id) DO UPDATE SET dirty=CASE WHEN gen=? THEN 0 ELSE 1 END, access_sig=excluded.access_sig, clustered_at=excluded.clustered_at`,
-		gen, sig, time.Now().Unix(), userID, gen)
+	_, err = s.DB.W.ExecContext(ctx, `INSERT INTO face_user_state(user_id,dirty,gen,access_sig,clustered_at,model) SELECT id,0,?,?,?,? FROM users WHERE id=?
+		ON CONFLICT(user_id) DO UPDATE SET dirty=CASE WHEN gen=? THEN 0 ELSE 1 END, access_sig=excluded.access_sig, clustered_at=excluded.clustered_at, model=excluded.model`,
+		gen, sig, time.Now().Unix(), used, userID, gen)
 	return err
 }
+
+// errRecognizing: the faces are being recognized again with a new model; clustering waits.
+var errRecognizing = errors.New("faces are being recognized with a new model")
 
 func (s *Service) clusterLoop(ctx context.Context) {
 	lastRun := time.Time{}
@@ -474,31 +517,60 @@ func (s *Service) clusterLoop(ctx context.Context) {
 	}
 }
 
-// recluster runs one incremental clustering pass for the user.
-func (s *Service) recluster(ctx context.Context, userID int64, cond string, args []any) error {
-	rows, err := s.DB.R.QueryContext(ctx, `SELECT f.id,f.media_id,f.embedding,f.score,f.w*f.h*COALESCE(m.width,0)*COALESCE(m.height,0) FROM faces f JOIN media m ON m.id=f.media_id WHERE `+cond, args...)
+// recluster runs one clustering pass for the user over the faces of the recognition model
+// (the ML service's, else the one most faces have) and returns that model. When the faces are
+// still being recognized again with a new model it changes nothing (errRecognizing); once they
+// all are, the first pass with the new model regroups everything (ClusterInput.Rebuild). Faces
+// that keep an old model (their file can no longer be read) are left out.
+func (s *Service) recluster(ctx context.Context, userID int64, cond string, args []any, model, lastModel string) (string, error) {
+	rows, err := s.DB.R.QueryContext(ctx, `SELECT f.id,f.media_id,f.embedding,f.score,f.w*f.h*COALESCE(m.width,0)*COALESCE(m.height,0),f.model,m.taken_at
+		FROM faces f JOIN media m ON m.id=f.media_id WHERE `+cond, args...)
 	if err != nil {
-		return err
+		return "", err
 	}
 	var fs []ClusterFace
+	var models []string
+	count := map[string]int{}
 	for rows.Next() {
 		var f ClusterFace
 		var blob []byte
 		var area float64
-		if err := rows.Scan(&f.ID, &f.MediaID, &blob, &f.Score, &area); err != nil {
+		var m string
+		if err := rows.Scan(&f.ID, &f.MediaID, &blob, &f.Score, &area, &m, &f.Taken); err != nil {
 			rows.Close()
-			return err
+			return "", err
 		}
 		f.Px = float32(math.Sqrt(max(0, area)))
 		f.Vec = DecodeVec(blob)
 		fs = append(fs, f)
+		models = append(models, m)
+		count[m]++
 	}
 	rows.Close()
+	if model == "" {
+		for m, n := range count {
+			if n > count[model] || (n == count[model] && m < model) {
+				model = m
+			}
+		}
+	}
+	if len(count) > 1 || (len(count) == 1 && count[model] == 0) {
+		if s.Queue(ctx) > 0 {
+			return "", errRecognizing
+		}
+		cur := fs[:0]
+		for i, f := range fs {
+			if models[i] == model {
+				cur = append(cur, f)
+			}
+		}
+		fs = cur
+	}
 	in := ClusterInput{Faces: fs, Assigned: map[int64]Assignment{}, Persons: map[int64]struct{}{}, Threshold: s.Threshold, MinCluster: s.MinCluster,
-		MinPx: s.MinPx, MinScore: MinScore}
+		MinPx: s.MinPx, MinScore: MinScore, Rebuild: lastModel != "" && lastModel != model}
 	ar, err := s.DB.R.QueryContext(ctx, `SELECT face_id,person_id,manual FROM face_assign WHERE user_id=?`, userID)
 	if err != nil {
-		return err
+		return "", err
 	}
 	for ar.Next() {
 		var fid int64
@@ -506,20 +578,20 @@ func (s *Service) recluster(ctx context.Context, userID int64, cond string, args
 		var man int
 		if err := ar.Scan(&fid, &pid, &man); err != nil {
 			ar.Close()
-			return err
+			return "", err
 		}
 		in.Assigned[fid] = Assignment{PersonID: pid.Int64, Manual: man != 0}
 	}
 	ar.Close()
 	pr, err := s.DB.R.QueryContext(ctx, `SELECT id FROM people WHERE user_id=?`, userID)
 	if err != nil {
-		return err
+		return "", err
 	}
 	for pr.Next() {
 		var id int64
 		if err := pr.Scan(&id); err != nil {
 			pr.Close()
-			return err
+			return "", err
 		}
 		in.Persons[id] = struct{}{}
 	}
@@ -530,7 +602,7 @@ func (s *Service) recluster(ctx context.Context, userID int64, cond string, args
 	for _, f := range fs {
 		score[f.ID] = f.Score
 	}
-	return s.DB.Tx(ctx, func(tx *sql.Tx) error {
+	return model, s.DB.Tx(ctx, func(tx *sql.Tx) error {
 		// Drops first: a face taken from one person may join another in the same pass.
 		for _, fid := range res.DropAuto {
 			if _, err := tx.ExecContext(ctx, `DELETE FROM face_assign WHERE user_id=? AND face_id=? AND manual=0`, userID, fid); err != nil {

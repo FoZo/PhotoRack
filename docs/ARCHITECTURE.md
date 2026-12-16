@@ -319,14 +319,24 @@ server while the vault is unlocked):
 
 ## Faces (optional ML service)
 
-`ml/` is a small Python service (OpenCV `FaceDetectorYN` with the YuNet ONNX model for detection,
-`FaceRecognizerSF` with the SFace ONNX model for 128-d embeddings; both models from OpenCV Zoo,
-permissive licenses, pinned by sha256 and baked into the image). It has one endpoint and no state;
-it listens only on the internal compose network and requires a shared token. The Go server works
+`ml/` is a small Python service (OpenCV `FaceDetectorYN` with the YuNet ONNX model for detection;
+recognition with ArcFace, InsightFace `w600k_r50`, 512-d embeddings run through OpenCV DNN, or with
+`FaceRecognizerSF` and the SFace model, 128-d). YuNet and SFace come from OpenCV Zoo (permissive
+licenses), pinned by sha256 and baked into the image. ArcFace is licensed for non-commercial use only and
+is therefore not baked in: the one-shot `ml-models` container, the only part with internet access,
+downloads it into a volume (pinned sha256 of the pack and of the file) and the ML service reads it from
+there; without it the service falls back to SFace. Every response names its model. It has one endpoint
+and no state; it listens only on the internal compose network and requires a shared token. The Go server works
 fully without it (`PHOTORACK_ML_URL` empty = faces disabled, the UI hides the feature).
 
 - Detection: a background job per image sends the `md` thumbnail to the ML service and stores faces
-  (media id, normalized box, score, embedding). Videos are skipped. Re-runs when content changes.
+  (media id, normalized box, score, embedding, model). Videos are skipped. Re-runs when content changes,
+  and for every image with faces when the ML service reports another model than the faces were made with
+  (embeddings of different models cannot be compared; matching boxes keep their face ids, so
+  assignments survive). While that runs the people are left alone; once every face has the new model the
+  user's faces are grouped again from scratch (each new group takes over the person most of its faces
+  belonged to, so names stay), manual assignments untouched. Faces that cannot be recognized again
+  (unreadable file) are left out of the grouping.
 - People are **per user**: each user's faces are clustered only over media that user can access,
   so names and groupings never leak between users. Incremental clustering: only faces of at least
   `PHOTORACK_FACE_MIN_PX` pixels (default 60, square root of the area in the original) with a detector
@@ -336,7 +346,12 @@ fully without it (`PHOTORACK_ML_URL` empty = faces disabled, the UI hides the fe
   similar too. Comparing with the average alone let faces that share only an accessory (sunglasses, a
   mask) gather into one "person", and let a person drift. Every pass also checks the automatic faces of
   each person against the rest of it (against its manually assigned faces when there are any) and takes
-  away those that no longer fit. Two faces of one photo are never the same person (of two candidates
+  away those that no longer fit. A face is compared with the person's faces closest to it in time (the
+  eight nearest by date), not with all of them: children change fast, and a younger sibling's baby
+  photos resemble the older child's baby photos more than the older child in the same year. New people
+  are formed in date order the same way, so a group follows a child growing up. When even the closest of
+  a person's faces is more than 18 months away, the needed similarity rises by 0.05. Undated faces are
+  compared with all faces. Two faces of one photo are never the same person (of two candidates
   the closer one, or the one assigned by hand, wins), and a face that fits two people almost equally
   well (similarities within 0.05) goes to neither: brothers and sisters look alike, and an unnamed
   face is better than a wrongly named one. An automatic face is taken away for being as close to

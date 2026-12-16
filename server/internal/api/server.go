@@ -26,6 +26,7 @@ import (
 	"photorack/internal/config"
 	"photorack/internal/db"
 	"photorack/internal/dedupe"
+	"photorack/internal/develop"
 	"photorack/internal/faces"
 	"photorack/internal/geo"
 	"photorack/internal/jobs"
@@ -58,6 +59,7 @@ type Server struct {
 	Load    *load.Governor   // background processing limits; created from Cfg.Workers when nil
 	Dupes   *dedupe.Placer   // places and merges identical files; created from the stored settings when nil
 	Geo     *geo.Service     // nil only in tests
+	Develop *develop.Engine  // RAW editor; created with LibRaw when nil
 	Storage *storage.Manager // nil only in tests
 	Hub     *Hub
 	Log     *slog.Logger
@@ -111,6 +113,9 @@ func NewServer(s *Server) *Server {
 	s.initDedupe()
 	s.vaults = newVaultMgr(s)
 	s.initVaultTmp()
+	if s.Develop == nil {
+		s.Develop = develop.NewEngine(develop.LibRaw())
+	}
 	if s.Auth != nil {
 		s.Auth.OnRevoke = func(ids ...string) {
 			s.vaults.lockSessions(ids...)
@@ -549,6 +554,9 @@ func (s *Server) routes(r chi.Router) {
 	r.Put("/media/{id}/favorite", s.authed(s.favoriteSet(true)))
 	r.Delete("/media/{id}/favorite", s.authed(s.favoriteSet(false)))
 	r.Post("/media/{id}/edit", s.authed(s.mediaEdit))
+	r.Get("/media/{id}/develop", s.authed(s.developGet))
+	r.Post("/media/{id}/develop/preview", s.authed(s.developPreview))
+	r.Post("/media/{id}/develop", s.authed(s.developSave))
 	r.Patch("/media/{id}", s.authed(s.mediaPatch))
 	// filesystem
 	r.Post("/fs/mkdir", s.authed(s.fsMkdir))

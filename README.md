@@ -303,10 +303,13 @@ Also keep the `caddy-data` volume if you want to avoid re-issuing certificates a
 
 ### Faces (optional, fully local)
 
-Face recognition runs in the small `ml/` service (OpenCV YuNet + SFace models baked into its
-image, see `ml/README.md` for sources and licenses). The compose file starts it on the internal
-network only: no published ports, no internet access needed, read-only filesystem, all
-capabilities dropped. The app talks to it with a shared secret that is generated at the first start
+Face recognition runs in the small `ml/` service (OpenCV YuNet face detection and ArcFace face
+recognition, see `ml/README.md` for sources and licenses). The compose file starts it on the internal
+network only: no published ports, no internet access, read-only filesystem, all capabilities
+dropped. The ArcFace model may only be used non-commercially, so it is not part of the image: the
+one-shot `ml-models` service downloads it once (about 290 MB, checked against a pinned SHA-256)
+into the `ml-models` volume. Without it (no internet, or `ml-models` removed) the ML service uses the
+SFace model built into its image, which tells look-alikes such as siblings apart less well. The app talks to it with a shared secret that is generated at the first start
 (or set `PHOTORACK_ML_TOKEN`). Images are analysed from the already generated `md`
 thumbnails and nothing is sent to any third party; embeddings stay in the app database.
 
@@ -319,8 +322,13 @@ thumbnails and nothing is sent to any third party; embeddings stay in the app da
 - To run without faces, delete the `ml` service and the `PHOTORACK_ML_*` lines of the `app` service
   in `docker-compose.yml` (or leave `PHOTORACK_ML_URL` unset when running the server directly).
   The feature then disappears from the UI and all `/people` endpoints answer 404.
-- Admin: `/admin/status` shows the ML service state and queue; `POST /admin/faces/reindex`
-  re-detects all images.
+- Faces are compared with how a person looked around the date of the photo, so that a younger
+  child's baby photos are not mixed up with an older brother's or sister's.
+- Admin: `/admin/status` shows the ML service state, model and queue; `POST /admin/faces/reindex`
+  re-detects all images. When the model changes (ArcFace downloaded, or `PHOTORACK_ML_MODEL=sface`
+  set on the `ml` service), the images with faces are recognized again in the background; the people
+  stay as they are until that is done, then they are grouped again once: names and manual
+  assignments are kept.
 - Development: run the service with the commands in `ml/README.md` and start the server with
   `PHOTORACK_ML_URL=http://127.0.0.1:8090 PHOTORACK_ML_TOKEN=...`.
 
@@ -564,6 +572,11 @@ the users of that service.
   repository), both from the [OpenCV Zoo](https://github.com/opencv/opencv_zoo) at the commit pinned in
   `ml/Dockerfile`: YuNet face detector (`face_detection_yunet_2023mar.onnx`, MIT License) and SFace face
   recognition (`face_recognition_sface_2021dec.onnx`, Apache License 2.0).
+- **ArcFace face recognition model** (`w600k_r50.onnx` from the `buffalo_l` pack of
+  [InsightFace](https://github.com/deepinsight/insightface)): neither stored in this repository nor in the
+  images. Each installation downloads it from InsightFace's own release (the `ml-models` service). InsightFace
+  provides its pretrained models for **non-commercial research purposes only**; use the SFace fallback
+  (`PHOTORACK_ML_MODEL=sface`, and remove `ml-models`) where that does not fit.
 - **GeoNames** place data (`cities1000`, admin1 codes, country info and alternate names), licensed under
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); attribution to GeoNames
   (https://www.geonames.org) is required and shown in the app.

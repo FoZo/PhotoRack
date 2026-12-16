@@ -115,6 +115,7 @@ class BackupController extends Notifier<BackupProgress> {
     _cancel = false;
     final notes = BackupNotifications.instance;
     final lang = ref.read(languageProvider);
+    await notes.startForeground(lang);
     try {
       final db = await BackupDb.open(acc.backupDb);
       final device = await _deviceName(cfg, db);
@@ -144,7 +145,9 @@ class BackupController extends Notifier<BackupProgress> {
       if (result.uploadedThisRun > 0 && active) ref.read(libraryRevisionProvider.notifier).bump();
     } catch (e) {
       state = state.copyWith(phase: BackupPhase.failed, message: e is ApiException ? e.code : 'network');
+      await notes.clear();
     } finally {
+      await notes.stopForeground();
       await BackupLock.release(prefs);
     }
   }

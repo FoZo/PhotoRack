@@ -727,6 +727,23 @@ class AppLocalizationsNl extends AppLocalizations {
       'Draait regelmatig, ook als de app gesloten is. Het systeem bepaalt het precieze moment.';
 
   @override
+  String get backupBatteryTitle => 'Android kan de back-up stoppen';
+
+  @override
+  String get backupBatteryText =>
+      'Sta PhotoRack toe de batterij zonder beperkingen te gebruiken, zodat de back-up doorgaat met het scherm uit en op de achtergrond.';
+
+  @override
+  String get backupBatterySamsung =>
+      'Samsung: open ook Instellingen → Batterij → Limieten achtergrondgebruik en controleer dat PhotoRack niet bij Apps in slaapstand of Apps in diepe slaapstand staat.';
+
+  @override
+  String get backupBatteryAllow => 'Toestaan';
+
+  @override
+  String get backupBatterySettings => 'App-instellingen';
+
+  @override
   String get deviceName => 'Apparaatnaam';
 
   @override

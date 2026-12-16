@@ -741,6 +741,24 @@ class AppLocalizationsEs extends AppLocalizations {
       'Se ejecuta periódicamente aunque la app esté cerrada. El sistema decide el momento exacto.';
 
   @override
+  String get backupBatteryTitle =>
+      'Android puede detener la copia de seguridad';
+
+  @override
+  String get backupBatteryText =>
+      'Permite que PhotoRack use la batería sin restricciones para que la copia de seguridad siga con la pantalla apagada y en segundo plano.';
+
+  @override
+  String get backupBatterySamsung =>
+      'Samsung: abre también Ajustes → Batería → Límites de uso en segundo plano y comprueba que PhotoRack no esté en Aplicaciones en suspensión ni en Aplicaciones en suspensión profunda.';
+
+  @override
+  String get backupBatteryAllow => 'Permitir';
+
+  @override
+  String get backupBatterySettings => 'Ajustes de la aplicación';
+
+  @override
   String get deviceName => 'Nombre del dispositivo';
 
   @override

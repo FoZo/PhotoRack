@@ -12,8 +12,16 @@ class BackupNotifications {
   BackupNotifications._();
   static final _plugin = FlutterLocalNotificationsPlugin();
   static bool _ready = false;
+
+  /// The result of a run.
   static const _id = 4001;
-  static const _channel = 'backup';
+
+  /// The progress of a running backup; also the notification of the foreground service that
+  /// keeps it running (the app's own, or WorkManager's in the background, see background.dart).
+  static const runId = 4002;
+  static const channel = 'backup';
+  static const _channel = channel;
+  bool _foreground = false;
   DateTime? _last;
   static final instance = BackupNotifications._();
 
@@ -22,8 +30,7 @@ class BackupNotifications {
     await _plugin.initialize(
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-        iOS: DarwinInitializationSettings(
-            requestAlertPermission: false, requestBadgePermission: false, requestSoundPermission: false),
+        iOS: DarwinInitializationSettings(requestAlertPermission: false, requestBadgePermission: false, requestSoundPermission: false),
       ),
     );
     _ready = true;
@@ -34,9 +41,7 @@ class BackupNotifications {
     if (Platform.isAndroid) {
       await _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.requestNotificationsPermission();
     } else if (Platform.isIOS) {
-      await _plugin
-          .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()
-          ?.requestPermissions(alert: true, badge: false, sound: false);
+      await _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()?.requestPermissions(alert: true, badge: false, sound: false);
     }
   }
 
@@ -72,33 +77,81 @@ class BackupNotifications {
       default:
         return;
     }
+    final android = _running(l, max: max, value: value, indeterminate: indeterminate);
+    if (_foreground) {
+      // Updating the foreground service's notification.
+      try {
+        await _android?.startForegroundService(
+          id: runId,
+          title: title,
+          body: body,
+          notificationDetails: android,
+          startType: AndroidServiceStartType.startNotSticky,
+          foregroundServiceTypes: {AndroidServiceForegroundType.foregroundServiceTypeDataSync},
+        );
+        return;
+      } catch (_) {}
+    }
     await _plugin.show(
-      id: _id,
+      id: runId,
       title: title,
       body: body,
-      notificationDetails: NotificationDetails(
-        android: AndroidNotificationDetails(
-          _channel,
-          l.backupNotifChannel,
-          importance: Importance.low,
-          priority: Priority.low,
-          ongoing: true,
-          onlyAlertOnce: true,
-          showProgress: true,
-          maxProgress: max,
-          progress: value,
-          indeterminate: indeterminate,
-          silent: true,
-        ),
-        iOS: const DarwinNotificationDetails(presentSound: false, presentBadge: false),
-      ),
+      notificationDetails: NotificationDetails(android: android, iOS: const DarwinNotificationDetails(presentSound: false, presentBadge: false)),
     );
+  }
+
+  AndroidFlutterLocalNotificationsPlugin? get _android =>
+      Platform.isAndroid ? _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>() : null;
+
+  AndroidNotificationDetails _running(AppLocalizations l, {int max = 0, int value = 0, bool indeterminate = true}) => AndroidNotificationDetails(
+    _channel,
+    l.backupNotifChannel,
+    importance: Importance.low,
+    priority: Priority.low,
+    ongoing: true,
+    onlyAlertOnce: true,
+    showProgress: true,
+    maxProgress: max,
+    progress: value,
+    indeterminate: indeterminate,
+    silent: true,
+  );
+
+  /// Runs a backup started in the app as an Android foreground service, so that it keeps going
+  /// with the screen off or another app in front (Android freezes apps it does not see).
+  Future<void> startForeground(String lang) async {
+    if (!Platform.isAndroid || _foreground) return;
+    if (!_ready) await init();
+    final l = _l(lang);
+    try {
+      await _android?.startForegroundService(
+        id: runId,
+        title: l.backupNotifTitle,
+        body: l.backupPhaseScanning,
+        notificationDetails: _running(l),
+        startType: AndroidServiceStartType.startNotSticky,
+        foregroundServiceTypes: {AndroidServiceForegroundType.foregroundServiceTypeDataSync},
+      );
+      _foreground = true;
+    } catch (_) {
+      // Not allowed now (e.g. started from the background): the backup runs without it.
+    }
+  }
+
+  Future<void> stopForeground() async {
+    if (!_foreground) return;
+    _foreground = false;
+    try {
+      await _android?.stopForegroundService();
+    } catch (_) {}
   }
 
   Future<void> finished(BackupProgress p, String lang) async {
     if (!_ready) await init();
     final l = _l(lang);
     final failed = p.phase == BackupPhase.failed;
+    await stopForeground();
+    await _plugin.cancel(id: runId);
     if (!failed && p.uploadedThisRun == 0 && p.alreadyThisRun == 0 && p.errors.isEmpty) {
       await clear();
       return;
@@ -109,8 +162,8 @@ class BackupNotifications {
       body: failed
           ? l.backupNotifFailed
           : p.alreadyThisRun > 0
-              ? l.backupRunSummary(p.uploadedThisRun, p.alreadyThisRun) + (p.errors.isEmpty ? '' : ' · ${l.backupErrors(p.errors.length)}')
-              : (p.errors.isEmpty ? l.backupNotifDone(p.uploadedThisRun) : l.backupNotifDoneErrors(p.uploadedThisRun, p.errors.length)),
+          ? l.backupRunSummary(p.uploadedThisRun, p.alreadyThisRun) + (p.errors.isEmpty ? '' : ' · ${l.backupErrors(p.errors.length)}')
+          : (p.errors.isEmpty ? l.backupNotifDone(p.uploadedThisRun) : l.backupNotifDoneErrors(p.uploadedThisRun, p.errors.length)),
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(_channel, l.backupNotifChannel, importance: Importance.low, priority: Priority.low, silent: true),
         iOS: const DarwinNotificationDetails(presentSound: false, presentBadge: false),
@@ -120,6 +173,8 @@ class BackupNotifications {
 
   Future<void> clear() async {
     if (!_ready) await init();
+    await stopForeground();
+    await _plugin.cancel(id: runId);
     await _plugin.cancel(id: _id);
   }
 }

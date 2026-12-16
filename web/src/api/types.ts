@@ -472,7 +472,39 @@ export interface MetaInfo {
   apiMajor?: number
   storageOk?: boolean
   require2fa: boolean
-  features?: { faces?: boolean }
+  features?: { faces?: boolean; rawEditor?: boolean }
+}
+
+/** RAW editor settings (server/internal/develop/settings.go): sliders are -100..100 unless noted. */
+export interface DevelopSettings {
+  temperature: number
+  tint: number
+  /** Stops, -5..5. */
+  exposure: number
+  contrast: number
+  highlights: number
+  shadows: number
+  whites: number
+  blacks: number
+  vibrance: number
+  saturation: number
+  /** 0..100. */
+  sharpen: number
+  /** 0..100. */
+  denoise: number
+  curves: { rgb: [number, number][]; r: [number, number][]; g: [number, number][]; b: [number, number][] }
+  /** Per color band (red, orange, yellow, green, aqua, blue, purple, magenta). */
+  hsl: { hue: number[]; saturation: number[]; luminance: number[] }
+}
+
+export interface DevelopState {
+  /** The RAW file's name. */
+  name: string
+  settings: DevelopSettings
+  /** Whether settings were saved before. */
+  saved: boolean
+  /** The JPEG made by the last save, while it still exists. */
+  output: Media | null
 }
 
 export interface StorageWarning {

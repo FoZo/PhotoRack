@@ -715,6 +715,23 @@ class AppLocalizationsJa extends AppLocalizations {
       'アプリを閉じていても定期的に実行されます。正確なタイミングはシステムが決定します。';
 
   @override
+  String get backupBatteryTitle => 'Android がバックアップを停止することがあります';
+
+  @override
+  String get backupBatteryText =>
+      '画面オフやバックグラウンドでもバックアップが続くように、PhotoRack に電池の使用を制限なしで許可してください。';
+
+  @override
+  String get backupBatterySamsung =>
+      'Samsung：設定 → バッテリー → バックグラウンドでの使用制限 も開き、PhotoRack が「スリープ中のアプリ」や「ディープスリープ中のアプリ」に入っていないことを確認してください。';
+
+  @override
+  String get backupBatteryAllow => '許可';
+
+  @override
+  String get backupBatterySettings => 'アプリの設定';
+
+  @override
   String get deviceName => 'デバイス名';
 
   @override

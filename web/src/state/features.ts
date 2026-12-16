@@ -7,7 +7,7 @@ export function useMetaInfo() {
 }
 
 /** Optional server features; unknown while loading counts as disabled. */
-export function useFeatures(): { faces: boolean } {
+export function useFeatures(): { faces: boolean; rawEditor: boolean } {
   const info = useMetaInfo()
-  return { faces: Boolean(info.data?.features?.faces) }
+  return { faces: Boolean(info.data?.features?.faces), rawEditor: Boolean(info.data?.features?.rawEditor) }
 }

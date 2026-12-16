@@ -7,6 +7,49 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.7.0]
+
+### Added
+- Web: RAW editor. A RAW file (or the RAW file of a RAW + JPEG pair) opens from the viewer's sun button
+  with sliders like a RAW converter's: exposure, contrast, highlights, shadows, whites, blacks, white
+  balance (temperature, tint), vibrance, saturation, sharpening and noise reduction, a tone curve (RGB
+  and per channel) and a color mixer (hue, saturation and luminance of eight colors). The picture is
+  developed from the RAW data on the server and updates while a slider moves; Before shows the photo as
+  shot. Save makes a full-size JPEG next to the RAW file with its metadata, and saving again replaces
+  that JPEG; the settings are remembered. The RAW file is never changed. The server image now includes
+  LibRaw (`libraw-tools`).
+- Web: the photos of a person can be sorted newest or oldest first, under a heading per month, or shown
+  by album (a photo in two albums in both, the rest under "Not in an album") or by folder. The choice is
+  remembered. API: `GET /people/{id}` accepts `order=asc` and `albums=1`.
+
+### Changed
+- Faces are recognized with ArcFace (InsightFace), which tells look-alikes such as brothers and sisters
+  apart much better than SFace: in a test with two sisters SFace could not separate them at any threshold,
+  ArcFace with a clear margin. Its licence allows non-commercial use only, so the model is not in the image:
+  the new one-shot `ml-models` service of the compose file downloads it once (about 290 MB, checked against
+  a pinned SHA-256) and the ML service, still without internet access, reads it from the new `ml-models`
+  volume. **Take the new compose file** (or copy those parts into yours, see docs/UPGRADING.md); without it
+  the ML service keeps using SFace. The ML memory default rises to 1.5 GB.
+- After the switch every image with faces is recognized again in the background (Admin > Server status
+  shows the queue). The people stay as they are until that is done; then they are grouped again once:
+  a person that turns out to be two keeps its name for the larger part, and names and manual assignments
+  are kept.
+- Faces are compared with how a person looked around the date of the photo instead of with all of their
+  photos, and new people are formed in date order: a younger child's baby photos no longer join an older
+  brother or sister, whose baby photos they resemble. Grouping is also faster, and uses all CPU cores.
+- Admin > Server status (`/admin/status`) also reports the face model.
+
+### Fixed
+- App (Android): the phone backup kept stopping. Android froze a backup started in the app as soon as the
+  screen turned off or another app came to the front, and stopped a background backup after 10 minutes.
+  A backup now runs as a foreground service with its progress notification, in the app and in the
+  background, so it goes on until it is done. Android only allows that in the background when the app is
+  exempted from battery optimization: the Backup screen asks for it when the backup is turned on and
+  shows a warning with an Allow button while it is missing (on Samsung phones also with where to take
+  PhotoRack out of the sleeping apps).
+- Web: in the light theme, the photo editor's texts were almost invisible (light grey on white) when it was opened from the
+  viewer.
+
 ## [1.6.1]
 
 ### Changed
@@ -323,7 +366,8 @@ All notable changes to PhotoRack are documented here. The format follows
 - Android app with background backup of the camera roll.
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
-[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.6.1...HEAD
+[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.7.0
 [1.6.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.6.1
 [1.6.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.6.0
 [1.5.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.5.1

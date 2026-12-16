@@ -20,6 +20,8 @@ export interface Section {
   key: string
   title?: string
   level: 'month' | 'day' | 'plain'
+  /** The title is a name (album, folder): shown as written, not capitalized like a date. */
+  verbatim?: boolean
   /** null = not loaded yet (placeholder sized from count) */
   items: Media[] | null
   count: number
@@ -439,7 +441,7 @@ export function MediaSections({ sections, header, footer, urls = appUrls, readOn
               const group = s.items ?? []
               const allSel = group.length > 0 && group.every((m) => sel.has(m.id))
               return (
-                <div key={v.key} style={style} className={`sec-head ${s.level}`}>
+                <div key={v.key} style={style} className={`sec-head ${s.level}${s.verbatim ? ' verbatim' : ''}`}>
                   {!readOnly && group.length > 0 && s.level === 'day' && (
                     <button
                       className={`sec-check${allSel ? ' on' : ''}`}

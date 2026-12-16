@@ -740,6 +740,23 @@ class AppLocalizationsFr extends AppLocalizations {
       'S\'exécute régulièrement même lorsque l\'application est fermée. Le système décide du moment exact.';
 
   @override
+  String get backupBatteryTitle => 'Android peut arrêter la sauvegarde';
+
+  @override
+  String get backupBatteryText =>
+      'Autorisez PhotoRack à utiliser la batterie sans restriction pour que la sauvegarde continue écran éteint et en arrière-plan.';
+
+  @override
+  String get backupBatterySamsung =>
+      'Samsung : ouvrez aussi Paramètres → Batterie → Limites d\'utilisation en arrière-plan et vérifiez que PhotoRack n\'est ni dans Applications en veille ni dans Applications en veille prolongée.';
+
+  @override
+  String get backupBatteryAllow => 'Autoriser';
+
+  @override
+  String get backupBatterySettings => 'Paramètres de l\'application';
+
+  @override
   String get deviceName => 'Nom de l\'appareil';
 
   @override

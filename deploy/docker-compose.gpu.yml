@@ -160,12 +160,34 @@ services:
 
   # Face detection and embeddings (see ml/README.md). Reachable only from the app over the
   # private network: no published ports, no internet needed at runtime, models baked in.
+  # One-shot helper: downloads the ArcFace face recognition model into the ml-models volume (once;
+  # later runs only check it) and exits. It is the only part of the ml service with internet
+  # access. The model's licence allows non-commercial use only; without it (no internet, or this
+  # service deleted) the ml service uses its built-in SFace model, which tells similar faces
+  # apart less well.
+  ml-models:
+    image: ghcr.io/fozo/photorack-ml:${PHOTORACK_VERSION:-latest}
+    # build: ../ml
+    command: ["fetch"]
+    volumes:
+      - ml-models:/cache
+    networks:
+      - edge
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    restart: "no"
+    logging: *logging
+
   ml:
     image: ghcr.io/fozo/photorack-ml:${PHOTORACK_VERSION:-latest}
     # build: ../ml
     restart: unless-stopped
     depends_on:
       init-state:
+        condition: service_completed_successfully
+      ml-models:
         condition: service_completed_successfully
     expose:
       - "8090"
@@ -177,6 +199,7 @@ services:
       PHOTORACK_ML_WORKERS: ${PHOTORACK_ML_WORKERS:-2}
     volumes:
       - ml-token:/ml-token:ro
+      - ml-models:/cache:ro
     networks:
       internal:
         ipv4_address: 172.29.0.11
@@ -185,7 +208,7 @@ services:
       - no-new-privileges:true
     read_only: true
     pids_limit: 128
-    mem_limit: ${PHOTORACK_ML_MEM_LIMIT:-1g}
+    mem_limit: ${PHOTORACK_ML_MEM_LIMIT:-1536m}
     cpus: ${PHOTORACK_ML_CPU_LIMIT:-0}
     logging: *logging
 
@@ -297,12 +320,14 @@ services:
 volumes:
   photorack-state:
   ml-token:
+  ml-models:
   caddy-data:
   caddy-config:
 
 # `internal` has no route to the outside world; the app and the ml service live only there, so a
 # compromised media parser cannot call out or exfiltrate data. Caddy is also on `edge`, the only
-# network with internet access and published ports. The fixed subnet lets PHOTORACK_TRUSTED_PROXIES
+# network with internet access and published ports; ml-models, which only downloads the model and
+# exits, is on `edge` alone. The fixed subnet lets PHOTORACK_TRUSTED_PROXIES
 # name exactly the Caddy container: change the subnet, the three addresses and that value together
 # if it collides with something on your host.
 networks:

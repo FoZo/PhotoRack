@@ -64,11 +64,19 @@ func DecodeVec(b []byte) Vec {
 	return v
 }
 
+// AmbiguityMargin: a face that fits two people almost equally well (their similarities differ
+// by less than this) is given to neither: brothers and sisters look alike, and leaving a face
+// unnamed is better than naming it wrong.
+const AmbiguityMargin = 0.05
+
 // ClusterFace is a face the user can access.
 type ClusterFace struct {
 	ID    int64
 	Vec   Vec
 	Score float32
+	// MediaID is the photo the face is in: two faces of one photo are never the same person.
+	// 0 = unknown.
+	MediaID int64
 	// Px is the size of the face in the original image (square root of its area in pixels);
 	// 0 = unknown, treated as large enough.
 	Px float32
@@ -168,6 +176,9 @@ func (g *group) accepts(v Vec, t float32) bool {
 //  3. the remaining faces are grouped and every group of at least MinCluster faces that all
 //     resemble each other becomes a new person.
 //
+// Two faces of the same photo never go to the same person, and a face that fits two people
+// almost equally well (AmbiguityMargin) goes to neither.
+//
 // Manual assignments are never changed. The people are fixed during a pass, so the order of
 // the faces does not let a person drift towards faces it should not take.
 func Cluster(in ClusterInput) ClusterResult {
@@ -245,6 +256,70 @@ func Cluster(in ClusterInput) ClusterResult {
 			persons[pid] = newGroup(kept)
 		}
 	}
+	// An automatic face must also be clearly closer to its person than to anybody else, and its
+	// person may have only one face in a photo (a confirmed one wins, else the closest).
+	dropped := map[int64]bool{}
+	for _, id := range res.DropAuto {
+		dropped[id] = true
+	}
+	for pid, ms := range members {
+		g := persons[pid]
+		if g == nil {
+			continue
+		}
+		inPhoto := map[int64]member{}
+		for _, m := range ms {
+			if m.manual || dropped[m.f.ID] {
+				continue
+			}
+			own := Dot(m.f.Vec, g.unit)
+			for qid, q := range persons {
+				// A person of a single face is not enough evidence to take faces away from another
+				// (moving one face out of a person must not empty it).
+				if qid != pid && len(q.vecs) >= 2 && Dot(m.f.Vec, q.unit) > own-AmbiguityMargin && q.accepts(m.f.Vec, in.Threshold) {
+					dropped[m.f.ID] = true
+					break
+				}
+			}
+		}
+		for _, m := range ms {
+			if m.f.MediaID == 0 || dropped[m.f.ID] {
+				continue
+			}
+			o, ok := inPhoto[m.f.MediaID]
+			if !ok {
+				inPhoto[m.f.MediaID] = m
+				continue
+			}
+			loser := m
+			if !o.manual && (m.manual || Dot(m.f.Vec, g.unit) > Dot(o.f.Vec, g.unit)) {
+				loser, inPhoto[m.f.MediaID] = o, m
+			}
+			if !loser.manual {
+				dropped[loser.f.ID] = true
+			}
+		}
+	}
+	for _, ms := range members {
+		for _, m := range ms {
+			if dropped[m.f.ID] && !m.manual && !contains(res.DropAuto, m.f.ID) {
+				res.DropAuto = append(res.DropAuto, m.f.ID)
+				pool = append(pool, m.f)
+			}
+		}
+	}
+	// The photos each person already has a face in.
+	personIn := map[int64]map[int64]bool{}
+	for pid, ms := range members {
+		for _, m := range ms {
+			if m.f.MediaID != 0 && !dropped[m.f.ID] {
+				if personIn[m.f.MediaID] == nil {
+					personIn[m.f.MediaID] = map[int64]bool{}
+				}
+				personIn[m.f.MediaID][pid] = true
+			}
+		}
+	}
 	sort.Slice(res.DropAuto, func(i, j int) bool { return res.DropAuto[i] < res.DropAuto[j] })
 	sort.Slice(pool, func(i, j int) bool { return pool[i].ID < pool[j].ID })
 
@@ -254,23 +329,48 @@ func Cluster(in ClusterInput) ClusterResult {
 		ids = append(ids, id)
 	}
 	sort.Slice(ids, func(i, j int) bool { return ids[i] < ids[j] })
+	// The closest matches are placed first, so that of two faces of one photo that fit the same
+	// person, the closer one gets it.
+	type cand struct {
+		f      ClusterFace
+		people []int64 // accepting people, closest first
+		sims   []float32
+	}
 	var rest []ClusterFace
+	var cands []cand
 	for _, f := range pool {
 		if !good(f) {
 			continue
 		}
-		best, bestSim := int64(0), float32(-2)
+		c := cand{f: f}
 		for _, id := range ids {
 			if g := persons[id]; g.accepts(f.Vec, in.Threshold) {
-				if s := Dot(f.Vec, g.unit); s > bestSim {
-					best, bestSim = id, s
-				}
+				c.people = append(c.people, id)
+				c.sims = append(c.sims, Dot(f.Vec, g.unit))
 			}
 		}
-		if best != 0 {
-			res.Join[f.ID] = best
-		} else {
+		if len(c.people) == 0 {
 			rest = append(rest, f)
+			continue
+		}
+		sort.Sort(bySim{c.people, c.sims})
+		if len(c.people) > 1 && c.sims[0]-c.sims[1] < AmbiguityMargin {
+			continue // looks like two people: left unnamed
+		}
+		cands = append(cands, c)
+	}
+	sort.SliceStable(cands, func(i, j int) bool { return cands[i].sims[0] > cands[j].sims[0] })
+	for _, c := range cands {
+		pid := c.people[0]
+		if c.f.MediaID != 0 && personIn[c.f.MediaID][pid] {
+			continue // the person is already in this photo
+		}
+		res.Join[c.f.ID] = pid
+		if c.f.MediaID != 0 {
+			if personIn[c.f.MediaID] == nil {
+				personIn[c.f.MediaID] = map[int64]bool{}
+			}
+			personIn[c.f.MediaID][pid] = true
 		}
 	}
 
@@ -317,6 +417,29 @@ func Cluster(in ClusterInput) ClusterResult {
 		if len(g) < in.MinCluster {
 			continue
 		}
+		// One face per photo: the one closest to the group.
+		if hasPhotoTwice(g) {
+			var vecs []Vec
+			for _, f := range g {
+				vecs = append(vecs, f.Vec)
+			}
+			u := newGroup(vecs).unit
+			sort.SliceStable(g, func(i, j int) bool { return Dot(g[i].Vec, u) > Dot(g[j].Vec, u) })
+			seen := map[int64]bool{}
+			var one []ClusterFace
+			for _, f := range g {
+				if f.MediaID != 0 && seen[f.MediaID] {
+					continue
+				}
+				seen[f.MediaID] = true
+				one = append(one, f)
+			}
+			sort.Slice(one, func(i, j int) bool { return one[i].ID < one[j].ID })
+			g = one
+			if len(g) < in.MinCluster {
+				continue
+			}
+		}
 		var kept []int64
 		for i, f := range g {
 			others := make([]Vec, 0, len(g)-1)
@@ -335,4 +458,41 @@ func Cluster(in ClusterInput) ClusterResult {
 	}
 	sort.Slice(res.NewPeople, func(i, j int) bool { return res.NewPeople[i][0] < res.NewPeople[j][0] })
 	return res
+}
+
+func contains(ids []int64, id int64) bool {
+	for _, x := range ids {
+		if x == id {
+			return true
+		}
+	}
+	return false
+}
+
+// hasPhotoTwice reports whether two faces of g are in the same photo.
+func hasPhotoTwice(g []ClusterFace) bool {
+	seen := map[int64]bool{}
+	for _, f := range g {
+		if f.MediaID == 0 {
+			continue
+		}
+		if seen[f.MediaID] {
+			return true
+		}
+		seen[f.MediaID] = true
+	}
+	return false
+}
+
+// bySim sorts people by similarity, highest first.
+type bySim struct {
+	ids  []int64
+	sims []float32
+}
+
+func (b bySim) Len() int           { return len(b.ids) }
+func (b bySim) Less(i, j int) bool { return b.sims[i] > b.sims[j] }
+func (b bySim) Swap(i, j int) {
+	b.ids[i], b.ids[j] = b.ids[j], b.ids[i]
+	b.sims[i], b.sims[j] = b.sims[j], b.sims[i]
 }

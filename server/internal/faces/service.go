@@ -410,8 +410,8 @@ func (s *Service) EnsureClustered(ctx context.Context, userID int64) error {
 		return err
 	}
 	// The clustering rules are part of the signature: changing them (or this program's rules,
-	// "v2") groups everybody's faces again.
-	sig := accessSig(cond, args) + fmt.Sprintf("|v2|t=%.3f|c=%d|px=%.0f", s.Threshold, s.MinCluster, s.MinPx)
+	// "v3": one person per photo, ambiguous faces unnamed) groups everybody's faces again.
+	sig := accessSig(cond, args) + fmt.Sprintf("|v3|t=%.3f|c=%d|px=%.0f", s.Threshold, s.MinCluster, s.MinPx)
 	var dirty int
 	var gen int64
 	var last string
@@ -476,7 +476,7 @@ func (s *Service) clusterLoop(ctx context.Context) {
 
 // recluster runs one incremental clustering pass for the user.
 func (s *Service) recluster(ctx context.Context, userID int64, cond string, args []any) error {
-	rows, err := s.DB.R.QueryContext(ctx, `SELECT f.id,f.embedding,f.score,f.w*f.h*COALESCE(m.width,0)*COALESCE(m.height,0) FROM faces f JOIN media m ON m.id=f.media_id WHERE `+cond, args...)
+	rows, err := s.DB.R.QueryContext(ctx, `SELECT f.id,f.media_id,f.embedding,f.score,f.w*f.h*COALESCE(m.width,0)*COALESCE(m.height,0) FROM faces f JOIN media m ON m.id=f.media_id WHERE `+cond, args...)
 	if err != nil {
 		return err
 	}
@@ -485,7 +485,7 @@ func (s *Service) recluster(ctx context.Context, userID int64, cond string, args
 		var f ClusterFace
 		var blob []byte
 		var area float64
-		if err := rows.Scan(&f.ID, &blob, &f.Score, &area); err != nil {
+		if err := rows.Scan(&f.ID, &f.MediaID, &blob, &f.Score, &area); err != nil {
 			rows.Close()
 			return err
 		}

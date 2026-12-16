@@ -7,6 +7,12 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- People: two faces of the same photo are never put into the same person, and a face that looks almost
+  equally like two people (often brothers and sisters) is left unnamed instead of being given to one of
+  them. Existing automatic groupings are checked again under these rules after the update; faces
+  assigned by hand are not changed.
+
 ## [1.6.0]
 
 ### Added

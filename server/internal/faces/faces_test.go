@@ -502,3 +502,86 @@ func TestStoreFacesKeepsIdsOnRedetect(t *testing.T) {
 }
 
 func ptr[T any](v T) *T { return &v }
+
+// Brothers and sisters: a face that fits both about equally is left unnamed, and a person has
+// only one face per photo.
+func TestClusterSiblings(t *testing.T) {
+	r := rand.New(rand.NewSource(21))
+	family := randCenter(r)
+	ownA, ownB := randCenter(r), randCenter(r)
+	kid := func(own Vec) Vec { return mix(r, 0.75, family, 0.66, own, 0.02) }
+	var faces []ClusterFace
+	assigned := map[int64]Assignment{}
+	id := int64(0)
+	add := func(v Vec, media int64, pid int64, manual bool) int64 {
+		id++
+		faces = append(faces, ClusterFace{ID: id, Vec: v, Score: 0.95, MediaID: media})
+		if pid != 0 {
+			assigned[id] = Assignment{PersonID: pid, Manual: manual}
+		}
+		return id
+	}
+	for i := int64(0); i < 5; i++ {
+		add(kid(ownA), 100+i, 1, true)
+		add(kid(ownB), 200+i, 2, true)
+	}
+	if s := Dot(faces[0].Vec, faces[1].Vec); s < 0.4 {
+		t.Fatalf("siblings should look alike: %.2f", s)
+	}
+	between := add(mix(r, 0.75, family, 0.47, normalize(addVecs(ownA, ownB)), 0.0), 300, 0, false)
+	// Two faces of the same photo both look like A: only the closer one is A.
+	a1 := add(kid(ownA), 400, 0, false)
+	a2 := add(kid(ownA), 400, 0, false)
+	plainA := add(kid(ownA), 401, 0, false)
+	// B's automatic faces: two in one photo, the farther one loses B.
+	b1 := add(kid(ownB), 500, 2, false)
+	b2 := add(mix(r, 0.75, family, 0.5, ownB, 0.05), 500, 2, false)
+
+	res := Cluster(ClusterInput{Faces: faces, Assigned: assigned, Persons: map[int64]struct{}{1: {}, 2: {}}, Threshold: 0.4, MinCluster: 3})
+	if pid, ok := res.Join[between]; ok {
+		t.Fatalf("the face between both siblings was given to %d", pid)
+	}
+	if res.Join[plainA] != 1 {
+		t.Fatalf("plain face of A: %v", res.Join)
+	}
+	if (res.Join[a1] == 1) == (res.Join[a2] == 1) {
+		t.Fatalf("exactly one of two faces in one photo must be A: %v", res.Join)
+	}
+	if contains(res.DropAuto, b1) || !contains(res.DropAuto, b2) {
+		t.Fatalf("drop: %v (b1=%d b2=%d)", res.DropAuto, b1, b2)
+	}
+	if res.Join[b2] == 2 {
+		t.Fatal("the dropped face came back to B in the same photo")
+	}
+}
+
+// A new person never gets two faces of one photo.
+func TestClusterNewPersonOneFacePerPhoto(t *testing.T) {
+	r := rand.New(rand.NewSource(4))
+	c := randCenter(r)
+	var faces []ClusterFace
+	for i := int64(1); i <= 4; i++ {
+		faces = append(faces, ClusterFace{ID: i, Vec: unit(r, c, 0.02), Score: 0.95, MediaID: 10 + i})
+	}
+	faces = append(faces, ClusterFace{ID: 5, Vec: unit(r, c, 0.02), Score: 0.95, MediaID: 11})
+	res := Cluster(ClusterInput{Faces: faces, Assigned: map[int64]Assignment{}, Persons: map[int64]struct{}{}, Threshold: 0.4, MinCluster: 3})
+	if len(res.NewPeople) != 1 || len(res.NewPeople[0]) != 4 {
+		t.Fatalf("new: %v", res.NewPeople)
+	}
+	seen := map[int64]bool{}
+	for _, fid := range res.NewPeople[0] {
+		m := faces[fid-1].MediaID
+		if seen[m] {
+			t.Fatalf("two faces of photo %d: %v", m, res.NewPeople[0])
+		}
+		seen[m] = true
+	}
+}
+
+func addVecs(a, b Vec) Vec {
+	out := make(Vec, len(a))
+	for i := range a {
+		out[i] = a[i] + b[i]
+	}
+	return out
+}

@@ -336,7 +336,12 @@ fully without it (`PHOTORACK_ML_URL` empty = faces disabled, the UI hides the fe
   similar too. Comparing with the average alone let faces that share only an accessory (sunglasses, a
   mask) gather into one "person", and let a person drift. Every pass also checks the automatic faces of
   each person against the rest of it (against its manually assigned faces when there are any) and takes
-  away those that no longer fit. Faces that join nobody stay unassigned until at least
+  away those that no longer fit. Two faces of one photo are never the same person (of two candidates
+  the closer one, or the one assigned by hand, wins), and a face that fits two people almost equally
+  well (similarities within 0.05) goes to neither: brothers and sisters look alike, and an unnamed
+  face is better than a wrongly named one. An automatic face is taken away for being as close to
+  another person only when that person has at least two faces, so moving one face out of a person
+  does not empty it. Faces that join nobody stay unassigned until at least
   `PHOTORACK_FACE_MIN_CLUSTER` (default 3) of them resemble each other in the same way and form a new
   person. Changing these settings, or a new version of the rules, groups everybody's faces again.
   Users can name, merge, hide people and reassign single faces; manual

@@ -1263,6 +1263,33 @@ class AppLocalizationsHi extends AppLocalizations {
   String get personUnnamed => 'बिना नाम';
 
   @override
+  String get personSortNewest => 'सबसे नई पहले';
+
+  @override
+  String get personSortOldest => 'सबसे पुरानी पहले';
+
+  @override
+  String get personSortAlbum => 'एल्बम के अनुसार';
+
+  @override
+  String get personSortFolder => 'फ़ोल्डर के अनुसार';
+
+  @override
+  String get personNoAlbum => 'किसी एल्बम में नहीं';
+
+  @override
+  String get personNoFolder => 'केवल साझा एल्बम के ज़रिए';
+
+  @override
+  String get personGroupOrder => 'समूहों का क्रम';
+
+  @override
+  String get personGroupName => 'नाम के अनुसार';
+
+  @override
+  String get personGroupCount => 'सबसे ज़्यादा फ़ोटो पहले';
+
+  @override
   String get renamePerson => 'नाम रखें';
 
   @override

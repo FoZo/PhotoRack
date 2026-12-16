@@ -2197,6 +2197,60 @@ abstract class AppLocalizations {
   /// **'Unnamed'**
   String get personUnnamed;
 
+  /// No description provided for @personSortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get personSortNewest;
+
+  /// No description provided for @personSortOldest.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest first'**
+  String get personSortOldest;
+
+  /// No description provided for @personSortAlbum.
+  ///
+  /// In en, this message translates to:
+  /// **'By album'**
+  String get personSortAlbum;
+
+  /// No description provided for @personSortFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'By folder'**
+  String get personSortFolder;
+
+  /// No description provided for @personNoAlbum.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in an album'**
+  String get personNoAlbum;
+
+  /// No description provided for @personNoFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared through albums only'**
+  String get personNoFolder;
+
+  /// No description provided for @personGroupOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Order of the groups'**
+  String get personGroupOrder;
+
+  /// No description provided for @personGroupName.
+  ///
+  /// In en, this message translates to:
+  /// **'By name'**
+  String get personGroupName;
+
+  /// No description provided for @personGroupCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Most photos first'**
+  String get personGroupCount;
+
   /// No description provided for @renamePerson.
   ///
   /// In en, this message translates to:

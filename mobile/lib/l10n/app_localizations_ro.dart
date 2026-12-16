@@ -1292,6 +1292,33 @@ class AppLocalizationsRo extends AppLocalizations {
   String get personUnnamed => 'Fără nume';
 
   @override
+  String get personSortNewest => 'Cele mai noi întâi';
+
+  @override
+  String get personSortOldest => 'Cele mai vechi întâi';
+
+  @override
+  String get personSortAlbum => 'După album';
+
+  @override
+  String get personSortFolder => 'După dosar';
+
+  @override
+  String get personNoAlbum => 'În afara albumelor';
+
+  @override
+  String get personNoFolder => 'Doar prin albume partajate';
+
+  @override
+  String get personGroupOrder => 'Ordinea grupurilor';
+
+  @override
+  String get personGroupName => 'După nume';
+
+  @override
+  String get personGroupCount => 'Cele cu cele mai multe fotografii întâi';
+
+  @override
   String get renamePerson => 'Setează numele';
 
   @override

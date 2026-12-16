@@ -7,6 +7,10 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Android app: a person's photos can be sorted like on the web: newest or oldest first, by album or by
+  folder, and the albums or folders ordered by name, date or number of photos. The choice is remembered.
+
 ## [1.7.1]
 
 ### Added

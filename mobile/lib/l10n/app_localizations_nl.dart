@@ -1270,6 +1270,33 @@ class AppLocalizationsNl extends AppLocalizations {
   String get personUnnamed => 'Naamloos';
 
   @override
+  String get personSortNewest => 'Nieuwste eerst';
+
+  @override
+  String get personSortOldest => 'Oudste eerst';
+
+  @override
+  String get personSortAlbum => 'Per album';
+
+  @override
+  String get personSortFolder => 'Per map';
+
+  @override
+  String get personNoAlbum => 'Niet in een album';
+
+  @override
+  String get personNoFolder => 'Alleen via gedeelde albums';
+
+  @override
+  String get personGroupOrder => 'Volgorde van de groepen';
+
+  @override
+  String get personGroupName => 'Op naam';
+
+  @override
+  String get personGroupCount => 'Meeste foto\'s eerst';
+
+  @override
   String get renamePerson => 'Naam instellen';
 
   @override

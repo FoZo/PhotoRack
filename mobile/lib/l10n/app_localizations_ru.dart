@@ -1303,6 +1303,33 @@ class AppLocalizationsRu extends AppLocalizations {
   String get personUnnamed => 'Без имени';
 
   @override
+  String get personSortNewest => 'Сначала новые';
+
+  @override
+  String get personSortOldest => 'Сначала старые';
+
+  @override
+  String get personSortAlbum => 'По альбомам';
+
+  @override
+  String get personSortFolder => 'По папкам';
+
+  @override
+  String get personNoAlbum => 'Не в альбоме';
+
+  @override
+  String get personNoFolder => 'Только через общие альбомы';
+
+  @override
+  String get personGroupOrder => 'Порядок групп';
+
+  @override
+  String get personGroupName => 'По названию';
+
+  @override
+  String get personGroupCount => 'Сначала с наибольшим числом фото';
+
+  @override
   String get renamePerson => 'Указать имя';
 
   @override

@@ -1271,6 +1271,33 @@ class AppLocalizationsTr extends AppLocalizations {
   String get personUnnamed => 'Adsız';
 
   @override
+  String get personSortNewest => 'Önce en yeni';
+
+  @override
+  String get personSortOldest => 'Önce en eski';
+
+  @override
+  String get personSortAlbum => 'Albüme göre';
+
+  @override
+  String get personSortFolder => 'Klasöre göre';
+
+  @override
+  String get personNoAlbum => 'Albümde değil';
+
+  @override
+  String get personNoFolder => 'Yalnızca paylaşılan albümlerden';
+
+  @override
+  String get personGroupOrder => 'Grupların sırası';
+
+  @override
+  String get personGroupName => 'Ada göre';
+
+  @override
+  String get personGroupCount => 'En çok fotoğraf önce';
+
+  @override
   String get renamePerson => 'Ad belirle';
 
   @override

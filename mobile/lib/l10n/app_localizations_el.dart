@@ -1278,6 +1278,34 @@ class AppLocalizationsEl extends AppLocalizations {
   String get personUnnamed => 'Χωρίς όνομα';
 
   @override
+  String get personSortNewest => 'Πρώτα οι νεότερες';
+
+  @override
+  String get personSortOldest => 'Πρώτα οι παλαιότερες';
+
+  @override
+  String get personSortAlbum => 'Ανά άλμπουμ';
+
+  @override
+  String get personSortFolder => 'Ανά φάκελο';
+
+  @override
+  String get personNoAlbum => 'Εκτός άλμπουμ';
+
+  @override
+  String get personNoFolder => 'Μόνο μέσω κοινόχρηστων άλμπουμ';
+
+  @override
+  String get personGroupOrder => 'Σειρά των ομάδων';
+
+  @override
+  String get personGroupName => 'Κατά όνομα';
+
+  @override
+  String get personGroupCount =>
+      'Πρώτα όσες έχουν τις περισσότερες φωτογραφίες';
+
+  @override
   String get renamePerson => 'Ορισμός ονόματος';
 
   @override

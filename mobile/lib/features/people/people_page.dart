@@ -9,6 +9,7 @@ import '../../core/providers.dart';
 import '../../ui/common.dart';
 import '../../ui/scope_menu.dart';
 import '../library/paged_media.dart';
+import 'person_groups.dart';
 
 /// True when the server reports face recognition as enabled.
 final facesEnabledProvider = FutureProvider<bool>((ref) async {
@@ -263,13 +264,52 @@ class PersonDetailPage extends ConsumerStatefulWidget {
 
 class _PersonDetailPageState extends ConsumerState<PersonDetailPage> {
   Person? _person;
+  late String _sort;
+  late String _groupOrder;
+  final Map<int, List<AlbumRef>> _albums = {};
+
+  @override
+  void initState() {
+    super.initState();
+    final prefs = ref.read(localPrefsProvider);
+    _sort = personSorts.contains(prefs.personSort) ? prefs.personSort : 'newest';
+    _groupOrder = groupOrders.contains(prefs.personGroupOrder) ? prefs.personGroupOrder : 'name';
+  }
+
+  bool get _byDate => _sort == 'newest' || _sort == 'oldest';
 
   Future<MediaPage> _fetch(int offset, int limit) async {
-    final p = await ref.read(apiProvider)!.person(widget.personId, offset: offset, limit: limit, scope: ref.read(effectiveScopeProvider));
+    final sort = _sort;
+    final p = await ref.read(apiProvider)!.person(
+          widget.personId,
+          offset: offset,
+          limit: limit,
+          scope: ref.read(effectiveScopeProvider),
+          order: sort == 'oldest' ? 'asc' : null,
+          albums: sort == 'album',
+        );
+    if (offset == 0) _albums.clear();
+    _albums.addAll(p.albums);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) setState(() => _person = p.person);
     });
     return MediaPage(p.media, p.total);
+  }
+
+  void _setSort(String v) {
+    ref.read(localPrefsProvider).personSort = v;
+    setState(() => _sort = v);
+  }
+
+  void _setGroupOrder(String v) {
+    ref.read(localPrefsProvider).personGroupOrder = v;
+    setState(() => _groupOrder = v);
+  }
+
+  List<({String title, List<Media> items})> _groups(List<Media> items) {
+    final l = context.l;
+    final groups = _sort == 'album' ? groupByAlbum(items, _albums, _groupOrder) : groupByFolder(items, _groupOrder);
+    return [for (final g in groups) (title: g.title.isNotEmpty ? g.title : (_sort == 'album' ? l.personNoAlbum : l.personNoFolder), items: g.items)];
   }
 
   @override
@@ -279,10 +319,26 @@ class _PersonDetailPageState extends ConsumerState<PersonDetailPage> {
     return PagedMediaScaffold(
       title: p == null ? l.people : (p.named ? p.name : l.personUnnamed),
       fetch: _fetch,
-      fetchKey: widget.personId,
+      fetchKey: (widget.personId, _sort),
+      groups: _byDate ? null : _groups,
       emptyIcon: Icons.face_outlined,
       emptyTitle: l.searchNoResults,
       appBarActions: [
+        PopupMenuButton<String>(
+          icon: const Icon(Icons.sort),
+          tooltip: l.sort,
+          onSelected: (v) => v.startsWith('g:') ? _setGroupOrder(v.substring(2)) : _setSort(v),
+          itemBuilder: (_) => [
+            for (final s in [('newest', l.personSortNewest), ('oldest', l.personSortOldest), ('album', l.personSortAlbum), ('folder', l.personSortFolder)])
+              CheckedPopupMenuItem(value: s.$1, checked: _sort == s.$1, child: Text(s.$2)),
+            if (!_byDate) ...[
+              const PopupMenuDivider(),
+              PopupMenuItem(enabled: false, child: Text(l.personGroupOrder)),
+              for (final s in [('name', l.personGroupName), ('newest', l.personSortNewest), ('oldest', l.personSortOldest), ('count', l.personGroupCount)])
+                CheckedPopupMenuItem(value: 'g:${s.$1}', checked: _groupOrder == s.$1, child: Text(s.$2)),
+            ],
+          ],
+        ),
         if (p != null) ...[
           IconButton(tooltip: l.renamePerson, icon: const Icon(Icons.edit_outlined), onPressed: () => renamePerson(context, ref, p)),
           IconButton(tooltip: l.mergePerson, icon: const Icon(Icons.call_merge), onPressed: () => mergeIntoPerson(context, ref, p)),

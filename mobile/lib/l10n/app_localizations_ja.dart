@@ -1242,6 +1242,33 @@ class AppLocalizationsJa extends AppLocalizations {
   String get personUnnamed => '名前なし';
 
   @override
+  String get personSortNewest => '新しい順';
+
+  @override
+  String get personSortOldest => '古い順';
+
+  @override
+  String get personSortAlbum => 'アルバム別';
+
+  @override
+  String get personSortFolder => 'フォルダ別';
+
+  @override
+  String get personNoAlbum => 'アルバムに未登録';
+
+  @override
+  String get personNoFolder => '共有アルバム経由のみ';
+
+  @override
+  String get personGroupOrder => 'グループの並び順';
+
+  @override
+  String get personGroupName => '名前順';
+
+  @override
+  String get personGroupCount => '写真の多い順';
+
+  @override
   String get renamePerson => '名前を設定';
 
   @override

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../api/api_client.dart';
 import '../../api/models.dart';
 import '../../core/providers.dart';
 import '../../ui/actions.dart';
@@ -8,6 +9,9 @@ import '../../ui/common.dart';
 import '../viewer/viewer_page.dart';
 
 typedef MediaFetcher = Future<MediaPage> Function(int offset, int limit);
+
+/// Splits the loaded photos into titled groups; set, every page is loaded first.
+typedef MediaGrouper = List<({String title, List<Media> items})> Function(List<Media> items);
 
 /// Paged grid over a [MediaFetcher] (favorites, search). Rebuild with a new
 /// [fetchKey] to restart from the first page.
@@ -27,6 +31,7 @@ class PagedMediaScaffold extends ConsumerStatefulWidget {
     this.waiting = false,
     this.albumId,
     this.albumCanWrite = false,
+    this.groups,
   });
   final int? albumId;
   final bool albumCanWrite;
@@ -46,6 +51,9 @@ class PagedMediaScaffold extends ConsumerStatefulWidget {
 
   /// When true nothing is fetched and the empty state is replaced by a hint (search without query).
   final bool waiting;
+
+  /// Shows the photos in titled groups instead of one grid.
+  final MediaGrouper? groups;
 
   @override
   ConsumerState<PagedMediaScaffold> createState() => _PagedMediaScaffoldState();
@@ -98,11 +106,21 @@ class _PagedMediaScaffoldState extends ConsumerState<PagedMediaScaffold> {
     try {
       final p = await widget.fetch(0, 200);
       if (!mounted || gen != _gen) return;
+      final all = [...p.media];
+      if (widget.groups != null) {
+        // Groups need every photo: a later page may add one to the first group.
+        while (all.length < p.total) {
+          final n = await widget.fetch(all.length, 500);
+          if (!mounted || gen != _gen) return;
+          if (n.media.isEmpty) break;
+          all.addAll(n.media);
+        }
+      }
       setState(() {
         _items
           ..clear()
-          ..addAll(p.media);
-        _total = p.total;
+          ..addAll(all);
+        _total = widget.groups != null ? all.length : p.total;
         _error = null;
         _loading = false;
       });
@@ -161,6 +179,8 @@ class _PagedMediaScaffoldState extends ConsumerState<PagedMediaScaffold> {
                                 if (widget.sliverHeader != null) SliverToBoxAdapter(child: widget.sliverHeader),
                                 if (_items.isEmpty && !widget.hideEmpty)
                                   SliverFillRemaining(hasScrollBody: false, child: EmptyView(icon: widget.emptyIcon, title: widget.emptyTitle, subtitle: widget.emptySubtitle))
+                                else if (widget.groups != null)
+                                  ..._grouped(api, cols)
                                 else
                                   MediaSliverGrid(
                                   api: api,
@@ -178,5 +198,44 @@ class _PagedMediaScaffoldState extends ConsumerState<PagedMediaScaffold> {
         ),
       ),
     );
+  }
+
+  /// A heading and a grid per group; the viewer swipes through all groups in order.
+  List<Widget> _grouped(ApiClient api, int cols) {
+    final groups = widget.groups!(_items);
+    final all = [for (final g in groups) ...g.items];
+    final out = <Widget>[];
+    var start = 0;
+    for (final g in groups) {
+      final offset = start;
+      out
+        ..add(
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 16, 12, 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(g.title, style: Theme.of(context).textTheme.titleSmall, maxLines: 2, overflow: TextOverflow.ellipsis),
+                  ),
+                  Text('${g.items.length}', style: Theme.of(context).textTheme.bodySmall),
+                ],
+              ),
+            ),
+          ),
+        )
+        ..add(
+          MediaSliverGrid(
+            api: api,
+            items: g.items,
+            columns: cols,
+            gap: ref.watch(compactProvider) ? 1 : 2,
+            selection: _selection,
+            onOpen: (i) => openViewer(context, items: all, index: offset + i, total: all.length),
+          ),
+        );
+      start += g.items.length;
+    }
+    return out;
   }
 }

@@ -324,11 +324,12 @@ async def faces(request):
         return json_error(413, "request too large")
     if cl == 0:
         return json_error(400, "empty body")
-    if app["pending"] >= cfg.queue_limit:
+    busy = app["busy"]  # a dict: the app's own keys must not change once it runs
+    if busy["pending"] >= cfg.queue_limit:
         resp = json_error(503, "busy")
         resp.headers["Retry-After"] = "5"
         return resp
-    app["pending"] += 1
+    busy["pending"] += 1
     try:
         chunks, total = [], 0
         async for chunk in request.content.iter_chunked(64 * 1024):
@@ -349,7 +350,7 @@ async def faces(request):
             return json_error(500, "processing failed")
         return web.json_response({"faces": result, "model": app["engine"].model})
     finally:
-        app["pending"] -= 1
+        busy["pending"] -= 1
 
 
 def make_app(cfg=None):
@@ -358,7 +359,7 @@ def make_app(cfg=None):
     app["cfg"] = cfg
     app["engine"] = Engine(cfg)
     app["pool"] = ThreadPoolExecutor(max_workers=cfg.workers, thread_name_prefix="ml")
-    app["pending"] = 0
+    app["busy"] = {"pending": 0}
     app.router.add_get("/healthz", healthz)
     app.router.add_post("/v1/faces", faces)
     return app

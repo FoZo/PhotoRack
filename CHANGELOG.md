@@ -7,6 +7,12 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- People: while the faces were being recognized again with the new model, opening People, renaming or
+  hiding a person was slow: every request loaded all faces of the library only to find that grouping had
+  to wait. It now checks that first, at almost no cost.
+- ML service: no more deprecation warnings in its log.
+
 ## [1.7.0]
 
 ### Added

@@ -16,6 +16,8 @@ All notable changes to PhotoRack are documented here. The format follows
 ### Fixed
 - Web viewer: when the preview of a photo could not be loaded (the server busy), a broken image was shown.
   It now tries again twice, falls back to the smaller preview, and otherwise says so with a Try again button.
+- Android app viewer: the same problem (a broken image icon instead of the photo). It now tries again
+  twice, shows the smaller preview meanwhile, and otherwise keeps it with a Retry button.
 - Server: a preview that cannot be made is now logged with the reason (before, only small thumbnails were).
 
 ## [1.7.1]

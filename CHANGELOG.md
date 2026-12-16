@@ -7,6 +7,8 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.7.0]
+
 ### Added
 - Web: RAW editor. A RAW file (or the RAW file of a RAW + JPEG pair) opens from the viewer's sun button
   with sliders like a RAW converter's: exposure, contrast, highlights, shadows, whites, blacks, white
@@ -16,19 +18,9 @@ All notable changes to PhotoRack are documented here. The format follows
   shot. Save makes a full-size JPEG next to the RAW file with its metadata, and saving again replaces
   that JPEG; the settings are remembered. The RAW file is never changed. The server image now includes
   LibRaw (`libraw-tools`).
-
-### Fixed
-- Web: in the light theme, the photo editor's texts were almost invisible (light grey on white) when it was opened from the
-  viewer.
-
-### Fixed
-- App (Android): the phone backup kept stopping. Android froze a backup started in the app as soon as the
-  screen turned off or another app came to the front, and stopped a background backup after 10 minutes.
-  A backup now runs as a foreground service with its progress notification, in the app and in the
-  background, so it goes on until it is done. Android only allows that in the background when the app is
-  exempted from battery optimization: the Backup screen asks for it when the backup is turned on and
-  shows a warning with an Allow button while it is missing (on Samsung phones also with where to take
-  PhotoRack out of the sleeping apps).
+- Web: the photos of a person can be sorted newest or oldest first, under a heading per month, or shown
+  by album (a photo in two albums in both, the rest under "Not in an album") or by folder. The choice is
+  remembered. API: `GET /people/{id}` accepts `order=asc` and `albums=1`.
 
 ### Changed
 - Faces are recognized with ArcFace (InsightFace), which tells look-alikes such as brothers and sisters
@@ -47,9 +39,16 @@ All notable changes to PhotoRack are documented here. The format follows
   brother or sister, whose baby photos they resemble. Grouping is also faster, and uses all CPU cores.
 - Admin > Server status (`/admin/status`) also reports the face model.
 
-- Web: the photos of a person can be sorted newest or oldest first, under a heading per month, or shown
-  by album (a photo in two albums in both, the rest under "Not in an album") or by folder. The choice is
-  remembered. API: `GET /people/{id}` accepts `order=asc` and `albums=1`.
+### Fixed
+- App (Android): the phone backup kept stopping. Android froze a backup started in the app as soon as the
+  screen turned off or another app came to the front, and stopped a background backup after 10 minutes.
+  A backup now runs as a foreground service with its progress notification, in the app and in the
+  background, so it goes on until it is done. Android only allows that in the background when the app is
+  exempted from battery optimization: the Backup screen asks for it when the backup is turned on and
+  shows a warning with an Allow button while it is missing (on Samsung phones also with where to take
+  PhotoRack out of the sleeping apps).
+- Web: in the light theme, the photo editor's texts were almost invisible (light grey on white) when it was opened from the
+  viewer.
 
 ## [1.6.1]
 
@@ -367,7 +366,8 @@ All notable changes to PhotoRack are documented here. The format follows
 - Android app with background backup of the camera roll.
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
-[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.6.1...HEAD
+[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.7.0
 [1.6.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.6.1
 [1.6.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.6.0
 [1.5.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.5.1

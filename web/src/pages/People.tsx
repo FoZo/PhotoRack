@@ -14,6 +14,7 @@ import { arrowNavigate } from '../lib/gridnav'
 import { useFeatures } from '../state/features'
 import { useToast } from '../state/toast'
 import { useStored } from '../state/prefs'
+import { byAlbum, byFolder, byMonth, PERSON_SORTS, type AlbumRef, type PersonSort } from '../lib/personSections'
 
 const PAGE = 200
 
@@ -223,27 +224,58 @@ export function PersonPage() {
   const { id = '' } = useParams()
   const [pparams] = useSearchParams()
   const pscope = useScopeOptions().resolve(pparams.get('scope'))
-  const { t, tn } = useI18n()
+  const { t, tn, locale } = useI18n()
   const navigate = useNavigate()
   const features = useFeatures()
   const toast = useToast()
   const inval = useInvalidatePeople()
   const [merging, setMerging] = useState(false)
   const [targetOpen, setTargetOpen] = useState(false)
+  const [storedSort, setSort] = useStored<PersonSort>('personSort', 'newest')
+  const sort: PersonSort = PERSON_SORTS.includes(storedSort) ? storedSort : 'newest'
+  const byDate = sort === 'newest' || sort === 'oldest'
+  const order = sort === 'oldest' ? 'asc' : 'desc'
   const all = useQuery({ queryKey: ['people', true], queryFn: () => api.people({ hidden: true }), enabled: features.faces && targetOpen })
+  // By date: page by page, as the list scrolls. By album or folder: every photo at once, since a
+  // group can take photos from anywhere in the list.
   const res = useInfiniteQuery({
-    queryKey: ['person', id, pscope],
-    queryFn: ({ pageParam }) => api.person(id, pageParam, PAGE, pscope),
+    queryKey: ['person', id, pscope, order],
+    queryFn: ({ pageParam }) => api.person(id, pageParam, PAGE, pscope, { order }),
     initialPageParam: 0,
-    enabled: features.faces,
+    enabled: features.faces && byDate,
     retry: false,
     getNextPageParam: (last, pages) => {
       const n = pages.reduce((c, p) => c + p.media.length, 0)
       return n < last.total ? n : undefined
     },
   })
-  const person = res.data?.pages[0].person
+  const grouped = useQuery({
+    queryKey: ['person', id, pscope, 'all', sort === 'album'],
+    queryFn: async () => {
+      const first = await api.person(id, 0, PAGE, pscope, { albums: sort === 'album' })
+      const media = [...first.media]
+      const albums: Record<string, AlbumRef[]> = { ...first.albums }
+      while (media.length < first.total) {
+        const next = await api.person(id, media.length, PAGE, pscope, { albums: sort === 'album' })
+        if (!next.media.length) break
+        media.push(...next.media)
+        Object.assign(albums, next.albums)
+      }
+      return { person: first.person, total: first.total, media, albums }
+    },
+    enabled: features.faces && !byDate,
+    retry: false,
+  })
+  const q = byDate ? res : grouped
+  const person = byDate ? res.data?.pages[0].person : grouped.data?.person
+  const total = byDate ? res.data?.pages[0].total : grouped.data?.total
   const media = useMemo(() => res.data?.pages.flatMap((p) => p.media) ?? [], [res.data])
+  const sections = useMemo(() => {
+    if (byDate) return byMonth(media, locale)
+    const g = grouped.data
+    if (!g) return []
+    return sort === 'album' ? byAlbum(g.media, g.albums, t('people.noAlbum'), locale) : byFolder(g.media, t('people.noFolder'), locale)
+  }, [byDate, media, locale, grouped.data, sort, t])
   const others = (all.data?.people ?? []).filter((p) => p.id !== person?.id)
   const [target, setTarget] = useState<number | null>(null)
 
@@ -258,7 +290,7 @@ export function PersonPage() {
   }
 
   if (!features.faces) return <EmptyState icon="warn" title={t('common.notFound')} text={t('common.notFoundText')} />
-  if (res.isError && res.error instanceof ApiError && res.error.status === 404) return <EmptyState icon="users" title={t('people.notFound')} text={t('people.notFoundText')} />
+  if (q.isError && q.error instanceof ApiError && q.error.status === 404) return <EmptyState icon="users" title={t('people.notFound')} text={t('people.notFoundText')} />
   return (
     <div className="page fill">
       <PageBar
@@ -268,21 +300,28 @@ export function PersonPage() {
             {person ? <InlineName person={person} className="h1" /> : t('people.title')}
           </span>
         }
-        subtitle={person ? tn('people.photos', res.data?.pages[0].total ?? 0) : undefined}
+        subtitle={person ? tn('people.photos', total ?? 0) : undefined}
         back={{ to: '/people', label: t('people.title') }}
       >
+        <select aria-label={t('folders.sortBy')} value={sort} onChange={(e) => setSort(e.target.value as PersonSort)}>
+          <option value="newest">{t('people.sortNewest')}</option>
+          <option value="oldest">{t('people.sortOldest')}</option>
+          <option value="album">{t('people.sortAlbum')}</option>
+          <option value="folder">{t('people.sortFolder')}</option>
+        </select>
         {person && <button className="btn small" onClick={() => void hide()}>{person.hidden ? t('people.unhide') : t('people.hide')}</button>}
         {person && <button className="btn small" onClick={() => setTargetOpen(true)}>{t('people.mergeInto')}</button>}
       </PageBar>
-      {res.isLoading ? (
+      {q.isLoading ? (
         <Spinner />
-      ) : res.isError ? (
-        <ErrorState error={res.error} onRetry={() => void res.refetch()} />
+      ) : q.isError ? (
+        <ErrorState error={q.error} onRetry={() => void q.refetch()} />
       ) : (
         <MediaSections
-          sections={[{ key: 'person', level: 'plain', items: media, count: media.length }]}
-          onEndReached={() => res.hasNextPage && !res.isFetchingNextPage && void res.fetchNextPage()}
-          loadMore={async (offset) => (await api.person(id, offset, PAGE, pscope)).media}
+          key={sort}
+          sections={sections}
+          onEndReached={byDate ? () => res.hasNextPage && !res.isFetchingNextPage && void res.fetchNextPage() : undefined}
+          loadMore={byDate ? async (offset) => (await api.person(id, offset, PAGE, pscope, { order })).media : undefined}
           empty={<EmptyState icon="timeline" title={t('search.noResults')} />}
         />
       )}

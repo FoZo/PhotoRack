@@ -15,13 +15,6 @@ All notable changes to PhotoRack are documented here. The format follows
   album/folder) where it is. The photos of a person in date order have month headings.
 - Web: the photos of a person in date order have the date scrubber of the timeline; all their pages
   load one after the other so that it reaches the whole history.
-
-### Changed
-- Web: the RAW editor button shows whenever a photo has a RAW file. Without the right to create files
-  in the folder (the developed photo is a new JPEG beside the RAW) it says so when clicked, instead of
-  being missing while the editor of the photo itself was offered.
-
-### Added
 - Notifications (a bell in the web's top bar; "Notifications" in the app's More, with the count on the
   More tab): a folder or an album was shared with you, new people were found in your photos, someone
   added photos to a shared folder you can read (one notification per batch), your public link was opened.
@@ -39,6 +32,9 @@ All notable changes to PhotoRack are documented here. The format follows
   compared.
 
 ### Changed
+- Web: the RAW editor button shows whenever a photo has a RAW file. Without the right to create files
+  in the folder (the developed photo is a new JPEG beside the RAW) it says so when clicked, instead of
+  being missing while the editor of the photo itself was offered.
 - Web: a photo with a hidden RAW file (RAW + JPEG pair) is marked with a small black dot instead of the
   +RAW label, in the grid and in the viewer; hovering it says so, clicking it in the viewer opens the
   RAW file. The RAW editor button (sun) in the viewer is orange.
@@ -69,7 +65,6 @@ All notable changes to PhotoRack are documented here. The format follows
   replaced by the folder's own rules (a rule for the user, or for a group the user is in) are marked.
 - Android app viewer: when the large preview cannot be made the app no longer tries again in a loop
   (the photo seemed to vanish and come back); the medium preview stays, drawn over the small one.
-
 
 ## [1.7.2]
 

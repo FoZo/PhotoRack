@@ -221,7 +221,9 @@ button.raw-dot:hover { background: #333; }
 .table th, .table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; font-size: 0.9rem; }
 .table th { color: var(--muted); font-weight: 600; white-space: nowrap; }
 .table tr.dim { opacity: 0.6; }
-.table td.actions { display: flex; flex-wrap: wrap; gap: 4px; }
+/* Stays a table cell (display: flex broke the row: borders and heights out of line); the buttons wrap. */
+.table td.actions { text-align: right; }
+.table td.actions > * { margin: 2px 0 2px 4px; }
 .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
 .stat-grid h3 { margin-bottom: 10px; }
 
@@ -520,6 +522,8 @@ kbd { font-family: inherit; font-size: 0.8rem; border: 1px solid var(--border); 
   .table td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 4px 10px; }
   .table td::before { content: attr(data-label); color: var(--muted); }
   .table td.actions::before { content: none; }
+  .table td.actions { flex-wrap: wrap; justify-content: flex-start; gap: 4px; }
+  .table td.actions > * { margin: 0; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 

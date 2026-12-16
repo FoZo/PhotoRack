@@ -28,6 +28,8 @@ All notable changes to PhotoRack are documented here. The format follows
   fraction of the size again, about ten times faster: 2.5 to 3 s for the large preview of a 40, 61 or
   102 MP photo. Photos up to 300 MP (was 100 MP) get previews, so medium format (102 MP) and pixel-shift
   images too.
+- Web: tables with buttons (groups, users, ...) were out of line: the button cell was not a table cell,
+  so borders and rows did not match.
 - Android app viewer: when the large preview cannot be made the app no longer tries again in a loop
   (the photo seemed to vanish and come back); the medium preview stays, drawn over the small one.
 

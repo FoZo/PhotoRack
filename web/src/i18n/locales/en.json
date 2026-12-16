@@ -260,6 +260,8 @@
   "lb.downloadOriginal": "Download original",
   "lb.downloadRaw": "Download RAW file",
   "lb.rawHint": "A RAW file exists for this photo",
+  "lb.openRaw": "Open the RAW file",
+  "lb.backFromRaw": "Back to the photo",
   "lb.rotate": "Rotate 90 degrees",
   "lb.rotated": "Rotated",
   "lb.edit": "Edit",

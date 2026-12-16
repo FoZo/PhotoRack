@@ -615,5 +615,7 @@
   "backupLayoutNone": "Brak, wszystko w jednym folderze",
   "backupLayoutHint": "Dotyczy nowych przesłań; pliki już skopiowane zostają tam, gdzie są.",
   "viewerShowTools": "Pokaż narzędzia",
+  "viewerOpenRaw": "Otwórz plik RAW",
+  "viewerBackFromRaw": "Wróć do zdjęcia",
   "viewerHideTools": "Ukryj narzędzia"
 }

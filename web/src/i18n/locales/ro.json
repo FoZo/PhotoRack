@@ -264,6 +264,8 @@
   "lb.downloadOriginal": "Descarcă originalul",
   "lb.downloadRaw": "Descarcă fișierul RAW",
   "lb.rawHint": "Există un fișier RAW pentru această fotografie",
+  "lb.openRaw": "Deschide fișierul RAW",
+  "lb.backFromRaw": "Înapoi la fotografie",
   "lb.rotate": "Rotește cu 90 de grade",
   "lb.rotated": "Rotit",
   "lb.edit": "Editează",

@@ -615,5 +615,7 @@
   "backupLayoutNone": "Fără, totul într-un dosar",
   "backupLayoutHint": "Se aplică încărcărilor noi; fișierele deja salvate rămân unde sunt.",
   "viewerShowTools": "Arată instrumentele",
+  "viewerOpenRaw": "Deschide fișierul RAW",
+  "viewerBackFromRaw": "Înapoi la fotografie",
   "viewerHideTools": "Ascunde instrumentele"
 }

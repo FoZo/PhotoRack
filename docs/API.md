@@ -253,6 +253,9 @@ cannot be restored or purged by them.
    - Video files (all video extensions) must start with a recognised binary container signature
      (mp4/mov/3gp, matroska/webm, avi, mpeg-ts/ps, flv, asf/wmv, ogg); text, XML (DASH manifests),
      playlists and the like are refused with 415 `unsupported_type`.
+   - An image whose content is another image format than its extension says (a WebP, HEIC, AVIF, PNG
+     or GIF named `.jpg`) is stored with the extension of its content: the returned `media.path` then
+     differs from `directory`/`filename`. Inside a vault it is refused with 415 `unsupported_type`.
    - `dedupe:true` + `sha1`: if a file with this sha1 already exists anywhere in the caller's
      personal space -> `{"status":"exists","media":Media}`.
    - `conflict:"skip"` and the target exists -> `{"status":"skipped"}`.

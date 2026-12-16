@@ -615,5 +615,7 @@
   "backupLayoutNone": "Nenhuma, tudo em uma pasta",
   "backupLayoutHint": "Vale para novos envios; os arquivos que já têm backup ficam onde estão.",
   "viewerShowTools": "Mostrar ferramentas",
+  "viewerOpenRaw": "Abrir o arquivo RAW",
+  "viewerBackFromRaw": "Voltar para a foto",
   "viewerHideTools": "Ocultar ferramentas"
 }

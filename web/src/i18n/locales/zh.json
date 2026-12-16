@@ -256,6 +256,8 @@
   "lb.downloadOriginal": "下载原图",
   "lb.downloadRaw": "下载 RAW 文件",
   "lb.rawHint": "此照片有对应的 RAW 文件",
+  "lb.openRaw": "打开 RAW 文件",
+  "lb.backFromRaw": "返回照片",
   "lb.rotate": "旋转 90 度",
   "lb.rotated": "已旋转",
   "lb.edit": "编辑",

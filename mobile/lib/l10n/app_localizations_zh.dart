@@ -2235,5 +2235,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get viewerShowTools => '显示工具';
 
   @override
+  String get viewerOpenRaw => '打开 RAW 文件';
+
+  @override
+  String get viewerBackFromRaw => '返回照片';
+
+  @override
   String get viewerHideTools => '隐藏工具';
 }

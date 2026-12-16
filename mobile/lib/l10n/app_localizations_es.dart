@@ -2363,5 +2363,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get viewerShowTools => 'Mostrar herramientas';
 
   @override
+  String get viewerOpenRaw => 'Abrir el archivo RAW';
+
+  @override
+  String get viewerBackFromRaw => 'Volver a la foto';
+
+  @override
   String get viewerHideTools => 'Ocultar herramientas';
 }

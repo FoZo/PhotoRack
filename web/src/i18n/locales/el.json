@@ -260,6 +260,8 @@
   "lb.downloadOriginal": "Λήψη πρωτοτύπου",
   "lb.downloadRaw": "Λήψη αρχείου RAW",
   "lb.rawHint": "Υπάρχει αρχείο RAW για αυτήν τη φωτογραφία",
+  "lb.openRaw": "Άνοιγμα του αρχείου RAW",
+  "lb.backFromRaw": "Επιστροφή στη φωτογραφία",
   "lb.rotate": "Περιστροφή κατά 90 μοίρες",
   "lb.rotated": "Περιστράφηκε",
   "lb.edit": "Επεξεργασία",

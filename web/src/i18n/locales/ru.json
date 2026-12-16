@@ -268,6 +268,8 @@
   "lb.downloadOriginal": "Скачать оригинал",
   "lb.downloadRaw": "Скачать RAW-файл",
   "lb.rawHint": "Для этого фото есть RAW-файл",
+  "lb.openRaw": "Открыть RAW-файл",
+  "lb.backFromRaw": "Назад к фото",
   "lb.rotate": "Повернуть на 90 градусов",
   "lb.rotated": "Повёрнуто",
   "lb.edit": "Редактировать",

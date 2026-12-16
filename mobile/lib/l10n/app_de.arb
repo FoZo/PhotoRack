@@ -615,5 +615,7 @@
   "backupLayoutNone": "Keine, alles in einem Ordner",
   "backupLayoutHint": "Gilt für neue Uploads; schon gesicherte Dateien bleiben, wo sie sind.",
   "viewerShowTools": "Werkzeuge zeigen",
+  "viewerOpenRaw": "RAW-Datei öffnen",
+  "viewerBackFromRaw": "Zurück zum Foto",
   "viewerHideTools": "Werkzeuge ausblenden"
 }

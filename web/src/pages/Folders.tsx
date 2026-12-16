@@ -224,9 +224,9 @@ export function FoldersPage() {
     if (f.vault) {
       return {
         extras: [
-          { label: t('vault.open'), icon: 'lock' as const, onClick: () => (own ? vaults.open(own) : toast.info(t('vault.foreignHint'))) },
-          { label: t('vault.lockNow'), icon: 'lock' as const, onClick: () => void vaults.lock(f.vault!.id).catch((e) => toast.error(errorMessage(e))), hidden: !own || own.locked },
-          { label: t('vault.settings'), icon: 'settings' as const, onClick: () => vaults.settingsFor(f.vault!.id), hidden: !own || own.locked },
+          { label: t('vault.open'), icon: 'lock', onClick: () => (own ? vaults.open(own) : toast.info(t('vault.foreignHint'))) },
+          { label: t('vault.lockNow'), icon: 'lock', onClick: () => void vaults.lock(f.vault!.id).catch((e) => toast.error(errorMessage(e))), hidden: !own || own.locked },
+          { label: t('vault.settings'), icon: 'settings', onClick: () => vaults.settingsFor(f.vault!.id), hidden: !own || own.locked },
           ...actions.folderItems(f),
         ],
         rest: [],
@@ -235,14 +235,14 @@ export function FoldersPage() {
     return {
       extras: [
         ...actions.folderItems(f),
-        { label: t('common.share'), icon: 'share' as const, onClick: () => setSharing({ path: f.path, name: f.name }), hidden: !fr.share || !real },
-        { label: t('common.rename'), icon: 'edit' as const, onClick: () => void renameFolder(f), hidden: !myRights.move || !real },
-        { label: t('vault.lockFolder'), icon: 'lock' as const, onClick: () => vaults.createFor(f.path, f.name), hidden: !canLock(f) },
+        { label: t('common.share'), icon: 'share', onClick: () => setSharing({ path: f.path, name: f.name }), hidden: !fr.share || !real },
+        { label: t('common.rename'), icon: 'edit', onClick: () => void renameFolder(f), hidden: !myRights.move || !real },
+        { label: t('vault.lockFolder'), icon: 'lock', onClick: () => vaults.createFor(f.path, f.name), hidden: !canLock(f) },
       ],
       rest: [
-        { label: t('common.download'), icon: 'download' as const, onClick: () => void zip(f.path), hidden: depth(f.path) < 1 || !fr.read },
-        { label: t('folders.moveTo'), icon: 'move' as const, onClick: () => pickFor(f, 'move'), hidden: !myRights.move || !real },
-        { label: t('folders.copyTo'), icon: 'copy' as const, onClick: () => pickFor(f, 'copy'), hidden: !fr.read || !real || f.permission === 'none' },
+        { label: t('common.download'), icon: 'download', onClick: () => void zip(f.path), hidden: depth(f.path) < 1 || !fr.read },
+        { label: t('folders.moveTo'), icon: 'move', onClick: () => pickFor(f, 'move'), hidden: !myRights.move || !real },
+        { label: t('folders.copyTo'), icon: 'copy', onClick: () => pickFor(f, 'copy'), hidden: !fr.read || !real || f.permission === 'none' },
         { label: t('common.delete'), icon: 'trash' as const, danger: true, onClick: () => void deleteFolder(f), hidden: !myRights.delete || !real },
       ],
     }
@@ -272,6 +272,17 @@ export function FoldersPage() {
   }, [q.error, vaults, path, navigate])
   const title = isRoot ? t('nav.folders') : first?.name ?? baseName(path)
 
+  // New folder, upload and the folder's own actions: all in the "..." menu at the right end of the bar.
+  const folderMenuOpen = !isRoot && path !== '/with-me' && !locked
+  const folderActions: MenuItem[] = [
+    { label: t('folders.newFolder'), icon: 'folderPlus', onClick: () => void newFolder(), hidden: !writable },
+    { label: t('folders.uploadHere'), icon: 'upload', onClick: () => upload.pickFiles(), hidden: !writable },
+    { label: t('upload.folderButton'), icon: 'upload', onClick: () => upload.pickFolder(), hidden: !writable || !folderMenuOpen },
+    { label: t('folders.downloadZip'), icon: 'download', onClick: () => void zip(path), hidden: !folderMenuOpen || !myRights.read },
+    { label: t('common.share'), icon: 'share', onClick: () => setSharing({ path, name: title }), hidden: !folderMenuOpen || !myRights.share || path.startsWith('/with-me') || depth(path) < 2 },
+    { label: t('vault.lockFolder'), icon: 'lock', onClick: () => vaults.createFor(path, title), hidden: !folderMenuOpen || !canLock({ path, vault: null }) },
+  ]
+
   const header = (
     <div className="folder-head">
       {foreignUser && (
@@ -279,15 +290,6 @@ export function FoldersPage() {
           <Icon name="eye" size={18} /> <span>{t('fa.browsingOther', { user: first?.breadcrumbs?.find((b) => b.path === `/users/${foreignUser}`)?.name ?? foreignUser })}</span>
         </div>
       )}
-      <nav className="crumbs" aria-label={t('folders.breadcrumbs')}>
-        <Crumb path="/" name={t('nav.folders')} current={false} onDrop={onDrop} onFiles={onFiles} />
-        {(first?.breadcrumbs ?? []).map((b, i, a) => (
-          <span key={b.path} className="crumb-wrap">
-            <Icon name="right" size={14} />
-            <Crumb path={b.path} name={b.name} current={i === a.length - 1} onDrop={onDrop} onFiles={onFiles} />
-          </span>
-        ))}
-      </nav>
       {first && first.folders.length > 0 && (
         <div className="folder-grid" onKeyDown={(e) => arrowNavigate(e, '.folder-link')}>
           {first.folders.map((f) => {
@@ -317,40 +319,30 @@ export function FoldersPage() {
 
   return (
     <div className="page fill">
-      <PageBar title={title} subtitle={first && !isRoot && !locked ? tn('items', first.total) : undefined}>
-        <button className={`icon-btn${treeOpen ? ' on' : ''}`} aria-pressed={treeOpen} onClick={() => setTreeOpen(!treeOpen)} aria-label={t('folders.toggleTree')} title={t('folders.toggleTree')}>
-          <Icon name="menu" />
-        </button>
-        {!isRoot && (
-          <button className="btn small" onClick={() => go(parentPath(path))}>
-            <Icon name="up" size={16} /> {t('folders.up')}
-          </button>
-        )}
+      <PageBar
+        title={title}
+        subtitle={first && !isRoot && !locked ? tn('items', first.total) : undefined}
+        lead={
+          <>
+            <button className={`icon-btn${treeOpen ? ' on' : ''}`} aria-pressed={treeOpen} onClick={() => setTreeOpen(!treeOpen)} aria-label={t('folders.toggleTree')} title={t('folders.toggleTree')}>
+              <Icon name="menu" />
+            </button>
+            <nav className="crumbs" aria-label={t('folders.breadcrumbs')}>
+              <Crumb path="/" name={t('nav.folders')} current={isRoot} onDrop={onDrop} onFiles={onFiles} />
+              {(first?.breadcrumbs ?? []).map((b, i, a) => (
+                <span key={b.path} className="crumb-wrap">
+                  <Icon name="right" size={14} />
+                  <Crumb path={b.path} name={b.name} current={i === a.length - 1} onDrop={onDrop} onFiles={onFiles} />
+                </span>
+              ))}
+            </nav>
+          </>
+        }
+      >
         {clip && writable && (
           <button className="btn small" onClick={pasteHere} title={clip.mode === 'cut' ? t('common.move') : t('common.copy')}>
             <Icon name={clip.mode === 'cut' ? 'move' : 'copy'} size={16} /> {t('dnd.pasteCount', { n: clip.items.length })}
           </button>
-        )}
-        {writable && (
-          <>
-            <button className="btn small" onClick={() => void newFolder()}>
-              <Icon name="folderPlus" size={16} /> {t('folders.newFolder')}
-            </button>
-            <button className="btn small" onClick={() => upload.pickFiles()}>
-              <Icon name="upload" size={16} /> {t('folders.uploadHere')}
-            </button>
-          </>
-        )}
-        {!isRoot && path !== '/with-me' && !locked && (
-          <Menu
-            label={t('folders.thisFolder')}
-            items={[
-              { label: t('folders.downloadZip'), icon: 'download', onClick: () => void zip(path), hidden: !myRights.read },
-              { label: t('common.share'), icon: 'share', onClick: () => setSharing({ path, name: title }), hidden: !myRights.share || path.startsWith('/with-me') || depth(path) < 2 },
-              { label: t('upload.folderButton'), icon: 'upload', onClick: () => upload.pickFolder(), hidden: !writable },
-              { label: t('vault.lockFolder'), icon: 'lock', onClick: () => vaults.createFor(path, title), hidden: !canLock({ path, vault: null }) },
-            ]}
-          />
         )}
         {!isRoot && !locked && (
           <>
@@ -374,6 +366,7 @@ export function FoldersPage() {
             />
           </>
         )}
+        {folderActions.some((a) => !a.hidden) && <Menu label={t('folders.thisFolder')} items={folderActions} />}
       </PageBar>
       <div className="folders-layout">
       {treeOpen && (

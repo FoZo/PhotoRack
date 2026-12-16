@@ -2379,5 +2379,11 @@ class AppLocalizationsUk extends AppLocalizations {
   String get viewerShowTools => 'Показати інструменти';
 
   @override
+  String get viewerOpenRaw => 'Відкрити файл RAW';
+
+  @override
+  String get viewerBackFromRaw => 'Назад до фото';
+
+  @override
   String get viewerHideTools => 'Сховати інструменти';
 }

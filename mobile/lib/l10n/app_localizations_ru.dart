@@ -2382,5 +2382,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get viewerShowTools => 'Показать инструменты';
 
   @override
+  String get viewerOpenRaw => 'Открыть RAW-файл';
+
+  @override
+  String get viewerBackFromRaw => 'Назад к фото';
+
+  @override
   String get viewerHideTools => 'Скрыть инструменты';
 }

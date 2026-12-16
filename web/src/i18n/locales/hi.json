@@ -260,6 +260,8 @@
   "lb.downloadOriginal": "ओरिजिनल डाउनलोड करें",
   "lb.downloadRaw": "RAW फ़ाइल डाउनलोड करें",
   "lb.rawHint": "इस फ़ोटो की एक RAW फ़ाइल मौजूद है",
+  "lb.openRaw": "RAW फ़ाइल खोलें",
+  "lb.backFromRaw": "फ़ोटो पर वापस जाएँ",
   "lb.rotate": "90 डिग्री घुमाएँ",
   "lb.rotated": "घुमा दिया गया",
   "lb.edit": "बदलाव करें",

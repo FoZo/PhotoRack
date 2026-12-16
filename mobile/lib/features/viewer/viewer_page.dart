@@ -274,6 +274,29 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
 
   void _replace(Media m) => setState(() => _items[_index] = m);
 
+  // A photo shown in place of its RAW file can be swapped for that RAW (and back): RAW id -> the photo.
+  final Map<int, Media> _rawOf = {};
+
+  Future<void> _openRaw() async {
+    final m = _cur;
+    final rawId = m.rawId;
+    if (rawId == null || m.isVault) return;
+    try {
+      final raw = (await ref.read(apiProvider)!.mediaDetail(rawId)).media;
+      if (!mounted) return;
+      _rawOf[raw.id] = m;
+      final i = _items.indexWhere((x) => x.id == m.id);
+      if (i >= 0) setState(() => _items[i] = raw);
+    } catch (e) {
+      if (mounted) showError(context, e);
+    }
+  }
+
+  void _backFromRaw() {
+    final photo = _rawOf.remove(_cur.id);
+    if (photo != null) _replace(photo);
+  }
+
   Future<void> _toggleFav() async {
     final m = _cur;
     if (m.isVault) return;
@@ -616,6 +639,10 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
                               Text('${l.viewerCounter(_index + 1, _total)}  -  ${formatDateTime(context, m.displayDate)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 12)),
                             ]),
                           ),
+                          if (!m.isRaw && m.rawId != null && !m.isVault)
+                            _RawChip(label: '+RAW', tooltip: l.viewerOpenRaw, onTap: _openRaw)
+                          else if (m.isRaw && _rawOf.containsKey(m.id))
+                            _RawChip(label: 'RAW ✕', tooltip: l.viewerBackFromRaw, onTap: _backFromRaw),
                           IconButton(
                             icon: Icon(_playing ? Icons.pause_circle_outline : Icons.slideshow),
                             tooltip: _playing ? l.slideshowPause : l.slideshowPlay,
@@ -944,4 +971,32 @@ class _InfoSheet extends ConsumerWidget {
       },
     );
   }
+}
+
+/// The yellow RAW label of the top bar, as a button: opens the RAW file of a photo or goes back.
+class _RawChip extends StatelessWidget {
+  const _RawChip({required this.label, required this.tooltip, required this.onTap});
+  final String label;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+        message: tooltip,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Material(
+            color: const Color(0xFFE9B949),
+            borderRadius: BorderRadius.circular(6),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(6),
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                child: Text(label, style: const TextStyle(color: Color(0xFF2A2100), fontSize: 12, fontWeight: FontWeight.w700)),
+              ),
+            ),
+          ),
+        ),
+      );
 }

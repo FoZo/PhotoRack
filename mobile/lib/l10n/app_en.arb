@@ -1255,5 +1255,7 @@
   "backupLayoutNone": "None, all in one folder",
   "backupLayoutHint": "Applies to new uploads; files already backed up stay where they are.",
   "viewerShowTools": "Show tools",
+  "viewerOpenRaw": "Open the RAW file",
+  "viewerBackFromRaw": "Back to the photo",
   "viewerHideTools": "Hide tools"
 }

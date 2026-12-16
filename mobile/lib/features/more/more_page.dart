@@ -20,6 +20,8 @@ class MorePage extends ConsumerWidget {
           leading: Container(
             width: 40,
             height: 40,
+            // Centred: with the dot shown, Badge no longer stretches the icon over the box.
+            alignment: Alignment.center,
             decoration: BoxDecoration(color: context.cs.primaryContainer, borderRadius: BorderRadius.circular(12)),
             child: Badge(isLabelVisible: dot, smallSize: 8, child: Icon(icon, color: context.cs.onPrimaryContainer)),
           ),

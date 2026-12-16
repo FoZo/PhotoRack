@@ -19,6 +19,11 @@ All notable changes to PhotoRack are documented here. The format follows
   while scrolling instead of all at once. `GET /people` takes `offset` and `limit` and returns `total`
   and `unnamed`; without `limit` it still returns everybody.
 
+### Fixed
+- Viewer: the large preview of big JPEG photos (about 30 MP and more, e.g. 40 MP Fujifilm) failed with
+  415 on slower servers: the photo was decoded at full size and the preview timed out. It is decoded at a
+  fraction of the size again, about ten times faster.
+
 ## [1.7.2]
 
 ### Added

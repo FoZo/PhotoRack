@@ -270,10 +270,12 @@ func (t *Thumbs) magickThumb(ctx context.Context, out, coder, src string, edge i
 	}
 	args := append([]string{}, ThumbLimits...)
 	if coder == "jpeg" {
-		// libjpeg decodes straight at a fraction of the size (at least twice the edge): a 24 MP
-		// photo, or the full-size preview inside a RAW file, then takes a fraction of the time
-		// and memory.
-		args = append(args, "-define", fmt.Sprintf("jpeg:size=%dx%d", 2*edge, 2*edge))
+		// libjpeg decodes straight at a fraction of the size (1/2, 1/4, 1/8; at least 1.5 times the
+		// edge): a 24 MP photo, or the full-size preview inside a RAW file, then takes a fraction of
+		// the time and memory. Twice the edge was too much for the large preview: a 40 MP photo
+		// (7728 px) was decoded at full size, the pixel cache went to disk and it took 24 s instead
+		// of 2 (minutes on a NAS, so the preview failed).
+		args = append(args, "-define", fmt.Sprintf("jpeg:size=%dx%d", edge*3/2, edge*3/2))
 	}
 	args = append(args, in, "-auto-orient", "-thumbnail", geom, "-strip", "-quality", "80", "-define", "webp:method=4", "webp:"+out)
 	_, _, err := runMagick(ctx, 2*time.Minute, t.tools, args...)

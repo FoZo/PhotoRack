@@ -145,3 +145,23 @@ func TestFindDirAndVersion(t *testing.T) {
 		t.Fatal("version must change")
 	}
 }
+
+// The cover is the newest item whose thumbnail works; one without is used only when no other exists.
+func TestAggregateCoverSkipsFailedThumbnails(t *testing.T) {
+	es := Place{Country: "Spain", CountryCode: "ES", City: "Madrid"}
+	hr := Place{Country: "Croatia", CountryCode: "HR", City: "Split"}
+	rows := []PlaceRow{
+		{Place: es, MediaID: 1, ThumbFP: "a", TakenAt: 10},
+		{Place: es, MediaID: 2, ThumbFP: "b", TakenAt: 30, NoThumb: true},
+		{Place: es, MediaID: 3, ThumbFP: "c", TakenAt: 20},
+		{Place: hr, MediaID: 4, ThumbFP: "d", TakenAt: 5, NoThumb: true},
+		{Place: hr, MediaID: 5, ThumbFP: "e", TakenAt: 9, NoThumb: true},
+	}
+	out := Aggregate(rows, "en")
+	if len(out) != 2 || out[0].CountryCode != "ES" || out[0].CoverID != 3 || out[0].Cities[0].CoverID != 3 {
+		t.Fatalf("spain: %+v", out)
+	}
+	if out[1].CoverID != 5 {
+		t.Fatalf("croatia: %+v", out[1])
+	}
+}

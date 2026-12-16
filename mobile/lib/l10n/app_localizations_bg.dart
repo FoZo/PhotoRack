@@ -726,6 +726,23 @@ class AppLocalizationsBg extends AppLocalizations {
       'Работи периодично и при затворено приложение. Точното време се определя от системата.';
 
   @override
+  String get backupBatteryTitle => 'Android може да спира архивирането';
+
+  @override
+  String get backupBatteryText =>
+      'Разрешете на PhotoRack да ползва батерията без ограничения, за да продължава архивирането при заключен екран и на заден план.';
+
+  @override
+  String get backupBatterySamsung =>
+      'Samsung: отворете и Настройки → Батерия → Ограничения за използване във фонов режим и проверете, че PhotoRack не е в „Приложения в спящ режим“ или „Приложения в дълбок спящ режим“.';
+
+  @override
+  String get backupBatteryAllow => 'Разреши';
+
+  @override
+  String get backupBatterySettings => 'Настройки на приложението';
+
+  @override
   String get deviceName => 'Име на устройството';
 
   @override

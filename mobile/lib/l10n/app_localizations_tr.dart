@@ -727,6 +727,23 @@ class AppLocalizationsTr extends AppLocalizations {
       'Uygulama kapalıyken bile düzenli aralıklarla çalışır. Tam zamanlamayı sistem belirler.';
 
   @override
+  String get backupBatteryTitle => 'Android yedeklemeyi durdurabilir';
+
+  @override
+  String get backupBatteryText =>
+      'Yedeklemenin ekran kapalıyken ve arka planda sürmesi için PhotoRack\'in pili kısıtlama olmadan kullanmasına izin verin.';
+
+  @override
+  String get backupBatterySamsung =>
+      'Samsung: Ayarlar → Pil → Arka plan kullanım sınırları bölümünü de açın ve PhotoRack\'in Uyuyan uygulamalar veya Derin uyuyan uygulamalar arasında olmadığını kontrol edin.';
+
+  @override
+  String get backupBatteryAllow => 'İzin ver';
+
+  @override
+  String get backupBatterySettings => 'Uygulama ayarları';
+
+  @override
   String get deviceName => 'Cihaz adı';
 
   @override

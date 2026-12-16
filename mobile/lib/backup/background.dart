@@ -16,13 +16,18 @@ import 'backup_notifications.dart';
 const kBackupUniqueName = 'com.photorack.backup.periodic';
 const kBackupTaskName = 'photorack.backup';
 
+/// Set when Android stops the running background task (time limit, constraints no longer met,
+/// the user stopped it): the engine then stops at the next file and the lock is released.
+bool _stoppedByOs = false;
+
 /// Entry point of the Workmanager background isolate.
 @pragma('vm:entry-point')
 void backupCallbackDispatcher() {
   Workmanager().executeTask((task, inputData) async {
     WidgetsFlutterBinding.ensureInitialized();
+    _stoppedByOs = false;
     return runBackgroundBackup();
-  });
+  }, onTaskStopped: (task, reason) async => _stoppedByOs = true);
 }
 
 Future<void> initBackgroundBackup() async {
@@ -38,10 +43,26 @@ Future<void> applyBackupSchedule(BackupConfig cfg) async {
     await wm.cancelByUniqueName(kBackupUniqueName);
     return;
   }
+  // Each run is a foreground service with the backup's progress notification: Android then lets
+  // it run until it is done instead of stopping it after 10 minutes. (Android 12+ allows that
+  // from the background only when the app is exempted from battery optimization, see Power; if
+  // not, the run goes on as a plain background task.)
+  final prefs = await SharedPreferences.getInstance();
+  final l = stringsFor(matchLanguage(prefs.getString('language')) ?? deviceLanguage());
   await wm.registerPeriodicTask(
     kBackupUniqueName,
     kBackupTaskName,
     frequency: const Duration(hours: 1),
+    foregroundServiceConfig: Platform.isAndroid
+        ? ForegroundServiceConfig(
+            notificationTitle: l.backupNotifTitle,
+            notificationText: l.backupPhaseScanning,
+            notificationChannelId: BackupNotifications.channel,
+            notificationChannelName: l.backupNotifChannel,
+            notificationId: BackupNotifications.runId,
+            foregroundServiceType: ForegroundServiceType.dataSync,
+          )
+        : null,
     existingWorkPolicy: ExistingPeriodicWorkPolicy.update,
     constraints: Constraints(
       networkType: cfg.wifiOnly ? NetworkType.unmetered : NetworkType.connected,
@@ -83,7 +104,6 @@ Future<bool> runBackgroundBackup() async {
 
   final lang = matchLanguage(prefs.getString('language')) ?? deviceLanguage();
   final notes = BackupNotifications.instance;
-  var cancelledByOs = false;
   try {
     final api = ApiClient(serverUrl: acc.url, token: acc.token);
     final settings = await api.settings();
@@ -101,7 +121,7 @@ Future<bool> runBackgroundBackup() async {
       backupFolder: settings.backupFolder,
       deviceName: device,
       appVersion: version,
-      isCancelled: () => cancelledByOs,
+      isCancelled: () => _stoppedByOs,
       onProgress: (p) {
         BackupLock.heartbeat(prefs);
         notes.progress(p, lang);

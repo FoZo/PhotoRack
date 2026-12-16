@@ -752,6 +752,24 @@ class AppLocalizationsRu extends AppLocalizations {
       'Запускается периодически, даже когда приложение закрыто. Точное время выбирает система.';
 
   @override
+  String get backupBatteryTitle =>
+      'Android может останавливать резервное копирование';
+
+  @override
+  String get backupBatteryText =>
+      'Разрешите PhotoRack использовать батарею без ограничений, чтобы копирование продолжалось при выключенном экране и в фоне.';
+
+  @override
+  String get backupBatterySamsung =>
+      'Samsung: также откройте Настройки → Аккумулятор → Ограничения на использование в фоновом режиме и убедитесь, что PhotoRack нет в списках «Приложения в спящем режиме» и «Приложения в режиме глубокого сна».';
+
+  @override
+  String get backupBatteryAllow => 'Разрешить';
+
+  @override
+  String get backupBatterySettings => 'Настройки приложения';
+
+  @override
   String get deviceName => 'Название устройства';
 
   @override

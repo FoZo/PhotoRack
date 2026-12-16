@@ -1267,6 +1267,36 @@ abstract class AppLocalizations {
   /// **'Runs periodically even when the app is closed. The system decides the exact timing.'**
   String get backupBackgroundHint;
 
+  /// No description provided for @backupBatteryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Android may stop the backup'**
+  String get backupBatteryTitle;
+
+  /// No description provided for @backupBatteryText.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow PhotoRack to use the battery without restrictions, so that the backup keeps running with the screen off and in the background.'**
+  String get backupBatteryText;
+
+  /// No description provided for @backupBatterySamsung.
+  ///
+  /// In en, this message translates to:
+  /// **'Samsung: also open Settings → Battery → Background usage limits and make sure PhotoRack is not in Sleeping apps or Deep sleeping apps.'**
+  String get backupBatterySamsung;
+
+  /// No description provided for @backupBatteryAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get backupBatteryAllow;
+
+  /// No description provided for @backupBatterySettings.
+  ///
+  /// In en, this message translates to:
+  /// **'App settings'**
+  String get backupBatterySettings;
+
   /// No description provided for @deviceName.
   ///
   /// In en, this message translates to:

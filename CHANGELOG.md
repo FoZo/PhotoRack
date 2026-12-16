@@ -7,6 +7,15 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- App (Android): the phone backup kept stopping. Android froze a backup started in the app as soon as the
+  screen turned off or another app came to the front, and stopped a background backup after 10 minutes.
+  A backup now runs as a foreground service with its progress notification, in the app and in the
+  background, so it goes on until it is done. Android only allows that in the background when the app is
+  exempted from battery optimization: the Backup screen asks for it when the backup is turned on and
+  shows a warning with an Allow button while it is missing (on Samsung phones also with where to take
+  PhotoRack out of the sleeping apps).
+
 ## [1.6.1]
 
 ### Changed

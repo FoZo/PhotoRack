@@ -7,6 +7,8 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-16
+
 ### Added
 - Android app: a fast scroll thumb on every long list and grid (folders, albums, people, search,
   favorites, trash, a person's photos, ...), shown while scrolling; dragging it shows the month (or the
@@ -454,7 +456,8 @@ All notable changes to PhotoRack are documented here. The format follows
 - Android app with background backup of the camera roll.
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
-[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.7.2...HEAD
+[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.8.0
 [1.7.2]: https://github.com/FoZo/PhotoRack/releases/tag/v1.7.2
 [1.7.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.7.1
 [1.7.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.7.0

@@ -795,6 +795,11 @@ class AppLocalizationsBg extends AppLocalizations {
       'Копирането е спряно. Ще опита отново по-късно.';
 
   @override
+  String backupNotifFailedReason(String reason) {
+    return 'Копирането е спряно: $reason. Ще опита отново по-късно.';
+  }
+
+  @override
   String get favorites => 'Любими';
 
   @override

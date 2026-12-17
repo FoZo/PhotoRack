@@ -371,6 +371,8 @@
   "develop.saved": "Obok pliku RAW zapisano plik JPEG",
   "develop.replaced": "Plik JPEG obok pliku RAW został zaktualizowany",
   "develop.rendering": "Przygotowywanie podglądu",
+  "develop.detailLoading": "Renderowanie fragmentu w pełnym rozmiarze…",
+  "develop.zoomHint": "Kółko: powiększenie · przeciągnij: przesuń · dwuklik: 100%",
   "develop.discard": "Zamknąć edytor RAW bez zapisywania zmian?",
   "develop.hint": "Plik RAW nigdy nie jest zmieniany: Zapisz tworzy obok niego plik JPEG, a ponowne zapisanie zastępuje ten JPEG. Kliknij dwukrotnie suwak, aby go zresetować.",
   "develop.hintReplace": "Plik RAW nigdy nie jest zmieniany: Zapisz zastępuje {name} nową wersją. Kliknij dwukrotnie suwak, aby go zresetować.",

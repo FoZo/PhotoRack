@@ -783,6 +783,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get backupNotifFailed => 'バックアップが停止しました。後で再試行されます。';
 
   @override
+  String backupNotifFailedReason(String reason) {
+    return 'バックアップが停止しました：$reason。後で再試行します。';
+  }
+
+  @override
   String get favorites => 'お気に入り';
 
   @override

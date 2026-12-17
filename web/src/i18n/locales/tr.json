@@ -363,6 +363,8 @@
   "develop.saved": "RAW dosyasının yanına bir JPEG kaydedildi",
   "develop.replaced": "RAW dosyasının yanındaki JPEG güncellendi",
   "develop.rendering": "Önizleme hazırlanıyor",
+  "develop.detailLoading": "Ayrıntı tam boyutta oluşturuluyor…",
+  "develop.zoomHint": "Tekerlek: yakınlaştır · sürükle: kaydır · çift tık: %100",
   "develop.discard": "RAW düzenleyici değişiklikler kaydedilmeden kapatılsın mı?",
   "develop.hint": "RAW dosyası asla değişmez: Kaydet yanına bir JPEG oluşturur, yeniden kaydetmek bu JPEG'i değiştirir. Bir kaydırıcıyı sıfırlamak için üzerine çift tıklayın.",
   "develop.hintReplace": "RAW dosyası asla değişmez: Kaydet, {name} dosyasını yeni sürümle değiştirir. Bir kaydırıcıyı sıfırlamak için üzerine çift tıklayın.",

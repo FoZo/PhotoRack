@@ -359,6 +359,8 @@
   "develop.saved": "已在 RAW 文件旁保存 JPEG",
   "develop.replaced": "RAW 文件旁的 JPEG 已更新",
   "develop.rendering": "正在生成预览",
+  "develop.detailLoading": "正在以全尺寸渲染细节…",
+  "develop.zoomHint": "滚轮：缩放 · 拖动：移动 · 双击：100%",
   "develop.discard": "不保存更改就关闭 RAW 编辑器吗？",
   "develop.hint": "RAW 文件永远不会被修改：保存会在其旁边生成 JPEG，再次保存会替换该 JPEG。双击滑块可将其重置。",
   "develop.hintReplace": "RAW 文件永远不会被修改：保存会用新版本替换 {name}。双击滑块可将其重置。",

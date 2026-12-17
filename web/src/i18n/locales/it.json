@@ -367,6 +367,8 @@
   "develop.saved": "Un JPEG è stato salvato accanto al file RAW",
   "develop.replaced": "Il JPEG accanto al file RAW è stato aggiornato",
   "develop.rendering": "Creazione dell'anteprima",
+  "develop.detailLoading": "Rendering del dettaglio a grandezza reale…",
+  "develop.zoomHint": "Rotellina: zoom · trascina: sposta · doppio clic: 100%",
   "develop.discard": "Chiudere l'editor RAW senza salvare le modifiche?",
   "develop.hint": "Il file RAW non viene mai modificato: Salva crea un JPEG accanto e un nuovo salvataggio sostituisce quel JPEG. Fai doppio clic su un cursore per reimpostarlo.",
   "develop.hintReplace": "Il file RAW non viene mai modificato: Salva sostituisce {name} con la nuova versione. Fai doppio clic su un cursore per reimpostarlo.",

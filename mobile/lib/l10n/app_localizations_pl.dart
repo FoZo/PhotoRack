@@ -825,6 +825,11 @@ class AppLocalizationsPl extends AppLocalizations {
       'Kopia zapasowa zatrzymana. Zostanie ponowiona później.';
 
   @override
+  String backupNotifFailedReason(String reason) {
+    return 'Kopia zapasowa zatrzymana: $reason. Ponowna próba później.';
+  }
+
+  @override
   String get favorites => 'Ulubione';
 
   @override

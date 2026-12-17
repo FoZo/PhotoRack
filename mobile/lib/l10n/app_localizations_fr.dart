@@ -811,6 +811,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Sauvegarde interrompue. Elle sera relancée plus tard.';
 
   @override
+  String backupNotifFailedReason(String reason) {
+    return 'Sauvegarde arrêtée : $reason. Nouvel essai plus tard.';
+  }
+
+  @override
   String get favorites => 'Favoris';
 
   @override

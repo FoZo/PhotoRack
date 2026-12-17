@@ -367,6 +367,8 @@
   "develop.saved": "Un JPEG a été enregistré à côté du fichier RAW",
   "develop.replaced": "Le JPEG à côté du fichier RAW a été mis à jour",
   "develop.rendering": "Préparation de l'aperçu",
+  "develop.detailLoading": "Rendu du détail en taille réelle…",
+  "develop.zoomHint": "Molette : zoom · glisser : déplacer · double-clic : 100 %",
   "develop.discard": "Fermer l'éditeur RAW sans enregistrer les modifications ?",
   "develop.hint": "Le fichier RAW n'est jamais modifié : Enregistrer crée un JPEG à côté, et un nouvel enregistrement remplace ce JPEG. Double-cliquez sur un curseur pour le réinitialiser.",
   "develop.hintReplace": "Le fichier RAW n'est jamais modifié : Enregistrer remplace {name} par la nouvelle version. Double-cliquez sur un curseur pour le réinitialiser.",

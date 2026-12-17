@@ -208,6 +208,7 @@
   "backupNotifDone": "{count, plural, =1{1 Datei gesichert} other{{count} Dateien gesichert}}",
   "backupNotifDoneErrors": "{count} gesichert, {errors} fehlgeschlagen",
   "backupNotifFailed": "Backup gestoppt. Es wird später erneut versucht.",
+  "backupNotifFailedReason": "Backup gestoppt: {reason}. Es wird später erneut versucht.",
   "favorites": "Favoriten",
   "favoritesEmpty": "Noch keine Favoriten",
   "favoritesEmptyHint": "Tippe bei einem Foto oder Ordner auf das Herz, um es hier hinzuzufügen.",

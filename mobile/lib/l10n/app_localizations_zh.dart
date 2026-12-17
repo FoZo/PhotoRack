@@ -777,6 +777,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backupNotifFailed => '备份已停止，稍后将重试。';
 
   @override
+  String backupNotifFailedReason(String reason) {
+    return '备份已停止：$reason。稍后将重试。';
+  }
+
+  @override
   String get favorites => '收藏';
 
   @override

@@ -208,6 +208,7 @@
   "backupNotifDone": "{count, plural, =1{Backup de 1 arquivo feito} many{Backup de {count} de arquivos feito} other{Backup de {count} arquivos feito}}",
   "backupNotifDoneErrors": "{count} com backup, {errors} com falha",
   "backupNotifFailed": "Backup interrompido. Ele será tentado novamente mais tarde.",
+  "backupNotifFailedReason": "Backup interrompido: {reason}. Será tentado novamente mais tarde.",
   "favorites": "Favoritos",
   "favoritesEmpty": "Nenhum favorito ainda",
   "favoritesEmptyHint": "Toque no coração de uma foto ou pasta para adicioná-la aqui.",

@@ -367,6 +367,8 @@
   "develop.saved": "Se guardó un JPEG junto al archivo RAW",
   "develop.replaced": "Se actualizó el JPEG junto al archivo RAW",
   "develop.rendering": "Generando vista previa",
+  "develop.detailLoading": "Generando el detalle a tamaño completo…",
+  "develop.zoomHint": "Rueda: zoom · arrastrar: mover · doble clic: 100%",
   "develop.discard": "¿Cerrar el editor RAW sin guardar los cambios?",
   "develop.hint": "El archivo RAW nunca se modifica: Guardar crea un JPEG junto a él y, al volver a guardar, ese JPEG se reemplaza. Haz doble clic en un control deslizante para restablecerlo.",
   "develop.hintReplace": "El archivo RAW nunca se modifica: Guardar reemplaza {name} con la nueva versión. Haz doble clic en un control deslizante para restablecerlo.",

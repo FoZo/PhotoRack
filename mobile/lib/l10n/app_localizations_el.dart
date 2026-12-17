@@ -801,6 +801,11 @@ class AppLocalizationsEl extends AppLocalizations {
       'Η δημιουργία αντιγράφων ασφαλείας σταμάτησε. Θα γίνει νέα προσπάθεια αργότερα.';
 
   @override
+  String backupNotifFailedReason(String reason) {
+    return 'Η δημιουργία αντιγράφων σταμάτησε: $reason. Θα γίνει νέα προσπάθεια αργότερα.';
+  }
+
+  @override
   String get favorites => 'Αγαπημένα';
 
   @override

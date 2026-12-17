@@ -208,6 +208,7 @@
   "backupNotifDone": "{count, plural, =1{1 archivo con copia de seguridad} many{{count} archivos con copia de seguridad} other{{count} archivos con copia de seguridad}}",
   "backupNotifDoneErrors": "{count} con copia, {errors} con error",
   "backupNotifFailed": "Copia de seguridad detenida. Se volverá a intentar más tarde.",
+  "backupNotifFailedReason": "Copia de seguridad detenida: {reason}. Se volverá a intentar más tarde.",
   "favorites": "Favoritos",
   "favoritesEmpty": "Aún no hay favoritos",
   "favoritesEmptyHint": "Toca el corazón en una foto o una carpeta para añadirla aquí.",

@@ -7,10 +7,18 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- RAW editor: zoom (mouse wheel, + and − buttons, double click for 100%; drag to move). When zoomed
+  in, the visible part is rendered by the server at full size, so sharpening and noise reduction
+  look as in the saved JPEG. The first zoom on a photo takes a few seconds (it decodes the whole RAW).
+
 ### Changed
 - Web viewer: one edit button. On a RAW file it opens the RAW editor, on anything else the ordinary
   editor (the separate RAW editor button is gone). A photo with a hidden RAW version shows an orange
   "RAW" mark in the top bar instead of the black dot; clicking it opens the RAW.
+- Android app: a background backup that cannot reach the server (the phone away from home, say) no
+  longer leaves "Backup stopped" in the notifications every hour: it just tries again. Other stops
+  say why.
 
 ## [1.8.0] - 2026-12-16
 

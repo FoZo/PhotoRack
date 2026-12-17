@@ -792,6 +792,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get backupNotifFailed => 'बैकअप रुक गया। बाद में फिर कोशिश होगी।';
 
   @override
+  String backupNotifFailedReason(String reason) {
+    return 'बैकअप रुक गया: $reason। बाद में फिर कोशिश होगी।';
+  }
+
+  @override
   String get favorites => 'पसंदीदा';
 
   @override

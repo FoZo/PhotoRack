@@ -796,6 +796,11 @@ class AppLocalizationsTr extends AppLocalizations {
       'Yedekleme durdu. Daha sonra yeniden denenecek.';
 
   @override
+  String backupNotifFailedReason(String reason) {
+    return 'Yedekleme durdu: $reason. Daha sonra yeniden denenecek.';
+  }
+
+  @override
   String get favorites => 'Favoriler';
 
   @override

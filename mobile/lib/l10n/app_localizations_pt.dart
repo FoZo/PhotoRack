@@ -811,6 +811,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'Backup interrompido. Ele será tentado novamente mais tarde.';
 
   @override
+  String backupNotifFailedReason(String reason) {
+    return 'Backup interrompido: $reason. Será tentado novamente mais tarde.';
+  }
+
+  @override
   String get favorites => 'Favoritos';
 
   @override

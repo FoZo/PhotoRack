@@ -813,6 +813,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Copia de seguridad detenida. Se volverá a intentar más tarde.';
 
   @override
+  String backupNotifFailedReason(String reason) {
+    return 'Copia de seguridad detenida: $reason. Se volverá a intentar más tarde.';
+  }
+
+  @override
   String get favorites => 'Favoritos';
 
   @override

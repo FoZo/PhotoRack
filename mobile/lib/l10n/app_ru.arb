@@ -208,6 +208,7 @@
   "backupNotifDone": "{count, plural, one{Скопирован {count} файл} few{Скопировано {count} файла} many{Скопировано {count} файлов} other{Скопировано {count} файла}}",
   "backupNotifDoneErrors": "Скопировано: {count}, ошибок: {errors}",
   "backupNotifFailed": "Резервное копирование остановлено. Оно повторится позже.",
+  "backupNotifFailedReason": "Копирование остановлено: {reason}. Повторная попытка позже.",
   "favorites": "Избранное",
   "favoritesEmpty": "В избранном пока пусто",
   "favoritesEmptyHint": "Нажмите на сердечко у фото или папки, чтобы добавить их сюда.",

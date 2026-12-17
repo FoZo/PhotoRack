@@ -208,6 +208,7 @@
   "backupNotifDone": "{count, plural, =1{1 個のファイルをバックアップしました} other{{count} 個のファイルをバックアップしました}}",
   "backupNotifDoneErrors": "{count} 件をバックアップ、{errors} 件が失敗",
   "backupNotifFailed": "バックアップが停止しました。後で再試行されます。",
+  "backupNotifFailedReason": "バックアップが停止しました：{reason}。後で再試行します。",
   "favorites": "お気に入り",
   "favoritesEmpty": "お気に入りはまだありません",
   "favoritesEmptyHint": "写真やフォルダのハートをタップすると、ここに追加されます。",

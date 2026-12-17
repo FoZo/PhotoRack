@@ -327,6 +327,7 @@
   "editor.imageHint": "El brillo, el contraste y la saturación se previsualizan en directo.",
   "editor.videoHint": "Las ediciones de vídeo se procesan en el servidor y pueden ser lentas.",
   "develop.open": "Editar RAW",
+  "develop.noCreateRight": "El editor RAW guarda un JPEG nuevo junto al archivo RAW: necesita permiso para crear archivos en esta carpeta.",
   "develop.title": "Editor RAW",
   "develop.light": "Luz",
   "develop.exposure": "Exposición",

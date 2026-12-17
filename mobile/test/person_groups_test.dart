@@ -96,4 +96,12 @@ void main() {
     });
     expect(p.albums[5]!.single.name, 'Sea');
   });
+
+  test('months follow the date order of the photos', () {
+    final items = [m(1, '2026-12-20T10:00:00Z', 'a/1.jpg'), m(2, '2026-12-01T10:00:00Z', 'a/2.jpg'), m(3, '2026-10-05T10:00:00Z', 'b/3.jpg')];
+    final g = groupByMonth(items, (k) => 'M$k');
+    expect(g.map((x) => x.key), ['2026-12', '2026-10']);
+    expect(g.map((x) => x.title), ['M2026-12', 'M2026-10']);
+    expect(g.first.items.map((x) => x.id), [1, 2]);
+  });
 }

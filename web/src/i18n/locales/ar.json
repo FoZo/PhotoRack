@@ -339,6 +339,7 @@
   "editor.imageHint": "تُعرض معاينة السطوع والتباين والتشبع مباشرةً.",
   "editor.videoHint": "تُعالَج تعديلات الفيديو على الخادم وقد تكون بطيئة.",
   "develop.open": "تحرير RAW",
+  "develop.noCreateRight": "يحفظ محرر RAW ملف JPEG جديدًا بجانب ملف RAW: يلزم إذن إنشاء ملفات في هذا المجلد.",
   "develop.title": "محرر RAW",
   "develop.light": "الإضاءة",
   "develop.exposure": "التعريض",

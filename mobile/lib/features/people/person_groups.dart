@@ -16,6 +16,19 @@ class MediaGroup {
   final List<Media> items;
 }
 
+/// The photos by month, in the order they come (a date order). Keys are YYYY-MM; [title] names
+/// a month.
+List<MediaGroup> groupByMonth(List<Media> items, String Function(String month) title) {
+  final out = <MediaGroup>[];
+  for (final m in items) {
+    final d = (m.takenAt ?? m.modifiedAt)?.toLocal();
+    final key = d == null ? '' : '${d.year}-${d.month.toString().padLeft(2, '0')}';
+    if (out.isEmpty || out.last.key != key) out.add(MediaGroup(key, key.isEmpty ? '' : title(key), []));
+    out.last.items.add(m);
+  }
+  return out;
+}
+
 /// Orders the groups (ties by title); with 'oldest' also the photos in each group.
 List<MediaGroup> _ordered(List<MediaGroup> groups, String order) {
   DateTime date(Media m) => m.takenAt ?? m.modifiedAt ?? DateTime.fromMillisecondsSinceEpoch(0);

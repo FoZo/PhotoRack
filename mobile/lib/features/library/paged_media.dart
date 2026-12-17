@@ -6,6 +6,7 @@ import '../../api/models.dart';
 import '../../core/providers.dart';
 import '../../ui/actions.dart';
 import '../../ui/common.dart';
+import '../../ui/fast_scroller.dart';
 import '../viewer/viewer_page.dart';
 
 typedef MediaFetcher = Future<MediaPage> Function(int offset, int limit);
@@ -32,6 +33,7 @@ class PagedMediaScaffold extends ConsumerStatefulWidget {
     this.albumId,
     this.albumCanWrite = false,
     this.groups,
+    this.groupsLoadAll = true,
   });
   final int? albumId;
   final bool albumCanWrite;
@@ -54,6 +56,10 @@ class PagedMediaScaffold extends ConsumerStatefulWidget {
 
   /// Shows the photos in titled groups instead of one grid.
   final MediaGrouper? groups;
+
+  /// Whether [groups] need every page first. Not for groups that follow the order of the pages
+  /// (months of a date order): a later page only adds to the last group, so paging goes on.
+  final bool groupsLoadAll;
 
   @override
   ConsumerState<PagedMediaScaffold> createState() => _PagedMediaScaffoldState();
@@ -107,7 +113,8 @@ class _PagedMediaScaffoldState extends ConsumerState<PagedMediaScaffold> {
       final p = await widget.fetch(0, 200);
       if (!mounted || gen != _gen) return;
       final all = [...p.media];
-      if (widget.groups != null) {
+      final loadAll = widget.groups != null && widget.groupsLoadAll;
+      if (loadAll) {
         // Groups need every photo: a later page may add one to the first group.
         while (all.length < p.total) {
           final n = await widget.fetch(all.length, 500);
@@ -120,7 +127,7 @@ class _PagedMediaScaffoldState extends ConsumerState<PagedMediaScaffold> {
         _items
           ..clear()
           ..addAll(all);
-        _total = widget.groups != null ? all.length : p.total;
+        _total = loadAll ? all.length : p.total;
         _error = null;
         _loading = false;
       });
@@ -173,7 +180,9 @@ class _PagedMediaScaffoldState extends ConsumerState<PagedMediaScaffold> {
                       ? ErrorView(error: _error!, onRetry: _reload)
                       : _items.isEmpty && widget.sliverHeader == null
                           ? EmptyView(icon: widget.emptyIcon, title: widget.emptyTitle, subtitle: widget.emptySubtitle)
-                          : RefreshIndicator(
+                          : FastScrollLabel(
+                              labelAt: _labelAt,
+                              child: RefreshIndicator(
                               onRefresh: _reload,
                               child: CustomScrollView(controller: _scroll, physics: const AlwaysScrollableScrollPhysics(), slivers: [
                                 if (widget.sliverHeader != null) SliverToBoxAdapter(child: widget.sliverHeader),
@@ -193,11 +202,32 @@ class _PagedMediaScaffoldState extends ConsumerState<PagedMediaScaffold> {
                                 const SliverToBoxAdapter(child: SizedBox(height: 24)),
                               ]),
                             ),
+                            ),
             ),
           ]),
         ),
       ),
     );
+  }
+
+  /// What the fast scroll thumb shows while dragged: the group, else the month of the photo
+  /// at that place (by its share of the loaded photos).
+  String _labelAt(double offset, double max) {
+    final groups = widget.groups?.call(_items);
+    final list = groups == null ? _items : [for (final g in groups) ...g.items];
+    if (list.isEmpty || max <= 0) return '';
+    var i = ((offset / max) * (list.length - 1)).round().clamp(0, list.length - 1);
+    if (groups != null) {
+      for (final g in groups) {
+        if (i < g.items.length) return g.title;
+        i -= g.items.length;
+      }
+      return '';
+    }
+    final d = list[i].takenAt ?? list[i].modifiedAt;
+    if (d == null) return '';
+    final l = d.toLocal();
+    return formatMonth(context, '${l.year}-${l.month.toString().padLeft(2, '0')}');
   }
 
   /// A heading and a grid per group; the viewer swipes through all groups in order.

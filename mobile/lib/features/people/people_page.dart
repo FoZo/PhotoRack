@@ -658,8 +658,12 @@ class _PersonDetailPageState extends ConsumerState<PersonDetailPage> {
 
   List<({String title, List<Media> items})> _groups(List<Media> items) {
     final l = context.l;
-    final groups = _sort == 'album' ? groupByAlbum(items, _albums, _groupOrder) : groupByFolder(items, _groupOrder);
-    return [for (final g in groups) (title: g.title.isNotEmpty ? g.title : (_sort == 'album' ? l.personNoAlbum : l.personNoFolder), items: g.items)];
+    final groups = _byDate
+        ? groupByMonth(items, (m) => formatMonth(context, m))
+        : _sort == 'album'
+            ? groupByAlbum(items, _albums, _groupOrder)
+            : groupByFolder(items, _groupOrder);
+    return [for (final g in groups) (title: g.title.isNotEmpty || _byDate ? g.title : (_sort == 'album' ? l.personNoAlbum : l.personNoFolder), items: g.items)];
   }
 
   @override
@@ -670,7 +674,9 @@ class _PersonDetailPageState extends ConsumerState<PersonDetailPage> {
       title: p == null ? l.people : (p.named ? p.name : l.personUnnamed),
       fetch: _fetch,
       fetchKey: (widget.personId, _sort),
-      groups: _byDate ? null : _groups,
+      groups: _groups,
+      // Months follow the date order of the pages: no need to load every page first.
+      groupsLoadAll: !_byDate,
       header: _header(ref.watch(apiProvider), p),
       emptyIcon: Icons.face_outlined,
       emptyTitle: l.searchNoResults,

@@ -6,6 +6,7 @@ import '../../api/api_client.dart';
 import '../../api/models.dart';
 import '../../core/providers.dart';
 import '../../ui/actions.dart';
+import '../../ui/fast_scroller.dart';
 import '../../ui/common.dart';
 import '../../ui/scope_menu.dart';
 import '../viewer/viewer_page.dart';
@@ -163,8 +164,13 @@ class _TimelinePageState extends ConsumerState<TimelinePage> with AutomaticKeepA
             },
             onPointerUp: (e) => _pointerEnded(e.pointer),
             onPointerCancel: (e) => _pointerEnded(e.pointer),
-            child: Stack(children: [
-              RefreshIndicator(
+            // The app-wide fast scroller (ui/fast_scroller.dart) shows the month while dragged.
+            child: FastScrollLabel(
+              labelAt: (offset, _) {
+                final m = layout.monthAt(offset);
+                return m.isEmpty ? '' : formatMonth(context, m);
+              },
+              child: RefreshIndicator(
                 onRefresh: () => ctrl.reload(full: true),
                 child: ListView.builder(
                   controller: _scroll,
@@ -174,8 +180,7 @@ class _TimelinePageState extends ConsumerState<TimelinePage> with AutomaticKeepA
                   itemBuilder: (context, i) => _buildRow(context, layout.rows[i], api, cell, cw, memories, st),
                 ),
               ),
-              _FastScroller(controller: _scroll, layout: layout),
-            ]),
+            ),
           );
         }),
       ),
@@ -258,105 +263,6 @@ class _TimelinePageState extends ConsumerState<TimelinePage> with AutomaticKeepA
           ]),
         );
     }
-  }
-}
-
-/// Draggable scroll thumb with a month label bubble.
-class _FastScroller extends StatefulWidget {
-  const _FastScroller({required this.controller, required this.layout});
-  final ScrollController controller;
-  final RowLayout layout;
-
-  @override
-  State<_FastScroller> createState() => _FastScrollerState();
-}
-
-class _FastScrollerState extends State<_FastScroller> {
-  bool _drag = false;
-  bool _visible = false;
-  double _offset = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    widget.controller.addListener(_onScroll);
-  }
-
-  @override
-  void dispose() {
-    widget.controller.removeListener(_onScroll);
-    super.dispose();
-  }
-
-  void _onScroll() {
-    if (!widget.controller.hasClients) return;
-    setState(() {
-      _offset = widget.controller.offset;
-      _visible = true;
-    });
-    Future.delayed(const Duration(seconds: 2), () {
-      if (mounted && !_drag) setState(() => _visible = false);
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (!widget.controller.hasClients || !widget.controller.position.hasContentDimensions) return const SizedBox.shrink();
-    final max = widget.controller.position.maxScrollExtent;
-    if (max <= 0) return const SizedBox.shrink();
-    return LayoutBuilder(builder: (context, box) {
-      const thumbH = 56.0;
-      final track = box.maxHeight - thumbH;
-      final frac = (_offset / max).clamp(0.0, 1.0);
-      final top = frac * track;
-      void dragTo(double dy) {
-        final f = ((dy - thumbH / 2) / track).clamp(0.0, 1.0);
-        widget.controller.jumpTo(f * max);
-      }
-
-      final month = widget.layout.monthAt(_offset);
-      return Stack(children: [
-        Positioned(
-          right: 0,
-          top: top,
-          child: AnimatedOpacity(
-            opacity: _visible || _drag ? 1 : 0,
-            duration: const Duration(milliseconds: 200),
-            child: Row(children: [
-              if (_drag && month.isNotEmpty)
-                Container(
-                  margin: const EdgeInsets.only(right: 8),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(color: context.cs.inverseSurface, borderRadius: BorderRadius.circular(16)),
-                  child: Text(formatMonth(context, month), style: TextStyle(color: context.cs.onInverseSurface, fontWeight: FontWeight.w600)),
-                ),
-              Semantics(
-                label: context.l.fastScroller,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onVerticalDragStart: (d) {
-                    setState(() => _drag = true);
-                    dragTo(top + d.localPosition.dy);
-                  },
-                  onVerticalDragUpdate: (d) {
-                    final box = context.findRenderObject() as RenderBox;
-                    dragTo(box.globalToLocal(d.globalPosition).dy);
-                  },
-                  onVerticalDragEnd: (_) => setState(() => _drag = false),
-                  child: Container(
-                    width: 28,
-                    height: thumbH,
-                    margin: const EdgeInsets.only(right: 2),
-                    decoration: BoxDecoration(color: context.cs.surfaceContainerHighest.withValues(alpha: 0.92), borderRadius: BorderRadius.circular(14), boxShadow: const [BoxShadow(blurRadius: 4, color: Colors.black26)]),
-                    child: Icon(Icons.unfold_more, size: 18, color: context.cs.onSurfaceVariant),
-                  ),
-                ),
-              ),
-            ]),
-          ),
-        ),
-      ]);
-    });
   }
 }
 

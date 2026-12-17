@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photorack/backup/backup_logic.dart';
+import 'package:photorack/backup/backup_notifications.dart' show isTemporaryFailure;
 
 void main() {
   AssetRecord rec(String id, {int modified = 100, String? sha1 = 'h', bool uploaded = false}) =>
@@ -84,5 +85,14 @@ void main() {
     ];
     final ordered = orderBackupAlbums(albums, name: (a) => a.name, isAll: (a) => a.all, count: (a) => a.n);
     expect(ordered.map((a) => a.name), ['Camera', 'Screenshots', 'Viber', 'Download', 'Recent']);
+  });
+
+  test('a background run that cannot reach the server is silent; a lasting problem is not', () {
+    for (final c in ['network', 'ip_not_allowed', 'ip_blocked', 'too_many_requests']) {
+      expect(isTemporaryFailure(c), isTrue, reason: c);
+    }
+    for (final c in ['unauthorized', 'quota_exceeded', 'insufficient_storage', 'permission', null]) {
+      expect(isTemporaryFailure(c), isFalse, reason: '$c');
+    }
   });
 }

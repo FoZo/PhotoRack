@@ -208,6 +208,7 @@
   "backupNotifDone": "{count, plural, =1{1 dosya yedeklendi} other{{count} dosya yedeklendi}}",
   "backupNotifDoneErrors": "{count} yedeklendi, {errors} başarısız",
   "backupNotifFailed": "Yedekleme durdu. Daha sonra yeniden denenecek.",
+  "backupNotifFailedReason": "Yedekleme durdu: {reason}. Daha sonra yeniden denenecek.",
   "favorites": "Favoriler",
   "favoritesEmpty": "Henüz favori yok",
   "favoritesEmptyHint": "Buraya eklemek için bir fotoğraf veya klasördeki kalbe dokunun.",

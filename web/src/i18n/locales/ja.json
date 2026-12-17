@@ -359,6 +359,8 @@
   "develop.saved": "RAW ファイルの横に JPEG を保存しました",
   "develop.replaced": "RAW ファイルの横の JPEG を更新しました",
   "develop.rendering": "プレビューを作成中",
+  "develop.detailLoading": "細部を原寸で描画しています…",
+  "develop.zoomHint": "ホイール：ズーム · ドラッグ：移動 · ダブルクリック：100%",
   "develop.discard": "変更を保存せずに RAW エディターを閉じますか？",
   "develop.hint": "RAW ファイルは変更されません。保存するとその横に JPEG が作成され、再度保存するとその JPEG が置き換えられます。スライダーをダブルクリックするとリセットされます。",
   "develop.hintReplace": "RAW ファイルは変更されません。保存すると {name} が新しいバージョンに置き換えられます。スライダーをダブルクリックするとリセットされます。",

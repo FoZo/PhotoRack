@@ -793,6 +793,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupNotifFailed => 'Backup stopped. It will retry later.';
 
   @override
+  String backupNotifFailedReason(String reason) {
+    return 'Backup stopped: $reason. It will try again later.';
+  }
+
+  @override
   String get favorites => 'Favorites';
 
   @override

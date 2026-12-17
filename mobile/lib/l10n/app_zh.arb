@@ -208,6 +208,7 @@
   "backupNotifDone": "{count, plural, =1{已备份 1 个文件} other{已备份 {count} 个文件}}",
   "backupNotifDoneErrors": "已备份 {count} 个，失败 {errors} 个",
   "backupNotifFailed": "备份已停止，稍后将重试。",
+  "backupNotifFailedReason": "备份已停止：{reason}。稍后将重试。",
   "favorites": "收藏",
   "favoritesEmpty": "还没有收藏",
   "favoritesEmptyHint": "点按照片或文件夹上的心形图标，即可添加到这里。",

@@ -367,6 +367,8 @@
   "develop.saved": "Un JPEG a fost salvat lângă fișierul RAW",
   "develop.replaced": "JPEG-ul de lângă fișierul RAW a fost actualizat",
   "develop.rendering": "Se pregătește previzualizarea",
+  "develop.detailLoading": "Se randează detaliul la dimensiune completă…",
+  "develop.zoomHint": "Rotiță: zoom · trage: mută · dublu clic: 100%",
   "develop.discard": "Închideți editorul RAW fără a salva modificările?",
   "develop.hint": "Fișierul RAW nu este modificat niciodată: Salvează creează un JPEG lângă el, iar o nouă salvare înlocuiește acel JPEG. Faceți dublu clic pe un glisor pentru a-l reseta.",
   "develop.hintReplace": "Fișierul RAW nu este modificat niciodată: Salvează înlocuiește {name} cu noua versiune. Faceți dublu clic pe un glisor pentru a-l reseta.",

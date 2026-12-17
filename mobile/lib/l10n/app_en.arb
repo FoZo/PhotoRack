@@ -423,6 +423,14 @@
     }
   },
   "backupNotifFailed": "Backup stopped. It will retry later.",
+  "backupNotifFailedReason": "Backup stopped: {reason}. It will try again later.",
+  "@backupNotifFailedReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "favorites": "Favorites",
   "favoritesEmpty": "No favorites yet",
   "favoritesEmptyHint": "Tap the heart on a photo or a folder to add it here.",

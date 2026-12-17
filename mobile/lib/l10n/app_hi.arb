@@ -208,6 +208,7 @@
   "backupNotifDone": "{count, plural, =1{1 फ़ाइल का बैकअप हुआ} other{{count} फ़ाइलों का बैकअप हुआ}}",
   "backupNotifDoneErrors": "{count} का बैकअप हुआ, {errors} विफल रहे",
   "backupNotifFailed": "बैकअप रुक गया। बाद में फिर कोशिश होगी।",
+  "backupNotifFailedReason": "बैकअप रुक गया: {reason}। बाद में फिर कोशिश होगी।",
   "favorites": "पसंदीदा",
   "favoritesEmpty": "अभी कुछ पसंदीदा नहीं है",
   "favoritesEmptyHint": "किसी फ़ोटो या फ़ोल्डर को यहाँ जोड़ने के लिए उस पर दिल के निशान पर टैप करें।",

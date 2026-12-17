@@ -208,6 +208,7 @@
   "backupNotifDone": "{count, plural, one{Backup pentru 1 fișier} few{Backup pentru {count} fișiere} other{Backup pentru {count} de fișiere}}",
   "backupNotifDoneErrors": "{count} cu backup, {errors} eșuate",
   "backupNotifFailed": "Backupul s-a oprit. Se va reîncerca mai târziu.",
+  "backupNotifFailedReason": "Backupul s-a oprit: {reason}. Se va încerca din nou mai târziu.",
   "favorites": "Favorite",
   "favoritesEmpty": "Încă nu există favorite",
   "favoritesEmptyHint": "Atingeți inima de pe o fotografie sau un dosar pentru a-l adăuga aici.",

@@ -798,6 +798,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Backup gestoppt. Es wird später erneut versucht.';
 
   @override
+  String backupNotifFailedReason(String reason) {
+    return 'Backup gestoppt: $reason. Es wird später erneut versucht.';
+  }
+
+  @override
   String get favorites => 'Favoriten';
 
   @override

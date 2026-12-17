@@ -208,6 +208,7 @@
   "backupNotifDone": "{count, plural, one{{count} plik w kopii zapasowej} few{{count} pliki w kopii zapasowej} many{{count} plików w kopii zapasowej} other{{count} pliku w kopii zapasowej}}",
   "backupNotifDoneErrors": "W kopii zapasowej: {count}, niepowodzenia: {errors}",
   "backupNotifFailed": "Kopia zapasowa zatrzymana. Zostanie ponowiona później.",
+  "backupNotifFailedReason": "Kopia zapasowa zatrzymana: {reason}. Ponowna próba później.",
   "favorites": "Ulubione",
   "favoritesEmpty": "Nie ma jeszcze ulubionych",
   "favoritesEmptyHint": "Dotknij serduszka przy zdjęciu lub folderze, aby dodać je tutaj.",

@@ -6,6 +6,7 @@ import type { DevelopSettings, Media } from '../api/types'
 import { useI18n, type TKey } from '../i18n'
 import { IDENTITY, addPoint, isIdentity, movePoint, removePoint, sampleCurve, type CurvePoint } from '../lib/curve'
 import { useDialogs } from '../state/confirm'
+import { DevelopView } from './DevelopView'
 import { Icon } from './Icon'
 
 // The RAW editor: sliders like a RAW converter's, a live preview rendered by the server from the RAW
@@ -164,7 +165,12 @@ export function Develop({ rawId, onClose, onSaved }: Props) {
       </header>
       <div className="editor-body">
         <div className="editor-stage">
-          {shown && <img className="develop-img" src={shown} alt="" draggable={false} />}
+          <DevelopView
+            rawId={rawId}
+            url={shown}
+            full={preview.full}
+            settings={settings ? forServer(before ? NEUTRAL : settings) : null}
+          />
           {(loading || !shown) && !busy && !preview.error && <div className="spinner develop-spin" role="status" aria-label={t('develop.rendering')} />}
           {before && <span className="develop-tag">{t('develop.before')}</span>}
           {(preview.error || state.isError) && (
@@ -261,6 +267,7 @@ export function Develop({ rawId, onClose, onSaved }: Props) {
  */
 function usePreview(rawId: number, settings: DevelopSettings | null) {
   const [url, setUrl] = useState<string | null>(null)
+  const [full, setFull] = useState<[number, number] | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const busy = useRef(false)
@@ -287,8 +294,9 @@ function usePreview(rawId: number, settings: DevelopSettings | null) {
         const next = pending.current
         pending.current = null
         try {
-          const blob = await api.developPreview(rawId, forServer(next))
+          const { blob, full: size } = await api.developPreview(rawId, forServer(next))
           if (!alive.current) break
+          if (size) setFull((f) => (f && f[0] === size[0] && f[1] === size[1] ? f : size))
           const u = URL.createObjectURL(blob)
           if (current.current) URL.revokeObjectURL(current.current)
           current.current = u
@@ -311,7 +319,7 @@ function usePreview(rawId: number, settings: DevelopSettings | null) {
     return () => window.clearTimeout(tm)
   }, [key, run])
 
-  return { url, loading, error, setError }
+  return { url, full, loading, error, setError }
 }
 
 function Slider({ label, value, min, max, step = 1, format, swatch, onChange }: {

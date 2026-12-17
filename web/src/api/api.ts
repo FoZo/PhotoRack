@@ -88,12 +88,30 @@ export const api = {
   developSave: (id: number, settings: DevelopSettings) =>
     request<{ media: Media; replaced: boolean }>(`/media/${id}/develop`, { method: 'POST', body: { settings } }),
   /** The preview JPEG of the settings (a blob; the caller makes an object URL). */
-  developPreview: async (id: number, settings: DevelopSettings, signal?: AbortSignal): Promise<Blob> => {
+  /** A preview JPEG, and the size of the full image when the server knows it. */
+  developPreview: async (id: number, settings: DevelopSettings, signal?: AbortSignal): Promise<{ blob: Blob; full: [number, number] | null }> => {
     const res = await fetch(`${API}/media/${id}/develop/preview`, {
       method: 'POST',
       credentials: 'include',
       headers: { 'X-PhotoRack-Request': '1', 'Content-Type': 'application/json' },
       body: JSON.stringify({ settings }),
+      signal,
+    })
+    if (!res.ok) {
+      const err = await parseError(res)
+      handleStatus(err)
+      throw err
+    }
+    const m = /^(\d+)x(\d+)$/.exec(res.headers.get('X-Full-Size') ?? '')
+    return { blob: await res.blob(), full: m ? [Number(m[1]), Number(m[2])] : null }
+  },
+  /** A part of the RAW rendered at full size; the region is in fractions of the image. */
+  developDetail: async (id: number, settings: DevelopSettings, region: { x: number; y: number; w: number; h: number }, signal?: AbortSignal): Promise<Blob> => {
+    const res = await fetch(`${API}/media/${id}/develop/detail`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'X-PhotoRack-Request': '1', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ settings, region }),
       signal,
     })
     if (!res.ok) {

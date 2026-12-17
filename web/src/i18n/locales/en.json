@@ -363,6 +363,8 @@
   "develop.saved": "A JPEG was saved next to the RAW file",
   "develop.replaced": "The JPEG next to the RAW file was updated",
   "develop.rendering": "Rendering preview",
+  "develop.detailLoading": "Rendering the detail at full size…",
+  "develop.zoomHint": "Wheel: zoom · drag: move · double-click: 100%",
   "develop.discard": "Close the RAW editor without saving the changes?",
   "develop.hint": "The RAW file is never changed: Save makes a JPEG next to it, and saving again replaces that JPEG. Double-click a slider to reset it.",
   "develop.hintReplace": "The RAW file is never changed: Save replaces {name} with the new version. Double-click a slider to reset it.",

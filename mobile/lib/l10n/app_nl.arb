@@ -208,6 +208,7 @@
   "backupNotifDone": "{count, plural, =1{Back-up van 1 bestand gemaakt} other{Back-up van {count} bestanden gemaakt}}",
   "backupNotifDoneErrors": "{count} geback-upt, {errors} mislukt",
   "backupNotifFailed": "Back-up gestopt. Er wordt later opnieuw geprobeerd.",
+  "backupNotifFailedReason": "Back-up gestopt: {reason}. Er wordt later opnieuw geprobeerd.",
   "favorites": "Favorieten",
   "favoritesEmpty": "Nog geen favorieten",
   "favoritesEmptyHint": "Tik op het hartje bij een foto of map om die hier toe te voegen.",

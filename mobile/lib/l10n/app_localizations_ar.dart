@@ -848,6 +848,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'توقف النسخ الاحتياطي. ستتم إعادة المحاولة لاحقًا.';
 
   @override
+  String backupNotifFailedReason(String reason) {
+    return 'توقّف النسخ الاحتياطي: $reason. ستتم إعادة المحاولة لاحقًا.';
+  }
+
+  @override
   String get favorites => 'المفضلة';
 
   @override

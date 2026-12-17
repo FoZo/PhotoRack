@@ -208,6 +208,7 @@
   "backupNotifDone": "{count, plural, =1{1 fichier sauvegardé} many{{count} de fichiers sauvegardés} other{{count} fichiers sauvegardés}}",
   "backupNotifDoneErrors": "{count} sauvegardé(s), {errors} en échec",
   "backupNotifFailed": "Sauvegarde interrompue. Elle sera relancée plus tard.",
+  "backupNotifFailedReason": "Sauvegarde arrêtée : {reason}. Nouvel essai plus tard.",
   "favorites": "Favoris",
   "favoritesEmpty": "Aucun favori pour l'instant",
   "favoritesEmptyHint": "Appuyez sur le cœur d'une photo ou d'un dossier pour l'ajouter ici.",

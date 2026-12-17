@@ -4,6 +4,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../l10n/app_localizations.dart';
 import '../l10n/languages.dart';
+import '../ui/common.dart' show errorCodeText;
 import 'backup_engine.dart';
 
 /// Progress / result notifications for backup. Safe to use from the background
@@ -146,12 +147,16 @@ class BackupNotifications {
     } catch (_) {}
   }
 
-  Future<void> finished(BackupProgress p, String lang) async {
+  /// Shows how a run ended. A [background] run that could not reach the server (the phone away
+  /// from the server's network, say) says nothing: it is tried again in an hour by itself, and a
+  /// notice every hour would only say that the phone is not at home.
+  Future<void> finished(BackupProgress p, String lang, {bool background = false}) async {
     if (!_ready) await init();
     final l = _l(lang);
     final failed = p.phase == BackupPhase.failed;
     await stopForeground();
     await _plugin.cancel(id: runId);
+    if (failed && background && isTemporaryFailure(p.message)) return;
     if (!failed && p.uploadedThisRun == 0 && p.alreadyThisRun == 0 && p.errors.isEmpty) {
       await clear();
       return;
@@ -160,7 +165,7 @@ class BackupNotifications {
       id: _id,
       title: l.backupNotifTitle,
       body: failed
-          ? l.backupNotifFailed
+          ? ((p.message ?? '').isEmpty ? l.backupNotifFailed : l.backupNotifFailedReason(errorCodeText(l, p.message!)))
           : p.alreadyThisRun > 0
           ? l.backupRunSummary(p.uploadedThisRun, p.alreadyThisRun) + (p.errors.isEmpty ? '' : ' · ${l.backupErrors(p.errors.length)}')
           : (p.errors.isEmpty ? l.backupNotifDone(p.uploadedThisRun) : l.backupNotifDoneErrors(p.uploadedThisRun, p.errors.length)),
@@ -178,3 +183,8 @@ class BackupNotifications {
     await _plugin.cancel(id: _id);
   }
 }
+
+/// Whether a backup stopped for a reason that goes away by itself (no connection to the server, an
+/// address it refuses, too many requests): the next run tries again.
+bool isTemporaryFailure(String? code) =>
+    code == 'network' || code == 'ip_not_allowed' || code == 'ip_blocked' || code == 'too_many_requests';

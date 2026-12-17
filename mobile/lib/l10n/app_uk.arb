@@ -208,6 +208,7 @@
   "backupNotifDone": "{count, plural, one{Скопійовано {count} файл} few{Скопійовано {count} файли} many{Скопійовано {count} файлів} other{Скопійовано {count} файлу}}",
   "backupNotifDoneErrors": "Скопійовано: {count}, не вдалося: {errors}",
   "backupNotifFailed": "Резервне копіювання зупинено. Його буде повторено пізніше.",
+  "backupNotifFailedReason": "Копіювання зупинено: {reason}. Повторна спроба пізніше.",
   "favorites": "Обране",
   "favoritesEmpty": "В обраному поки порожньо",
   "favoritesEmptyHint": "Торкніться сердечка на фото чи папці, щоб додати їх сюди.",

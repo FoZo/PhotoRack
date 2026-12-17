@@ -811,6 +811,11 @@ class AppLocalizationsRo extends AppLocalizations {
       'Backupul s-a oprit. Se va reîncerca mai târziu.';
 
   @override
+  String backupNotifFailedReason(String reason) {
+    return 'Backupul s-a oprit: $reason. Se va încerca din nou mai târziu.';
+  }
+
+  @override
   String get favorites => 'Favorite';
 
   @override

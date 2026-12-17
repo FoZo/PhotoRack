@@ -810,6 +810,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get backupNotifFailed => 'Backup interrotto. Riproverà più tardi.';
 
   @override
+  String backupNotifFailedReason(String reason) {
+    return 'Backup interrotto: $reason. Verrà ritentato più tardi.';
+  }
+
+  @override
   String get favorites => 'Preferiti';
 
   @override

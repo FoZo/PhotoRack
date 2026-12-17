@@ -179,6 +179,9 @@ func TestEngineCachesPreview(t *testing.T) {
 	if calls.Load() != 1 {
 		t.Fatalf("decoded %d times for three previews", calls.Load())
 	}
+	if w, h := e.FullSize("fp1"); w != 400 || h != 200 {
+		t.Fatalf("full size %dx%d", w, h)
+	}
 	out := filepath.Join(t.TempDir(), "out.jpg")
 	if err := e.RenderFile(ctx, "fp1", "x.dng", Settings{}, out); err != nil {
 		t.Fatal(err)
@@ -188,6 +191,32 @@ func TestEngineCachesPreview(t *testing.T) {
 	cfg, err := jpeg.DecodeConfig(f)
 	if err != nil || cfg.Width != 400 || cfg.Height != 200 {
 		t.Fatalf("full render %+v %v", cfg, err)
+	}
+	// A detail view decodes the full size once and renders only the region, pixel for pixel.
+	before := calls.Load()
+	for range 2 {
+		b, err := e.Detail(ctx, "fp1", "x.dng", Settings{Denoise: 30, Sharpen: 20}, Region{X: 0.25, Y: 0.5, W: 0.25, H: 0.5})
+		if err != nil {
+			t.Fatal(err)
+		}
+		cfg, err := jpeg.DecodeConfig(bytes.NewReader(b))
+		if err != nil || cfg.Width != 100 || cfg.Height != 100 {
+			t.Fatalf("detail %+v %v", cfg, err)
+		}
+	}
+	if calls.Load() != before+1 {
+		t.Fatalf("%d decodes for two detail views", calls.Load()-before)
+	}
+	if _, err := e.Detail(ctx, "fp1", "x.dng", Settings{}, Region{X: 0.9, Y: 0, W: 0.5, H: 0.5}); !errors.Is(err, ErrBadRegion) {
+		t.Fatalf("region outside the image: %v", err)
+	}
+	// Saving uses the kept full-size image instead of decoding again, and frees it.
+	before = calls.Load()
+	if err := e.RenderFile(ctx, "fp1", "x.dng", Settings{}, out); err != nil {
+		t.Fatal(err)
+	}
+	if calls.Load() != before || e.cachedFull("fp1") != nil {
+		t.Fatalf("save after detail: %d decodes, kept %v", calls.Load()-before, e.cachedFull("fp1") != nil)
 	}
 	if NewEngine(nil).Available() {
 		t.Fatal("an engine without decoder is available")

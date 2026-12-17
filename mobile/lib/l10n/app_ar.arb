@@ -208,6 +208,7 @@
   "backupNotifDone": "{count, plural, zero{لم يُنسخ أي ملف احتياطيًا} one{تم نسخ ملف واحد احتياطيًا} two{تم نسخ ملفين احتياطيًا} few{تم نسخ {count} ملفات احتياطيًا} many{تم نسخ {count} ملفًا احتياطيًا} other{تم نسخ {count} ملف احتياطيًا}}",
   "backupNotifDoneErrors": "تم نسخ {count} احتياطيًا، وفشل {errors}",
   "backupNotifFailed": "توقف النسخ الاحتياطي. ستتم إعادة المحاولة لاحقًا.",
+  "backupNotifFailedReason": "توقّف النسخ الاحتياطي: {reason}. ستتم إعادة المحاولة لاحقًا.",
   "favorites": "المفضلة",
   "favoritesEmpty": "لا توجد مفضلات بعد",
   "favoritesEmptyHint": "اضغط على القلب في صورة أو مجلد لإضافته هنا.",

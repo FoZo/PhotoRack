@@ -1375,6 +1375,12 @@ abstract class AppLocalizations {
   /// **'Backup stopped. It will retry later.'**
   String get backupNotifFailed;
 
+  /// No description provided for @backupNotifFailedReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup stopped: {reason}. It will try again later.'**
+  String backupNotifFailedReason(String reason);
+
   /// No description provided for @favorites.
   ///
   /// In en, this message translates to:

@@ -367,6 +367,8 @@
   "develop.saved": "Um JPEG foi salvo ao lado do arquivo RAW",
   "develop.replaced": "O JPEG ao lado do arquivo RAW foi atualizado",
   "develop.rendering": "Gerando prévia",
+  "develop.detailLoading": "Gerando o detalhe em tamanho real…",
+  "develop.zoomHint": "Roda: zoom · arrastar: mover · duplo clique: 100%",
   "develop.discard": "Fechar o editor RAW sem salvar as alterações?",
   "develop.hint": "O arquivo RAW nunca é alterado: Salvar cria um JPEG ao lado dele, e salvar de novo substitui esse JPEG. Clique duas vezes em um controle deslizante para redefini-lo.",
   "develop.hintReplace": "O arquivo RAW nunca é alterado: Salvar substitui {name} pela nova versão. Clique duas vezes em um controle deslizante para redefini-lo.",

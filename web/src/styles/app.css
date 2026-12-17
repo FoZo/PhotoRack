@@ -133,11 +133,14 @@ fieldset.plain:disabled { opacity: 0.55; }
 .badge.raw { background: #e9b949; color: #2a2100; margin-left: 0; }
 button.badge.raw { border: 0; cursor: pointer; font: inherit; font-size: 0.72rem; font-weight: 600; }
 button.badge.raw:hover { filter: brightness(1.1); }
+/* A photo with a hidden RAW version, in the viewer: an orange outlined RAW mark (the RAW file itself is filled). */
+.badge.raw-hidden { background: transparent; color: #f59f00; border: 1.5px solid #f59f00; margin-left: 0; font-size: 0.72rem; font-weight: 700; }
+button.badge.raw-hidden { cursor: pointer; font-family: inherit; }
+button.badge.raw-hidden:hover { background: rgba(245, 159, 0, 0.15); }
 /* A photo with a hidden RAW file (RAW + JPEG pair): a small black dot. */
 .raw-dot { display: inline-block; width: 10px; height: 10px; padding: 0; border-radius: 50%; background: #000; border: 2px solid rgba(255, 255, 255, 0.85); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4); flex: none; vertical-align: middle; }
 button.raw-dot { cursor: pointer; width: 14px; height: 14px; }
 button.raw-dot:hover { background: #333; }
-.icon-btn.accent-raw { color: #f59f00; }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
 .list { list-style: none; margin: 0; padding: 0; }
 .list > li { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px solid var(--border); }
@@ -442,9 +445,18 @@ kbd { font-family: inherit; font-size: 0.8rem; border: 1px solid var(--border); 
 .slider span { display: flex; justify-content: space-between; }
 .develop .editor-stage { overflow: hidden; }
 .develop-img { max-width: calc(100% - 16px); max-height: calc(100% - 16px); object-fit: contain; user-select: none; }
+.develop-view { position: absolute; inset: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; touch-action: none; }
+.develop-view.movable { cursor: grab; }
+.develop-view.movable:active { cursor: grabbing; }
+.develop-zoomed { position: absolute; max-width: none; max-height: none; user-select: none; pointer-events: none; }
+.develop-detail-spin { position: absolute; top: 12px; right: 44px; width: 22px; height: 22px; }
+.develop-zoom { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; padding: 2px 6px; border-radius: 999px; background: rgba(0, 0, 0, 0.6); color: #fff; z-index: 1; }
+.develop-zoom .icon-btn { color: #fff; }
+.develop-zoom-pct { min-width: 52px; border: 0; background: none; color: #fff; font: inherit; font-size: 0.85rem; cursor: pointer; }
+.develop-zoom-hint { position: absolute; bottom: 58px; left: 50%; transform: translateX(-50%); padding: 2px 10px; border-radius: 999px; background: rgba(0, 0, 0, 0.45); color: #eee; font-size: 0.78rem; pointer-events: none; white-space: nowrap; }
 .develop-spin { position: absolute; top: 12px; right: 12px; width: 22px; height: 22px; }
 .develop-tag { position: absolute; top: 12px; left: 12px; padding: 2px 10px; border-radius: 999px; background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 0.85rem; }
-.develop-error { position: absolute; bottom: 12px; left: 12px; right: 12px; display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-radius: 6px; background: rgba(0, 0, 0, 0.75); color: #fff; }
+.develop-error { position: absolute; bottom: 60px; left: 12px; right: 12px; display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-radius: 6px; background: rgba(0, 0, 0, 0.75); color: #fff; }
 .develop .editor-side { gap: 14px; }
 .develop .slider { margin-bottom: 4px; }
 .develop-label { display: inline-flex; align-items: center; gap: 6px; }

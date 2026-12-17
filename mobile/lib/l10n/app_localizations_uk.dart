@@ -822,6 +822,11 @@ class AppLocalizationsUk extends AppLocalizations {
       'Резервне копіювання зупинено. Його буде повторено пізніше.';
 
   @override
+  String backupNotifFailedReason(String reason) {
+    return 'Копіювання зупинено: $reason. Повторна спроба пізніше.';
+  }
+
+  @override
   String get favorites => 'Обране';
 
   @override

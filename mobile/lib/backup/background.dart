@@ -128,7 +128,7 @@ Future<bool> runBackgroundBackup() async {
       },
     );
     final result = await engine.run();
-    await notes.finished(result, lang);
+    await notes.finished(result, lang, background: true);
     if (result.phase == BackupPhase.failed) {
       // network errors are worth retrying, permission/auth errors are not
       return result.message != 'permission' && result.message != 'vault_backup' && result.message != 'insufficient_storage';

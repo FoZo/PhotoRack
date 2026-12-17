@@ -363,6 +363,8 @@
   "develop.saved": "Ein JPEG wurde neben der RAW-Datei gespeichert",
   "develop.replaced": "Das JPEG neben der RAW-Datei wurde aktualisiert",
   "develop.rendering": "Vorschau wird erstellt",
+  "develop.detailLoading": "Ausschnitt wird in voller Größe berechnet…",
+  "develop.zoomHint": "Mausrad: Zoom · Ziehen: verschieben · Doppelklick: 100 %",
   "develop.discard": "RAW-Editor schließen, ohne die Änderungen zu speichern?",
   "develop.hint": "Die RAW-Datei wird nie verändert: Speichern erstellt daneben ein JPEG, erneutes Speichern ersetzt dieses JPEG. Doppelklick auf einen Regler setzt ihn zurück.",
   "develop.hintReplace": "Die RAW-Datei wird nie verändert: Speichern ersetzt {name} durch die neue Version. Doppelklick auf einen Regler setzt ihn zurück.",

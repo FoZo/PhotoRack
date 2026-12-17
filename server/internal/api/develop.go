@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -119,6 +120,50 @@ func (s *Server) developPreview(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		if r.Context().Err() != nil {
 			return nil // replaced by a newer preview
+		}
+		return s.developError(ia.It.ID, err)
+	}
+	h := w.Header()
+	h.Set("Content-Type", "image/jpeg")
+	h.Set("Cache-Control", "no-store")
+	// The size of the full image, for the editor's zoom (100% = one pixel of it per screen pixel).
+	if fw, fh := s.Develop.FullSize(ia.It.FP); fw > 0 {
+		h.Set("X-Full-Size", fmt.Sprintf("%dx%d", fw, fh))
+	}
+	w.Write(b)
+	return nil
+}
+
+// developDetail renders a region of the RAW file at full size (the zoomed editor): the body is
+// the settings and the region, {"settings":..., "region":{"x":0.4,"y":0.3,"w":0.1,"h":0.1}}, in
+// fractions of the image.
+func (s *Server) developDetail(w http.ResponseWriter, r *http.Request) error {
+	ia, err := s.developAccess(r)
+	if err != nil {
+		return err
+	}
+	var in struct {
+		Settings develop.Settings `json:"settings"`
+		Region   struct {
+			X float64 `json:"x"`
+			Y float64 `json:"y"`
+			W float64 `json:"w"`
+			H float64 `json:"h"`
+		} `json:"region"`
+	}
+	if err := decodeJSON(w, r, &in); err != nil {
+		return err
+	}
+	if err := in.Settings.Validate(); err != nil {
+		return errBad(err.Error())
+	}
+	b, err := s.Develop.Detail(r.Context(), ia.It.FP, ia.Abs, in.Settings, develop.Region(in.Region))
+	if err != nil {
+		if r.Context().Err() != nil {
+			return nil // replaced by a newer one
+		}
+		if errors.Is(err, develop.ErrBadRegion) {
+			return errBad(err.Error())
 		}
 		return s.developError(ia.It.ID, err)
 	}

@@ -7,6 +7,11 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- Web viewer: one edit button. On a RAW file it opens the RAW editor, on anything else the ordinary
+  editor (the separate RAW editor button is gone). A photo with a hidden RAW version shows an orange
+  "RAW" mark in the top bar instead of the black dot; clicking it opens the RAW.
+
 ## [1.8.0] - 2026-12-16
 
 ### Added

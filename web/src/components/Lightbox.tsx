@@ -467,13 +467,17 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
   const act = actionsFor(rightsOf(media))
   const hasPath = !!media?.path
   const rawBadge = media && (media.category === 'raw' || media.hasRaw)
-  // The RAW file the RAW editor opens: the item itself, or the RAW file of a RAW + JPEG pair.
-  // Shown whenever there is a RAW file; without the right to create files in the folder (the
-  // developed photo is a new JPEG beside the RAW) the button is there but disabled, with the reason.
-  const rawTarget = !media || vault || readOnly || !features.rawEditor ? null
-    : media.category === 'raw' ? media.id
-      : media.hasRaw && media.rawId ? media.rawId
-        : null
+  // On a RAW file the edit button opens the RAW editor (when the server has one); on anything else,
+  // the ordinary editor. A JPEG with a hidden RAW edits the JPEG: its RAW mark opens the RAW first.
+  // The RAW editor saves a new JPEG beside the RAW, so it needs the right to create files there:
+  // without it the button stays and says so.
+  const developRaw = !!media && media.category === 'raw' && !vault && !readOnly && features.rawEditor
+  const editPhoto = () => {
+    if (!media) return
+    if (!developRaw) setEditing(true)
+    else if (act.editCopy) setDeveloping(media.id)
+    else toast.error(t('develop.noCreateRight'))
+  }
   const mediaView = useMemo(() => {
     if (!media) return null
     if (media.type === 'video') return <VideoPlayer key={media.id} media={media} urls={urls} onEnded={onVideoEnded} />
@@ -506,8 +510,8 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
     const w = media.width
     return im && w ? Math.round(scale * (im.clientWidth / w) * 100) : Math.round(scale * 100)
   })()
-  const btn = (label: string, icon: Parameters<typeof Icon>[0]['name'], onClick: () => void, extra?: { on?: boolean; fav?: boolean; hideSm?: boolean; disabled?: boolean; accent?: boolean }) => (
-    <button className={`icon-btn${extra?.on ? (extra.fav ? ' fav-on' : ' on') : ''}${extra?.hideSm ? ' hide-sm' : ''}${extra?.accent ? ' accent-raw' : ''}`} onClick={onClick} aria-label={label} title={label} aria-pressed={extra?.on} disabled={extra?.disabled}>
+  const btn = (label: string, icon: Parameters<typeof Icon>[0]['name'], onClick: () => void, extra?: { on?: boolean; fav?: boolean; hideSm?: boolean; disabled?: boolean }) => (
+    <button className={`icon-btn${extra?.on ? (extra.fav ? ' fav-on' : ' on') : ''}${extra?.hideSm ? ' hide-sm' : ''}`} onClick={onClick} aria-label={label} title={label} aria-pressed={extra?.on} disabled={extra?.disabled}>
       <Icon name={icon} filled={!!extra?.fav && !!extra.on} />
     </button>
   )
@@ -536,11 +540,12 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
           )}
         </div>
         {tools && rawBadge && (media.category !== 'raw' && media.rawId && !vault && !readOnly ? (
-          <button type="button" className="raw-dot" onClick={() => void openRaw()} title={t('lb.rawHiddenOpen')} aria-label={t('lb.rawHiddenOpen')} />
+          // In the viewer a hidden RAW shows as an orange RAW mark that opens it (the grid keeps the dot).
+          <button type="button" className="badge raw-hidden" onClick={() => void openRaw()} title={t('lb.rawHiddenOpen')} aria-label={t('lb.rawHiddenOpen')}>RAW</button>
         ) : media.category === 'raw' && rawOf.current.has(media.id) ? (
           <button type="button" className="badge raw" onClick={backFromRaw} title={t('lb.backFromRaw')}>RAW ✕</button>
         ) : (
-          media.category === 'raw' ? <span className="badge raw">RAW</span> : <span className="raw-dot" role="img" title={t('lb.rawHidden')} aria-label={t('lb.rawHidden')} />
+          media.category === 'raw' ? <span className="badge raw">RAW</span> : <span className="badge raw-hidden" role="img" title={t('lb.rawHidden')} aria-label={t('lb.rawHidden')}>RAW</span>
         ))}
         {tools && <div className="lb-actions">
           {isImage && !playing && (
@@ -573,8 +578,8 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
           {btn(t('lb.filmstrip'), 'timeline', () => setStrip(!strip), { on: strip })}
           {btn(isFs ? t('lb.exitFullscreen') : t('lb.fullscreen'), 'expand', toggleFullscreen, { on: isFs, hideSm: true })}
           {btn(`${t('lb.info')} (I)`, 'info', () => setInfo((v) => { localStorage.setItem('photorack_info', v ? '0' : '1'); return !v }), { on: info })}
-          {!playing && !readOnly && vaultWritable && (act.editOverwrite || act.editCopy) && btn(t('lb.edit'), 'edit', () => setEditing(true))}
-          {!playing && rawTarget && btn(act.editCopy ? t('develop.open') : t('develop.noCreateRight'), 'sun', () => (act.editCopy ? setDeveloping(rawTarget) : toast.error(t('develop.noCreateRight'))), { accent: act.editCopy })}
+          {!playing && (developRaw || (!readOnly && vaultWritable && (act.editOverwrite || act.editCopy))) &&
+            btn(developRaw ? (act.editCopy ? t('develop.open') : t('develop.noCreateRight')) : t('lb.edit'), 'edit', editPhoto)}
           {!playing && !readOnly && !vault && act.share && hasPath && btn(t('common.share'), 'share', () => setSharing(true))}
           {!playing && !readOnly && vaultWritable && act.remove && hasPath && btn(vault ? `${t('vault.deleteForever')} (Del)` : `${t('common.delete')} (Del)`, 'trash', () => void remove())}
           {opts.allowDownload && (

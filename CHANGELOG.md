@@ -7,6 +7,8 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.8.1] - 2026-12-18
+
 ### Added
 - RAW editor: zoom (mouse wheel, + and − buttons, double click for 100%; drag to move). When zoomed
   in, the visible part is rendered by the server at full size, so sharpening and noise reduction
@@ -464,7 +466,8 @@ All notable changes to PhotoRack are documented here. The format follows
 - Android app with background backup of the camera roll.
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
-[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.8.0...HEAD
+[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.8.1...HEAD
+[1.8.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.8.1
 [1.8.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.8.0
 [1.7.2]: https://github.com/FoZo/PhotoRack/releases/tag/v1.7.2
 [1.7.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.7.1

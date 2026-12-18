@@ -671,5 +671,20 @@
   "inboxAlbumShare": "شارك {by} معك الألبوم {name}",
   "inboxNewPeople": "تم العثور على أشخاص جدد في صورك",
   "inboxSharedAdd": "أضاف {by} صورًا إلى {name}",
-  "inboxLinkOpened": "تم فتح رابطك {name}"
+  "inboxLinkOpened": "تم فتح رابطك {name}",
+  "twoStepChoose": "كيف تريد استلام الرموز؟",
+  "twoStepApp": "تطبيق المصادقة",
+  "twoStepAppHint": "رمز من تطبيق مثل Aegis أو Google Authenticator. الأكثر أمانًا؛ ومطلوب للوصول الكامل.",
+  "twoStepEmail": "البريد الإلكتروني",
+  "twoStepEmailHint": "يُرسل إليك رمز بالبريد عند كل تسجيل دخول.",
+  "twoStepEmailIntro": "عند كل تسجيل دخول سيُرسل رمز من 6 أرقام إلى هذا العنوان.",
+  "twoStepAddress": "عنوان البريد الإلكتروني",
+  "twoStepSendCode": "إرسال رمز",
+  "twoStepSent": "أرسلنا رمزًا إلى {addr}.",
+  "twoStepSendAgain": "إرسال مرة أخرى",
+  "twoStepLoginHint": "أرسلنا رمزًا من 6 أرقام إلى {addr}. أدخله هنا، أو رمز استرداد.",
+  "twoStepMailWait": "أُرسل رمز قبل لحظات: تحقّق من بريدك (ومجلد الرسائل غير المرغوب فيها).",
+  "twoStepMailFailed": "تعذّر إرسال الرمز بالبريد. حاول مجددًا بعد قليل أو استخدم رمز استرداد.",
+  "twoStepOnEmail": "التحقق بخطوتين مفعّل: تُرسل الرموز إلى {addr}.",
+  "twoStepFullNeedsApp": "يتطلب الوصول الكامل تطبيق المصادقة: رموز البريد لا تكفي. أوقف التحقق بخطوتين ثم فعّله من جديد بالتطبيق."
 }

@@ -2422,4 +2422,57 @@ class AppLocalizationsZh extends AppLocalizations {
   String inboxLinkOpened(String name) {
     return '您的链接 $name 已被打开';
   }
+
+  @override
+  String get twoStepChoose => '您希望如何接收验证码？';
+
+  @override
+  String get twoStepApp => '身份验证器应用';
+
+  @override
+  String get twoStepAppHint =>
+      '来自 Aegis 或 Google Authenticator 等应用的验证码。最安全；完全访问权限需要它。';
+
+  @override
+  String get twoStepEmail => '电子邮件';
+
+  @override
+  String get twoStepEmailHint => '每次登录时都会通过电子邮件向您发送验证码。';
+
+  @override
+  String get twoStepEmailIntro => '每次登录时都会向此地址发送 6 位验证码。';
+
+  @override
+  String get twoStepAddress => '电子邮件地址';
+
+  @override
+  String get twoStepSendCode => '发送验证码';
+
+  @override
+  String twoStepSent(String addr) {
+    return '我们已向 $addr 发送验证码。';
+  }
+
+  @override
+  String get twoStepSendAgain => '重新发送';
+
+  @override
+  String twoStepLoginHint(String addr) {
+    return '我们已向 $addr 发送 6 位验证码。请在此输入，或输入恢复码。';
+  }
+
+  @override
+  String get twoStepMailWait => '刚刚已发送过验证码：请查看您的邮箱（以及垃圾邮件文件夹）。';
+
+  @override
+  String get twoStepMailFailed => '无法通过电子邮件发送验证码。请稍后重试，或使用恢复码。';
+
+  @override
+  String twoStepOnEmail(String addr) {
+    return '两步验证已开启：验证码发送至 $addr。';
+  }
+
+  @override
+  String get twoStepFullNeedsApp =>
+      '完全访问权限需要身份验证器应用：电子邮件验证码不够。请关闭两步验证，然后使用应用重新开启。';
 }

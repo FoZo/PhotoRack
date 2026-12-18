@@ -2554,4 +2554,61 @@ class AppLocalizationsRo extends AppLocalizations {
   String inboxLinkOpened(String name) {
     return 'Linkul tău $name a fost deschis';
   }
+
+  @override
+  String get twoStepChoose => 'Cum vreți să primiți codurile?';
+
+  @override
+  String get twoStepApp => 'Aplicație de autentificare';
+
+  @override
+  String get twoStepAppHint =>
+      'Un cod dintr-o aplicație ca Aegis sau Google Authenticator. Cea mai sigură; necesară pentru acces complet.';
+
+  @override
+  String get twoStepEmail => 'E-mail';
+
+  @override
+  String get twoStepEmailHint =>
+      'La fiecare autentificare vi se trimite un cod pe e-mail.';
+
+  @override
+  String get twoStepEmailIntro =>
+      'La fiecare autentificare se va trimite un cod de 6 cifre la această adresă.';
+
+  @override
+  String get twoStepAddress => 'Adresă de e-mail';
+
+  @override
+  String get twoStepSendCode => 'Trimite un cod';
+
+  @override
+  String twoStepSent(String addr) {
+    return 'Am trimis un cod la $addr.';
+  }
+
+  @override
+  String get twoStepSendAgain => 'Trimite din nou';
+
+  @override
+  String twoStepLoginHint(String addr) {
+    return 'Am trimis un cod de 6 cifre la $addr. Introduceți-l aici sau un cod de recuperare.';
+  }
+
+  @override
+  String get twoStepMailWait =>
+      'Un cod a fost trimis adineauri: verificați e-mailul (și dosarul spam).';
+
+  @override
+  String get twoStepMailFailed =>
+      'Codul nu a putut fi trimis pe e-mail. Încercați din nou peste puțin timp sau folosiți un cod de recuperare.';
+
+  @override
+  String twoStepOnEmail(String addr) {
+    return 'Verificarea în doi pași este activă: codurile se trimit la $addr.';
+  }
+
+  @override
+  String get twoStepFullNeedsApp =>
+      'Accesul complet necesită aplicația de autentificare: codurile pe e-mail nu ajung. Dezactivați verificarea în doi pași și activați-o din nou cu aplicația.';
 }

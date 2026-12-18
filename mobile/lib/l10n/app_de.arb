@@ -671,5 +671,20 @@
   "inboxAlbumShare": "{by} hat das Album {name} mit Ihnen geteilt",
   "inboxNewPeople": "In Ihren Fotos wurden neue Personen gefunden",
   "inboxSharedAdd": "{by} hat Fotos zu {name} hinzugefügt",
-  "inboxLinkOpened": "Ihr Link {name} wurde geöffnet"
+  "inboxLinkOpened": "Ihr Link {name} wurde geöffnet",
+  "twoStepChoose": "Wie möchten Sie die Codes erhalten?",
+  "twoStepApp": "Authenticator-App",
+  "twoStepAppHint": "Ein Code aus einer App wie Aegis oder Google Authenticator. Am sichersten; nötig für den Vollzugriff.",
+  "twoStepEmail": "E-Mail",
+  "twoStepEmailHint": "Bei jeder Anmeldung wird Ihnen ein Code per E-Mail geschickt.",
+  "twoStepEmailIntro": "Bei jeder Anmeldung wird ein 6-stelliger Code an diese Adresse geschickt.",
+  "twoStepAddress": "E-Mail-Adresse",
+  "twoStepSendCode": "Code senden",
+  "twoStepSent": "Wir haben einen Code an {addr} geschickt.",
+  "twoStepSendAgain": "Erneut senden",
+  "twoStepLoginHint": "Wir haben einen 6-stelligen Code an {addr} geschickt. Geben Sie ihn hier ein, oder einen Wiederherstellungscode.",
+  "twoStepMailWait": "Gerade wurde ein Code gesendet: Prüfen Sie Ihre E-Mails (auch den Spam-Ordner).",
+  "twoStepMailFailed": "Der Code konnte nicht per E-Mail gesendet werden. Versuchen Sie es gleich noch einmal oder verwenden Sie einen Wiederherstellungscode.",
+  "twoStepOnEmail": "Die Zwei-Schritt-Bestätigung ist aktiv: Die Codes gehen an {addr}.",
+  "twoStepFullNeedsApp": "Der Vollzugriff braucht die Authenticator-App: Codes per E-Mail reichen nicht. Schalten Sie die Zwei-Schritt-Bestätigung aus und richten Sie sie mit der App neu ein."
 }

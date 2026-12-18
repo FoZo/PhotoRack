@@ -8,7 +8,7 @@ import { api } from '../api/api'
 import { ApiError, errorMessage } from '../api/client'
 import { Dialog } from '../components/Dialog'
 import { PageBar, Spinner } from '../components/common'
-import { RecoveryCodes, TotpSetup } from '../components/TotpSetup'
+import { RecoveryCodes, TotpSetup, TwoStepSetup } from '../components/TotpSetup'
 import { LANGS, langName, useI18n } from '../i18n'
 import { ME_KEY, useFormats, useMe, useSettingsUpdate } from '../state/auth'
 import { useDialogs } from '../state/confirm'
@@ -362,33 +362,43 @@ function TwoFactorSection() {
   const [mode, setMode] = useState<null | 'setup' | 'disable' | 'regen'>(null)
   const [codes, setCodes] = useState<string[] | null>(null)
   if (!me) return null
-  const enabled = me.user.totpEnabled
+  const byMail = me.user.mfaEmail ?? ''
+  const enabled = me.user.totpEnabled || byMail !== ''
   const close = () => { setMode(null); setCodes(null); void qc.invalidateQueries({ queryKey: ME_KEY }) }
   return (
     <section className="card stack">
       <h2>{t('settings.twoFactor')}</h2>
-      <p>{enabled ? t('settings.twoFactorOn') : t('settings.twoFactorOff')}</p>
+      <p>{byMail ? t('twostep.onEmail', { addr: byMail }) : enabled ? t('settings.twoFactorOn') : t('settings.twoFactorOff')}</p>
       <div className="row wrap">
         {!enabled && <button className="btn primary" onClick={() => setMode('setup')}>{t('settings.enable2fa')}</button>}
         {enabled && <button className="btn" onClick={() => setMode('regen')}>{t('settings.regenCodes')}</button>}
         {enabled && !info.data?.require2fa && <button className="btn danger" onClick={() => setMode('disable')}>{t('settings.disable2fa')}</button>}
       </div>
       <Dialog open={mode === 'setup'} onClose={close} title={t('settings.enable2fa')} wide>
-        {mode === 'setup' && <TotpSetup onDone={close} />}
+        {mode === 'setup' && <TwoStepSetup onDone={close} />}
       </Dialog>
       <Dialog open={mode === 'disable' || mode === 'regen'} onClose={close} title={mode === 'regen' ? t('settings.regenCodes') : t('settings.disable2fa')}>
-        {(mode === 'disable' || mode === 'regen') && (codes ? <><RecoveryCodes codes={codes} /><div className="row end"><button className="btn primary" onClick={close}>{t('totp.done')}</button></div></> : <PasswordCode mode={mode} onDone={(c) => (c ? setCodes(c) : close())} />)}
+        {(mode === 'disable' || mode === 'regen') && (codes ? <><RecoveryCodes codes={codes} /><div className="row end"><button className="btn primary" onClick={close}>{t('totp.done')}</button></div></> : <PasswordCode mode={mode} byMail={byMail !== ''} onDone={(c) => (c ? setCodes(c) : close())} />)}
       </Dialog>
     </section>
   )
 }
 
-function PasswordCode({ mode, onDone }: { mode: 'disable' | 'regen'; onDone: (codes?: string[]) => void }) {
+function PasswordCode({ mode, byMail, onDone }: { mode: 'disable' | 'regen'; byMail: boolean; onDone: (codes?: string[]) => void }) {
   const { t } = useI18n()
   const { confirm } = useDialogs()
   const [password, setPassword] = useState('')
   const [code, setCode] = useState('')
   const [err, setErr] = useState('')
+  const [sent, setSent] = useState('')
+  const sendCode = async () => {
+    setErr('')
+    try {
+      setSent(t('twostep.sent', { addr: (await api.emailMfaSend()).sentTo }))
+    } catch (e) {
+      setErr(errorMessage(e))
+    }
+  }
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     setErr('')
@@ -406,6 +416,12 @@ function PasswordCode({ mode, onDone }: { mode: 'disable' | 'regen'; onDone: (co
     <form className="stack" onSubmit={submit}>
       <label className="field"><span>{t('common.password')}</span><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required autoFocus /></label>
       <label className="field"><span>{t('totp.enterCode')}</span><input value={code} onChange={(e) => setCode(e.target.value)} autoComplete="one-time-code" required /></label>
+      {byMail && (
+        <div className="row wrap">
+          <button type="button" className="btn small" onClick={() => void sendCode()}>{t('twostep.sendCode')}</button>
+          {sent && <span className="muted small-text">{sent}</span>}
+        </div>
+      )}
       {err && <p className="form-error" role="alert">{err}</p>}
       <div className="row end"><button className={`btn ${mode === 'disable' ? 'danger' : 'primary'}`}>{t('common.confirm')}</button></div>
     </form>
@@ -532,9 +548,9 @@ function PrivacySection() {
           <Icon name="warn" size={18} />
           <div className="grow">
             <strong>{t('priv.inactiveTitle')}</strong>
-            <p className="small-text">{t('priv.inactiveText')}</p>
+            <p className="small-text">{u.mfaEmail ? t('twostep.fullNeedsApp') : t('priv.inactiveText')}</p>
           </div>
-          <button className="btn small primary" onClick={() => setSetup(true)}>{t('priv.setup2fa')}</button>
+          {!u.mfaEmail && <button className="btn small primary" onClick={() => setSetup(true)}>{t('priv.setup2fa')}</button>}
         </div>
       )}
       {u.fullAccessActive && <p className="banner info"><Icon name="shield" size={18} /> {t('priv.youActive')}</p>}

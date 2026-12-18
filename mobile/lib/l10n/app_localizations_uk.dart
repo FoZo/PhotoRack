@@ -2572,4 +2572,61 @@ class AppLocalizationsUk extends AppLocalizations {
   String inboxLinkOpened(String name) {
     return 'Ваше посилання $name відкрито';
   }
+
+  @override
+  String get twoStepChoose => 'Як ви хочете отримувати коди?';
+
+  @override
+  String get twoStepApp => 'Застосунок-автентифікатор';
+
+  @override
+  String get twoStepAppHint =>
+      'Код із застосунку на кшталт Aegis чи Google Authenticator. Найнадійніше; потрібно для повного доступу.';
+
+  @override
+  String get twoStepEmail => 'Ел. пошта';
+
+  @override
+  String get twoStepEmailHint =>
+      'Під час кожного входу вам надсилається код поштою.';
+
+  @override
+  String get twoStepEmailIntro =>
+      'Під час кожного входу на цю адресу надходитиме 6-значний код.';
+
+  @override
+  String get twoStepAddress => 'Адреса ел. пошти';
+
+  @override
+  String get twoStepSendCode => 'Надіслати код';
+
+  @override
+  String twoStepSent(String addr) {
+    return 'Ми надіслали код на $addr.';
+  }
+
+  @override
+  String get twoStepSendAgain => 'Надіслати ще раз';
+
+  @override
+  String twoStepLoginHint(String addr) {
+    return 'Ми надіслали 6-значний код на $addr. Введіть його тут або код відновлення.';
+  }
+
+  @override
+  String get twoStepMailWait =>
+      'Код щойно надіслано: перевірте пошту (і папку «Спам»).';
+
+  @override
+  String get twoStepMailFailed =>
+      'Не вдалося надіслати код поштою. Спробуйте трохи згодом або скористайтеся кодом відновлення.';
+
+  @override
+  String twoStepOnEmail(String addr) {
+    return 'Двоетапну перевірку ввімкнено: коди надходять на $addr.';
+  }
+
+  @override
+  String get twoStepFullNeedsApp =>
+      'Для повного доступу потрібен застосунок-автентифікатор: кодів поштою недостатньо. Вимкніть двоетапну перевірку й увімкніть її знову із застосунком.';
 }

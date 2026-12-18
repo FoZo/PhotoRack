@@ -301,3 +301,20 @@ func mailBody(from *mail.Address, to []*mail.Address, m Message) []byte {
 	b.WriteString(enc + "\r\n")
 	return b.Bytes()
 }
+
+// MailServer returns the server of the first e-mail channel that has one (on or off), for the
+// sign-in codes of two-step verification by e-mail.
+func (s *Service) MailServer() (Channel, bool) {
+	for _, ch := range s.Config().Channels {
+		if ch.Kind == KindEmail && ch.Host != "" && ch.Port > 0 && ch.From != "" {
+			return ch, true
+		}
+	}
+	return Channel{}, false
+}
+
+// SendMailTo sends a plain text mail to one address through the server of ch, now.
+func SendMailTo(ctx context.Context, ch Channel, to, subject, body string) error {
+	ch.To = to
+	return sendMail(ctx, ch, Message{Title: subject, Body: body, Event: Event{Time: time.Now()}})
+}

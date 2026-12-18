@@ -6,7 +6,7 @@ import { ApiError, errorMessage } from '../api/client'
 import type { LoginResponse, PowChallenge } from '../api/types'
 import { Icon } from '../components/Icon'
 import { LanguageSelect } from '../components/LanguageSelect'
-import { TotpSetup } from '../components/TotpSetup'
+import { TwoStepSetup } from '../components/TotpSetup'
 import { useI18n } from '../i18n'
 import { solvePow } from '../lib/pow'
 import { ME_KEY, useMe } from '../state/auth'
@@ -109,6 +109,8 @@ export function LoginPage() {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [mfaToken, setMfaToken] = useState<string | null>(null)
+  // With codes by e-mail: where the code went, and a note when it did not.
+  const [mail, setMail] = useState<{ sentTo: string; note: string } | null>(null)
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -158,12 +160,29 @@ export function LoginPage() {
         if (r.mfaRequired && r.mfaToken) {
           setMfaToken(r.mfaToken)
           setCode('')
+          setMail(r.mfaMethod === 'email' ? { sentTo: r.sentTo ?? '', note: mailNote(r.mailError) } : null)
         } else await finish(r)
       }
     } catch (err) {
       fail(err)
     } finally {
       setBusy(false)
+    }
+  }
+
+  const mailNote = (e?: string) =>
+    !e ? '' : e === 'too_many_requests' ? t('twostep.mailWait') : t('twostep.mailFailed')
+
+  const resend = async () => {
+    if (!mfaToken) return
+    setError('')
+    try {
+      const r = await api.loginEmailResend(mfaToken)
+      setMail({ sentTo: r.sentTo, note: '' })
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 429) setMail((m) => (m ? { ...m, note: t('twostep.mailWait') } : m))
+      else if (e instanceof ApiError && e.status === 401) setError(t('auth.sessionExpired'))
+      else setMail((m) => (m ? { ...m, note: t('twostep.mailFailed') } : m))
     }
   }
 
@@ -183,7 +202,8 @@ export function LoginPage() {
           </>
         ) : (
           <>
-            <p className="muted">{t('auth.codeHint')}</p>
+            <p className="muted">{mail ? t('twostep.loginHint', { addr: mail.sentTo }) : t('auth.codeHint')}</p>
+            {mail?.note && <p className="form-error" role="status">{mail.note}</p>}
             <label className="field">
               <span>{t('auth.codeLabel')}</span>
               <input value={code} onChange={(e) => setCode(e.target.value)} autoComplete="one-time-code" inputMode="text" autoCapitalize="none" spellCheck={false} required autoFocus />
@@ -194,7 +214,10 @@ export function LoginPage() {
         {error && <p className="form-error" role="alert">{error}</p>}
         <button className="btn primary wide" disabled={busy}>{busy ? t('common.loading') : mfaToken ? t('auth.verify') : t('auth.signIn')}</button>
         {mfaToken && (
-          <button type="button" className="btn ghost" onClick={() => { setMfaToken(null); setError('') }}>{t('common.back')}</button>
+          <>
+            {mail && <button type="button" className="btn ghost" onClick={() => void resend()}>{t('twostep.sendAgain')}</button>}
+            <button type="button" className="btn ghost" onClick={() => { setMfaToken(null); setMail(null); setError('') }}>{t('common.back')}</button>
+          </>
         )}
         {!mfaToken && (
           <Link className="btn ghost" to="/app"><Icon name="download" size={16} /> {t('nav.getApp')}</Link>
@@ -215,7 +238,7 @@ export function EnrollPage() {
       {me.isError ? (
         <p className="form-error">{t('auth.sessionExpired')}</p>
       ) : (
-        <TotpSetup
+        <TwoStepSetup
           onDone={async () => {
             await qc.invalidateQueries({ queryKey: ME_KEY })
             navigate('/', { replace: true })

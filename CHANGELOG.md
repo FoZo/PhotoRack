@@ -7,6 +7,14 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Two-step verification by e-mail, as an alternative to the authenticator app (an account uses one
+  of the two): at sign-in a 6-digit code is mailed (valid 10 minutes, 5 tries, "Send again"). Set up
+  in Settings > Security (web) or Settings > Two-step verification (app), also when the server makes
+  two-step verification mandatory. The mail goes through the mail server of the e-mail channel in
+  Administration > Notifications (it may be switched off for notifications). Full access still needs
+  the authenticator app. Recovery codes work for both.
+
 ## [1.8.1] - 2026-12-18
 
 ### Added

@@ -194,6 +194,23 @@ class ApiClient {
         if (knownDevice != null && knownDevice.isNotEmpty) 'knownDevice': knownDevice,
       })));
 
+  /// Mails a new sign-in code during the second step; returns the (partly hidden) address.
+  Future<String> loginEmailResend(String mfaToken) async =>
+      '${_map(await _send('POST', '/auth/login/email', data: {'mfaToken': mfaToken}))['sentTo'] ?? ''}';
+
+  /// Two-step verification by e-mail: mails a code to [email] to confirm it.
+  Future<String> emailTwoStepSetup(String password, String email) async =>
+      '${_map(await _send('POST', '/auth/email-2fa/setup', data: {'password': password, 'email': email}))['sentTo'] ?? ''}';
+
+  /// Turns it on with the mailed code; returns the recovery codes.
+  Future<List<String>> emailTwoStepEnable(String code) async {
+    final d = _map(await _send('POST', '/auth/email-2fa/enable', data: {'code': code}));
+    return _arr(d['recoveryCodes']).map((e) => '$e').toList();
+  }
+
+  /// Mails a code to confirm turning it off or new recovery codes.
+  Future<String> emailTwoStepSend() async => '${_map(await _send('POST', '/auth/email-2fa/send'))['sentTo'] ?? ''}';
+
   Future<void> logout() => _send('POST', '/auth/logout');
   Future<MeResult> me() async => MeResult.fromJson(_map(await _send('GET', '/auth/me')));
 

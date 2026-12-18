@@ -2552,4 +2552,61 @@ class AppLocalizationsIt extends AppLocalizations {
   String inboxLinkOpened(String name) {
     return 'Il tuo link $name è stato aperto';
   }
+
+  @override
+  String get twoStepChoose => 'Come vuoi ricevere i codici?';
+
+  @override
+  String get twoStepApp => 'App di autenticazione';
+
+  @override
+  String get twoStepAppHint =>
+      'Un codice da un\'app come Aegis o Google Authenticator. La più sicura; necessaria per l\'accesso completo.';
+
+  @override
+  String get twoStepEmail => 'E-mail';
+
+  @override
+  String get twoStepEmailHint =>
+      'A ogni accesso ti viene inviato un codice per e-mail.';
+
+  @override
+  String get twoStepEmailIntro =>
+      'A ogni accesso verrà inviato un codice di 6 cifre a questo indirizzo.';
+
+  @override
+  String get twoStepAddress => 'Indirizzo e-mail';
+
+  @override
+  String get twoStepSendCode => 'Invia un codice';
+
+  @override
+  String twoStepSent(String addr) {
+    return 'Abbiamo inviato un codice a $addr.';
+  }
+
+  @override
+  String get twoStepSendAgain => 'Invia di nuovo';
+
+  @override
+  String twoStepLoginHint(String addr) {
+    return 'Abbiamo inviato un codice di 6 cifre a $addr. Inseriscilo qui, oppure un codice di recupero.';
+  }
+
+  @override
+  String get twoStepMailWait =>
+      'Un codice è stato inviato poco fa: controlla la posta (e la cartella spam).';
+
+  @override
+  String get twoStepMailFailed =>
+      'Non è stato possibile inviare il codice per e-mail. Riprova tra poco o usa un codice di recupero.';
+
+  @override
+  String twoStepOnEmail(String addr) {
+    return 'La verifica in due passaggi è attiva: i codici vengono inviati a $addr.';
+  }
+
+  @override
+  String get twoStepFullNeedsApp =>
+      'L\'accesso completo richiede l\'app di autenticazione: i codici per e-mail non bastano. Disattiva la verifica in due passaggi e riattivala con l\'app.';
 }

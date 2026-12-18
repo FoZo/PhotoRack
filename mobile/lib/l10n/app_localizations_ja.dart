@@ -2445,4 +2445,58 @@ class AppLocalizationsJa extends AppLocalizations {
   String inboxLinkOpened(String name) {
     return 'リンク $name が開かれました';
   }
+
+  @override
+  String get twoStepChoose => 'コードの受け取り方法を選んでください。';
+
+  @override
+  String get twoStepApp => '認証アプリ';
+
+  @override
+  String get twoStepAppHint =>
+      'Aegis や Google Authenticator などのアプリのコード。最も安全で、フルアクセスに必要です。';
+
+  @override
+  String get twoStepEmail => 'メール';
+
+  @override
+  String get twoStepEmailHint => 'サインインのたびにコードをメールで送ります。';
+
+  @override
+  String get twoStepEmailIntro => 'サインインのたびに、このアドレスに 6 桁のコードが送られます。';
+
+  @override
+  String get twoStepAddress => 'メールアドレス';
+
+  @override
+  String get twoStepSendCode => 'コードを送信';
+
+  @override
+  String twoStepSent(String addr) {
+    return '$addr にコードを送信しました。';
+  }
+
+  @override
+  String get twoStepSendAgain => '再送信';
+
+  @override
+  String twoStepLoginHint(String addr) {
+    return '$addr に 6 桁のコードを送信しました。ここに入力するか、リカバリーコードを入力してください。';
+  }
+
+  @override
+  String get twoStepMailWait => '少し前にコードを送信しました。メール（迷惑メールフォルダーも）を確認してください。';
+
+  @override
+  String get twoStepMailFailed =>
+      'コードをメールで送信できませんでした。少ししてからやり直すか、リカバリーコードを使ってください。';
+
+  @override
+  String twoStepOnEmail(String addr) {
+    return '2 段階認証はオンです。コードは $addr に送られます。';
+  }
+
+  @override
+  String get twoStepFullNeedsApp =>
+      'フルアクセスには認証アプリが必要です。メールのコードでは不十分です。2 段階認証をオフにして、アプリで設定し直してください。';
 }

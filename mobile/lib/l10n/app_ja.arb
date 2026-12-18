@@ -671,5 +671,20 @@
   "inboxAlbumShare": "{by} がアルバム {name} を共有しました",
   "inboxNewPeople": "写真に新しい人物が見つかりました",
   "inboxSharedAdd": "{by} が {name} に写真を追加しました",
-  "inboxLinkOpened": "リンク {name} が開かれました"
+  "inboxLinkOpened": "リンク {name} が開かれました",
+  "twoStepChoose": "コードの受け取り方法を選んでください。",
+  "twoStepApp": "認証アプリ",
+  "twoStepAppHint": "Aegis や Google Authenticator などのアプリのコード。最も安全で、フルアクセスに必要です。",
+  "twoStepEmail": "メール",
+  "twoStepEmailHint": "サインインのたびにコードをメールで送ります。",
+  "twoStepEmailIntro": "サインインのたびに、このアドレスに 6 桁のコードが送られます。",
+  "twoStepAddress": "メールアドレス",
+  "twoStepSendCode": "コードを送信",
+  "twoStepSent": "{addr} にコードを送信しました。",
+  "twoStepSendAgain": "再送信",
+  "twoStepLoginHint": "{addr} に 6 桁のコードを送信しました。ここに入力するか、リカバリーコードを入力してください。",
+  "twoStepMailWait": "少し前にコードを送信しました。メール（迷惑メールフォルダーも）を確認してください。",
+  "twoStepMailFailed": "コードをメールで送信できませんでした。少ししてからやり直すか、リカバリーコードを使ってください。",
+  "twoStepOnEmail": "2 段階認証はオンです。コードは {addr} に送られます。",
+  "twoStepFullNeedsApp": "フルアクセスには認証アプリが必要です。メールのコードでは不十分です。2 段階認証をオフにして、アプリで設定し直してください。"
 }

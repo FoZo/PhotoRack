@@ -1382,5 +1382,41 @@
         "type": "String"
       }
     }
-  }
+  },
+  "twoStepChoose": "How do you want to get the codes?",
+  "twoStepApp": "Authenticator app",
+  "twoStepAppHint": "A code from an app such as Aegis or Google Authenticator. The safest; needed for full access.",
+  "twoStepEmail": "E-mail",
+  "twoStepEmailHint": "A code is mailed to you at every sign-in.",
+  "twoStepEmailIntro": "At every sign-in a 6-digit code will be sent to this address.",
+  "twoStepAddress": "E-mail address",
+  "twoStepSendCode": "Send a code",
+  "twoStepSent": "We sent a code to {addr}.",
+  "@twoStepSent": {
+    "placeholders": {
+      "addr": {
+        "type": "String"
+      }
+    }
+  },
+  "twoStepSendAgain": "Send again",
+  "twoStepLoginHint": "We sent a 6-digit code to {addr}. Enter it here, or a recovery code.",
+  "@twoStepLoginHint": {
+    "placeholders": {
+      "addr": {
+        "type": "String"
+      }
+    }
+  },
+  "twoStepMailWait": "A code was sent a moment ago: check your e-mail (and the spam folder).",
+  "twoStepMailFailed": "The code could not be sent by e-mail. Try again in a moment, or use a recovery code.",
+  "twoStepOnEmail": "Two-step verification is on: the codes are sent to {addr}.",
+  "@twoStepOnEmail": {
+    "placeholders": {
+      "addr": {
+        "type": "String"
+      }
+    }
+  },
+  "twoStepFullNeedsApp": "Full access needs the authenticator app: codes by e-mail are not enough. Turn off two-step verification and set it up again with the app."
 }

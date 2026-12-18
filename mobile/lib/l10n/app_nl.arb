@@ -671,5 +671,20 @@
   "inboxAlbumShare": "{by} heeft het album {name} met je gedeeld",
   "inboxNewPeople": "Er zijn nieuwe personen in je foto's gevonden",
   "inboxSharedAdd": "{by} heeft foto's aan {name} toegevoegd",
-  "inboxLinkOpened": "Je link {name} is geopend"
+  "inboxLinkOpened": "Je link {name} is geopend",
+  "twoStepChoose": "Hoe wilt u de codes ontvangen?",
+  "twoStepApp": "Authenticator-app",
+  "twoStepAppHint": "Een code uit een app zoals Aegis of Google Authenticator. Het veiligst; nodig voor volledige toegang.",
+  "twoStepEmail": "E-mail",
+  "twoStepEmailHint": "Bij elke aanmelding krijgt u een code per e-mail.",
+  "twoStepEmailIntro": "Bij elke aanmelding wordt een code van 6 cijfers naar dit adres gestuurd.",
+  "twoStepAddress": "E-mailadres",
+  "twoStepSendCode": "Code sturen",
+  "twoStepSent": "We hebben een code naar {addr} gestuurd.",
+  "twoStepSendAgain": "Opnieuw sturen",
+  "twoStepLoginHint": "We hebben een code van 6 cijfers naar {addr} gestuurd. Vul die hier in, of een herstelcode.",
+  "twoStepMailWait": "Er is net een code gestuurd: kijk in uw e-mail (en de spammap).",
+  "twoStepMailFailed": "De code kon niet per e-mail worden verstuurd. Probeer het zo opnieuw of gebruik een herstelcode.",
+  "twoStepOnEmail": "Verificatie in twee stappen staat aan: de codes gaan naar {addr}.",
+  "twoStepFullNeedsApp": "Volledige toegang vereist de authenticator-app: codes per e-mail zijn niet genoeg. Zet verificatie in twee stappen uit en stel die opnieuw in met de app."
 }

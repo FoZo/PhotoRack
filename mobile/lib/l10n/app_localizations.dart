@@ -4158,6 +4158,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your link {name} was opened'**
   String inboxLinkOpened(String name);
+
+  /// No description provided for @twoStepChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you want to get the codes?'**
+  String get twoStepChoose;
+
+  /// No description provided for @twoStepApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticator app'**
+  String get twoStepApp;
+
+  /// No description provided for @twoStepAppHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A code from an app such as Aegis or Google Authenticator. The safest; needed for full access.'**
+  String get twoStepAppHint;
+
+  /// No description provided for @twoStepEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'E-mail'**
+  String get twoStepEmail;
+
+  /// No description provided for @twoStepEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A code is mailed to you at every sign-in.'**
+  String get twoStepEmailHint;
+
+  /// No description provided for @twoStepEmailIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'At every sign-in a 6-digit code will be sent to this address.'**
+  String get twoStepEmailIntro;
+
+  /// No description provided for @twoStepAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'E-mail address'**
+  String get twoStepAddress;
+
+  /// No description provided for @twoStepSendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a code'**
+  String get twoStepSendCode;
+
+  /// No description provided for @twoStepSent.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a code to {addr}.'**
+  String twoStepSent(String addr);
+
+  /// No description provided for @twoStepSendAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again'**
+  String get twoStepSendAgain;
+
+  /// No description provided for @twoStepLoginHint.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code to {addr}. Enter it here, or a recovery code.'**
+  String twoStepLoginHint(String addr);
+
+  /// No description provided for @twoStepMailWait.
+  ///
+  /// In en, this message translates to:
+  /// **'A code was sent a moment ago: check your e-mail (and the spam folder).'**
+  String get twoStepMailWait;
+
+  /// No description provided for @twoStepMailFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The code could not be sent by e-mail. Try again in a moment, or use a recovery code.'**
+  String get twoStepMailFailed;
+
+  /// No description provided for @twoStepOnEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-step verification is on: the codes are sent to {addr}.'**
+  String twoStepOnEmail(String addr);
+
+  /// No description provided for @twoStepFullNeedsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Full access needs the authenticator app: codes by e-mail are not enough. Turn off two-step verification and set it up again with the app.'**
+  String get twoStepFullNeedsApp;
 }
 
 class _AppLocalizationsDelegate

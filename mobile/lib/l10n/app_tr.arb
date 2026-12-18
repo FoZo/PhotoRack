@@ -671,5 +671,20 @@
   "inboxAlbumShare": "{by} sizinle {name} albümünü paylaştı",
   "inboxNewPeople": "Fotoğraflarınızda yeni kişiler bulundu",
   "inboxSharedAdd": "{by}, {name} klasörüne fotoğraf ekledi",
-  "inboxLinkOpened": "{name} bağlantınız açıldı"
+  "inboxLinkOpened": "{name} bağlantınız açıldı",
+  "twoStepChoose": "Kodları nasıl almak istersiniz?",
+  "twoStepApp": "Kimlik doğrulama uygulaması",
+  "twoStepAppHint": "Aegis veya Google Authenticator gibi bir uygulamadan kod. En güvenlisi; tam erişim için gerekir.",
+  "twoStepEmail": "E-posta",
+  "twoStepEmailHint": "Her girişte size e-postayla bir kod gönderilir.",
+  "twoStepEmailIntro": "Her girişte bu adrese 6 haneli bir kod gönderilecek.",
+  "twoStepAddress": "E-posta adresi",
+  "twoStepSendCode": "Kod gönder",
+  "twoStepSent": "{addr} adresine bir kod gönderdik.",
+  "twoStepSendAgain": "Yeniden gönder",
+  "twoStepLoginHint": "{addr} adresine 6 haneli bir kod gönderdik. Buraya girin veya bir kurtarma kodu girin.",
+  "twoStepMailWait": "Az önce bir kod gönderildi: e-postanızı (ve istenmeyen klasörünü) kontrol edin.",
+  "twoStepMailFailed": "Kod e-postayla gönderilemedi. Birazdan yeniden deneyin veya bir kurtarma kodu kullanın.",
+  "twoStepOnEmail": "İki adımlı doğrulama açık: kodlar {addr} adresine gönderilir.",
+  "twoStepFullNeedsApp": "Tam erişim kimlik doğrulama uygulaması gerektirir: e-posta kodları yetmez. İki adımlı doğrulamayı kapatıp uygulamayla yeniden açın."
 }

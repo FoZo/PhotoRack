@@ -104,6 +104,13 @@ actions to offer; the server enforces them on every request (403 `forbidden`).
 | POST | `/auth/email-2fa/enable` | `{"code"}` | turns on codes by e-mail: `{"recoveryCodes"}`; ends the other sessions |
 | POST | `/auth/email-2fa/send` | - | mails a code to confirm turning it off or new recovery codes (the `code` of those calls) |
 | POST | `/auth/totp/recovery-codes` | `{"password","code"}` | `{"recoveryCodes":[...]}` (regenerate) |
+| POST | `/auth/passkey/login/begin` | - | `{"token","options":{"publicKey":{...}}}`: WebAuthn options for `navigator.credentials.get` (no user name: the device offers its passkeys); 409 `passkeys_unavailable` |
+| POST | `/auth/passkey/login/finish` | `{"token","credential","client","deviceName"?,"knownDevice"?}` | the device's answer (JSON, base64url byte strings) -> the same as a finished `/auth/login`; 401 when not accepted |
+| GET | `/auth/passkeys` | - | `{"passkeys":[{"id","name","createdAt","lastUsedAt","synced"}],"info":{"available","rpId","origin"}}` |
+| POST | `/auth/passkeys/register/begin` | `{"password","code"?}` | WebAuthn options for `navigator.credentials.create`; `code` when two-step verification is on |
+| POST | `/auth/passkeys/register/finish` | `{"name","credential"}` | the new passkey; 409 when already registered or at 20 |
+| PATCH | `/auth/passkeys/{id}` | `{"name"}` | 204 |
+| DELETE | `/auth/passkeys/{id}` | - | 204 |
 | GET | `/auth/sessions` | - | (current session first, then by lastSeenAt desc; expired sessions are not listed) `[{"id","client","deviceName","ip","userAgent","createdAt","lastSeenAt","current":bool}]` |
 | DELETE | `/auth/sessions/{id}` | - | 204 |
 | POST | `/auth/sessions/revoke-others` | - | `{"revoked":N}` signs out every session of the caller except the current one |
@@ -111,6 +118,12 @@ actions to offer; the server enforces them on every request (403 `forbidden`).
 `mfaToken` is valid 5 minutes, max 5 attempts.
 
 Two-step verification by e-mail: the answer to the right password is `{"mfaRequired":true,"mfaToken","mfaMethod":"email","sentTo":"g•••i@example.com","mailError"?}` and the code is mailed at once (valid 10 minutes, 5 tries); `mailError` is `mail_failed`, or `too_many_requests` while an unused code is still on its way. With the app `mfaMethod` is `totp`. An account uses one of the two; full access needs the app. `/meta/info` has `features.emailCodes` when a mail server is set up; users carry `mfaEmail` ("" when not used).
+
+Passkeys sign in alone: no password and no second step (the device checks its screen lock). They work
+when `PHOTORACK_BASE_URL` is https with a host name (or `http://localhost`); a passkey belongs to that
+host name and works only on pages there. `/meta/info` has `features.passkeys`: the host name, "" when off.
+Adding one needs the password and, with two-step verification, a code. An admin's password or
+two-step reset of an account removes its passkeys.
 
 Login lockout: failures are counted per (client IP, username) pair (5 failures -> 15 min, doubling),
 per IP (25) and per username across all IPs (30). The per-username lock is looser and does NOT apply

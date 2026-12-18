@@ -33,6 +33,8 @@ var titles = map[string]text{
 	"session_new_ip":             {"Отворена сесия се ползва от нов адрес", "An open session is used from a new address"},
 	"password_changed":           {"Сменена парола", "Password changed"},
 	"totp_disabled":              {"Двустепенната проверка е изключена", "Two-step verification turned off"},
+	"passkey_added":              {"Добавен е passkey", "Passkey added"},
+	"passkey_removed":            {"Премахнат е passkey", "Passkey removed"},
 	"recovery_code_used":         {"Вход с код за възстановяване", "Sign-in with a recovery code"},
 	"recovery_codes_regenerated": {"Нови кодове за възстановяване", "New recovery codes created"},
 	"admin_password_reset":       {"Администратор смени парола", "Password reset by an administrator"},

@@ -9,7 +9,9 @@ import { LanguageSelect } from '../components/LanguageSelect'
 import { TwoStepSetup } from '../components/TotpSetup'
 import { useI18n } from '../i18n'
 import { solvePow } from '../lib/pow'
+import { getPasskey, passkeyCancelled, passkeysUsable } from '../lib/webauthn'
 import { ME_KEY, useMe } from '../state/auth'
+import { useMetaInfo } from '../state/features'
 import { useTheme } from '../state/theme'
 
 type Print = { x: number; w: number; h: number; tone?: 'mist' | 'paper' | 'photo'; o?: number; lean?: number }
@@ -173,6 +175,24 @@ export function LoginPage() {
   const mailNote = (e?: string) =>
     !e ? '' : e === 'too_many_requests' ? t('twostep.mailWait') : t('twostep.mailFailed')
 
+  const passkeyHost = useMetaInfo().data?.features?.passkeys
+  const canPasskey = passkeysUsable(passkeyHost)
+  const withPasskey = async () => {
+    setBusy(true)
+    setError('')
+    try {
+      const b = await api.passkeyLoginBegin()
+      const cred = await getPasskey(b.options)
+      await finish(await api.passkeyLoginFinish(b.token, cred))
+    } catch (e) {
+      if (passkeyCancelled(e)) return
+      if (e instanceof ApiError && e.status === 401) setError(t('passkey.notAccepted'))
+      else fail(e)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const resend = async () => {
     if (!mfaToken) return
     setError('')
@@ -218,6 +238,11 @@ export function LoginPage() {
             {mail && <button type="button" className="btn ghost" onClick={() => void resend()}>{t('twostep.sendAgain')}</button>}
             <button type="button" className="btn ghost" onClick={() => { setMfaToken(null); setMail(null); setError('') }}>{t('common.back')}</button>
           </>
+        )}
+        {!mfaToken && canPasskey && (
+          <button type="button" className="btn wide" disabled={busy} onClick={() => void withPasskey()}>
+            <Icon name="key" size={16} /> {t('passkey.signIn')}
+          </button>
         )}
         {!mfaToken && (
           <Link className="btn ghost" to="/app"><Icon name="download" size={16} /> {t('nav.getApp')}</Link>

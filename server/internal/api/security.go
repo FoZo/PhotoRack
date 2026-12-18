@@ -301,7 +301,7 @@ func (s *Server) checkCaptcha(ip, ukey string, known bool, a *auth.PowAnswer) er
 // ---- events ----
 
 var auditGroups = map[string]string{
-	"password_changed": notify.GroupAccount, "totp_disabled": notify.GroupAccount, "recovery_code_used": notify.GroupAccount,
+	"password_changed": notify.GroupAccount, "totp_disabled": notify.GroupAccount, "passkey_added": notify.GroupAccount, "passkey_removed": notify.GroupAccount, "recovery_code_used": notify.GroupAccount,
 	"recovery_codes_regenerated": notify.GroupAccount, "admin_password_reset": notify.GroupAccount, "admin_totp_reset": notify.GroupAccount,
 	"admin_user_create": notify.GroupAccount, "admin_user_delete": notify.GroupAccount, "admin_granted": notify.GroupAccount,
 	"admin_revoked": notify.GroupAccount, "full_access_granted": notify.GroupAccount, "private_space_access": notify.GroupAccount,

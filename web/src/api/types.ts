@@ -250,6 +250,15 @@ export interface LoginResponse {
   enrollmentRequired?: boolean
 }
 
+export interface PasskeyInfo {
+  id: number
+  name: string
+  createdAt: string
+  lastUsedAt: string | null
+  /** Kept in a password manager or the phone's account (available on its other devices). */
+  synced: boolean
+}
+
 export interface SessionInfo {
   id: string | number
   client: string
@@ -480,7 +489,8 @@ export interface MetaInfo {
   apiMajor?: number
   storageOk?: boolean
   require2fa: boolean
-  features?: { faces?: boolean; rawEditor?: boolean; emailCodes?: boolean }
+  /** passkeys: the host name passkeys belong to; "" when they are off (the address is not https). */
+  features?: { faces?: boolean; rawEditor?: boolean; emailCodes?: boolean; passkeys?: string }
 }
 
 /** RAW editor settings (server/internal/develop/settings.go): sliders are -100..100 unless noted. */

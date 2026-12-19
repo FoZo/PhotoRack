@@ -584,6 +584,12 @@ class _IdleChipState extends ConsumerState<_IdleChip> {
   Widget build(BuildContext context) {
     final s = ref.watch(vaultSessionsProvider).unlocked[widget.vaultId];
     if (s == null) return const SizedBox.shrink();
+    if (s.vault.autoLockMinutes == 0) {
+      return Tooltip(
+        message: context.l.vaultLocksOnLeave,
+        child: const Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Icon(Icons.lock_clock_outlined, size: 18)),
+      );
+    }
     final left = s.clock.remaining(DateTime.now());
     final low = left < const Duration(seconds: 30);
     return Tooltip(

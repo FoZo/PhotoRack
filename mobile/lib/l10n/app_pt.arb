@@ -686,5 +686,7 @@
   "twoStepMailWait": "Um código foi enviado há pouco: verifique seu e-mail (e a pasta de spam).",
   "twoStepMailFailed": "Não foi possível enviar o código por e-mail. Tente novamente em instantes ou use um código de recuperação.",
   "twoStepOnEmail": "A verificação em duas etapas está ativada: os códigos são enviados para {addr}.",
-  "twoStepFullNeedsApp": "O acesso total exige o app autenticador: códigos por e-mail não bastam. Desative a verificação em duas etapas e ative-a de novo com o app."
+  "twoStepFullNeedsApp": "O acesso total exige o app autenticador: códigos por e-mail não bastam. Desative a verificação em duas etapas e ative-a de novo com o app.",
+  "vaultLockOnLeave": "Ao sair (pergunta sempre)",
+  "vaultLocksOnLeave": "Bloqueia ao sair"
 }

@@ -2565,4 +2565,10 @@ class AppLocalizationsBg extends AppLocalizations {
   @override
   String get twoStepFullNeedsApp =>
       'Пълният достъп изисква приложение за кодове: кодовете по имейл не стигат. Изключете двустепенната проверка и я включете отново с приложение.';
+
+  @override
+  String get vaultLockOnLeave => 'При всяко излизане (пита всеки път)';
+
+  @override
+  String get vaultLocksOnLeave => 'Заключва се при излизане';
 }

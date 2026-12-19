@@ -1375,5 +1375,7 @@
   "passkey.namePlaceholder": "bijv. Mijn telefoon",
   "passkey.create": "Sleutel maken",
   "passkey.cancelled": "De toegangssleutel is niet gemaakt.",
-  "passkey.addedOk": "Toegangssleutel toegevoegd"
+  "passkey.addedOk": "Toegangssleutel toegevoegd",
+  "vault.onLeave": "bij verlaten (vraagt elke keer)",
+  "vault.locksOnLeave": "Vergrendelt bij verlaten"
 }

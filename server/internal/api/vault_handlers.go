@@ -165,8 +165,8 @@ func (s *Server) vaultsCreate(w http.ResponseWriter, r *http.Request) error {
 	if in.AutoLockMinutes != nil {
 		auto = *in.AutoLockMinutes
 	}
-	if auto < 1 || auto > 60 {
-		return errBad("autoLockMinutes must be 1..60")
+	if auto < 0 || auto > 60 {
+		return errBad("autoLockMinutes must be 0..60")
 	}
 	rq := getReq(r)
 	a, err := s.access(r)
@@ -361,8 +361,8 @@ func (s *Server) vaultPatch(w http.ResponseWriter, r *http.Request) error {
 	if err := decodeJSON(w, r, &in); err != nil {
 		return err
 	}
-	if in.AutoLockMinutes == nil || *in.AutoLockMinutes < 1 || *in.AutoLockMinutes > 60 {
-		return errBad("autoLockMinutes must be 1..60")
+	if in.AutoLockMinutes == nil || *in.AutoLockMinutes < 0 || *in.AutoLockMinutes > 60 {
+		return errBad("autoLockMinutes must be 0..60")
 	}
 	if _, err := s.DB.W.ExecContext(r.Context(), `UPDATE vaults SET auto_lock_minutes=?, updated_at=? WHERE id=?`, *in.AutoLockMinutes, time.Now().Unix(), rec.ID); err != nil {
 		return err

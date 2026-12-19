@@ -686,5 +686,7 @@
   "twoStepMailWait": "Gerade wurde ein Code gesendet: Prüfen Sie Ihre E-Mails (auch den Spam-Ordner).",
   "twoStepMailFailed": "Der Code konnte nicht per E-Mail gesendet werden. Versuchen Sie es gleich noch einmal oder verwenden Sie einen Wiederherstellungscode.",
   "twoStepOnEmail": "Die Zwei-Schritt-Bestätigung ist aktiv: Die Codes gehen an {addr}.",
-  "twoStepFullNeedsApp": "Der Vollzugriff braucht die Authenticator-App: Codes per E-Mail reichen nicht. Schalten Sie die Zwei-Schritt-Bestätigung aus und richten Sie sie mit der App neu ein."
+  "twoStepFullNeedsApp": "Der Vollzugriff braucht die Authenticator-App: Codes per E-Mail reichen nicht. Schalten Sie die Zwei-Schritt-Bestätigung aus und richten Sie sie mit der App neu ein.",
+  "vaultLockOnLeave": "Beim Verlassen (fragt jedes Mal)",
+  "vaultLocksOnLeave": "Sperrt beim Verlassen"
 }

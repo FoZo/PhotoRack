@@ -2609,4 +2609,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get twoStepFullNeedsApp =>
       'L\'accesso completo richiede l\'app di autenticazione: i codici per e-mail non bastano. Disattiva la verifica in due passaggi e riattivala con l\'app.';
+
+  @override
+  String get vaultLockOnLeave => 'Quando esco (chiede ogni volta)';
+
+  @override
+  String get vaultLocksOnLeave => 'Si blocca quando esci';
 }

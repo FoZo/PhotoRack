@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { describeClient, parseClient, relativeTime } from './ua'
 import { resolveScope, scopeOptions } from './scope'
-import { formatCountdown, formatRecoveryKey, idleRemaining, insideVault, lockRemaining, passwordOk, passwordStrength, recoveryKeyComplete, vaultPhase, vaultRelative, vaultVirtual, vaultWritable, vjoin, vparent } from './vault'
+import { formatCountdown, formatRecoveryKey, idleRemaining, insideVault, leftVaults, lockRemaining, passwordOk, passwordStrength, recoveryKeyComplete, vaultPhase, vaultRelative, vaultVirtual, vaultWritable, vjoin, vparent } from './vault'
 import type { Vault } from '../api/types'
 
 const tr = {
@@ -171,5 +171,20 @@ describe('delete counts and /users paths', () => {
     const f: Folder = { path: '/personal/V', name: 'V', itemCount: 0, folderCount: 0, coverId: null, coverThumbVersion: null, modifiedAt: '', permission: 'write', shared: false, rights: ALL_RIGHTS, vault: { id: 1, locked: true } }
     expect(folderDragItem(f, ALL_RIGHTS)).toBeNull()
     expect(folderDragItem({ ...f, vault: null }, ALL_RIGHTS)).not.toBeNull()
+  })
+})
+
+describe('leftVaults', () => {
+  const v = (id: number, autoLockMinutes: number, locked = false) => ({ id, autoLockMinutes, locked })
+  const all = [v(1, 0), v(2, 5), v(3, 0, true), v(12, 0)]
+  it('returns lock-on-leave vaults that the move leaves', () => {
+    expect(leftVaults(all, '/vault/1/Trip', '/folders').map((x) => x.id)).toEqual([1])
+    expect(leftVaults(all, '/vault/2', '/folders')).toEqual([])
+    expect(leftVaults(all, '/vault/3', '/folders')).toEqual([])
+  })
+  it('keeps it unlocked while moving inside the vault', () => {
+    expect(leftVaults(all, '/vault/1', '/vault/1/Trip')).toEqual([])
+    expect(leftVaults(all, '/folders', '/vault/1')).toEqual([])
+    expect(leftVaults(all, '/vault/1', '/vault/12').map((x) => x.id)).toEqual([1])
   })
 })

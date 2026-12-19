@@ -286,8 +286,8 @@ export function CreateVaultDialog({ folderPath, folderName, vaults, onClose, onC
           <label className="field">
             <span>{t('vault.autoLock')}</span>
             <select value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
-              {[1, 2, 5, 10, 15, 30, 60].map((m) => (
-                <option key={m} value={m}>{t('vault.minutes', { n: m })}</option>
+              {[0, 1, 2, 5, 10, 15, 30, 60].map((m) => (
+                <option key={m} value={m}>{m === 0 ? t('vault.onLeave') : t('vault.minutes', { n: m })}</option>
               ))}
             </select>
           </label>
@@ -419,8 +419,8 @@ function AutoLockForm({ vault, onChanged }: { vault: Vault; onChanged: () => voi
       }}
     >
       <select value={m} onChange={(e) => setM(Number(e.target.value))} aria-label={t('vault.autoLock')}>
-        {[1, 2, 5, 10, 15, 30, 45, 60].map((n) => (
-          <option key={n} value={n}>{t('vault.minutes', { n })}</option>
+        {[0, 1, 2, 5, 10, 15, 30, 45, 60].map((n) => (
+          <option key={n} value={n}>{n === 0 ? t('vault.onLeave') : t('vault.minutes', { n })}</option>
         ))}
       </select>
       <button className="btn primary small" type="submit" disabled={m === vault.autoLockMinutes}>{t('common.save')}</button>

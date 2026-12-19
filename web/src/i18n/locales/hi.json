@@ -1375,5 +1375,7 @@
   "passkey.namePlaceholder": "जैसे मेरा फ़ोन",
   "passkey.create": "पासकी बनाएँ",
   "passkey.cancelled": "पासकी नहीं बनी।",
-  "passkey.addedOk": "पासकी जोड़ी गई"
+  "passkey.addedOk": "पासकी जोड़ी गई",
+  "vault.onLeave": "हर बार छोड़ने पर (हर बार पूछे)",
+  "vault.locksOnLeave": "छोड़ने पर लॉक होता है"
 }

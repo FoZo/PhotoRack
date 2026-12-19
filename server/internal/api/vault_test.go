@@ -366,8 +366,10 @@ func TestVaultAutoLockAndSessionBinding(t *testing.T) {
 	bob := e.login("bob")
 	id, _ := bob.createVault("/personal/Private")
 	bob.mustJSON("PATCH", vp(id, ""), map[string]any{"autoLockMinutes": 1}, 200)
-	if code, _ := bob.do("PATCH", vp(id, ""), map[string]any{"autoLockMinutes": 0}, nil); code != 400 {
-		t.Fatalf("bad autolock: %d", code)
+	for _, bad := range []int{-1, 61} {
+		if code, _ := bob.do("PATCH", vp(id, ""), map[string]any{"autoLockMinutes": bad}, nil); code != 400 {
+			t.Fatalf("bad autolock %d: %d", bad, code)
+		}
 	}
 	// Another session of the same user is not unlocked.
 	bob2 := e.login("bob")
@@ -385,6 +387,17 @@ func TestVaultAutoLockAndSessionBinding(t *testing.T) {
 	}
 	if v := bob.vget(id); v["locked"] != true {
 		t.Fatal("state after idle lock")
+	}
+	// 0 = locked by the clients on leaving; the server's safety net is 5 idle minutes.
+	bob.unlock(id, map[string]any{"password": vpw}, 200)
+	if v := bob.mustJSON("PATCH", vp(id, ""), map[string]any{"autoLockMinutes": 0}, 200); v["autoLockMinutes"] != float64(0) {
+		t.Fatalf("lock on leaving: %v", v)
+	}
+	now = now.Add(4 * time.Minute)
+	bob.mustJSON("GET", vp(id, "/browse"), nil, 200)
+	now = now.Add(leaveLockIdle + time.Second)
+	if code, _ := bob.do("GET", vp(id, "/browse"), nil, nil); code != 423 {
+		t.Fatalf("safety net: %d", code)
 	}
 	// Absolute timeout of 2 h even with continuous activity.
 	bob.unlock(id, map[string]any{"password": vpw}, 200)

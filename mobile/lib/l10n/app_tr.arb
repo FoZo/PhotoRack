@@ -686,5 +686,7 @@
   "twoStepMailWait": "Az önce bir kod gönderildi: e-postanızı (ve istenmeyen klasörünü) kontrol edin.",
   "twoStepMailFailed": "Kod e-postayla gönderilemedi. Birazdan yeniden deneyin veya bir kurtarma kodu kullanın.",
   "twoStepOnEmail": "İki adımlı doğrulama açık: kodlar {addr} adresine gönderilir.",
-  "twoStepFullNeedsApp": "Tam erişim kimlik doğrulama uygulaması gerektirir: e-posta kodları yetmez. İki adımlı doğrulamayı kapatıp uygulamayla yeniden açın."
+  "twoStepFullNeedsApp": "Tam erişim kimlik doğrulama uygulaması gerektirir: e-posta kodları yetmez. İki adımlı doğrulamayı kapatıp uygulamayla yeniden açın.",
+  "vaultLockOnLeave": "Her çıkışta (her seferinde sorar)",
+  "vaultLocksOnLeave": "Çıkınca kilitlenir"
 }

@@ -2590,4 +2590,10 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get twoStepFullNeedsApp =>
       'Η πλήρης πρόσβαση απαιτεί την εφαρμογή ελέγχου ταυτότητας: οι κωδικοί με email δεν αρκούν. Απενεργοποιήστε την επαλήθευση δύο βημάτων και ενεργοποιήστε την ξανά με την εφαρμογή.';
+
+  @override
+  String get vaultLockOnLeave => 'Σε κάθε έξοδο (ρωτά κάθε φορά)';
+
+  @override
+  String get vaultLocksOnLeave => 'Κλειδώνει κατά την έξοδο';
 }

@@ -2475,4 +2475,10 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get twoStepFullNeedsApp =>
       '完全访问权限需要身份验证器应用：电子邮件验证码不够。请关闭两步验证，然后使用应用重新开启。';
+
+  @override
+  String get vaultLockOnLeave => '每次离开时（每次都询问）';
+
+  @override
+  String get vaultLocksOnLeave => '离开时锁定';
 }

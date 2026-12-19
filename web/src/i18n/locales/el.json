@@ -1375,5 +1375,7 @@
   "passkey.namePlaceholder": "π.χ. Το τηλέφωνό μου",
   "passkey.create": "Δημιουργία κλειδιού",
   "passkey.cancelled": "Το κλειδί πρόσβασης δεν δημιουργήθηκε.",
-  "passkey.addedOk": "Το κλειδί πρόσβασης προστέθηκε"
+  "passkey.addedOk": "Το κλειδί πρόσβασης προστέθηκε",
+  "vault.onLeave": "σε κάθε έξοδο (ρωτά κάθε φορά)",
+  "vault.locksOnLeave": "Κλειδώνει κατά την έξοδο"
 }

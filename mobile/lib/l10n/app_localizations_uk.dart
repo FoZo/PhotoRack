@@ -2629,4 +2629,10 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get twoStepFullNeedsApp =>
       'Для повного доступу потрібен застосунок-автентифікатор: кодів поштою недостатньо. Вимкніть двоетапну перевірку й увімкніть її знову із застосунком.';
+
+  @override
+  String get vaultLockOnLeave => 'Під час кожного виходу (питати щоразу)';
+
+  @override
+  String get vaultLocksOnLeave => 'Блокується під час виходу';
 }

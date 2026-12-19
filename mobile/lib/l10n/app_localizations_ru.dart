@@ -2634,4 +2634,10 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get twoStepFullNeedsApp =>
       'Для полного доступа нужно приложение-аутентификатор: кодов по почте недостаточно. Отключите двухэтапную проверку и включите её снова с приложением.';
+
+  @override
+  String get vaultLockOnLeave => 'При каждом выходе (спрашивать каждый раз)';
+
+  @override
+  String get vaultLocksOnLeave => 'Блокируется при выходе';
 }

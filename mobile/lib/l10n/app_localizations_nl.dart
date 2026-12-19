@@ -2574,4 +2574,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get twoStepFullNeedsApp =>
       'Volledige toegang vereist de authenticator-app: codes per e-mail zijn niet genoeg. Zet verificatie in twee stappen uit en stel die opnieuw in met de app.';
+
+  @override
+  String get vaultLockOnLeave => 'Bij verlaten (vraagt elke keer)';
+
+  @override
+  String get vaultLocksOnLeave => 'Vergrendelt bij verlaten';
 }

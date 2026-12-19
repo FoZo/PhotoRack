@@ -2578,4 +2578,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get twoStepFullNeedsApp =>
       'Der Vollzugriff braucht die Authenticator-App: Codes per E-Mail reichen nicht. Schalten Sie die Zwei-Schritt-Bestätigung aus und richten Sie sie mit der App neu ein.';
+
+  @override
+  String get vaultLockOnLeave => 'Beim Verlassen (fragt jedes Mal)';
+
+  @override
+  String get vaultLocksOnLeave => 'Sperrt beim Verlassen';
 }

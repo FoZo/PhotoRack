@@ -686,5 +686,7 @@
   "twoStepMailWait": "刚刚已发送过验证码：请查看您的邮箱（以及垃圾邮件文件夹）。",
   "twoStepMailFailed": "无法通过电子邮件发送验证码。请稍后重试，或使用恢复码。",
   "twoStepOnEmail": "两步验证已开启：验证码发送至 {addr}。",
-  "twoStepFullNeedsApp": "完全访问权限需要身份验证器应用：电子邮件验证码不够。请关闭两步验证，然后使用应用重新开启。"
+  "twoStepFullNeedsApp": "完全访问权限需要身份验证器应用：电子邮件验证码不够。请关闭两步验证，然后使用应用重新开启。",
+  "vaultLockOnLeave": "每次离开时（每次都询问）",
+  "vaultLocksOnLeave": "离开时锁定"
 }

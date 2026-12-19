@@ -20,6 +20,10 @@ All notable changes to PhotoRack are documented here. The format follows
   server's address in `PHOTORACK_BASE_URL` to be https with a host name, and work only at that
   address. The password keeps working. An admin's reset of the password or of two-step verification
   removes the account's passkeys.
+- Locked folders (vaults) can lock "when I leave it": every opening asks for the password (or the
+  fingerprint in the app). They lock on leaving the folder, closing the tab or the app, or sending
+  the app to the background; the server locks them after 5 idle minutes in case a device could not
+  say so. Chosen in the vault's settings or when locking a folder.
 
 ## [1.8.2] - 2026-12-19
 

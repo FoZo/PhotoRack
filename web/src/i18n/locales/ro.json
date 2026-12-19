@@ -1389,5 +1389,7 @@
   "passkey.namePlaceholder": "ex. Telefonul meu",
   "passkey.create": "Creează cheia",
   "passkey.cancelled": "Cheia de acces nu a fost creată.",
-  "passkey.addedOk": "Cheie de acces adăugată"
+  "passkey.addedOk": "Cheie de acces adăugată",
+  "vault.onLeave": "la fiecare ieșire (întreabă de fiecare dată)",
+  "vault.locksOnLeave": "Se blochează la ieșire"
 }

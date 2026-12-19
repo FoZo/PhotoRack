@@ -24,7 +24,10 @@ import 'vault_session.dart';
 /// True for a path in the signed-in user's own personal space (the only place vaults can be opened).
 bool isOwnPersonalPath(String path) => path.startsWith('/personal/');
 
-const List<int> vaultAutoLockChoices = [1, 2, 5, 10, 15, 30, 60];
+const List<int> vaultAutoLockChoices = [0, 1, 2, 5, 10, 15, 30, 60];
+
+/// The label of an auto-lock choice: 0 locks whenever the vault is left.
+String autoLockLabel(BuildContext context, int minutes) => minutes <= 0 ? context.l.vaultLockOnLeave : context.l.minutesN(minutes);
 
 // ---- entering a vault -------------------------------------------------------------
 
@@ -181,7 +184,7 @@ class _NewVaultPageState extends State<_NewVaultPage> {
           trailing: DropdownButton<int>(
             value: _minutes,
             underline: const SizedBox.shrink(),
-            items: [for (final m in vaultAutoLockChoices) DropdownMenuItem(value: m, child: Text(l.minutesN(m)))],
+            items: [for (final m in vaultAutoLockChoices) DropdownMenuItem(value: m, child: Text(autoLockLabel(context, m)))],
             onChanged: (v) => setState(() => _minutes = v ?? 5),
           ),
         ),

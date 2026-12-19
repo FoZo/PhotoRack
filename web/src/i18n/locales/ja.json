@@ -1361,5 +1361,7 @@
   "passkey.namePlaceholder": "例：私のスマホ",
   "passkey.create": "パスキーを作成",
   "passkey.cancelled": "パスキーは作成されませんでした。",
-  "passkey.addedOk": "パスキーを追加しました"
+  "passkey.addedOk": "パスキーを追加しました",
+  "vault.onLeave": "離れるたび（毎回確認）",
+  "vault.locksOnLeave": "離れると施錠"
 }

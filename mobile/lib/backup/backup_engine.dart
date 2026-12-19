@@ -146,6 +146,7 @@ class BackupEngine {
     this.confirmUpload,
     this.onProgress,
     this.isCancelled,
+    this.background = false,
   });
 
   final ApiClient api;
@@ -161,6 +162,9 @@ class BackupEngine {
   static const largeUpload = 500;
   final void Function(BackupProgress)? onProgress;
   final bool Function()? isCancelled;
+
+  /// Run by the background job, without a screen.
+  final bool background;
 
   BackupProgress _p = const BackupProgress();
   final List<BackupError> _errors = [];
@@ -214,10 +218,17 @@ class BackupEngine {
     _errors.clear();
     try {
       _emit(const BackupProgress(phase: BackupPhase.scanning));
-      final perm = await PhotoManager.requestPermissionExtend();
-      if (!perm.hasAccess) {
-        _emit(_p.copyWith(phase: BackupPhase.failed, message: 'permission'));
-        return _p;
+      if (background) {
+        // Without a screen photo_manager cannot check the permission (its check needs an Activity
+        // and fails with a NullPointerException): the background job is only set up after the app
+        // was given access, and reading the gallery without it simply fails below.
+        await PhotoManager.setIgnorePermissionCheck(true);
+      } else {
+        final perm = await PhotoManager.requestPermissionExtend();
+        if (!perm.hasAccess) {
+          _emit(_p.copyWith(phase: BackupPhase.failed, message: 'permission'));
+          return _p;
+        }
       }
       // Backup must never write into a vault (an unlocked vault would silently encrypt the uploads).
       try {

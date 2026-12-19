@@ -122,6 +122,7 @@ Future<bool> runBackgroundBackup() async {
       deviceName: device,
       appVersion: version,
       isCancelled: () => _stoppedByOs,
+      background: true,
       onProgress: (p) {
         BackupLock.heartbeat(prefs);
         notes.progress(p, lang);

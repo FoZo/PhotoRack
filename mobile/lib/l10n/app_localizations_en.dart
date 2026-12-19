@@ -2499,4 +2499,60 @@ class AppLocalizationsEn extends AppLocalizations {
   String inboxLinkOpened(String name) {
     return 'Your link $name was opened';
   }
+
+  @override
+  String get twoStepChoose => 'How do you want to get the codes?';
+
+  @override
+  String get twoStepApp => 'Authenticator app';
+
+  @override
+  String get twoStepAppHint =>
+      'A code from an app such as Aegis or Google Authenticator. The safest; needed for full access.';
+
+  @override
+  String get twoStepEmail => 'E-mail';
+
+  @override
+  String get twoStepEmailHint => 'A code is mailed to you at every sign-in.';
+
+  @override
+  String get twoStepEmailIntro =>
+      'At every sign-in a 6-digit code will be sent to this address.';
+
+  @override
+  String get twoStepAddress => 'E-mail address';
+
+  @override
+  String get twoStepSendCode => 'Send a code';
+
+  @override
+  String twoStepSent(String addr) {
+    return 'We sent a code to $addr.';
+  }
+
+  @override
+  String get twoStepSendAgain => 'Send again';
+
+  @override
+  String twoStepLoginHint(String addr) {
+    return 'We sent a 6-digit code to $addr. Enter it here, or a recovery code.';
+  }
+
+  @override
+  String get twoStepMailWait =>
+      'A code was sent a moment ago: check your e-mail (and the spam folder).';
+
+  @override
+  String get twoStepMailFailed =>
+      'The code could not be sent by e-mail. Try again in a moment, or use a recovery code.';
+
+  @override
+  String twoStepOnEmail(String addr) {
+    return 'Two-step verification is on: the codes are sent to $addr.';
+  }
+
+  @override
+  String get twoStepFullNeedsApp =>
+      'Full access needs the authenticator app: codes by e-mail are not enough. Turn off two-step verification and set it up again with the app.';
 }

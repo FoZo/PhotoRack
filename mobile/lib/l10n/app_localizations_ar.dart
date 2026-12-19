@@ -2616,4 +2616,60 @@ class AppLocalizationsAr extends AppLocalizations {
   String inboxLinkOpened(String name) {
     return 'تم فتح رابطك $name';
   }
+
+  @override
+  String get twoStepChoose => 'كيف تريد استلام الرموز؟';
+
+  @override
+  String get twoStepApp => 'تطبيق المصادقة';
+
+  @override
+  String get twoStepAppHint =>
+      'رمز من تطبيق مثل Aegis أو Google Authenticator. الأكثر أمانًا؛ ومطلوب للوصول الكامل.';
+
+  @override
+  String get twoStepEmail => 'البريد الإلكتروني';
+
+  @override
+  String get twoStepEmailHint => 'يُرسل إليك رمز بالبريد عند كل تسجيل دخول.';
+
+  @override
+  String get twoStepEmailIntro =>
+      'عند كل تسجيل دخول سيُرسل رمز من 6 أرقام إلى هذا العنوان.';
+
+  @override
+  String get twoStepAddress => 'عنوان البريد الإلكتروني';
+
+  @override
+  String get twoStepSendCode => 'إرسال رمز';
+
+  @override
+  String twoStepSent(String addr) {
+    return 'أرسلنا رمزًا إلى $addr.';
+  }
+
+  @override
+  String get twoStepSendAgain => 'إرسال مرة أخرى';
+
+  @override
+  String twoStepLoginHint(String addr) {
+    return 'أرسلنا رمزًا من 6 أرقام إلى $addr. أدخله هنا، أو رمز استرداد.';
+  }
+
+  @override
+  String get twoStepMailWait =>
+      'أُرسل رمز قبل لحظات: تحقّق من بريدك (ومجلد الرسائل غير المرغوب فيها).';
+
+  @override
+  String get twoStepMailFailed =>
+      'تعذّر إرسال الرمز بالبريد. حاول مجددًا بعد قليل أو استخدم رمز استرداد.';
+
+  @override
+  String twoStepOnEmail(String addr) {
+    return 'التحقق بخطوتين مفعّل: تُرسل الرموز إلى $addr.';
+  }
+
+  @override
+  String get twoStepFullNeedsApp =>
+      'يتطلب الوصول الكامل تطبيق المصادقة: رموز البريد لا تكفي. أوقف التحقق بخطوتين ثم فعّله من جديد بالتطبيق.';
 }

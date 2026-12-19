@@ -19,6 +19,7 @@ class User {
     required this.displayName,
     required this.isAdmin,
     required this.totpEnabled,
+    this.mfaEmail = '',
     this.quotaBytes,
     this.usedBytes = 0,
     this.groups = const [],
@@ -31,6 +32,12 @@ class User {
   final String displayName;
   final bool isAdmin;
   final bool totpEnabled;
+
+  /// Two-step verification by e-mail: where the codes go; empty when not used.
+  final String mfaEmail;
+
+  /// Two-step verification is on, by app or by e-mail.
+  bool get hasTwoStep => totpEnabled || mfaEmail.isNotEmpty;
 
   /// Full-access (superuser) flag set by an administrator.
   final bool fullAccess;
@@ -47,6 +54,7 @@ class User {
         displayName: _str(j['displayName'], _str(j['username'])),
         isAdmin: _bool(j['isAdmin']),
         totpEnabled: _bool(j['totpEnabled']),
+        mfaEmail: _str(j['mfaEmail']),
         quotaBytes: _int(j['quotaBytes']),
         usedBytes: _int(j['usedBytes']) ?? 0,
         groups: _list(j['groups']).map(GroupRef.fromJson).toList(),
@@ -117,13 +125,21 @@ class Settings {
 
 /// Result of /auth/login, /auth/login/totp.
 class LoginResult {
-  const LoginResult({this.mfaRequired = false, this.mfaToken, this.user, this.token, this.knownDevice, this.enrollmentRequired = false});
+  const LoginResult(
+      {this.mfaRequired = false, this.mfaToken, this.mfaMethod = 'totp', this.sentTo = '', this.mailError = '', this.user, this.token, this.knownDevice, this.enrollmentRequired = false});
 
   /// Signed known-device marker (mobile only); kept across logouts and sent back on login.
   final String? knownDevice;
 
   final bool mfaRequired;
   final String? mfaToken;
+
+  /// How the second step's code comes: 'totp' (the app) or 'email'.
+  final String mfaMethod;
+
+  /// With e-mail: the partly hidden address the code went to, and why it did not go (empty = sent).
+  final String sentTo;
+  final String mailError;
   final User? user;
   final String? token;
   final bool enrollmentRequired;
@@ -131,6 +147,9 @@ class LoginResult {
   factory LoginResult.fromJson(Map<String, dynamic> j) => LoginResult(
         mfaRequired: _bool(j['mfaRequired']),
         mfaToken: j['mfaToken'] as String?,
+        mfaMethod: _str(j['mfaMethod'], 'totp'),
+        sentTo: _str(j['sentTo']),
+        mailError: _str(j['mailError']),
         user: j['user'] is Map ? User.fromJson((j['user'] as Map).cast<String, dynamic>()) : null,
         token: j['token'] as String?,
         knownDevice: j['knownDevice'] as String?,
@@ -153,7 +172,13 @@ class MeResult {
 
 class ServerInfo {
   const ServerInfo(this.name, this.version, this.require2fa,
-      {this.faces = false, this.commit = '', this.buildDate = '', this.apiMajor = 1, this.storageOk = true, this.serverId = ''});
+      {this.faces = false,
+      this.emailCodes = false,
+      this.commit = '',
+      this.buildDate = '',
+      this.apiMajor = 1,
+      this.storageOk = true,
+      this.serverId = ''});
   final String name;
   final String version;
   final bool require2fa;
@@ -169,6 +194,9 @@ class ServerInfo {
   /// `features.faces`: the ML service is configured on the server.
   final bool faces;
 
+  /// `features.emailCodes`: two-step verification codes can be sent by e-mail (from 1.8.2).
+  final bool emailCodes;
+
   /// The server's own id (from 1.6.0; empty before): the same at every address of the server.
   final String serverId;
 
@@ -176,6 +204,7 @@ class ServerInfo {
     final f = j['features'];
     return ServerInfo(_str(j['name'], 'PhotoRack'), _str(j['version']), _bool(j['require2fa']),
         faces: f is Map && f['faces'] == true,
+        emailCodes: f is Map && f['emailCodes'] == true,
         commit: _str(j['commit']),
         buildDate: _str(j['buildDate']),
         apiMajor: j['apiMajor'] is int ? j['apiMajor'] as int : 1,

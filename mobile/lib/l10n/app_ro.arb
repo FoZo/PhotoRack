@@ -671,5 +671,20 @@
   "inboxAlbumShare": "{by} a partajat cu tine albumul {name}",
   "inboxNewPeople": "Au fost găsite persoane noi în fotografiile tale",
   "inboxSharedAdd": "{by} a adăugat fotografii în {name}",
-  "inboxLinkOpened": "Linkul tău {name} a fost deschis"
+  "inboxLinkOpened": "Linkul tău {name} a fost deschis",
+  "twoStepChoose": "Cum vreți să primiți codurile?",
+  "twoStepApp": "Aplicație de autentificare",
+  "twoStepAppHint": "Un cod dintr-o aplicație ca Aegis sau Google Authenticator. Cea mai sigură; necesară pentru acces complet.",
+  "twoStepEmail": "E-mail",
+  "twoStepEmailHint": "La fiecare autentificare vi se trimite un cod pe e-mail.",
+  "twoStepEmailIntro": "La fiecare autentificare se va trimite un cod de 6 cifre la această adresă.",
+  "twoStepAddress": "Adresă de e-mail",
+  "twoStepSendCode": "Trimite un cod",
+  "twoStepSent": "Am trimis un cod la {addr}.",
+  "twoStepSendAgain": "Trimite din nou",
+  "twoStepLoginHint": "Am trimis un cod de 6 cifre la {addr}. Introduceți-l aici sau un cod de recuperare.",
+  "twoStepMailWait": "Un cod a fost trimis adineauri: verificați e-mailul (și dosarul spam).",
+  "twoStepMailFailed": "Codul nu a putut fi trimis pe e-mail. Încercați din nou peste puțin timp sau folosiți un cod de recuperare.",
+  "twoStepOnEmail": "Verificarea în doi pași este activă: codurile se trimit la {addr}.",
+  "twoStepFullNeedsApp": "Accesul complet necesită aplicația de autentificare: codurile pe e-mail nu ajung. Dezactivați verificarea în doi pași și activați-o din nou cu aplicația."
 }

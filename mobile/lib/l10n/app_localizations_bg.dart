@@ -2509,4 +2509,60 @@ class AppLocalizationsBg extends AppLocalizations {
   String inboxLinkOpened(String name) {
     return 'Вашият линк $name беше отворен';
   }
+
+  @override
+  String get twoStepChoose => 'Как искате да получавате кодовете?';
+
+  @override
+  String get twoStepApp => 'Приложение за кодове';
+
+  @override
+  String get twoStepAppHint =>
+      'Код от приложение като Aegis или Google Authenticator. Най-сигурно; нужно е за пълен достъп.';
+
+  @override
+  String get twoStepEmail => 'Имейл';
+
+  @override
+  String get twoStepEmailHint => 'При всеки вход ви се изпраща код по имейл.';
+
+  @override
+  String get twoStepEmailIntro =>
+      'При всеки вход на този адрес ще се изпраща 6-цифрен код.';
+
+  @override
+  String get twoStepAddress => 'Имейл адрес';
+
+  @override
+  String get twoStepSendCode => 'Изпрати код';
+
+  @override
+  String twoStepSent(String addr) {
+    return 'Изпратихме код на $addr.';
+  }
+
+  @override
+  String get twoStepSendAgain => 'Изпрати отново';
+
+  @override
+  String twoStepLoginHint(String addr) {
+    return 'Изпратихме 6-цифрен код на $addr. Въведете го тук или код за възстановяване.';
+  }
+
+  @override
+  String get twoStepMailWait =>
+      'Код беше изпратен преди малко: проверете пощата си (и папката за спам).';
+
+  @override
+  String get twoStepMailFailed =>
+      'Кодът не можа да се изпрати по имейл. Опитайте пак след малко или използвайте код за възстановяване.';
+
+  @override
+  String twoStepOnEmail(String addr) {
+    return 'Двустепенната проверка е включена: кодовете се изпращат на $addr.';
+  }
+
+  @override
+  String get twoStepFullNeedsApp =>
+      'Пълният достъп изисква приложение за кодове: кодовете по имейл не стигат. Изключете двустепенната проверка и я включете отново с приложение.';
 }

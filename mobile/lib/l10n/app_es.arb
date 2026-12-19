@@ -671,5 +671,20 @@
   "inboxAlbumShare": "{by} compartió contigo el álbum {name}",
   "inboxNewPeople": "Se encontraron personas nuevas en tus fotos",
   "inboxSharedAdd": "{by} añadió fotos a {name}",
-  "inboxLinkOpened": "Se abrió tu enlace {name}"
+  "inboxLinkOpened": "Se abrió tu enlace {name}",
+  "twoStepChoose": "¿Cómo quiere recibir los códigos?",
+  "twoStepApp": "App de autenticación",
+  "twoStepAppHint": "Un código de una app como Aegis o Google Authenticator. Lo más seguro; necesario para el acceso completo.",
+  "twoStepEmail": "Correo electrónico",
+  "twoStepEmailHint": "Se le envía un código por correo en cada inicio de sesión.",
+  "twoStepEmailIntro": "En cada inicio de sesión se enviará un código de 6 dígitos a esta dirección.",
+  "twoStepAddress": "Dirección de correo",
+  "twoStepSendCode": "Enviar un código",
+  "twoStepSent": "Hemos enviado un código a {addr}.",
+  "twoStepSendAgain": "Enviar de nuevo",
+  "twoStepLoginHint": "Hemos enviado un código de 6 dígitos a {addr}. Escríbalo aquí, o un código de recuperación.",
+  "twoStepMailWait": "Se envió un código hace un momento: revise su correo (y la carpeta de spam).",
+  "twoStepMailFailed": "No se pudo enviar el código por correo. Inténtelo de nuevo en un momento o use un código de recuperación.",
+  "twoStepOnEmail": "La verificación en dos pasos está activada: los códigos se envían a {addr}.",
+  "twoStepFullNeedsApp": "El acceso completo requiere la app de autenticación: los códigos por correo no bastan. Desactive la verificación en dos pasos y vuelva a activarla con la app."
 }

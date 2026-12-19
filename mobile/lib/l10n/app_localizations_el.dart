@@ -2533,4 +2533,61 @@ class AppLocalizationsEl extends AppLocalizations {
   String inboxLinkOpened(String name) {
     return 'Ο σύνδεσμός σας $name άνοιξε';
   }
+
+  @override
+  String get twoStepChoose => 'Πώς θέλετε να λαμβάνετε τους κωδικούς;';
+
+  @override
+  String get twoStepApp => 'Εφαρμογή ελέγχου ταυτότητας';
+
+  @override
+  String get twoStepAppHint =>
+      'Κωδικός από εφαρμογή όπως το Aegis ή το Google Authenticator. Το πιο ασφαλές· απαιτείται για πλήρη πρόσβαση.';
+
+  @override
+  String get twoStepEmail => 'Email';
+
+  @override
+  String get twoStepEmailHint =>
+      'Σε κάθε σύνδεση σάς στέλνεται κωδικός με email.';
+
+  @override
+  String get twoStepEmailIntro =>
+      'Σε κάθε σύνδεση θα στέλνεται εξαψήφιος κωδικός σε αυτή τη διεύθυνση.';
+
+  @override
+  String get twoStepAddress => 'Διεύθυνση email';
+
+  @override
+  String get twoStepSendCode => 'Αποστολή κωδικού';
+
+  @override
+  String twoStepSent(String addr) {
+    return 'Στείλαμε κωδικό στο $addr.';
+  }
+
+  @override
+  String get twoStepSendAgain => 'Αποστολή ξανά';
+
+  @override
+  String twoStepLoginHint(String addr) {
+    return 'Στείλαμε εξαψήφιο κωδικό στο $addr. Πληκτρολογήστε τον εδώ ή έναν κωδικό ανάκτησης.';
+  }
+
+  @override
+  String get twoStepMailWait =>
+      'Μόλις στάλθηκε κωδικός: ελέγξτε το email σας (και τα ανεπιθύμητα).';
+
+  @override
+  String get twoStepMailFailed =>
+      'Ο κωδικός δεν στάλθηκε με email. Δοκιμάστε ξανά σε λίγο ή χρησιμοποιήστε έναν κωδικό ανάκτησης.';
+
+  @override
+  String twoStepOnEmail(String addr) {
+    return 'Η επαλήθευση δύο βημάτων είναι ενεργή: οι κωδικοί στέλνονται στο $addr.';
+  }
+
+  @override
+  String get twoStepFullNeedsApp =>
+      'Η πλήρης πρόσβαση απαιτεί την εφαρμογή ελέγχου ταυτότητας: οι κωδικοί με email δεν αρκούν. Απενεργοποιήστε την επαλήθευση δύο βημάτων και ενεργοποιήστε την ξανά με την εφαρμογή.';
 }

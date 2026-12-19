@@ -31,6 +31,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   ServerInfo? _info;
   String _serverUrl = '';
   String? _mfaToken;
+
+  /// With codes by e-mail: where the code went (null with the app) and a note when it did not go.
+  String? _sentTo;
+  String? _mailNote;
   bool _busy = false;
   bool _showPass = false;
   String? _error;
@@ -88,9 +92,34 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         _mfaToken = res.mfaToken;
         _step = _Step.totp;
         _code.clear();
+        _sentTo = res.mfaMethod == 'email' ? res.sentTo : null;
+        _mailNote = _noteFor(res.mailError);
       });
     } else {
       await _accept(res);
+    }
+  }
+
+  String? _noteFor(String mailError) => mailError.isEmpty
+      ? null
+      : mailError == 'too_many_requests'
+      ? context.l.twoStepMailWait
+      : context.l.twoStepMailFailed;
+
+  Future<void> _resend() async {
+    try {
+      final to = await ApiClient(serverUrl: _serverUrl).loginEmailResend(_mfaToken ?? '');
+      if (mounted) {
+        setState(() {
+          _sentTo = to;
+          _mailNote = null;
+        });
+      }
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => e.status == 401 ? _error = errorText(context, e) : _mailNote = _noteFor(e.status == 429 ? 'too_many_requests' : 'mail_failed'));
+    } catch (e) {
+      if (mounted) setState(() => _error = errorText(context, e));
     }
   }
 
@@ -134,7 +163,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   switch (_step) {
                     _Step.server => l.connectHint,
                     _Step.credentials => '${_info?.name ?? 'PhotoRack'} ${_info?.version ?? ''}\n$_serverUrl',
-                    _Step.totp => l.twoFaLoginHint,
+                    _Step.totp => _sentTo != null ? l.twoStepLoginHint(_sentTo!) : l.twoFaLoginHint,
                   },
                   textAlign: TextAlign.center,
                   style: context.tt.bodyMedium?.copyWith(color: context.cs.onSurfaceVariant),
@@ -193,6 +222,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     onSubmitted: (_) => _totp(),
                     decoration: InputDecoration(labelText: l.twoFaCodeOrRecovery, prefixIcon: const Icon(Icons.shield_outlined), border: const OutlineInputBorder()),
                   ),
+                if (_step == _Step.totp && _mailNote != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Text(_mailNote!, style: TextStyle(color: context.cs.error), textAlign: TextAlign.center),
+                  ),
                 if (_error != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 12),
@@ -206,6 +240,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
                       : Text(switch (_step) { _Step.server => l.continueLabel, _Step.credentials => l.signIn, _Step.totp => l.verify }),
                 ),
+                if (_step == _Step.totp && _sentTo != null) TextButton(onPressed: _busy ? null : _resend, child: Text(l.twoStepSendAgain)),
                 if (_step != _Step.server)
                   TextButton(
                     onPressed: _busy

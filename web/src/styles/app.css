@@ -546,3 +546,6 @@ kbd { font-family: inherit; font-size: 0.8rem; border: 1px solid var(--border); 
 .lang-select { position: relative; }
 .lang-select select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font: inherit; }
 .lang-select:has(select:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* A choice between ways of doing something (two-step verification methods). */
+.btn.method-choice { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; height: auto; padding: 10px 14px; text-align: left; white-space: normal; }

@@ -28,6 +28,13 @@ export const api = {
   allowedIps: () => request<AllowedIps>('/auth/allowed-ips'),
   saveAllowedIps: (password: string, allowedIps: string[]) =>
     request<AllowedIps>('/auth/allowed-ips', { method: 'PUT', body: { password, allowedIps } }),
+  loginEmailResend: (mfaToken: string) =>
+    request<{ sentTo: string }>('/auth/login/email', { method: 'POST', body: { mfaToken }, quiet: true }),
+  emailMfaSetup: (password: string, email: string) =>
+    request<{ sentTo: string }>('/auth/email-2fa/setup', { method: 'POST', body: { password, email } }),
+  emailMfaEnable: (code: string) =>
+    request<{ recoveryCodes: string[] }>('/auth/email-2fa/enable', { method: 'POST', body: { code } }),
+  emailMfaSend: () => request<{ sentTo: string }>('/auth/email-2fa/send', { method: 'POST' }),
   totpSetup: (password: string) =>
     request<{ secret: string; otpauthUrl: string; qrPng: string }>('/auth/totp/setup', { method: 'POST', body: { password } }),
   totpEnable: (code: string) =>

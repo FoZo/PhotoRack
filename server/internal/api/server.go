@@ -423,7 +423,7 @@ func (s *Server) authed(next handlerFn) http.HandlerFunc {
 		if err != nil {
 			return err
 		}
-		if s.Cfg.Require2FA && !rq.User.TOTPEnabled {
+		if s.Cfg.Require2FA && !rq.User.HasMFA() {
 			p := r.URL.Path
 			if !strings.HasPrefix(p, "/api/v1/auth/") && !strings.HasPrefix(p, "/api/v1/meta/") {
 				return &apiError{Status: 403, Code: "mfa_enrollment_required", Msg: "two-factor enrollment required"}
@@ -513,6 +513,10 @@ func (s *Server) routes(r chi.Router) {
 	// auth
 	r.Post("/auth/login", s.h(s.login))
 	r.Post("/auth/login/totp", s.h(s.loginTOTP))
+	r.Post("/auth/login/email", s.h(s.loginEmailResend))
+	r.Post("/auth/email-2fa/setup", s.authed(s.emailMFASetup))
+	r.Post("/auth/email-2fa/enable", s.authed(s.emailMFAEnable))
+	r.Post("/auth/email-2fa/send", s.authed(s.emailMFASend))
 	r.Post("/auth/logout", s.authed(s.logout))
 	r.Get("/auth/me", s.authed(s.me))
 	r.Post("/auth/password", s.authed(s.changePassword))

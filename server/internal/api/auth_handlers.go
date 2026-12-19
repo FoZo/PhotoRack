@@ -22,17 +22,19 @@ import (
 var languageRe = regexp.MustCompile(`^[a-z]{2,3}(-[A-Za-z0-9]{2,8}){0,2}$`)
 
 type userJSON struct {
-	ID          int64      `json:"id"`
-	Username    string     `json:"username"`
-	DisplayName string     `json:"displayName"`
-	IsAdmin     bool       `json:"isAdmin"`
-	TOTPEnabled bool       `json:"totpEnabled"`
-	Disabled    bool       `json:"disabled"`
-	CreatedAt   string     `json:"createdAt"`
-	QuotaBytes  *int64     `json:"quotaBytes"`
-	UsedBytes   int64      `json:"usedBytes"`
-	Groups      []groupRef `json:"groups"`
-	FullAccess  bool       `json:"fullAccess"`
+	ID          int64  `json:"id"`
+	Username    string `json:"username"`
+	DisplayName string `json:"displayName"`
+	IsAdmin     bool   `json:"isAdmin"`
+	TOTPEnabled bool   `json:"totpEnabled"`
+	// MFAEmail is the address of two-step verification by e-mail; "" = not used.
+	MFAEmail   string     `json:"mfaEmail"`
+	Disabled   bool       `json:"disabled"`
+	CreatedAt  string     `json:"createdAt"`
+	QuotaBytes *int64     `json:"quotaBytes"`
+	UsedBytes  int64      `json:"usedBytes"`
+	Groups     []groupRef `json:"groups"`
+	FullAccess bool       `json:"fullAccess"`
 	// FullAccessActive is true when the flag is set AND two-factor is enabled (effective).
 	FullAccessActive bool `json:"fullAccessActive"`
 	// AllowedIPs are the only addresses the account may be used from; empty = everywhere.
@@ -41,12 +43,12 @@ type userJSON struct {
 
 func (s *Server) userOut(r *http.Request, u *auth.User) userJSON {
 	used, _ := s.Lib.UsedBytes(r.Context(), "users/"+u.Username)
-	return userJSON{ID: u.ID, Username: u.Username, DisplayName: u.DisplayName, IsAdmin: u.IsAdmin, TOTPEnabled: u.TOTPEnabled,
+	return userJSON{ID: u.ID, Username: u.Username, DisplayName: u.DisplayName, IsAdmin: u.IsAdmin, TOTPEnabled: u.TOTPEnabled, MFAEmail: u.MFAEmail,
 		Disabled: u.Disabled, CreatedAt: rfc3339(u.CreatedAt), QuotaBytes: u.QuotaBytes, UsedBytes: used, Groups: s.explicitGroups(r.Context(), u.ID),
 		FullAccess: u.FullAccess, FullAccessActive: u.FullAccessActive(), AllowedIPs: append([]string{}, u.AllowedIPs...)}
 }
 
-func (s *Server) enrollmentRequired(u *auth.User) bool { return s.Cfg.Require2FA && !u.TOTPEnabled }
+func (s *Server) enrollmentRequired(u *auth.User) bool { return s.Cfg.Require2FA && !u.HasMFA() }
 
 // ipKey maps a client address to its rate-limit bucket: IPv4 addresses individually, IPv6
 // addresses by /64 (a single host can use billions of addresses inside its /64).
@@ -247,14 +249,14 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) error {
 		return &apiError{Status: 401, Code: "unauthorized", Msg: "invalid username or password"}
 	}
 	client := normClient(in.Client)
-	if u.TOTPEnabled {
+	if u.HasMFA() {
 		// The attempt stays reserved until the second factor is verified (see loginTOTP).
 		tok := s.Auth.NewMFAToken(u.ID, client, in.DeviceName)
 		la.Release()
 		if tok == "" {
 			return errTooMany(time.Minute)
 		}
-		writeJSON(w, 200, map[string]any{"mfaRequired": true, "mfaToken": tok})
+		writeJSON(w, 200, s.mfaChallenge(u, tok))
 		return nil
 	}
 	la.Success()
@@ -411,7 +413,7 @@ func (s *Server) totpReauth(w http.ResponseWriter, r *http.Request) (*auth.User,
 		return nil, err
 	}
 	rq := getReq(r)
-	if !rq.User.TOTPEnabled {
+	if !rq.User.HasMFA() {
 		return nil, errConflict("two-factor authentication is not enabled")
 	}
 	if err := s.checkPassword(r, rq.User, in.Password); err != nil {

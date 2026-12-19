@@ -91,6 +91,7 @@ actions to offer; the server enforces them on every request (403 `forbidden`).
 |---|---|---|---|
 | POST | `/auth/login` | `{"username","password","client":"web"\|"mobile","deviceName"?,"knownDevice"?,"captcha"?}` | `{"mfaRequired":true,"mfaToken":"..."}` or `{"user":User,"token"?:"...","knownDevice"?:"...","enrollmentRequired":bool}` (`token` and `knownDevice` only for mobile; web gets the session cookie and a `photorack_known` cookie) |
 | POST | `/auth/login/totp` | `{"mfaToken","code","knownDevice"?}` (6-digit or recovery code `xxxxx-xxxxx`) | same as successful login |
+| POST | `/auth/login/email` | `{"mfaToken"}` | mails a new sign-in code (accounts with codes by e-mail): `{"sentTo"}`; 429 while an unused code was sent less than 45 s ago or 10 this hour |
 | POST | `/auth/logout` | - | 204 |
 | GET | `/auth/me` | - | `{"user":User,"enrollmentRequired":bool,"settings":Settings}` |
 | GET | `/auth/allowed-ips` | - | `{"allowedIps":[...],"yourIp"}`; addresses and CIDR ranges the caller's account may be used from, empty = everywhere |
@@ -98,13 +99,18 @@ actions to offer; the server enforces them on every request (403 `forbidden`).
 | POST | `/auth/password` | `{"currentPassword","newPassword"}` | 204, revokes other sessions |
 | POST | `/auth/totp/setup` | `{"password"}` | `{"secret":"BASE32","otpauthUrl":"otpauth://...","qrPng":"data:image/png;base64,..."}` |
 | POST | `/auth/totp/enable` | `{"code"}` | `{"recoveryCodes":["abcde-fghij", ...10]}` |
-| POST | `/auth/totp/disable` | `{"password","code"}` | 204 (403 if `PHOTORACK_REQUIRE_2FA`) |
+| POST | `/auth/totp/disable` | `{"password","code"}` | 204 (403 if `PHOTORACK_REQUIRE_2FA`); turns off two-step verification by app or by e-mail |
+| POST | `/auth/email-2fa/setup` | `{"password","email"}` | mails a code to confirm the address: `{"sentTo"}`; 409 `mail_not_configured` without a mail server (the first e-mail channel of the notifications, on or off), 409 when two-step verification is on, 502 `mail_failed` |
+| POST | `/auth/email-2fa/enable` | `{"code"}` | turns on codes by e-mail: `{"recoveryCodes"}`; ends the other sessions |
+| POST | `/auth/email-2fa/send` | - | mails a code to confirm turning it off or new recovery codes (the `code` of those calls) |
 | POST | `/auth/totp/recovery-codes` | `{"password","code"}` | `{"recoveryCodes":[...]}` (regenerate) |
 | GET | `/auth/sessions` | - | (current session first, then by lastSeenAt desc; expired sessions are not listed) `[{"id","client","deviceName","ip","userAgent","createdAt","lastSeenAt","current":bool}]` |
 | DELETE | `/auth/sessions/{id}` | - | 204 |
 | POST | `/auth/sessions/revoke-others` | - | `{"revoked":N}` signs out every session of the caller except the current one |
 
 `mfaToken` is valid 5 minutes, max 5 attempts.
+
+Two-step verification by e-mail: the answer to the right password is `{"mfaRequired":true,"mfaToken","mfaMethod":"email","sentTo":"g•••i@example.com","mailError"?}` and the code is mailed at once (valid 10 minutes, 5 tries); `mailError` is `mail_failed`, or `too_many_requests` while an unused code is still on its way. With the app `mfaMethod` is `totp`. An account uses one of the two; full access needs the app. `/meta/info` has `features.emailCodes` when a mail server is set up; users carry `mfaEmail` ("" when not used).
 
 Login lockout: failures are counted per (client IP, username) pair (5 failures -> 15 min, doubling),
 per IP (25) and per username across all IPs (30). The per-username lock is looser and does NOT apply

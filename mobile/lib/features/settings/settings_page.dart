@@ -157,13 +157,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final l = context.l;
     final user = ref.read(authProvider).user;
     final api = ref.read(apiProvider)!;
-    if (user?.totpEnabled != true) {
+    if (user?.hasTwoStep != true) {
       await Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (c) => Scaffold(
           appBar: AppBar(title: Text(l.twoFaEnable)),
           body: SafeArea(
             child: ListView(padding: const EdgeInsets.all(20), children: [
-              TotpEnrollmentFlow(onFinished: () {
+              TwoStepEnrollmentFlow(onFinished: () {
                 Navigator.pop(c);
                 ref.read(authProvider.notifier).refreshMe();
               }),
@@ -184,6 +184,17 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       ),
     );
     if (v == null || !mounted) return;
+    // With e-mail verification the code to confirm with is mailed first.
+    if (user!.mfaEmail.isNotEmpty) {
+      try {
+        final to = await api.emailTwoStepSend();
+        if (mounted) showSnack(context, l.twoStepSent(to));
+      } catch (e) {
+        if (mounted) showError(context, e);
+        return;
+      }
+      if (!mounted) return;
+    }
     final creds = await _askPasswordAndCode(v == 'regen' ? l.regenerateRecovery : l.twoFaDisable);
     if (creds == null || !mounted) return;
     try {
@@ -267,7 +278,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         ListTile(
           leading: const Icon(Icons.shield_outlined),
           title: Text(l.twoFaTitle),
-          subtitle: Text(user?.totpEnabled == true ? l.twoFaOn : l.twoFaOff),
+          subtitle: Text(user?.mfaEmail.isNotEmpty == true ? l.twoStepOnEmail(user!.mfaEmail) : user?.totpEnabled == true ? l.twoFaOn : l.twoFaOff),
           trailing: const Icon(Icons.chevron_right),
           onTap: _twoFa,
         ),
@@ -277,7 +288,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           ListTile(
             leading: Icon(Icons.warning_amber_rounded, color: context.cs.error),
             title: Text(l.fullAccessInactiveTitle),
-            subtitle: Text(l.fullAccessInactiveHint),
+            subtitle: Text(user?.mfaEmail.isNotEmpty == true ? l.twoStepFullNeedsApp : l.fullAccessInactiveHint),
             isThreeLine: true,
             onTap: _twoFa,
           ),

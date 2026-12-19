@@ -71,39 +71,7 @@ class _TotpEnrollmentFlowState extends ConsumerState<TotpEnrollmentFlow> {
   @override
   Widget build(BuildContext context) {
     final l = context.l;
-    if (_recovery != null) {
-      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(l.recoveryCodesTitle, style: context.tt.titleLarge),
-        const SizedBox(height: 8),
-        Text(l.recoveryCodesHint),
-        const SizedBox(height: 16),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: SelectableText(_recovery!.join('\n'), style: const TextStyle(fontFamily: 'monospace', fontSize: 16, height: 1.6)),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Row(children: [
-          OutlinedButton.icon(
-            icon: const Icon(Icons.copy),
-            label: Text(l.copy),
-            onPressed: () async {
-              await Clipboard.setData(ClipboardData(text: _recovery!.join('\n')));
-              if (context.mounted) showSnack(context, l.copied);
-            },
-          ),
-          const SizedBox(width: 8),
-          OutlinedButton.icon(
-            icon: const Icon(Icons.ios_share),
-            label: Text(l.share),
-            onPressed: () => shareText(context, _recovery!.join('\n')),
-          ),
-        ]),
-        const SizedBox(height: 24),
-        FilledButton(onPressed: widget.onFinished, child: Text(l.recoverySaved)),
-      ]);
-    }
+    if (_recovery != null) return RecoveryCodesView(codes: _recovery!, onFinished: widget.onFinished);
     if (_setup == null) {
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(l.twoFaSetupIntro),
@@ -152,6 +120,185 @@ class _TotpEnrollmentFlowState extends ConsumerState<TotpEnrollmentFlow> {
   }
 }
 
+/// The new recovery codes, with copy and share, and the button that finishes the setup.
+class RecoveryCodesView extends StatelessWidget {
+  const RecoveryCodesView({super.key, required this.codes, required this.onFinished});
+  final List<String> codes;
+  final VoidCallback onFinished;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(l.recoveryCodesTitle, style: context.tt.titleLarge),
+        const SizedBox(height: 8),
+        Text(l.recoveryCodesHint),
+        const SizedBox(height: 16),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: SelectableText(codes.join('\n'), style: const TextStyle(fontFamily: 'monospace', fontSize: 16, height: 1.6)),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Row(children: [
+          OutlinedButton.icon(
+            icon: const Icon(Icons.copy),
+            label: Text(l.copy),
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: codes.join('\n')));
+              if (context.mounted) showSnack(context, l.copied);
+            },
+          ),
+          const SizedBox(width: 8),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.ios_share),
+            label: Text(l.share),
+            onPressed: () => shareText(context, codes.join('\n')),
+          ),
+        ]),
+        const SizedBox(height: 24),
+        FilledButton(onPressed: onFinished, child: Text(l.recoverySaved)),
+      ]);
+  }
+}
+
+/// Two-step verification setup: when the server can send mail, first a choice between the
+/// authenticator app and codes by e-mail (one of the two); otherwise the app.
+class TwoStepEnrollmentFlow extends ConsumerStatefulWidget {
+  const TwoStepEnrollmentFlow({super.key, required this.onFinished});
+  final VoidCallback onFinished;
+
+  @override
+  ConsumerState<TwoStepEnrollmentFlow> createState() => _TwoStepEnrollmentFlowState();
+}
+
+class _TwoStepEnrollmentFlowState extends ConsumerState<TwoStepEnrollmentFlow> {
+  late final Future<bool> _emailCodes = ref.read(apiProvider)!.info().then((i) => i.emailCodes).catchError((Object _) => false);
+  String? _method;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return FutureBuilder<bool>(
+      future: _emailCodes,
+      builder: (context, snap) {
+        if (!snap.hasData) return const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()));
+        final method = snap.data! ? _method : 'app';
+        if (method == 'app') return TotpEnrollmentFlow(onFinished: widget.onFinished);
+        if (method == 'email') return _EmailEnrollmentFlow(onFinished: widget.onFinished);
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(l.twoStepChoose),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.phonelink_lock_outlined),
+              title: Text(l.twoStepApp),
+              subtitle: Text(l.twoStepAppHint),
+              onTap: () => setState(() => _method = 'app'),
+            ),
+          ),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.mail_outline),
+              title: Text(l.twoStepEmail),
+              subtitle: Text(l.twoStepEmailHint),
+              onTap: () => setState(() => _method = 'email'),
+            ),
+          ),
+        ]);
+      },
+    );
+  }
+}
+
+/// E-mail setup: address and password, the mailed code, recovery codes.
+class _EmailEnrollmentFlow extends ConsumerStatefulWidget {
+  const _EmailEnrollmentFlow({required this.onFinished});
+  final VoidCallback onFinished;
+
+  @override
+  ConsumerState<_EmailEnrollmentFlow> createState() => _EmailEnrollmentFlowState();
+}
+
+class _EmailEnrollmentFlowState extends ConsumerState<_EmailEnrollmentFlow> {
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  final _code = TextEditingController();
+  String? _sentTo;
+  List<String>? _recovery;
+  bool _busy = false;
+  String? _error;
+
+  Future<void> _run(Future<void> Function() f) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await f();
+    } catch (e) {
+      if (mounted) setState(() => _error = errorText(context, e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _send() => _run(() async {
+        final to = await ref.read(apiProvider)!.emailTwoStepSetup(_password.text, _email.text.trim());
+        if (mounted) setState(() => _sentTo = to);
+      });
+
+  Future<void> _enable() => _run(() async {
+        final codes = await ref.read(apiProvider)!.emailTwoStepEnable(_code.text.trim());
+        if (mounted) setState(() => _recovery = codes);
+      });
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    if (_recovery != null) return RecoveryCodesView(codes: _recovery!, onFinished: widget.onFinished);
+    if (_sentTo == null) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(l.twoStepEmailIntro),
+        const SizedBox(height: 16),
+        TextField(
+          controller: _email,
+          keyboardType: TextInputType.emailAddress,
+          autocorrect: false,
+          decoration: InputDecoration(labelText: l.twoStepAddress, border: const OutlineInputBorder()),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _password,
+          obscureText: true,
+          decoration: InputDecoration(labelText: l.currentPassword, border: const OutlineInputBorder()),
+          onSubmitted: (_) => _send(),
+        ),
+        if (_error != null) _ErrorLine(_error!),
+        const SizedBox(height: 16),
+        FilledButton(onPressed: _busy ? null : _send, child: _busy ? const _Spinner() : Text(l.twoStepSendCode)),
+      ]);
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(l.twoStepSent(_sentTo!)),
+      const SizedBox(height: 16),
+      TextField(
+        controller: _code,
+        keyboardType: TextInputType.number,
+        maxLength: 6,
+        autofocus: true,
+        decoration: InputDecoration(labelText: l.twoFaCode, border: const OutlineInputBorder()),
+        onSubmitted: (_) => _enable(),
+      ),
+      if (_error != null) _ErrorLine(_error!),
+      const SizedBox(height: 8),
+      FilledButton(onPressed: _busy ? null : _enable, child: _busy ? const _Spinner() : Text(l.verifyAndEnable)),
+      TextButton(onPressed: _busy ? null : _send, child: Text(l.twoStepSendAgain)),
+    ]);
+  }
+}
+
 class _ErrorLine extends StatelessWidget {
   const _ErrorLine(this.text);
   final String text;
@@ -187,7 +334,7 @@ class EnrollmentPage extends ConsumerWidget {
             child: Padding(padding: const EdgeInsets.all(16), child: Text(l.twoFaRequiredBody)),
           ),
           const SizedBox(height: 20),
-          TotpEnrollmentFlow(onFinished: () => ref.read(authProvider.notifier).enrollmentDone()),
+          TwoStepEnrollmentFlow(onFinished: () => ref.read(authProvider.notifier).enrollmentDone()),
         ]),
       ),
     );

@@ -2577,4 +2577,61 @@ class AppLocalizationsRu extends AppLocalizations {
   String inboxLinkOpened(String name) {
     return 'Ваша ссылка $name была открыта';
   }
+
+  @override
+  String get twoStepChoose => 'Как вы хотите получать коды?';
+
+  @override
+  String get twoStepApp => 'Приложение-аутентификатор';
+
+  @override
+  String get twoStepAppHint =>
+      'Код из приложения вроде Aegis или Google Authenticator. Надёжнее всего; нужно для полного доступа.';
+
+  @override
+  String get twoStepEmail => 'Эл. почта';
+
+  @override
+  String get twoStepEmailHint =>
+      'При каждом входе вам отправляется код по почте.';
+
+  @override
+  String get twoStepEmailIntro =>
+      'При каждом входе на этот адрес будет приходить 6-значный код.';
+
+  @override
+  String get twoStepAddress => 'Адрес эл. почты';
+
+  @override
+  String get twoStepSendCode => 'Отправить код';
+
+  @override
+  String twoStepSent(String addr) {
+    return 'Мы отправили код на $addr.';
+  }
+
+  @override
+  String get twoStepSendAgain => 'Отправить ещё раз';
+
+  @override
+  String twoStepLoginHint(String addr) {
+    return 'Мы отправили 6-значный код на $addr. Введите его здесь или код восстановления.';
+  }
+
+  @override
+  String get twoStepMailWait =>
+      'Код был отправлен только что: проверьте почту (и папку «Спам»).';
+
+  @override
+  String get twoStepMailFailed =>
+      'Не удалось отправить код по почте. Попробуйте чуть позже или используйте код восстановления.';
+
+  @override
+  String twoStepOnEmail(String addr) {
+    return 'Двухэтапная проверка включена: коды приходят на $addr.';
+  }
+
+  @override
+  String get twoStepFullNeedsApp =>
+      'Для полного доступа нужно приложение-аутентификатор: кодов по почте недостаточно. Отключите двухэтапную проверку и включите её снова с приложением.';
 }

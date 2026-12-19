@@ -671,5 +671,20 @@
   "inboxAlbumShare": "{by} udostępnił(a) Ci album {name}",
   "inboxNewPeople": "W Twoich zdjęciach znaleziono nowe osoby",
   "inboxSharedAdd": "{by} dodał(a) zdjęcia do {name}",
-  "inboxLinkOpened": "Twój link {name} został otwarty"
+  "inboxLinkOpened": "Twój link {name} został otwarty",
+  "twoStepChoose": "Jak chcesz otrzymywać kody?",
+  "twoStepApp": "Aplikacja uwierzytelniająca",
+  "twoStepAppHint": "Kod z aplikacji takiej jak Aegis lub Google Authenticator. Najbezpieczniejsze; wymagane do pełnego dostępu.",
+  "twoStepEmail": "E-mail",
+  "twoStepEmailHint": "Przy każdym logowaniu wysyłamy Ci kod e-mailem.",
+  "twoStepEmailIntro": "Przy każdym logowaniu na ten adres zostanie wysłany 6-cyfrowy kod.",
+  "twoStepAddress": "Adres e-mail",
+  "twoStepSendCode": "Wyślij kod",
+  "twoStepSent": "Wysłaliśmy kod na {addr}.",
+  "twoStepSendAgain": "Wyślij ponownie",
+  "twoStepLoginHint": "Wysłaliśmy 6-cyfrowy kod na {addr}. Wpisz go tutaj lub kod odzyskiwania.",
+  "twoStepMailWait": "Kod został wysłany przed chwilą: sprawdź pocztę (i folder spam).",
+  "twoStepMailFailed": "Nie udało się wysłać kodu e-mailem. Spróbuj ponownie za chwilę lub użyj kodu odzyskiwania.",
+  "twoStepOnEmail": "Weryfikacja dwuetapowa jest włączona: kody są wysyłane na {addr}.",
+  "twoStepFullNeedsApp": "Pełny dostęp wymaga aplikacji uwierzytelniającej: kody e-mailem nie wystarczą. Wyłącz weryfikację dwuetapową i włącz ją ponownie z aplikacją."
 }

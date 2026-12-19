@@ -2517,4 +2517,61 @@ class AppLocalizationsNl extends AppLocalizations {
   String inboxLinkOpened(String name) {
     return 'Je link $name is geopend';
   }
+
+  @override
+  String get twoStepChoose => 'Hoe wilt u de codes ontvangen?';
+
+  @override
+  String get twoStepApp => 'Authenticator-app';
+
+  @override
+  String get twoStepAppHint =>
+      'Een code uit een app zoals Aegis of Google Authenticator. Het veiligst; nodig voor volledige toegang.';
+
+  @override
+  String get twoStepEmail => 'E-mail';
+
+  @override
+  String get twoStepEmailHint =>
+      'Bij elke aanmelding krijgt u een code per e-mail.';
+
+  @override
+  String get twoStepEmailIntro =>
+      'Bij elke aanmelding wordt een code van 6 cijfers naar dit adres gestuurd.';
+
+  @override
+  String get twoStepAddress => 'E-mailadres';
+
+  @override
+  String get twoStepSendCode => 'Code sturen';
+
+  @override
+  String twoStepSent(String addr) {
+    return 'We hebben een code naar $addr gestuurd.';
+  }
+
+  @override
+  String get twoStepSendAgain => 'Opnieuw sturen';
+
+  @override
+  String twoStepLoginHint(String addr) {
+    return 'We hebben een code van 6 cijfers naar $addr gestuurd. Vul die hier in, of een herstelcode.';
+  }
+
+  @override
+  String get twoStepMailWait =>
+      'Er is net een code gestuurd: kijk in uw e-mail (en de spammap).';
+
+  @override
+  String get twoStepMailFailed =>
+      'De code kon niet per e-mail worden verstuurd. Probeer het zo opnieuw of gebruik een herstelcode.';
+
+  @override
+  String twoStepOnEmail(String addr) {
+    return 'Verificatie in twee stappen staat aan: de codes gaan naar $addr.';
+  }
+
+  @override
+  String get twoStepFullNeedsApp =>
+      'Volledige toegang vereist de authenticator-app: codes per e-mail zijn niet genoeg. Zet verificatie in twee stappen uit en stel die opnieuw in met de app.';
 }

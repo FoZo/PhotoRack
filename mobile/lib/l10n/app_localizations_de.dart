@@ -2521,4 +2521,61 @@ class AppLocalizationsDe extends AppLocalizations {
   String inboxLinkOpened(String name) {
     return 'Ihr Link $name wurde geöffnet';
   }
+
+  @override
+  String get twoStepChoose => 'Wie möchten Sie die Codes erhalten?';
+
+  @override
+  String get twoStepApp => 'Authenticator-App';
+
+  @override
+  String get twoStepAppHint =>
+      'Ein Code aus einer App wie Aegis oder Google Authenticator. Am sichersten; nötig für den Vollzugriff.';
+
+  @override
+  String get twoStepEmail => 'E-Mail';
+
+  @override
+  String get twoStepEmailHint =>
+      'Bei jeder Anmeldung wird Ihnen ein Code per E-Mail geschickt.';
+
+  @override
+  String get twoStepEmailIntro =>
+      'Bei jeder Anmeldung wird ein 6-stelliger Code an diese Adresse geschickt.';
+
+  @override
+  String get twoStepAddress => 'E-Mail-Adresse';
+
+  @override
+  String get twoStepSendCode => 'Code senden';
+
+  @override
+  String twoStepSent(String addr) {
+    return 'Wir haben einen Code an $addr geschickt.';
+  }
+
+  @override
+  String get twoStepSendAgain => 'Erneut senden';
+
+  @override
+  String twoStepLoginHint(String addr) {
+    return 'Wir haben einen 6-stelligen Code an $addr geschickt. Geben Sie ihn hier ein, oder einen Wiederherstellungscode.';
+  }
+
+  @override
+  String get twoStepMailWait =>
+      'Gerade wurde ein Code gesendet: Prüfen Sie Ihre E-Mails (auch den Spam-Ordner).';
+
+  @override
+  String get twoStepMailFailed =>
+      'Der Code konnte nicht per E-Mail gesendet werden. Versuchen Sie es gleich noch einmal oder verwenden Sie einen Wiederherstellungscode.';
+
+  @override
+  String twoStepOnEmail(String addr) {
+    return 'Die Zwei-Schritt-Bestätigung ist aktiv: Die Codes gehen an $addr.';
+  }
+
+  @override
+  String get twoStepFullNeedsApp =>
+      'Der Vollzugriff braucht die Authenticator-App: Codes per E-Mail reichen nicht. Schalten Sie die Zwei-Schritt-Bestätigung aus und richten Sie sie mit der App neu ein.';
 }

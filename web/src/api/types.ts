@@ -14,6 +14,8 @@ export interface User {
   displayName: string
   isAdmin: boolean
   totpEnabled: boolean
+  /** Two-step verification by e-mail: where the codes go; "" when not used. */
+  mfaEmail?: string
   disabled: boolean
   createdAt: string
   quotaBytes: number | null
@@ -238,6 +240,12 @@ export interface MeResponse {
 export interface LoginResponse {
   mfaRequired?: boolean
   mfaToken?: string
+  /** How the second step's code comes: the authenticator app or e-mail. */
+  mfaMethod?: 'totp' | 'email'
+  /** With e-mail: the (partly hidden) address the code was sent to. */
+  sentTo?: string
+  /** With e-mail: why the code was not sent (mail_failed, mail_not_configured, too_many_requests). */
+  mailError?: string
   user?: User
   enrollmentRequired?: boolean
 }
@@ -472,7 +480,7 @@ export interface MetaInfo {
   apiMajor?: number
   storageOk?: boolean
   require2fa: boolean
-  features?: { faces?: boolean; rawEditor?: boolean }
+  features?: { faces?: boolean; rawEditor?: boolean; emailCodes?: boolean }
 }
 
 /** RAW editor settings (server/internal/develop/settings.go): sliders are -100..100 unless noted. */

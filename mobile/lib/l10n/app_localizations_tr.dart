@@ -2508,4 +2508,61 @@ class AppLocalizationsTr extends AppLocalizations {
   String inboxLinkOpened(String name) {
     return '$name bağlantınız açıldı';
   }
+
+  @override
+  String get twoStepChoose => 'Kodları nasıl almak istersiniz?';
+
+  @override
+  String get twoStepApp => 'Kimlik doğrulama uygulaması';
+
+  @override
+  String get twoStepAppHint =>
+      'Aegis veya Google Authenticator gibi bir uygulamadan kod. En güvenlisi; tam erişim için gerekir.';
+
+  @override
+  String get twoStepEmail => 'E-posta';
+
+  @override
+  String get twoStepEmailHint =>
+      'Her girişte size e-postayla bir kod gönderilir.';
+
+  @override
+  String get twoStepEmailIntro =>
+      'Her girişte bu adrese 6 haneli bir kod gönderilecek.';
+
+  @override
+  String get twoStepAddress => 'E-posta adresi';
+
+  @override
+  String get twoStepSendCode => 'Kod gönder';
+
+  @override
+  String twoStepSent(String addr) {
+    return '$addr adresine bir kod gönderdik.';
+  }
+
+  @override
+  String get twoStepSendAgain => 'Yeniden gönder';
+
+  @override
+  String twoStepLoginHint(String addr) {
+    return '$addr adresine 6 haneli bir kod gönderdik. Buraya girin veya bir kurtarma kodu girin.';
+  }
+
+  @override
+  String get twoStepMailWait =>
+      'Az önce bir kod gönderildi: e-postanızı (ve istenmeyen klasörünü) kontrol edin.';
+
+  @override
+  String get twoStepMailFailed =>
+      'Kod e-postayla gönderilemedi. Birazdan yeniden deneyin veya bir kurtarma kodu kullanın.';
+
+  @override
+  String twoStepOnEmail(String addr) {
+    return 'İki adımlı doğrulama açık: kodlar $addr adresine gönderilir.';
+  }
+
+  @override
+  String get twoStepFullNeedsApp =>
+      'Tam erişim kimlik doğrulama uygulaması gerektirir: e-posta kodları yetmez. İki adımlı doğrulamayı kapatıp uygulamayla yeniden açın.';
 }

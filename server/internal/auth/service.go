@@ -98,7 +98,8 @@ type User struct {
 	IsAdmin      bool
 	Disabled     bool
 	TOTPEnabled  bool
-	FullAccess   bool // flag set by an administrator; see FullAccessActive
+	MFAEmail     string // two-step verification by e-mail: the codes' address; "" = not used
+	FullAccess   bool   // flag set by an administrator; see FullAccessActive
 	QuotaBytes   *int64
 	Settings     Settings
 	AllowedIPs   []string // addresses the account may be used from; empty = everywhere
@@ -109,7 +110,11 @@ type User struct {
 
 // FullAccessActive reports whether the full-access flag is actually effective: the
 // account must be enabled and have two-factor authentication turned on.
+// E-mail codes do not count: full access needs the authenticator app.
 func (u *User) FullAccessActive() bool { return u.FullAccess && u.TOTPEnabled && !u.Disabled }
+
+// HasMFA reports whether the account has two-step verification, by app or by e-mail.
+func (u *User) HasMFA() bool { return u.TOTPEnabled || u.MFAEmail != "" }
 
 // Service holds auth state.
 type Service struct {
@@ -118,6 +123,7 @@ type Service struct {
 	Issuer     string
 	mu         sync.Mutex
 	mfa        map[string]*mfaEntry
+	mailCodes  map[int64]*mailCode
 	Require2FA bool
 	// OnRevoke, if set, is called with the ids of sessions that were just revoked.
 	OnRevoke func(ids ...string)
@@ -133,10 +139,10 @@ type mfaEntry struct {
 
 // NewService creates the service.
 func NewService(d *db.DB, key []byte, issuer string, require2FA bool) *Service {
-	return &Service{DB: d, Key: key, Issuer: issuer, Require2FA: require2FA, mfa: map[string]*mfaEntry{}}
+	return &Service{DB: d, Key: key, Issuer: issuer, Require2FA: require2FA, mfa: map[string]*mfaEntry{}, mailCodes: map[int64]*mailCode{}}
 }
 
-const userCols = `id,username,display_name,password_hash,is_admin,disabled,totp_enabled,full_access,quota_bytes,settings,created_at,totp_last_step,totp_secret_enc,allowed_ips`
+const userCols = `id,username,display_name,password_hash,is_admin,disabled,totp_enabled,full_access,quota_bytes,settings,created_at,totp_last_step,totp_secret_enc,allowed_ips,mfa_email`
 
 type rowScanner interface{ Scan(dest ...any) error }
 
@@ -146,7 +152,7 @@ func scanUser(r rowScanner) (*User, error) {
 	var settings, ips string
 	var created int64
 	var enc []byte
-	if err := r.Scan(&u.ID, &u.Username, &u.DisplayName, &u.PasswordHash, &admin, &dis, &tot, &fa, &u.QuotaBytes, &settings, &created, &u.totpLastStep, &enc, &ips); err != nil {
+	if err := r.Scan(&u.ID, &u.Username, &u.DisplayName, &u.PasswordHash, &admin, &dis, &tot, &fa, &u.QuotaBytes, &settings, &created, &u.totpLastStep, &enc, &ips, &u.MFAEmail); err != nil {
 		if err == sql.ErrNoRows {
 			return nil, ErrNotFound
 		}
@@ -624,6 +630,17 @@ func (s *Service) UseMFAAttempt(tok string) (*MFAResult, bool) {
 	return &MFAResult{e.userID, e.client, e.device}, true
 }
 
+// PeekMFA returns the data of a valid token without counting an attempt.
+func (s *Service) PeekMFA(tok string) (*MFAResult, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	e, ok := s.mfa[HashToken(tok)]
+	if !ok || time.Now().After(e.expires) || e.attempts >= 5 {
+		return nil, false
+	}
+	return &MFAResult{e.userID, e.client, e.device}, true
+}
+
 // FinishMFA invalidates the token after success.
 func (s *Service) FinishMFA(tok string) {
 	s.mu.Lock()
@@ -640,7 +657,7 @@ func (s *Service) decryptSecret(enc []byte) (string, error) {
 
 // BeginTOTPSetup generates a pending secret and returns it with the otpauth URL and QR PNG data URI.
 func (s *Service) BeginTOTPSetup(ctx context.Context, u *User) (secret, url, qr string, err error) {
-	if u.TOTPEnabled {
+	if u.HasMFA() {
 		return "", "", "", ErrTOTPState
 	}
 	key, err := totp.Generate(totp.GenerateOpts{Issuer: s.Issuer, AccountName: u.Username, Period: 30, Digits: otp.DigitsSix, Algorithm: otp.AlgorithmSHA1, SecretSize: 20})
@@ -740,7 +757,7 @@ func (s *Service) regenRecovery(ctx context.Context, tx *sql.Tx, userID int64) (
 // EnableTOTP verifies the code against the pending secret, activates 2FA and returns recovery codes.
 func (s *Service) EnableTOTP(ctx context.Context, u *User, code string) ([]string, error) {
 	var enc []byte
-	if err := s.DB.R.QueryRowContext(ctx, `SELECT totp_pending_enc FROM users WHERE id=?`, u.ID).Scan(&enc); err != nil || len(enc) == 0 || u.TOTPEnabled {
+	if err := s.DB.R.QueryRowContext(ctx, `SELECT totp_pending_enc FROM users WHERE id=?`, u.ID).Scan(&enc); err != nil || len(enc) == 0 || u.HasMFA() {
 		return nil, ErrTOTPState
 	}
 	secret, err := s.decryptSecret(enc)
@@ -753,7 +770,7 @@ func (s *Service) EnableTOTP(ctx context.Context, u *User, code string) ([]strin
 	}
 	var codes []string
 	err = s.DB.Tx(ctx, func(tx *sql.Tx) error {
-		if _, err := tx.ExecContext(ctx, `UPDATE users SET totp_secret_enc=?, totp_pending_enc=NULL, totp_enabled=1, totp_last_step=? WHERE id=?`, enc, st, u.ID); err != nil {
+		if _, err := tx.ExecContext(ctx, `UPDATE users SET totp_secret_enc=?, totp_pending_enc=NULL, totp_enabled=1, totp_last_step=? WHERE id=? AND mfa_email=''`, enc, st, u.ID); err != nil {
 			return err
 		}
 		var e error
@@ -763,10 +780,11 @@ func (s *Service) EnableTOTP(ctx context.Context, u *User, code string) ([]strin
 	return codes, err
 }
 
-// DisableTOTP turns 2FA off and drops secrets and recovery codes.
+// DisableTOTP turns two-step verification off (app or e-mail) and drops secrets and recovery codes.
 func (s *Service) DisableTOTP(ctx context.Context, userID int64) error {
+	s.forgetMailCodes(userID)
 	return s.DB.Tx(ctx, func(tx *sql.Tx) error {
-		if _, err := tx.ExecContext(ctx, `UPDATE users SET totp_secret_enc=NULL, totp_pending_enc=NULL, totp_enabled=0, totp_last_step=0 WHERE id=?`, userID); err != nil {
+		if _, err := tx.ExecContext(ctx, `UPDATE users SET totp_secret_enc=NULL, totp_pending_enc=NULL, totp_enabled=0, totp_last_step=0, mfa_email='' WHERE id=?`, userID); err != nil {
 			return err
 		}
 		_, err := tx.ExecContext(ctx, `DELETE FROM recovery_codes WHERE user_id=?`, userID)
@@ -801,10 +819,15 @@ func LooksLikeRecovery(code string) bool {
 	return len(code) == 11 && code[5] == '-'
 }
 
-// VerifySecondFactor accepts a TOTP code or a recovery code.
+// VerifySecondFactor accepts a TOTP code (or, with e-mail verification, the last code sent by
+// e-mail) or a recovery code.
 func (s *Service) VerifySecondFactor(ctx context.Context, u *User, code string) bool {
 	if LooksLikeRecovery(code) {
 		return s.UseRecoveryCode(ctx, u.ID, code)
+	}
+	if u.MFAEmail != "" {
+		_, ok := s.CheckMailCode(u.ID, PurposeSignIn, code)
+		return ok
 	}
 	return s.VerifyTOTP(ctx, u, code)
 }

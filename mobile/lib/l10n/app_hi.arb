@@ -671,5 +671,20 @@
   "inboxAlbumShare": "{by} ने आपके साथ एल्बम {name} साझा किया",
   "inboxNewPeople": "आपकी फ़ोटो में नए लोग मिले",
   "inboxSharedAdd": "{by} ने {name} में फ़ोटो जोड़ीं",
-  "inboxLinkOpened": "आपका लिंक {name} खोला गया"
+  "inboxLinkOpened": "आपका लिंक {name} खोला गया",
+  "twoStepChoose": "आप कोड कैसे पाना चाहते हैं?",
+  "twoStepApp": "ऑथेंटिकेटर ऐप",
+  "twoStepAppHint": "Aegis या Google Authenticator जैसे ऐप से कोड। सबसे सुरक्षित; पूर्ण पहुँच के लिए ज़रूरी।",
+  "twoStepEmail": "ईमेल",
+  "twoStepEmailHint": "हर साइन-इन पर आपको ईमेल से कोड भेजा जाता है।",
+  "twoStepEmailIntro": "हर साइन-इन पर इस पते पर 6 अंकों का कोड भेजा जाएगा।",
+  "twoStepAddress": "ईमेल पता",
+  "twoStepSendCode": "कोड भेजें",
+  "twoStepSent": "हमने {addr} पर कोड भेजा है।",
+  "twoStepSendAgain": "फिर से भेजें",
+  "twoStepLoginHint": "हमने {addr} पर 6 अंकों का कोड भेजा है। उसे यहाँ डालें, या कोई रिकवरी कोड।",
+  "twoStepMailWait": "अभी-अभी एक कोड भेजा गया था: अपना ईमेल (और स्पैम फ़ोल्डर) देखें।",
+  "twoStepMailFailed": "कोड ईमेल से नहीं भेजा जा सका। थोड़ी देर में फिर कोशिश करें या रिकवरी कोड इस्तेमाल करें।",
+  "twoStepOnEmail": "दो-चरणीय सत्यापन चालू है: कोड {addr} पर भेजे जाते हैं।",
+  "twoStepFullNeedsApp": "पूर्ण पहुँच के लिए ऑथेंटिकेटर ऐप चाहिए: ईमेल कोड काफ़ी नहीं हैं। दो-चरणीय सत्यापन बंद करें और ऐप के साथ फिर से चालू करें।"
 }

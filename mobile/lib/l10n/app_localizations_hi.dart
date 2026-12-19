@@ -2496,4 +2496,60 @@ class AppLocalizationsHi extends AppLocalizations {
   String inboxLinkOpened(String name) {
     return 'आपका लिंक $name खोला गया';
   }
+
+  @override
+  String get twoStepChoose => 'आप कोड कैसे पाना चाहते हैं?';
+
+  @override
+  String get twoStepApp => 'ऑथेंटिकेटर ऐप';
+
+  @override
+  String get twoStepAppHint =>
+      'Aegis या Google Authenticator जैसे ऐप से कोड। सबसे सुरक्षित; पूर्ण पहुँच के लिए ज़रूरी।';
+
+  @override
+  String get twoStepEmail => 'ईमेल';
+
+  @override
+  String get twoStepEmailHint => 'हर साइन-इन पर आपको ईमेल से कोड भेजा जाता है।';
+
+  @override
+  String get twoStepEmailIntro =>
+      'हर साइन-इन पर इस पते पर 6 अंकों का कोड भेजा जाएगा।';
+
+  @override
+  String get twoStepAddress => 'ईमेल पता';
+
+  @override
+  String get twoStepSendCode => 'कोड भेजें';
+
+  @override
+  String twoStepSent(String addr) {
+    return 'हमने $addr पर कोड भेजा है।';
+  }
+
+  @override
+  String get twoStepSendAgain => 'फिर से भेजें';
+
+  @override
+  String twoStepLoginHint(String addr) {
+    return 'हमने $addr पर 6 अंकों का कोड भेजा है। उसे यहाँ डालें, या कोई रिकवरी कोड।';
+  }
+
+  @override
+  String get twoStepMailWait =>
+      'अभी-अभी एक कोड भेजा गया था: अपना ईमेल (और स्पैम फ़ोल्डर) देखें।';
+
+  @override
+  String get twoStepMailFailed =>
+      'कोड ईमेल से नहीं भेजा जा सका। थोड़ी देर में फिर कोशिश करें या रिकवरी कोड इस्तेमाल करें।';
+
+  @override
+  String twoStepOnEmail(String addr) {
+    return 'दो-चरणीय सत्यापन चालू है: कोड $addr पर भेजे जाते हैं।';
+  }
+
+  @override
+  String get twoStepFullNeedsApp =>
+      'पूर्ण पहुँच के लिए ऑथेंटिकेटर ऐप चाहिए: ईमेल कोड काफ़ी नहीं हैं। दो-चरणीय सत्यापन बंद करें और ऐप के साथ फिर से चालू करें।';
 }

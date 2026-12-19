@@ -7,6 +7,8 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.8.2] - 2026-12-19
+
 ### Fixed
 - Android app: the background backup failed every time ("Backup stopped", or the notification
   about an interrupted copy) and only the backup started in the app worked. Without a screen the
@@ -472,7 +474,8 @@ All notable changes to PhotoRack are documented here. The format follows
 - Android app with background backup of the camera roll.
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
-[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.8.1...HEAD
+[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.8.2...HEAD
+[1.8.2]: https://github.com/FoZo/PhotoRack/releases/tag/v1.8.2
 [1.8.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.8.1
 [1.8.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.8.0
 [1.7.2]: https://github.com/FoZo/PhotoRack/releases/tag/v1.7.2

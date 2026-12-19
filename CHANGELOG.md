@@ -7,6 +7,8 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-19
+
 ### Added
 - Two-step verification by e-mail, as an alternative to the authenticator app (an account uses one
   of the two): at sign-in a 6-digit code is mailed (valid 10 minutes, 5 tries, "Send again"). Set up
@@ -496,7 +498,8 @@ All notable changes to PhotoRack are documented here. The format follows
 - Android app with background backup of the camera roll.
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
-[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.8.2...HEAD
+[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.9.0...HEAD
+[1.9.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.9.0
 [1.8.2]: https://github.com/FoZo/PhotoRack/releases/tag/v1.8.2
 [1.8.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.8.1
 [1.8.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.8.0

@@ -2611,4 +2611,10 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get twoStepFullNeedsApp =>
       'Accesul complet necesită aplicația de autentificare: codurile pe e-mail nu ajung. Dezactivați verificarea în doi pași și activați-o din nou cu aplicația.';
+
+  @override
+  String get vaultLockOnLeave => 'La fiecare ieșire (întreabă de fiecare dată)';
+
+  @override
+  String get vaultLocksOnLeave => 'Se blochează la ieșire';
 }

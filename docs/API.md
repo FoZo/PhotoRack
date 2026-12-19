@@ -515,10 +515,10 @@ rate-limited or locked out). `POST /vaults/{id}/fs/delete` deletes permanently a
 | Method | Path | Body | Response |
 |---|---|---|---|
 | GET | `/vaults` | - | `[Vault]` caller's vaults |
-| POST | `/vaults` | `{"path":"/personal/Private","password","autoLockMinutes"?:5}` (new or existing folder in /personal, not inside another vault, no shares/links on it or below - remove them first; password min 10 chars) | `{"vault":Vault,"recoveryKey":"XXXXXXX-XXXXXXX-... (8 groups of 7)"}` (existing content -> encrypt job) |
+| POST | `/vaults` | `{"path":"/personal/Private","password","autoLockMinutes"?:5}` (`autoLockMinutes` 0..60; 0 = lock whenever it is left: the clients lock it when they leave the vault's pages, close or go to the background, and the server locks it after 5 idle minutes as a safety net; new or existing folder in /personal, not inside another vault, no shares/links on it or below - remove them first; password min 10 chars) | `{"vault":Vault,"recoveryKey":"XXXXXXX-XXXXXXX-... (8 groups of 7)"}` (existing content -> encrypt job) |
 | POST | `/vaults/{id}/unlock` | `{"password"}` or `{"recoveryKey"}` or `{"deviceId","deviceKey"}` | Vault (unlocked for this session). Lockout counters are separate per secret type (password / recovery key / device key), so password guessing never locks out a device or recovery unlock. Recovery and device unlocks do not depend on the KDF copy in the database |
 | POST | `/vaults/{id}/lock` | - | Vault |
-| PATCH | `/vaults/{id}` | `{"autoLockMinutes"}` (unlocked) | Vault |
+| PATCH | `/vaults/{id}` | `{"autoLockMinutes"}` (unlocked; 0..60) | Vault |
 | POST | `/vaults/{id}/password` | `{"currentPassword" \| "recoveryKey","newPassword"}` | 204 (re-wraps the DEK, no re-encryption) |
 | POST | `/vaults/{id}/recovery-key` | `{"password"}` | `{"recoveryKey"}` (rotates it) |
 | POST | `/vaults/{id}/devices` | `{"name","password"}` (vault must be unlocked AND the vault password is re-verified: 400 when `password` is missing, 400 `vault_bad_secret` when wrong) | `{"deviceId","deviceKey"}` (base64, returned once; store behind biometrics) |

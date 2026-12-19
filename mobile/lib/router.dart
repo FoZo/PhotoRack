@@ -25,6 +25,7 @@ import 'features/shell.dart';
 import 'features/timeline/timeline_page.dart';
 import 'ui/common.dart';
 import 'vault/vault_page.dart';
+import 'vault/vault_session.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
@@ -33,7 +34,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.listen(authProvider.select((s) => s.status), (_, _) => refresh.value++);
   ref.onDispose(refresh.dispose);
 
-  return GoRouter(
+  final router = GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: '/splash',
     refreshListenable: refresh,
@@ -137,6 +138,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
+  // Vaults that lock on leaving follow the screen the app shows.
+  void onRoute() => ref.read(vaultSessionsProvider.notifier).onLocation(router.routerDelegate.currentConfiguration.uri.path);
+  router.routerDelegate.addListener(onRoute);
+  ref.onDispose(() => router.routerDelegate.removeListener(onRoute));
+  return router;
 });
 
 class _SplashPage extends ConsumerWidget {

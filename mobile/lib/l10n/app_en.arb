@@ -1418,5 +1418,7 @@
       }
     }
   },
-  "twoStepFullNeedsApp": "Full access needs the authenticator app: codes by e-mail are not enough. Turn off two-step verification and set it up again with the app."
+  "twoStepFullNeedsApp": "Full access needs the authenticator app: codes by e-mail are not enough. Turn off two-step verification and set it up again with the app.",
+  "vaultLockOnLeave": "When I leave it (asks every time)",
+  "vaultLocksOnLeave": "Locks when you leave"
 }

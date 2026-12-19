@@ -77,6 +77,13 @@ export function lockRemaining(unlockedAt: number, lastActivity: number, minutes:
   return Math.min(idleRemaining(lastActivity, minutes, now), Math.max(0, unlockedAt + ABSOLUTE_LOCK_MS - now))
 }
 
+/** The unlocked vaults set to lock on leaving (autoLockMinutes 0) that a move from one page
+ * (pathname) to another leaves. */
+export function leftVaults<V extends { id: number; locked: boolean; autoLockMinutes: number }>(vaults: V[], from: string, to: string): V[] {
+  const inside = (p: string, id: number) => p === `/vault/${id}` || p.startsWith(`/vault/${id}/`)
+  return vaults.filter((v) => !v.locked && v.autoLockMinutes === 0 && inside(from, v.id) && !inside(to, v.id))
+}
+
 /** Relative path inside a vault from a virtual path of the vault root; '/' for the root. */
 export function vaultRelative(vaultPath: string, p: string): string {
   if (p === vaultPath) return '/'

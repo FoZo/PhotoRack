@@ -686,5 +686,7 @@
   "twoStepMailWait": "Er is net een code gestuurd: kijk in uw e-mail (en de spammap).",
   "twoStepMailFailed": "De code kon niet per e-mail worden verstuurd. Probeer het zo opnieuw of gebruik een herstelcode.",
   "twoStepOnEmail": "Verificatie in twee stappen staat aan: de codes gaan naar {addr}.",
-  "twoStepFullNeedsApp": "Volledige toegang vereist de authenticator-app: codes per e-mail zijn niet genoeg. Zet verificatie in twee stappen uit en stel die opnieuw in met de app."
+  "twoStepFullNeedsApp": "Volledige toegang vereist de authenticator-app: codes per e-mail zijn niet genoeg. Zet verificatie in twee stappen uit en stel die opnieuw in met de app.",
+  "vaultLockOnLeave": "Bij verlaten (vraagt elke keer)",
+  "vaultLocksOnLeave": "Vergrendelt bij verlaten"
 }

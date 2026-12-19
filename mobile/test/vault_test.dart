@@ -487,4 +487,17 @@ void main() {
       expect(selectionSummary(l, 2, 3), isNot(contains('1 item')));
     });
   });
+
+  group('lock on leaving', () {
+    test('0 minutes uses the safety net, others their minutes', () {
+      expect(vaultIdleTimeout(0), vaultLeaveLockIdle);
+      expect(vaultIdleTimeout(10), const Duration(minutes: 10));
+    });
+    test('only the vault route counts as inside', () {
+      expect(insideVaultRoute('/folders/vault/3', 3), isTrue);
+      expect(insideVaultRoute('/folders/vault/31', 3), isFalse);
+      expect(insideVaultRoute('/folders', 3), isFalse);
+      expect(insideVaultRoute('/timeline', 3), isFalse);
+    });
+  });
 }

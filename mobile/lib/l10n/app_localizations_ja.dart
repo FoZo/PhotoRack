@@ -2499,4 +2499,10 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get twoStepFullNeedsApp =>
       'フルアクセスには認証アプリが必要です。メールのコードでは不十分です。2 段階認証をオフにして、アプリで設定し直してください。';
+
+  @override
+  String get vaultLockOnLeave => '離れるたび（毎回確認）';
+
+  @override
+  String get vaultLocksOnLeave => '離れると施錠';
 }

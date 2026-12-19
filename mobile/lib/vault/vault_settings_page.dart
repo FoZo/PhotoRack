@@ -71,7 +71,7 @@ class _VaultSettingsPageState extends ConsumerState<VaultSettingsPage> {
       context: context,
       builder: (c) => SimpleDialog(title: Text(l.vaultAutoLock), children: [
         for (final x in vaultAutoLockChoices)
-          ListTile(title: Text(l.minutesN(x)), trailing: x == v.autoLockMinutes ? const Icon(Icons.check) : null, onTap: () => Navigator.pop(c, x)),
+          ListTile(title: Text(autoLockLabel(context, x)), trailing: x == v.autoLockMinutes ? const Icon(Icons.check) : null, onTap: () => Navigator.pop(c, x)),
       ]),
     );
     if (m == null || m == v.autoLockMinutes) return;
@@ -214,7 +214,7 @@ class _VaultSettingsPageState extends ConsumerState<VaultSettingsPage> {
             : ListView(children: [
                 ListTile(leading: const Icon(Icons.lock_outline), title: Text(v.name), subtitle: Text(v.path)),
                 const Divider(),
-                ListTile(leading: const Icon(Icons.timer_outlined), title: Text(l.vaultAutoLock), subtitle: Text(l.minutesN(v.autoLockMinutes)), onTap: _autoLock),
+                ListTile(leading: const Icon(Icons.timer_outlined), title: Text(l.vaultAutoLock), subtitle: Text(autoLockLabel(context, v.autoLockMinutes)), onTap: _autoLock),
                 _backgroundPolicyTile(l),
                 const Divider(),
                 if (_bioAvailable || _bio.isEnrolled(v.id))

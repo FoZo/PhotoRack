@@ -1431,5 +1431,7 @@
   "passkey.namePlaceholder": "مثال: هاتفي",
   "passkey.create": "إنشاء مفتاح",
   "passkey.cancelled": "لم يُنشأ مفتاح المرور.",
-  "passkey.addedOk": "أُضيف مفتاح المرور"
+  "passkey.addedOk": "أُضيف مفتاح المرور",
+  "vault.onLeave": "عند المغادرة (يسأل في كل مرة)",
+  "vault.locksOnLeave": "يُقفل عند المغادرة"
 }

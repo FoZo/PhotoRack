@@ -1375,5 +1375,7 @@
   "passkey.namePlaceholder": "örn. Telefonum",
   "passkey.create": "Anahtar oluştur",
   "passkey.cancelled": "Geçiş anahtarı oluşturulmadı.",
-  "passkey.addedOk": "Geçiş anahtarı eklendi"
+  "passkey.addedOk": "Geçiş anahtarı eklendi",
+  "vault.onLeave": "her çıkışta (her seferinde sorar)",
+  "vault.locksOnLeave": "Çıkınca kilitlenir"
 }

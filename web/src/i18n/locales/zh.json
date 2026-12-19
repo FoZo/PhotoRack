@@ -1361,5 +1361,7 @@
   "passkey.namePlaceholder": "例如：我的手机",
   "passkey.create": "创建通行密钥",
   "passkey.cancelled": "未创建通行密钥。",
-  "passkey.addedOk": "已添加通行密钥"
+  "passkey.addedOk": "已添加通行密钥",
+  "vault.onLeave": "每次离开时（每次都询问）",
+  "vault.locksOnLeave": "离开时锁定"
 }

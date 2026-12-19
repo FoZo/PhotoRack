@@ -2565,4 +2565,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get twoStepFullNeedsApp =>
       'Tam erişim kimlik doğrulama uygulaması gerektirir: e-posta kodları yetmez. İki adımlı doğrulamayı kapatıp uygulamayla yeniden açın.';
+
+  @override
+  String get vaultLockOnLeave => 'Her çıkışta (her seferinde sorar)';
+
+  @override
+  String get vaultLocksOnLeave => 'Çıkınca kilitlenir';
 }

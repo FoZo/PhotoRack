@@ -2672,4 +2672,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get twoStepFullNeedsApp =>
       'يتطلب الوصول الكامل تطبيق المصادقة: رموز البريد لا تكفي. أوقف التحقق بخطوتين ثم فعّله من جديد بالتطبيق.';
+
+  @override
+  String get vaultLockOnLeave => 'عند المغادرة (يسأل في كل مرة)';
+
+  @override
+  String get vaultLocksOnLeave => 'يُقفل عند المغادرة';
 }

@@ -53,12 +53,33 @@ class VaultSessions extends Notifier<VaultSessionsState> {
   void markUnlocked(Vault v) {
     final now = DateTime.now();
     final existing = state.unlocked[v.id];
-    final clock = existing?.clock ?? VaultIdleClock(timeout: Duration(minutes: v.autoLockMinutes), unlockedAt: now);
-    clock.timeout = Duration(minutes: v.autoLockMinutes);
+    final clock = existing?.clock ?? VaultIdleClock(timeout: vaultIdleTimeout(v.autoLockMinutes), unlockedAt: now);
+    clock.timeout = vaultIdleTimeout(v.autoLockMinutes);
     clock.touch(now);
     state = VaultSessionsState(unlocked: {...state.unlocked, v.id: VaultSession(v, clock)}, lockEpoch: state.lockEpoch);
     _ensureTicker();
   }
+
+  // ---- lock on leaving (autoLockMinutes 0) ----------------------------------
+
+  /// The app moved to another screen ([path] of the route). Vaults that lock on leaving lock when
+  /// it is not inside them any more (a moment later, so a brief hop does not count). Photos and
+  /// settings opened from a vault stay on its route.
+  void onLocation(String path) {
+    _location = path;
+    final leaving = [
+      for (final s in state.unlocked.values)
+        if (s.vault.autoLockMinutes == 0 && !insideVaultRoute(path, s.vault.id)) s.vault.id,
+    ];
+    if (leaving.isEmpty) return;
+    Timer(const Duration(milliseconds: 800), () {
+      for (final id in leaving) {
+        if (!insideVaultRoute(_location, id) && state.unlocked[id]?.vault.autoLockMinutes == 0) unawaited(lock(id));
+      }
+    });
+  }
+
+  String _location = '';
 
   /// Any successful vault request restarts the idle clock.
   void touch(int id) => state.unlocked[id]?.clock.touch(DateTime.now());
@@ -148,7 +169,14 @@ class VaultSessions extends Notifier<VaultSessionsState> {
   void onBackgrounded() {
     if (state.unlocked.isEmpty || _externalUi > 0) return;
     _backgroundedAt = DateTime.now();
-    if (policy == BackgroundLockPolicy.immediately) unawaited(lockAll());
+    if (policy == BackgroundLockPolicy.immediately) {
+      unawaited(lockAll());
+      return;
+    }
+    // Leaving the app leaves the vaults that lock on leaving.
+    for (final s in state.unlocked.values.toList()) {
+      if (s.vault.autoLockMinutes == 0) unawaited(lock(s.vault.id));
+    }
   }
 
   void onResumed() {

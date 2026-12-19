@@ -1,13 +1,14 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { api } from '../api/api'
-import { setVaultHooks } from '../api/client'
+import { API, setVaultHooks } from '../api/client'
 import type { Vault } from '../api/types'
 import { CreateVaultDialog, UnlockDialog, VaultSettingsDialog } from '../components/VaultDialogs'
 import { useToast } from './toast'
 import { useI18n } from '../i18n'
 import { parentPath } from '../lib/format'
+import { leftVaults } from '../lib/vault'
 import { purgeVaultQueries, vaultSession } from './vaultSession'
 
 export const VAULTS_KEY = ['vaults']
@@ -138,6 +139,29 @@ export function VaultProvider({ children }: { children: ReactNode }) {
     },
     [qc],
   )
+  const lockRef = useRef(lock)
+  lockRef.current = lock
+
+  // Vaults set to lock on leaving (autoLockMinutes 0): lock them when the page leaves the vault,
+  // and when the tab is closed or reloaded, so every opening asks again.
+  const { pathname } = useLocation()
+  const prevPath = useRef(pathname)
+  useEffect(() => {
+    const from = prevPath.current
+    prevPath.current = pathname
+    for (const v of leftVaults(vaultsRef.current, from, pathname)) void lockRef.current(v.id)
+  }, [pathname])
+  useEffect(() => {
+    const onHide = () => {
+      for (const v of vaultsRef.current) {
+        if (v.locked || v.autoLockMinutes !== 0) continue
+        vaultSession.markLocked(v.id)
+        void fetch(`${API}/vaults/${v.id}/lock`, { method: 'POST', keepalive: true, credentials: 'same-origin', headers: { 'X-PhotoRack-Request': '1' } }).catch(() => {})
+      }
+    }
+    window.addEventListener('pagehide', onHide)
+    return () => window.removeEventListener('pagehide', onHide)
+  }, [])
 
   const open = useCallback(
     (v: Vault) => {

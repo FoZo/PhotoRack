@@ -686,5 +686,7 @@
   "twoStepMailWait": "Kod został wysłany przed chwilą: sprawdź pocztę (i folder spam).",
   "twoStepMailFailed": "Nie udało się wysłać kodu e-mailem. Spróbuj ponownie za chwilę lub użyj kodu odzyskiwania.",
   "twoStepOnEmail": "Weryfikacja dwuetapowa jest włączona: kody są wysyłane na {addr}.",
-  "twoStepFullNeedsApp": "Pełny dostęp wymaga aplikacji uwierzytelniającej: kody e-mailem nie wystarczą. Wyłącz weryfikację dwuetapową i włącz ją ponownie z aplikacją."
+  "twoStepFullNeedsApp": "Pełny dostęp wymaga aplikacji uwierzytelniającej: kody e-mailem nie wystarczą. Wyłącz weryfikację dwuetapową i włącz ją ponownie z aplikacją.",
+  "vaultLockOnLeave": "Przy każdym wyjściu (pyta za każdym razem)",
+  "vaultLocksOnLeave": "Blokuje się po wyjściu"
 }

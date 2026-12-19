@@ -53,6 +53,16 @@ bool shouldLockAfterBackground({
   }
 }
 
+/// Idle limit of a vault that locks whenever it is left (autoLockMinutes 0): the server's
+/// safety net for when the app could not say so.
+const vaultLeaveLockIdle = Duration(minutes: 5);
+
+/// Whether a route path of the app shows the inside of the vault.
+bool insideVaultRoute(String path, int id) => path == '/folders/vault/$id';
+
+/// The idle timeout of a vault's auto-lock setting.
+Duration vaultIdleTimeout(int autoLockMinutes) => autoLockMinutes <= 0 ? vaultLeaveLockIdle : Duration(minutes: autoLockMinutes);
+
 /// Idle auto-lock clock mirroring the server: the timeout restarts on every
 /// request, and the unlock never lasts longer than [vaultAbsoluteLimit].
 class VaultIdleClock {

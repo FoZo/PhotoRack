@@ -255,10 +255,15 @@ func (s *Server) vaultTouches(rel string) bool {
 
 // ---- unlock state ----
 
+// leaveLockIdle is the idle limit of a vault that locks when it is left (autoLockMinutes 0).
+const leaveLockIdle = 5 * time.Minute
+
 func (m *vaultMgr) expired(rec *vaultRec, u *unlockInfo, now time.Time) bool {
 	idle := time.Duration(rec.AutoLock) * time.Minute
 	if idle <= 0 {
-		idle = 5 * time.Minute
+		// 0 = the clients lock it whenever the vault is left; this is only the safety net when
+		// a client could not say so (closed, crashed, offline).
+		idle = leaveLockIdle
 	}
 	return now.Sub(u.last) > idle || now.Sub(u.at) > vaultAbsoluteTimeout
 }

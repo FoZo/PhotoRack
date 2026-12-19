@@ -4248,6 +4248,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Full access needs the authenticator app: codes by e-mail are not enough. Turn off two-step verification and set it up again with the app.'**
   String get twoStepFullNeedsApp;
+
+  /// No description provided for @vaultLockOnLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'When I leave it (asks every time)'**
+  String get vaultLockOnLeave;
+
+  /// No description provided for @vaultLocksOnLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Locks when you leave'**
+  String get vaultLocksOnLeave;
 }
 
 class _AppLocalizationsDelegate

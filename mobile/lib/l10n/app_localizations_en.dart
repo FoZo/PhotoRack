@@ -2555,4 +2555,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get twoStepFullNeedsApp =>
       'Full access needs the authenticator app: codes by e-mail are not enough. Turn off two-step verification and set it up again with the app.';
+
+  @override
+  String get vaultLockOnLeave => 'When I leave it (asks every time)';
+
+  @override
+  String get vaultLocksOnLeave => 'Locks when you leave';
 }

@@ -1403,5 +1403,7 @@
   "passkey.namePlaceholder": "напр. Мой телефон",
   "passkey.create": "Создать ключ",
   "passkey.cancelled": "Ключ доступа не создан.",
-  "passkey.addedOk": "Ключ доступа добавлен"
+  "passkey.addedOk": "Ключ доступа добавлен",
+  "vault.onLeave": "при каждом выходе (спрашивать каждый раз)",
+  "vault.locksOnLeave": "Блокируется при выходе"
 }

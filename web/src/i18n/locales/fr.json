@@ -1389,5 +1389,7 @@
   "passkey.namePlaceholder": "ex. Mon téléphone",
   "passkey.create": "Créer la clé",
   "passkey.cancelled": "La clé d'accès n'a pas été créée.",
-  "passkey.addedOk": "Clé d'accès ajoutée"
+  "passkey.addedOk": "Clé d'accès ajoutée",
+  "vault.onLeave": "quand je la quitte (demande à chaque fois)",
+  "vault.locksOnLeave": "Se verrouille quand vous la quittez"
 }

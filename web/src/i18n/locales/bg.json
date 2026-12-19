@@ -1375,5 +1375,7 @@
   "passkey.namePlaceholder": "напр. Моят телефон",
   "passkey.create": "Създаване",
   "passkey.cancelled": "Passkey-ят не беше създаден.",
-  "passkey.addedOk": "Passkey-ят е добавен"
+  "passkey.addedOk": "Passkey-ят е добавен",
+  "vault.onLeave": "при всяко излизане (пита всеки път)",
+  "vault.locksOnLeave": "Заключва се при излизане"
 }

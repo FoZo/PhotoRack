@@ -77,7 +77,7 @@ function VaultCountdown({ vault }: { vault: Vault }) {
     const idn = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(idn)
   }, [])
-  const left = act ? lockRemaining(act.unlockedAt, act.lastActivity, vault.autoLockMinutes, now) : null
+  const left = act && vault.autoLockMinutes > 0 ? lockRemaining(act.unlockedAt, act.lastActivity, vault.autoLockMinutes, now) : null
   const handled = useRef(0)
   useEffect(() => {
     if (left !== 0 || !act || handled.current === act.lastActivity) return
@@ -85,6 +85,13 @@ function VaultCountdown({ vault }: { vault: Vault }) {
     handled.current = act.lastActivity
     void vaults.refresh()
   }, [left, act, vaults])
+  if (act && vault.autoLockMinutes === 0) {
+    return (
+      <span className="vault-timer" title={t('vault.timerHint')}>
+        <Icon name="lock" size={14} /> {t('vault.locksOnLeave')}
+      </span>
+    )
+  }
   if (left === null) return null
   return (
     <span className={`vault-timer${left < 60_000 ? ' soon' : ''}`} role="timer" aria-label={t('vault.locksIn', { t: formatCountdown(left) })} title={t('vault.timerHint')}>

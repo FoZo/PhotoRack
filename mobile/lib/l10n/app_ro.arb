@@ -686,5 +686,7 @@
   "twoStepMailWait": "Un cod a fost trimis adineauri: verificați e-mailul (și dosarul spam).",
   "twoStepMailFailed": "Codul nu a putut fi trimis pe e-mail. Încercați din nou peste puțin timp sau folosiți un cod de recuperare.",
   "twoStepOnEmail": "Verificarea în doi pași este activă: codurile se trimit la {addr}.",
-  "twoStepFullNeedsApp": "Accesul complet necesită aplicația de autentificare: codurile pe e-mail nu ajung. Dezactivați verificarea în doi pași și activați-o din nou cu aplicația."
+  "twoStepFullNeedsApp": "Accesul complet necesită aplicația de autentificare: codurile pe e-mail nu ajung. Dezactivați verificarea în doi pași și activați-o din nou cu aplicația.",
+  "vaultLockOnLeave": "La fiecare ieșire (întreabă de fiecare dată)",
+  "vaultLocksOnLeave": "Se blochează la ieșire"
 }

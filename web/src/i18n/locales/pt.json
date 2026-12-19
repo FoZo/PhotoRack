@@ -1389,5 +1389,7 @@
   "passkey.namePlaceholder": "ex. Meu celular",
   "passkey.create": "Criar chave",
   "passkey.cancelled": "A chave de acesso não foi criada.",
-  "passkey.addedOk": "Chave de acesso adicionada"
+  "passkey.addedOk": "Chave de acesso adicionada",
+  "vault.onLeave": "ao sair (pergunta sempre)",
+  "vault.locksOnLeave": "Bloqueia ao sair"
 }

@@ -2552,4 +2552,10 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get twoStepFullNeedsApp =>
       'पूर्ण पहुँच के लिए ऑथेंटिकेटर ऐप चाहिए: ईमेल कोड काफ़ी नहीं हैं। दो-चरणीय सत्यापन बंद करें और ऐप के साथ फिर से चालू करें।';
+
+  @override
+  String get vaultLockOnLeave => 'हर बार छोड़ने पर (हर बार पूछे)';
+
+  @override
+  String get vaultLocksOnLeave => 'छोड़ने पर लॉक होता है';
 }

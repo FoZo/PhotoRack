@@ -2640,4 +2640,10 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get twoStepFullNeedsApp =>
       'Pełny dostęp wymaga aplikacji uwierzytelniającej: kody e-mailem nie wystarczą. Wyłącz weryfikację dwuetapową i włącz ją ponownie z aplikacją.';
+
+  @override
+  String get vaultLockOnLeave => 'Przy każdym wyjściu (pyta za każdym razem)';
+
+  @override
+  String get vaultLocksOnLeave => 'Blokuje się po wyjściu';
 }

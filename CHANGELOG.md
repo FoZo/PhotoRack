@@ -14,6 +14,12 @@ All notable changes to PhotoRack are documented here. The format follows
   two-step verification mandatory. The mail goes through the mail server of the e-mail channel in
   Administration > Notifications (it may be switched off for notifications). Full access still needs
   the authenticator app. Recovery codes work for both.
+- Passkeys: sign in on the web with the phone's or computer's screen lock (fingerprint, face or PIN),
+  without the password and the second step. Added in Settings > Security after confirming the
+  password; listed there with when each was last used, and can be renamed or removed. They need the
+  server's address in `PHOTORACK_BASE_URL` to be https with a host name, and work only at that
+  address. The password keeps working. An admin's reset of the password or of two-step verification
+  removes the account's passkeys.
 
 ## [1.8.2] - 2026-12-19
 

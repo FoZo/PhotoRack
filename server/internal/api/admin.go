@@ -264,6 +264,12 @@ func (s *Server) adminUsersPatch(w http.ResponseWriter, r *http.Request) error {
 		revoke = true
 		s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "admin_totp_reset", u.Username, "")
 	}
+	if newPw != "" || resetTotp {
+		// A reset after a lost phone or a stolen password: the passkeys may be on that phone.
+		if err := s.Auth.DeleteAllPasskeys(r.Context(), u.ID); err != nil {
+			return err
+		}
+	}
 	if revoke {
 		s.Auth.RevokeOthers(r.Context(), u.ID, "")
 	}

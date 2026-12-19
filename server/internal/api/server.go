@@ -92,6 +92,7 @@ type Server struct {
 	ipSeen      map[string]bool // session + address pairs already checked by noteSessionIP
 	dupOnce     sync.Once
 	dupJob      *dupJob
+	passkeys    passkeyState
 }
 
 // NewServer creates the API server.
@@ -517,6 +518,13 @@ func (s *Server) routes(r chi.Router) {
 	r.Post("/auth/email-2fa/setup", s.authed(s.emailMFASetup))
 	r.Post("/auth/email-2fa/enable", s.authed(s.emailMFAEnable))
 	r.Post("/auth/email-2fa/send", s.authed(s.emailMFASend))
+	r.Post("/auth/passkey/login/begin", s.h(s.passkeyLoginBegin))
+	r.Post("/auth/passkey/login/finish", s.h(s.passkeyLoginFinish))
+	r.Get("/auth/passkeys", s.authed(s.passkeysList))
+	r.Post("/auth/passkeys/register/begin", s.authed(s.passkeyRegisterBegin))
+	r.Post("/auth/passkeys/register/finish", s.authed(s.passkeyRegisterFinish))
+	r.Patch("/auth/passkeys/{id}", s.authed(s.passkeyRename))
+	r.Delete("/auth/passkeys/{id}", s.authed(s.passkeyDelete))
 	r.Post("/auth/logout", s.authed(s.logout))
 	r.Get("/auth/me", s.authed(s.me))
 	r.Post("/auth/password", s.authed(s.changePassword))

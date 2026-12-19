@@ -4,7 +4,7 @@ import type {
   AclEntry, AclRuleInput, AdminSettings, ProcessingSettings, ProcessingStatus, DedupeSettings, DedupeStatus, DedupeJob, BackupDevice, CoverFolder, AdminStatus, StorageStatus, Album, AlbumFolder, AlbumShare, Folder, AllowedIps, AppInfo, AuditEntry, NotifyChannelInput, NotifyEvent, PowAnswer, SecuritySettings, SecurityStatus, Bucket, BrowseResult, ConflictPolicy,
   DevelopSettings, DevelopState, EditOp, EffectiveAccess, Face, FormatsResponse, Group, GroupRef, LoginResponse, MapPoint, Media, MediaDetail, MetaInfo,
   MeResponse, Memory, MoveResult, Person, PlaceCountry, PlaybackInfo, PublicInfo, PublicLink, ReceivedShare, Right,
-  PrivacyInfo, SessionInfo, Settings, Share, TrashItem, User, UserRef, Vault, VaultBrowse, VaultItem, ExifDetail, NameSuggestion, InboxItem,
+  PrivacyInfo, SessionInfo, Settings, Share, TrashItem, User, UserRef, Vault, VaultBrowse, VaultItem, ExifDetail, NameSuggestion, InboxItem, PasskeyInfo,
 } from './types'
 
 export type { Scope } from '../lib/scope'
@@ -35,6 +35,17 @@ export const api = {
   emailMfaEnable: (code: string) =>
     request<{ recoveryCodes: string[] }>('/auth/email-2fa/enable', { method: 'POST', body: { code } }),
   emailMfaSend: () => request<{ sentTo: string }>('/auth/email-2fa/send', { method: 'POST' }),
+  passkeyLoginBegin: () =>
+    request<{ token: string; options: { publicKey: Record<string, unknown> } }>('/auth/passkey/login/begin', { method: 'POST', quiet: true }),
+  passkeyLoginFinish: (token: string, credential: unknown) =>
+    request<LoginResponse>('/auth/passkey/login/finish', { method: 'POST', body: { token, credential, client: 'web' }, quiet: true }),
+  passkeys: () => request<{ passkeys: PasskeyInfo[]; info: { available: boolean; rpId?: string; origin?: string } }>('/auth/passkeys'),
+  passkeyRegisterBegin: (password: string, code: string) =>
+    request<{ publicKey: Record<string, unknown> }>('/auth/passkeys/register/begin', { method: 'POST', body: { password, code } }),
+  passkeyRegisterFinish: (name: string, credential: unknown) =>
+    request<PasskeyInfo>('/auth/passkeys/register/finish', { method: 'POST', body: { name, credential } }),
+  passkeyRename: (id: number, name: string) => j<void>('PATCH', `/auth/passkeys/${id}`, { name }),
+  passkeyDelete: (id: number) => j<void>('DELETE', `/auth/passkeys/${id}`),
   totpSetup: (password: string) =>
     request<{ secret: string; otpauthUrl: string; qrPng: string }>('/auth/totp/setup', { method: 'POST', body: { password } }),
   totpEnable: (code: string) =>

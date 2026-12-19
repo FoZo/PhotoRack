@@ -15,6 +15,7 @@ import { useDialogs } from '../state/confirm'
 import { describeClient, parseClient, relativeTime } from '../lib/ua'
 import { setDensity, useCompactNav, useDensity } from '../state/layout'
 import { splitIps } from '../lib/ipList'
+import { createPasskey, passkeyCancelled, passkeysUsable } from '../lib/webauthn'
 import { useTheme } from '../state/theme'
 import { useToast } from '../state/toast'
 import type { AllowedIps, Settings } from '../api/types'
@@ -69,6 +70,7 @@ export function SettingsPage() {
           <>
             <PasswordSection />
             <TwoFactorSection />
+            <PasskeysSection />
             <AllowedIpsSection />
             <SessionsSection />
             <PrivacySection />
@@ -381,6 +383,140 @@ function TwoFactorSection() {
         {(mode === 'disable' || mode === 'regen') && (codes ? <><RecoveryCodes codes={codes} /><div className="row end"><button className="btn primary" onClick={close}>{t('totp.done')}</button></div></> : <PasswordCode mode={mode} byMail={byMail !== ''} onDone={(c) => (c ? setCodes(c) : close())} />)}
       </Dialog>
     </section>
+  )
+}
+
+function PasskeysSection() {
+  const { t, locale } = useI18n()
+  const me = useMe().data
+  const toast = useToast()
+  const { confirm, prompt } = useDialogs()
+  const q = useQuery({ queryKey: ['passkeys'], queryFn: api.passkeys })
+  const [adding, setAdding] = useState(false)
+  if (!me || !q.data) return null
+  const info = q.data.info
+  const usable = info.available && passkeysUsable(info.rpId)
+  const rename = async (id: number, name: string) => {
+    const v = await prompt({ title: t('passkey.rename'), label: t('passkey.name'), initial: name })
+    if (!v?.trim()) return
+    try {
+      await api.passkeyRename(id, v.trim())
+      void q.refetch()
+    } catch (e) {
+      toast.error(errorMessage(e))
+    }
+  }
+  const remove = async (id: number, name: string) => {
+    if (!(await confirm({ title: t('passkey.remove'), message: t('passkey.removeMsg', { name }), danger: true, confirmLabel: t('passkey.remove') }))) return
+    try {
+      await api.passkeyDelete(id)
+      void q.refetch()
+    } catch (e) {
+      toast.error(errorMessage(e))
+    }
+  }
+  return (
+    <section className="card stack">
+      <h2>{t('passkey.title')}</h2>
+      <p>{t('passkey.intro')}</p>
+      {!info.available ? (
+        <p className="banner info"><Icon name="info" size={18} /> {t('passkey.needsHttps')}</p>
+      ) : !usable ? (
+        <p className="banner info"><Icon name="info" size={18} /> {t('passkey.otherAddress', { origin: info.origin ?? '' })}</p>
+      ) : null}
+      {q.data.passkeys.length > 0 && (
+        <ul className="list">
+          {q.data.passkeys.map((p) => (
+            <li key={p.id}>
+              <Icon name="key" size={20} />
+              <div className="grow">
+                <strong>{p.name || t('passkey.unnamed')}</strong>
+                <div className="muted small-text">
+                  {t('passkey.added', { when: relativeTime(p.createdAt, Date.now(), locale) })}
+                  {p.lastUsedAt ? ` · ${t('passkey.used', { when: relativeTime(p.lastUsedAt, Date.now(), locale) })}` : ''}
+                  {p.synced ? ` · ${t('passkey.synced')}` : ''}
+                </div>
+              </div>
+              <button className="btn small" onClick={() => void rename(p.id, p.name)}>{t('passkey.rename')}</button>
+              <button className="btn small danger" onClick={() => void remove(p.id, p.name)}>{t('passkey.remove')}</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {usable && (
+        <div className="row wrap">
+          <button className="btn primary" onClick={() => setAdding(true)}><Icon name="plus" size={16} /> {t('passkey.add')}</button>
+        </div>
+      )}
+      <Dialog open={adding} onClose={() => setAdding(false)} title={t('passkey.add')}>
+        {adding && (
+          <AddPasskey
+            byMail={(me.user.mfaEmail ?? '') !== ''}
+            needsCode={me.user.totpEnabled || (me.user.mfaEmail ?? '') !== ''}
+            onDone={() => {
+              setAdding(false)
+              void q.refetch()
+              toast.success(t('passkey.addedOk'))
+            }}
+          />
+        )}
+      </Dialog>
+    </section>
+  )
+}
+
+/** Adding a passkey: the password (and the second step's code), a name, then the device's window. */
+function AddPasskey({ needsCode, byMail, onDone }: { needsCode: boolean; byMail: boolean; onDone: () => void }) {
+  const { t } = useI18n()
+  const [password, setPassword] = useState('')
+  const [code, setCode] = useState('')
+  const [name, setName] = useState('')
+  const [err, setErr] = useState('')
+  const [sent, setSent] = useState('')
+  const [busy, setBusy] = useState(false)
+  const sendCode = async () => {
+    setErr('')
+    try {
+      setSent(t('twostep.sent', { addr: (await api.emailMfaSend()).sentTo }))
+    } catch (e) {
+      setErr(errorMessage(e))
+    }
+  }
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setErr('')
+    setBusy(true)
+    try {
+      const options = await api.passkeyRegisterBegin(password, code.trim())
+      const cred = await createPasskey(options)
+      await api.passkeyRegisterFinish(name.trim(), cred)
+      onDone()
+    } catch (e2) {
+      if (passkeyCancelled(e2)) setErr(t('passkey.cancelled'))
+      else setErr(errorMessage(e2))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <form className="stack" onSubmit={submit}>
+      <p>{t('passkey.addIntro')}</p>
+      <label className="field"><span>{t('passkey.name')}</span><input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('passkey.namePlaceholder')} maxLength={60} /></label>
+      <label className="field"><span>{t('common.password')}</span><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required autoFocus /></label>
+      {needsCode && (
+        <>
+          <label className="field"><span>{t('totp.enterCode')}</span><input value={code} onChange={(e) => setCode(e.target.value)} autoComplete="one-time-code" required /></label>
+          {byMail && (
+            <div className="row wrap">
+              <button type="button" className="btn small" onClick={() => void sendCode()}>{t('twostep.sendCode')}</button>
+              {sent && <span className="muted small-text">{sent}</span>}
+            </div>
+          )}
+        </>
+      )}
+      {err && <p className="form-error" role="alert">{err}</p>}
+      <div className="row end"><button className="btn primary" disabled={busy || !password}>{t('passkey.create')}</button></div>
+    </form>
   )
 }
 

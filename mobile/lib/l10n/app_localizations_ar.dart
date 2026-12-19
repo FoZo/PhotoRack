@@ -2678,4 +2678,72 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get vaultLocksOnLeave => 'يُقفل عند المغادرة';
+
+  @override
+  String get vaultPinTitle => 'رمز PIN أو نمط';
+
+  @override
+  String get vaultPinOffHint =>
+      'افتح هذا المجلد المقفل برمز PIN أو نمط خاص به على هذا الجهاز';
+
+  @override
+  String get vaultPinOnPin => 'مفعّل: رمز PIN على هذا الجهاز';
+
+  @override
+  String get vaultPinOnPattern => 'مفعّل: نمط على هذا الجهاز';
+
+  @override
+  String get vaultPinKindPin => 'رمز PIN';
+
+  @override
+  String get vaultPinKindPattern => 'نمط';
+
+  @override
+  String get vaultPinEnter => 'أدخل رمز PIN (4 أرقام على الأقل)';
+
+  @override
+  String get vaultPinRepeat => 'أدخل رمز PIN مرة أخرى';
+
+  @override
+  String get vaultPatternDraw => 'ارسم نمطًا (4 نقاط على الأقل)';
+
+  @override
+  String get vaultPatternRepeat => 'ارسم النمط مرة أخرى';
+
+  @override
+  String get vaultPinMismatch => 'غير متطابقين. حاول مرة أخرى.';
+
+  @override
+  String get vaultPatternTooShort => 'صِل 4 نقاط على الأقل.';
+
+  @override
+  String get vaultPinSetupHint =>
+      'لهذا المجلد المقفل على هذا الجهاز فقط. بعد 5 محاولات خاطئة يُزال وتلزم كلمة المرور.';
+
+  @override
+  String get vaultPinEnabled => 'تم تفعيل فتح القفل برمز PIN';
+
+  @override
+  String get vaultPinDisabled => 'تم إيقاف فتح القفل برمز PIN';
+
+  @override
+  String vaultPinWrong(int n) {
+    return 'خطأ. المحاولات المتبقية: $n';
+  }
+
+  @override
+  String get vaultPinRemoved =>
+      'محاولات خاطئة كثيرة: افتح القفل بكلمة المرور وعيّن رمز PIN من جديد.';
+
+  @override
+  String get vaultUsePin => 'استخدام رمز PIN';
+
+  @override
+  String get vaultUsePattern => 'استخدام النمط';
+
+  @override
+  String get vaultPinUnlockHint => 'أدخل رمز PIN';
+
+  @override
+  String get vaultPatternUnlockHint => 'ارسم النمط';
 }

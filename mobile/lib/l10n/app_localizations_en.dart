@@ -2561,4 +2561,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultLocksOnLeave => 'Locks when you leave';
+
+  @override
+  String get vaultPinTitle => 'PIN or pattern';
+
+  @override
+  String get vaultPinOffHint =>
+      'Open this locked folder with its own PIN or pattern on this device';
+
+  @override
+  String get vaultPinOnPin => 'On: PIN on this device';
+
+  @override
+  String get vaultPinOnPattern => 'On: pattern on this device';
+
+  @override
+  String get vaultPinKindPin => 'PIN';
+
+  @override
+  String get vaultPinKindPattern => 'Pattern';
+
+  @override
+  String get vaultPinEnter => 'Enter a PIN (at least 4 digits)';
+
+  @override
+  String get vaultPinRepeat => 'Enter the PIN again';
+
+  @override
+  String get vaultPatternDraw => 'Draw a pattern (at least 4 dots)';
+
+  @override
+  String get vaultPatternRepeat => 'Draw the pattern again';
+
+  @override
+  String get vaultPinMismatch => 'They do not match. Try again.';
+
+  @override
+  String get vaultPatternTooShort => 'Join at least 4 dots.';
+
+  @override
+  String get vaultPinSetupHint =>
+      'Only for this locked folder on this device. After 5 wrong tries it is removed and the password is needed.';
+
+  @override
+  String get vaultPinEnabled => 'PIN unlock is on';
+
+  @override
+  String get vaultPinDisabled => 'PIN unlock is off';
+
+  @override
+  String vaultPinWrong(int n) {
+    return 'Wrong. Tries left: $n';
+  }
+
+  @override
+  String get vaultPinRemoved =>
+      'Too many wrong tries: unlock with the password and set the PIN again.';
+
+  @override
+  String get vaultUsePin => 'Use PIN';
+
+  @override
+  String get vaultUsePattern => 'Use pattern';
+
+  @override
+  String get vaultPinUnlockHint => 'Enter the PIN';
+
+  @override
+  String get vaultPatternUnlockHint => 'Draw the pattern';
 }

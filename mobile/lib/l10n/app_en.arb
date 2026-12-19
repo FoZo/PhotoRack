@@ -1420,5 +1420,33 @@
   },
   "twoStepFullNeedsApp": "Full access needs the authenticator app: codes by e-mail are not enough. Turn off two-step verification and set it up again with the app.",
   "vaultLockOnLeave": "When I leave it (asks every time)",
-  "vaultLocksOnLeave": "Locks when you leave"
+  "vaultLocksOnLeave": "Locks when you leave",
+  "vaultPinTitle": "PIN or pattern",
+  "vaultPinOffHint": "Open this locked folder with its own PIN or pattern on this device",
+  "vaultPinOnPin": "On: PIN on this device",
+  "vaultPinOnPattern": "On: pattern on this device",
+  "vaultPinKindPin": "PIN",
+  "vaultPinKindPattern": "Pattern",
+  "vaultPinEnter": "Enter a PIN (at least 4 digits)",
+  "vaultPinRepeat": "Enter the PIN again",
+  "vaultPatternDraw": "Draw a pattern (at least 4 dots)",
+  "vaultPatternRepeat": "Draw the pattern again",
+  "vaultPinMismatch": "They do not match. Try again.",
+  "vaultPatternTooShort": "Join at least 4 dots.",
+  "vaultPinSetupHint": "Only for this locked folder on this device. After 5 wrong tries it is removed and the password is needed.",
+  "vaultPinEnabled": "PIN unlock is on",
+  "vaultPinDisabled": "PIN unlock is off",
+  "vaultPinWrong": "Wrong. Tries left: {n}",
+  "vaultPinRemoved": "Too many wrong tries: unlock with the password and set the PIN again.",
+  "vaultUsePin": "Use PIN",
+  "vaultUsePattern": "Use pattern",
+  "vaultPinUnlockHint": "Enter the PIN",
+  "vaultPatternUnlockHint": "Draw the pattern",
+  "@vaultPinWrong": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

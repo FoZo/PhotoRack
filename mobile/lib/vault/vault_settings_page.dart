@@ -5,9 +5,12 @@ import '../api/api_client.dart';
 import '../api/models.dart';
 import '../core/providers.dart';
 import '../ui/common.dart';
+import '../core/storage.dart';
+import 'pin_input.dart';
 import 'secure_scope.dart';
 import 'vault_actions.dart';
 import 'vault_logic.dart';
+import 'vault_pin.dart';
 import 'vault_session.dart';
 
 /// Settings of one (unlocked) vault: auto-lock, biometrics, password, recovery key, devices, decrypt, delete.
@@ -137,11 +140,40 @@ class _VaultSettingsPageState extends ConsumerState<VaultSettingsPage> {
     }
   }
 
-  Future<void> _revokeDevice(VaultDevice d, bool mine) async {
+  VaultPins get _pins => ref.read(vaultPinsProvider);
+
+  Future<void> _togglePin(bool on) async {
+    final v = _vault!;
+    final l = context.l;
+    if (on) {
+      final choice = await Navigator.of(context).push<PinChoice>(MaterialPageRoute(builder: (_) => const SecureScope(child: PinSetupPage())));
+      if (choice == null || !mounted) return;
+      // The server re-verifies the vault password before it adds an unlock.
+      final pw = await _askPassword(l.vaultPinTitle);
+      if (pw == null || !mounted) return;
+      await _run(() async {
+        await _pins.enroll(ref.read(apiProvider)!, v.id, await deviceDisplayName(), pw, choice.secret, choice.kind);
+        await _load();
+        if (mounted) showSnack(context, l.vaultPinEnabled);
+      });
+    } else {
+      await _run(() async {
+        if (!await _withPassword((pw) => _pins.disable(ref.read(apiProvider)!, v.id, password: pw))) return;
+        await _load();
+        if (mounted) showSnack(context, l.vaultPinDisabled);
+      });
+    }
+  }
+
+  bool _mine(VaultDevice d) => d.id == _bio.deviceId(widget.vaultId) || d.id == _pins.deviceId(widget.vaultId);
+
+  Future<void> _revokeDevice(VaultDevice d) async {
     final l = context.l;
     if (!await confirm(context, l.vaultRevokeDeviceTitle(d.name), body: l.vaultRevokeDeviceBody, action: l.revokeAccess, danger: true) || !mounted) return;
     await _run(() async {
-      if (mine) {
+      if (d.id == _pins.deviceId(widget.vaultId)) {
+        if (!await _withPassword((pw) => _pins.disable(ref.read(apiProvider)!, widget.vaultId, password: pw))) return;
+      } else if (d.id == _bio.deviceId(widget.vaultId)) {
         if (!await _withPassword((pw) => _bio.disable(ref.read(apiProvider)!, widget.vaultId, password: pw))) return;
       } else {
         if (!await _withPassword((pw) => ref.read(apiProvider)!.revokeVaultDevice(widget.vaultId, d.id, password: pw))) return;
@@ -225,6 +257,17 @@ class _VaultSettingsPageState extends ConsumerState<VaultSettingsPage> {
                     value: _bio.isEnrolled(v.id),
                     onChanged: _toggleBiometrics,
                   ),
+                SwitchListTile(
+                  secondary: const Icon(Icons.pin_outlined),
+                  title: Text(l.vaultPinTitle),
+                  subtitle: Text(switch (_pins.kind(v.id)) {
+                    PinKind.pin => l.vaultPinOnPin,
+                    PinKind.pattern => l.vaultPinOnPattern,
+                    null => l.vaultPinOffHint,
+                  }),
+                  value: _pins.isEnrolled(v.id),
+                  onChanged: _togglePin,
+                ),
                 ListTile(leading: const Icon(Icons.password), title: Text(l.vaultChangePassword), onTap: _changePassword),
                 ListTile(leading: const Icon(Icons.key_outlined), title: Text(l.vaultRotateKey), subtitle: Text(l.vaultRotateKeyHint), onTap: _rotateKey),
                 const Divider(),
@@ -232,12 +275,12 @@ class _VaultSettingsPageState extends ConsumerState<VaultSettingsPage> {
                 if (v.devices.isEmpty) ListTile(title: Text(l.vaultNoDevices, style: TextStyle(color: context.cs.onSurfaceVariant))),
                 for (final d in v.devices)
                   ListTile(
-                    leading: const Icon(Icons.smartphone),
+                    leading: Icon(d.pin ? Icons.pin_outlined : Icons.smartphone),
                     title: Text(d.name),
                     subtitle: Text('${l.lastUsed}: ${d.lastUsedAt == null ? l.never : formatDateTime(context, d.lastUsedAt)}'),
                     trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                      if (d.id == _bio.deviceId(v.id)) Chip(label: Text(l.thisDevice)),
-                      IconButton(icon: const Icon(Icons.link_off), tooltip: l.revokeAccess, onPressed: () => _revokeDevice(d, d.id == _bio.deviceId(v.id))),
+                      if (_mine(d)) Chip(label: Text(l.thisDevice)),
+                      IconButton(icon: const Icon(Icons.link_off), tooltip: l.revokeAccess, onPressed: () => _revokeDevice(d)),
                     ]),
                   ),
                 const Divider(),

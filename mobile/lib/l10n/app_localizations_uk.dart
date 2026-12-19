@@ -2635,4 +2635,72 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get vaultLocksOnLeave => 'Блокується під час виходу';
+
+  @override
+  String get vaultPinTitle => 'PIN-код або графічний ключ';
+
+  @override
+  String get vaultPinOffHint =>
+      'Відкривати цю заблоковану папку на цьому пристрої власним PIN-кодом або графічним ключем';
+
+  @override
+  String get vaultPinOnPin => 'Увімкнено: PIN-код на цьому пристрої';
+
+  @override
+  String get vaultPinOnPattern => 'Увімкнено: графічний ключ на цьому пристрої';
+
+  @override
+  String get vaultPinKindPin => 'PIN-код';
+
+  @override
+  String get vaultPinKindPattern => 'Графічний ключ';
+
+  @override
+  String get vaultPinEnter => 'Введіть PIN-код (щонайменше 4 цифри)';
+
+  @override
+  String get vaultPinRepeat => 'Введіть PIN-код ще раз';
+
+  @override
+  String get vaultPatternDraw => 'Намалюйте ключ (щонайменше 4 точки)';
+
+  @override
+  String get vaultPatternRepeat => 'Намалюйте ключ ще раз';
+
+  @override
+  String get vaultPinMismatch => 'Не збігаються. Спробуйте ще раз.';
+
+  @override
+  String get vaultPatternTooShort => 'З’єднайте щонайменше 4 точки.';
+
+  @override
+  String get vaultPinSetupHint =>
+      'Лише для цієї заблокованої папки на цьому пристрої. Після 5 хибних спроб його буде видалено, і знадобиться пароль.';
+
+  @override
+  String get vaultPinEnabled => 'Розблокування PIN-кодом увімкнено';
+
+  @override
+  String get vaultPinDisabled => 'Розблокування PIN-кодом вимкнено';
+
+  @override
+  String vaultPinWrong(int n) {
+    return 'Неправильно. Залишилось спроб: $n';
+  }
+
+  @override
+  String get vaultPinRemoved =>
+      'Забагато хибних спроб: розблокуйте паролем і задайте PIN-код знову.';
+
+  @override
+  String get vaultUsePin => 'PIN-кодом';
+
+  @override
+  String get vaultUsePattern => 'Графічним ключем';
+
+  @override
+  String get vaultPinUnlockHint => 'Введіть PIN-код';
+
+  @override
+  String get vaultPatternUnlockHint => 'Намалюйте ключ';
 }

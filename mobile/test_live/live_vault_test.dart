@@ -39,15 +39,15 @@ Future<T> _patient<T>(Future<T> Function() f) async {
 class LiveClient extends ApiClient {
   LiveClient({required super.serverUrl, super.token, super.onVaultLocked});
   @override
-  Future<Vault> unlockVault(int id, {String? password, String? recoveryKey, String? deviceId, String? deviceKey}) =>
-      _patient(() => super.unlockVault(id, password: password, recoveryKey: recoveryKey, deviceId: deviceId, deviceKey: deviceKey));
+  Future<Vault> unlockVault(int id, {String? password, String? recoveryKey, String? deviceId, String? deviceKey, String? pin}) =>
+      _patient(() => super.unlockVault(id, password: password, recoveryKey: recoveryKey, deviceId: deviceId, deviceKey: deviceKey, pin: pin));
   @override
   Future<void> changeVaultPassword(int id, String newPassword, {String? currentPassword, String? recoveryKey}) =>
       _patient(() => super.changeVaultPassword(id, newPassword, currentPassword: currentPassword, recoveryKey: recoveryKey));
   @override
   Future<void> revokeVaultDevice(int id, String deviceId, {String? password}) => _patient(() => super.revokeVaultDevice(id, deviceId, password: password));
   @override
-  Future<VaultDeviceKey> enrollVaultDevice(int id, String name, String password) => _patient(() => super.enrollVaultDevice(id, name, password));
+  Future<VaultDeviceKey> enrollVaultDevice(int id, String name, String password, {String? pin}) => _patient(() => super.enrollVaultDevice(id, name, password, pin: pin));
   @override
   Future<String> rotateVaultRecoveryKey(int id, String password) => _patient(() => super.rotateVaultRecoveryKey(id, password));
   @override

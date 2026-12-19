@@ -2505,4 +2505,70 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get vaultLocksOnLeave => '離れると施錠';
+
+  @override
+  String get vaultPinTitle => 'PIN またはパターン';
+
+  @override
+  String get vaultPinOffHint => 'この端末で、このロックフォルダを専用の PIN またはパターンで開く';
+
+  @override
+  String get vaultPinOnPin => 'オン：この端末の PIN';
+
+  @override
+  String get vaultPinOnPattern => 'オン：この端末のパターン';
+
+  @override
+  String get vaultPinKindPin => 'PIN';
+
+  @override
+  String get vaultPinKindPattern => 'パターン';
+
+  @override
+  String get vaultPinEnter => 'PIN を入力（4 桁以上）';
+
+  @override
+  String get vaultPinRepeat => 'もう一度 PIN を入力';
+
+  @override
+  String get vaultPatternDraw => 'パターンを描く（4 点以上）';
+
+  @override
+  String get vaultPatternRepeat => 'もう一度パターンを描く';
+
+  @override
+  String get vaultPinMismatch => '一致しません。もう一度お試しください。';
+
+  @override
+  String get vaultPatternTooShort => '4 点以上をつないでください。';
+
+  @override
+  String get vaultPinSetupHint =>
+      'この端末のこのロックフォルダ専用です。5 回間違えると削除され、パスワードが必要になります。';
+
+  @override
+  String get vaultPinEnabled => 'PIN でのロック解除をオンにしました';
+
+  @override
+  String get vaultPinDisabled => 'PIN でのロック解除をオフにしました';
+
+  @override
+  String vaultPinWrong(int n) {
+    return '違います。残り回数：$n';
+  }
+
+  @override
+  String get vaultPinRemoved => '間違いが多すぎます。パスワードでロックを解除し、PIN を設定し直してください。';
+
+  @override
+  String get vaultUsePin => 'PIN を使う';
+
+  @override
+  String get vaultUsePattern => 'パターンを使う';
+
+  @override
+  String get vaultPinUnlockHint => 'PIN を入力';
+
+  @override
+  String get vaultPatternUnlockHint => 'パターンを描く';
 }

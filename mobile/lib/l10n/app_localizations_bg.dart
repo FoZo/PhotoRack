@@ -2571,4 +2571,72 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get vaultLocksOnLeave => 'Заключва се при излизане';
+
+  @override
+  String get vaultPinTitle => 'PIN или шаблон';
+
+  @override
+  String get vaultPinOffHint =>
+      'Отваряне на тази заключена папка със собствен PIN или шаблон на това устройство';
+
+  @override
+  String get vaultPinOnPin => 'Включено: PIN на това устройство';
+
+  @override
+  String get vaultPinOnPattern => 'Включено: шаблон на това устройство';
+
+  @override
+  String get vaultPinKindPin => 'PIN';
+
+  @override
+  String get vaultPinKindPattern => 'Шаблон';
+
+  @override
+  String get vaultPinEnter => 'Въведете PIN (поне 4 цифри)';
+
+  @override
+  String get vaultPinRepeat => 'Въведете PIN-а отново';
+
+  @override
+  String get vaultPatternDraw => 'Нарисувайте шаблон (поне 4 точки)';
+
+  @override
+  String get vaultPatternRepeat => 'Нарисувайте шаблона отново';
+
+  @override
+  String get vaultPinMismatch => 'Не съвпадат. Опитайте отново.';
+
+  @override
+  String get vaultPatternTooShort => 'Свържете поне 4 точки.';
+
+  @override
+  String get vaultPinSetupHint =>
+      'Само за тази заключена папка на това устройство. След 5 грешни опита се премахва и трябва паролата.';
+
+  @override
+  String get vaultPinEnabled => 'Отключването с PIN е включено';
+
+  @override
+  String get vaultPinDisabled => 'Отключването с PIN е изключено';
+
+  @override
+  String vaultPinWrong(int n) {
+    return 'Грешно. Оставащи опити: $n';
+  }
+
+  @override
+  String get vaultPinRemoved =>
+      'Твърде много грешни опити: отключете с паролата и задайте PIN отново.';
+
+  @override
+  String get vaultUsePin => 'С PIN';
+
+  @override
+  String get vaultUsePattern => 'Със шаблон';
+
+  @override
+  String get vaultPinUnlockHint => 'Въведете PIN-а';
+
+  @override
+  String get vaultPatternUnlockHint => 'Нарисувайте шаблона';
 }

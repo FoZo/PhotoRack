@@ -2596,4 +2596,72 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get vaultLocksOnLeave => 'Κλειδώνει κατά την έξοδο';
+
+  @override
+  String get vaultPinTitle => 'PIN ή μοτίβο';
+
+  @override
+  String get vaultPinOffHint =>
+      'Άνοιγμα αυτού του κλειδωμένου φακέλου σε αυτή τη συσκευή με δικό του PIN ή μοτίβο';
+
+  @override
+  String get vaultPinOnPin => 'Ενεργό: PIN σε αυτή τη συσκευή';
+
+  @override
+  String get vaultPinOnPattern => 'Ενεργό: μοτίβο σε αυτή τη συσκευή';
+
+  @override
+  String get vaultPinKindPin => 'PIN';
+
+  @override
+  String get vaultPinKindPattern => 'Μοτίβο';
+
+  @override
+  String get vaultPinEnter => 'Εισαγάγετε PIN (τουλάχιστον 4 ψηφία)';
+
+  @override
+  String get vaultPinRepeat => 'Εισαγάγετε ξανά το PIN';
+
+  @override
+  String get vaultPatternDraw => 'Σχεδιάστε μοτίβο (τουλάχιστον 4 σημεία)';
+
+  @override
+  String get vaultPatternRepeat => 'Σχεδιάστε ξανά το μοτίβο';
+
+  @override
+  String get vaultPinMismatch => 'Δεν ταιριάζουν. Δοκιμάστε ξανά.';
+
+  @override
+  String get vaultPatternTooShort => 'Ενώστε τουλάχιστον 4 σημεία.';
+
+  @override
+  String get vaultPinSetupHint =>
+      'Μόνο για αυτόν τον κλειδωμένο φάκελο σε αυτή τη συσκευή. Μετά από 5 λάθος προσπάθειες αφαιρείται και χρειάζεται ο κωδικός.';
+
+  @override
+  String get vaultPinEnabled => 'Το ξεκλείδωμα με PIN ενεργοποιήθηκε';
+
+  @override
+  String get vaultPinDisabled => 'Το ξεκλείδωμα με PIN απενεργοποιήθηκε';
+
+  @override
+  String vaultPinWrong(int n) {
+    return 'Λάθος. Απομένουν προσπάθειες: $n';
+  }
+
+  @override
+  String get vaultPinRemoved =>
+      'Πάρα πολλές λάθος προσπάθειες: ξεκλειδώστε με τον κωδικό και ορίστε ξανά PIN.';
+
+  @override
+  String get vaultUsePin => 'Χρήση PIN';
+
+  @override
+  String get vaultUsePattern => 'Χρήση μοτίβου';
+
+  @override
+  String get vaultPinUnlockHint => 'Εισαγάγετε το PIN';
+
+  @override
+  String get vaultPatternUnlockHint => 'Σχεδιάστε το μοτίβο';
 }

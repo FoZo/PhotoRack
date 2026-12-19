@@ -2558,4 +2558,72 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get vaultLocksOnLeave => 'छोड़ने पर लॉक होता है';
+
+  @override
+  String get vaultPinTitle => 'PIN या पैटर्न';
+
+  @override
+  String get vaultPinOffHint =>
+      'इस डिवाइस पर इस लॉक फ़ोल्डर को उसके अपने PIN या पैटर्न से खोलें';
+
+  @override
+  String get vaultPinOnPin => 'चालू: इस डिवाइस पर PIN';
+
+  @override
+  String get vaultPinOnPattern => 'चालू: इस डिवाइस पर पैटर्न';
+
+  @override
+  String get vaultPinKindPin => 'PIN';
+
+  @override
+  String get vaultPinKindPattern => 'पैटर्न';
+
+  @override
+  String get vaultPinEnter => 'PIN डालें (कम से कम 4 अंक)';
+
+  @override
+  String get vaultPinRepeat => 'PIN फिर से डालें';
+
+  @override
+  String get vaultPatternDraw => 'पैटर्न बनाएँ (कम से कम 4 बिंदु)';
+
+  @override
+  String get vaultPatternRepeat => 'पैटर्न फिर से बनाएँ';
+
+  @override
+  String get vaultPinMismatch => 'मेल नहीं खाते। फिर से कोशिश करें।';
+
+  @override
+  String get vaultPatternTooShort => 'कम से कम 4 बिंदु जोड़ें।';
+
+  @override
+  String get vaultPinSetupHint =>
+      'केवल इस डिवाइस पर इस लॉक फ़ोल्डर के लिए। 5 गलत कोशिशों के बाद यह हट जाता है और पासवर्ड चाहिए।';
+
+  @override
+  String get vaultPinEnabled => 'PIN से अनलॉक चालू है';
+
+  @override
+  String get vaultPinDisabled => 'PIN से अनलॉक बंद है';
+
+  @override
+  String vaultPinWrong(int n) {
+    return 'गलत। बची कोशिशें: $n';
+  }
+
+  @override
+  String get vaultPinRemoved =>
+      'बहुत ज़्यादा गलत कोशिशें: पासवर्ड से अनलॉक करें और PIN फिर से सेट करें।';
+
+  @override
+  String get vaultUsePin => 'PIN इस्तेमाल करें';
+
+  @override
+  String get vaultUsePattern => 'पैटर्न इस्तेमाल करें';
+
+  @override
+  String get vaultPinUnlockHint => 'PIN डालें';
+
+  @override
+  String get vaultPatternUnlockHint => 'पैटर्न बनाएँ';
 }

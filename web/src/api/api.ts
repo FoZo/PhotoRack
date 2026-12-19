@@ -245,6 +245,10 @@ export const api = {
     request<void>(`/vaults/${id}/password`, { method: 'POST', body: { ...cur, newPassword }, quiet: true }),
   vaultRotateKey: (id: number, password: string) =>
     request<{ recoveryKey: string }>(`/vaults/${id}/recovery-key`, { method: 'POST', body: { password }, quiet: true }),
+  vaultUnlockDevice: (id: number, deviceId: string, deviceKey: string, pin: string) =>
+    request<Vault>(`/vaults/${id}/unlock`, { method: 'POST', body: { deviceId, deviceKey, pin }, quiet: true }),
+  vaultAddDevice: (id: number, name: string, password: string, pin: string) =>
+    request<{ deviceId: string; deviceKey: string }>(`/vaults/${id}/devices`, { method: 'POST', body: { name, password, pin }, quiet: true }),
   vaultRevokeDevice: (id: number, deviceId: string) => j<void>('DELETE', `/vaults/${id}/devices/${encodeURIComponent(deviceId)}`),
   vaultDecrypt: (id: number, password: string) => request<Vault>(`/vaults/${id}/decrypt`, { method: 'POST', body: { password }, quiet: true }),
   vaultDelete: (id: number, password: string) => request<void>(`/vaults/${id}`, { method: 'DELETE', body: { password }, quiet: true }),

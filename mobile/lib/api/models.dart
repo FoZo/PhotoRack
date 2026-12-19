@@ -1102,13 +1102,16 @@ class VaultJob {
 }
 
 class VaultDevice {
-  const VaultDevice({required this.id, required this.name, this.createdAt, this.lastUsedAt});
+  const VaultDevice({required this.id, required this.name, this.createdAt, this.lastUsedAt, this.pin = false});
   final String id;
   final String name;
   final DateTime? createdAt;
   final DateTime? lastUsedAt;
+
+  /// Unlocks with a PIN or pattern on that device.
+  final bool pin;
   factory VaultDevice.fromJson(Map<String, dynamic> j) =>
-      VaultDevice(id: _str(j['id']), name: _str(j['name']), createdAt: _dt(j['createdAt']), lastUsedAt: _dt(j['lastUsedAt']));
+      VaultDevice(id: _str(j['id']), name: _str(j['name']), createdAt: _dt(j['createdAt']), lastUsedAt: _dt(j['lastUsedAt']), pin: j['pin'] == true);
 }
 
 class Vault {

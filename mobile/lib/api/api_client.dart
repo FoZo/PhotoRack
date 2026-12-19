@@ -635,12 +635,13 @@ class ApiClient {
       await _send('POST', '/vaults', data: {'path': path, 'password': password, 'autoLockMinutes': autoLockMinutes})));
 
   /// Exactly one of [password], [recoveryKey] or ([deviceId] + [deviceKey]).
-  Future<Vault> unlockVault(int id, {String? password, String? recoveryKey, String? deviceId, String? deviceKey}) async =>
+  Future<Vault> unlockVault(int id, {String? password, String? recoveryKey, String? deviceId, String? deviceKey, String? pin}) async =>
       Vault.fromJson(_map(await _send('POST', '${_v(id)}/unlock', data: {
         'password': ?password,
         'recoveryKey': ?recoveryKey,
         'deviceId': ?deviceId,
         'deviceKey': ?deviceKey,
+        'pin': ?pin,
       })));
 
   Future<Vault> lockVault(int id) async => Vault.fromJson(_map(await _send('POST', '${_v(id)}/lock')));
@@ -656,8 +657,9 @@ class ApiClient {
       '${_map(await _send('POST', '${_v(id)}/recovery-key', data: {'password': password}))['recoveryKey']}';
 
   /// The vault password is required to enroll a device (re-verified by the server).
-  Future<VaultDeviceKey> enrollVaultDevice(int id, String name, String password) async =>
-      VaultDeviceKey.fromJson(_map(await _send('POST', '${_v(id)}/devices', data: {'name': name, 'password': password})));
+  /// With [pin] the device also needs that PIN (or pattern secret) to unlock.
+  Future<VaultDeviceKey> enrollVaultDevice(int id, String name, String password, {String? pin}) async =>
+      VaultDeviceKey.fromJson(_map(await _send('POST', '${_v(id)}/devices', data: {'name': name, 'password': password, 'pin': ?pin})));
 
   /// Needs an unlocked session, or the vault [password] (423 vault_locked otherwise).
   Future<void> revokeVaultDevice(int id, String deviceId, {String? password}) =>

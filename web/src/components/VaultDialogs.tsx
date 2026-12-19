@@ -6,6 +6,9 @@ import { useI18n } from '../i18n'
 import { copyText, downloadText } from '../lib/clipboard'
 import { MIN_PASSWORD, normalizeRecoveryKey, passwordOk, passwordStrength, recoveryKeyComplete } from '../lib/vault'
 import { useToast } from '../state/toast'
+import { useMe } from '../state/auth'
+import { loadPin } from '../lib/vaultPin'
+import { PinSettings, PinUnlock } from './VaultPin'
 import { Dialog } from './Dialog'
 import { Icon } from './Icon'
 
@@ -64,7 +67,9 @@ interface UnlockProps {
 /** Asks for the vault password (or the recovery key) and unlocks the vault for this session. */
 export function UnlockDialog({ vault, onClose, onUnlocked }: UnlockProps) {
   const { t } = useI18n()
-  const [mode, setMode] = useState<'password' | 'recovery'>('password')
+  const userId = useMe().data?.user.id ?? 0
+  const [mode, setMode] = useState<'password' | 'recovery' | 'pin'>(() => (loadPin(userId, vault.id) ? 'pin' : 'password'))
+  const [pinNote, setPinNote] = useState<string | null>(null)
   const [value, setValue] = useState('')
   const [busy, setBusy] = useState(false)
   const err = useSecretError()
@@ -82,8 +87,29 @@ export function UnlockDialog({ vault, onClose, onUnlocked }: UnlockProps) {
       setBusy(false)
     }
   }
+  if (mode === 'pin') {
+    return (
+      <Dialog open onClose={onClose} title={t('vault.unlockTitle', { name: vault.name })}>
+        <PinUnlock
+          vault={vault}
+          userId={userId}
+          onUnlocked={onUnlocked}
+          onGone={(why) => {
+            setPinNote(why)
+            setMode('password')
+          }}
+        />
+        <div className="row between">
+          <button type="button" className="link-btn" onClick={() => setMode('password')}>{t('vault.usePassword')}</button>
+          <button type="button" className="btn" onClick={onClose}>{t('common.cancel')}</button>
+        </div>
+      </Dialog>
+    )
+  }
+  const pinKind = loadPin(userId, vault.id)?.kind
   return (
     <Dialog open onClose={onClose} title={t('vault.unlockTitle', { name: vault.name })}>
+      {pinNote && <p className="banner info">{pinNote}</p>}
       <form
         className="stack"
         onSubmit={(e) => {
@@ -119,6 +145,11 @@ export function UnlockDialog({ vault, onClose, onUnlocked }: UnlockProps) {
           >
             {mode === 'password' ? t('vault.useRecovery') : t('vault.usePassword')}
           </button>
+          {pinKind && (
+            <button type="button" className="link-btn" onClick={() => setMode('pin')}>
+              {pinKind === 'pattern' ? t('vaultpin.usePattern') : t('vaultpin.usePin')}
+            </button>
+          )}
           <div className="row">
             <button type="button" className="btn" onClick={onClose}>{t('common.cancel')}</button>
             <button type="submit" className="btn primary" disabled={!value || busy || err.blocked || (mode === 'recovery' && !recoveryKeyComplete(value))}>
@@ -326,12 +357,13 @@ interface SettingsProps {
   onChanged: () => void
 }
 
-type Section = 'lock' | 'password' | 'key' | 'devices' | 'decrypt' | 'delete'
+type Section = 'lock' | 'pin' | 'password' | 'key' | 'devices' | 'decrypt' | 'delete'
 
 /** All vault management in one dialog; each section is a collapsible form. */
 export function VaultSettingsDialog({ vault, onClose, onGone, onChanged }: SettingsProps) {
   const { t, dateTime } = useI18n()
   const toast = useToast()
+  const me = useMe().data
   const [open, setOpen] = useState<Section | null>(null)
   const toggle = (s: Section) => setOpen(open === s ? null : s)
   const busyJob = !!vault.job && !vault.job.error
@@ -363,6 +395,7 @@ export function VaultSettingsDialog({ vault, onClose, onGone, onChanged }: Setti
           </div>
         )}
         {sec('lock', t('vault.autoLock'), <AutoLockForm vault={vault} onChanged={() => { onChanged(); toast.success(t('common.saved')) }} />)}
+        {sec('pin', t('vaultpin.title'), <PinSettings vault={vault} userId={me?.user.id ?? 0} onChanged={onChanged} />)}
         {sec('password', t('vault.changePassword'), <ChangePasswordForm vault={vault} onDone={() => { setOpen(null); toast.success(t('vault.passwordChanged')) }} />)}
         {sec('key', t('vault.rotateKey'), <RotateKeyForm vault={vault} />)}
         {sec(

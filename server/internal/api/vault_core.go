@@ -689,6 +689,7 @@ type vaultSecret struct {
 	RecoveryKey string `json:"recoveryKey"`
 	DeviceID    string `json:"deviceId"`
 	DeviceKey   string `json:"deviceKey"`
+	PIN         string `json:"pin"` // of a PIN device
 }
 
 func (s *Server) unwrapSecret(ctx context.Context, d *vault.Descriptor, in vaultSecret) (*vault.Key, string, error) {
@@ -712,7 +713,7 @@ func (s *Server) unwrapSecret(ctx context.Context, d *vault.Descriptor, in vault
 		k, err = d.UnlockRecovery(in.RecoveryKey)
 	case in.DeviceID != "" && in.DeviceKey != "":
 		how = "device"
-		k, err = d.UnlockDevice(in.DeviceID, in.DeviceKey)
+		k, err = d.UnlockDevice(in.DeviceID, in.DeviceKey, in.PIN)
 	default:
 		return nil, "", errBad("password, recoveryKey or deviceId+deviceKey required")
 	}

@@ -183,6 +183,18 @@
 .vault-points { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
 .vault-danger { display: flex; gap: 8px; align-items: flex-start; color: var(--danger); font-weight: 600; margin: 0; }
 .vault-sec { border: 1px solid var(--border); border-radius: var(--radius); }
+/* Vault PIN and pattern */
+.pin-pad { display: grid; gap: 10px; justify-items: center; }
+.pin-input { width: 12em; text-align: center; font-size: 1.4rem; letter-spacing: .3em; }
+.pin-keys { display: grid; grid-template-columns: repeat(3, 84px); gap: 8px; }
+.pin-keys .btn { height: 48px; font-size: 1.1rem; justify-content: center; padding: 0 4px; min-width: 0; }
+.pin-keys .btn.primary { font-size: .85rem; white-space: normal; line-height: 1.1; }
+.pin-unlock { align-items: center; text-align: center; }
+.pattern-pad { width: 240px; max-width: 100%; height: auto; aspect-ratio: 1; touch-action: none; user-select: none; cursor: pointer; justify-self: center; }
+.pattern-pad circle { fill: var(--muted, #888); }
+.pattern-pad circle.on { fill: var(--accent); }
+.pattern-pad line { stroke: var(--accent); stroke-width: 6; stroke-linecap: round; opacity: .6; }
+.pattern-pad.error circle.on, .pattern-pad.error line { fill: var(--danger); stroke: var(--danger); }
 .vault-sec.danger { border-color: color-mix(in srgb, var(--danger) 55%, var(--border)); }
 .vault-sec-head { display: flex; width: 100%; align-items: center; justify-content: space-between; padding: 10px 14px; border: 0; background: transparent; cursor: pointer; color: inherit; font: inherit; }
 .vault-sec-body { padding: 4px 14px 14px; }

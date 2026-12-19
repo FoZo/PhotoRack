@@ -2571,4 +2571,72 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get vaultLocksOnLeave => 'Çıkınca kilitlenir';
+
+  @override
+  String get vaultPinTitle => 'PIN veya desen';
+
+  @override
+  String get vaultPinOffHint =>
+      'Bu kilitli klasörü bu cihazda kendi PIN’i veya deseniyle aç';
+
+  @override
+  String get vaultPinOnPin => 'Açık: bu cihazda PIN';
+
+  @override
+  String get vaultPinOnPattern => 'Açık: bu cihazda desen';
+
+  @override
+  String get vaultPinKindPin => 'PIN';
+
+  @override
+  String get vaultPinKindPattern => 'Desen';
+
+  @override
+  String get vaultPinEnter => 'PIN girin (en az 4 rakam)';
+
+  @override
+  String get vaultPinRepeat => 'PIN’i tekrar girin';
+
+  @override
+  String get vaultPatternDraw => 'Desen çizin (en az 4 nokta)';
+
+  @override
+  String get vaultPatternRepeat => 'Deseni tekrar çizin';
+
+  @override
+  String get vaultPinMismatch => 'Eşleşmiyor. Tekrar deneyin.';
+
+  @override
+  String get vaultPatternTooShort => 'En az 4 noktayı birleştirin.';
+
+  @override
+  String get vaultPinSetupHint =>
+      'Yalnızca bu cihazdaki bu kilitli klasör için. 5 yanlış denemeden sonra kaldırılır ve şifre gerekir.';
+
+  @override
+  String get vaultPinEnabled => 'PIN ile kilit açma açık';
+
+  @override
+  String get vaultPinDisabled => 'PIN ile kilit açma kapalı';
+
+  @override
+  String vaultPinWrong(int n) {
+    return 'Yanlış. Kalan deneme: $n';
+  }
+
+  @override
+  String get vaultPinRemoved =>
+      'Çok fazla yanlış deneme: şifreyle kilidi açın ve PIN’i yeniden ayarlayın.';
+
+  @override
+  String get vaultUsePin => 'PIN kullan';
+
+  @override
+  String get vaultUsePattern => 'Desen kullan';
+
+  @override
+  String get vaultPinUnlockHint => 'PIN’i girin';
+
+  @override
+  String get vaultPatternUnlockHint => 'Deseni çizin';
 }

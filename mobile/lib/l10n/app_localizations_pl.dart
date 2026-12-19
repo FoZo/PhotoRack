@@ -2646,4 +2646,72 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get vaultLocksOnLeave => 'Blokuje się po wyjściu';
+
+  @override
+  String get vaultPinTitle => 'PIN lub wzór';
+
+  @override
+  String get vaultPinOffHint =>
+      'Otwieraj ten zablokowany folder na tym urządzeniu własnym PIN-em lub wzorem';
+
+  @override
+  String get vaultPinOnPin => 'Włączone: PIN na tym urządzeniu';
+
+  @override
+  String get vaultPinOnPattern => 'Włączone: wzór na tym urządzeniu';
+
+  @override
+  String get vaultPinKindPin => 'PIN';
+
+  @override
+  String get vaultPinKindPattern => 'Wzór';
+
+  @override
+  String get vaultPinEnter => 'Wpisz PIN (co najmniej 4 cyfry)';
+
+  @override
+  String get vaultPinRepeat => 'Wpisz PIN ponownie';
+
+  @override
+  String get vaultPatternDraw => 'Narysuj wzór (co najmniej 4 punkty)';
+
+  @override
+  String get vaultPatternRepeat => 'Narysuj wzór ponownie';
+
+  @override
+  String get vaultPinMismatch => 'Nie pasują. Spróbuj ponownie.';
+
+  @override
+  String get vaultPatternTooShort => 'Połącz co najmniej 4 punkty.';
+
+  @override
+  String get vaultPinSetupHint =>
+      'Tylko dla tego zablokowanego folderu na tym urządzeniu. Po 5 błędnych próbach zostanie usunięty i potrzebne będzie hasło.';
+
+  @override
+  String get vaultPinEnabled => 'Odblokowywanie PIN-em włączone';
+
+  @override
+  String get vaultPinDisabled => 'Odblokowywanie PIN-em wyłączone';
+
+  @override
+  String vaultPinWrong(int n) {
+    return 'Błędnie. Pozostałe próby: $n';
+  }
+
+  @override
+  String get vaultPinRemoved =>
+      'Za dużo błędnych prób: odblokuj hasłem i ustaw PIN ponownie.';
+
+  @override
+  String get vaultUsePin => 'Użyj PIN-u';
+
+  @override
+  String get vaultUsePattern => 'Użyj wzoru';
+
+  @override
+  String get vaultPinUnlockHint => 'Wpisz PIN';
+
+  @override
+  String get vaultPatternUnlockHint => 'Narysuj wzór';
 }

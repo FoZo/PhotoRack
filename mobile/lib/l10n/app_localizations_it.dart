@@ -2615,4 +2615,72 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get vaultLocksOnLeave => 'Si blocca quando esci';
+
+  @override
+  String get vaultPinTitle => 'PIN o sequenza';
+
+  @override
+  String get vaultPinOffHint =>
+      'Apri questa cartella bloccata con un PIN o una sequenza propri su questo dispositivo';
+
+  @override
+  String get vaultPinOnPin => 'Attivo: PIN su questo dispositivo';
+
+  @override
+  String get vaultPinOnPattern => 'Attivo: sequenza su questo dispositivo';
+
+  @override
+  String get vaultPinKindPin => 'PIN';
+
+  @override
+  String get vaultPinKindPattern => 'Sequenza';
+
+  @override
+  String get vaultPinEnter => 'Inserisci un PIN (almeno 4 cifre)';
+
+  @override
+  String get vaultPinRepeat => 'Inserisci di nuovo il PIN';
+
+  @override
+  String get vaultPatternDraw => 'Disegna una sequenza (almeno 4 punti)';
+
+  @override
+  String get vaultPatternRepeat => 'Disegna di nuovo la sequenza';
+
+  @override
+  String get vaultPinMismatch => 'Non corrispondono. Riprova.';
+
+  @override
+  String get vaultPatternTooShort => 'Collega almeno 4 punti.';
+
+  @override
+  String get vaultPinSetupHint =>
+      'Solo per questa cartella bloccata su questo dispositivo. Dopo 5 tentativi errati viene rimosso e serve la password.';
+
+  @override
+  String get vaultPinEnabled => 'Sblocco con PIN attivo';
+
+  @override
+  String get vaultPinDisabled => 'Sblocco con PIN disattivato';
+
+  @override
+  String vaultPinWrong(int n) {
+    return 'Errato. Tentativi rimasti: $n';
+  }
+
+  @override
+  String get vaultPinRemoved =>
+      'Troppi tentativi errati: sblocca con la password e imposta di nuovo il PIN.';
+
+  @override
+  String get vaultUsePin => 'Usa PIN';
+
+  @override
+  String get vaultUsePattern => 'Usa sequenza';
+
+  @override
+  String get vaultPinUnlockHint => 'Inserisci il PIN';
+
+  @override
+  String get vaultPatternUnlockHint => 'Disegna la sequenza';
 }

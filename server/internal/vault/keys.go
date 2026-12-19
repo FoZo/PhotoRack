@@ -6,6 +6,7 @@
 //	password --Argon2id--> password key  \
 //	recovery key (random)  --HKDF-->  wrap key  } AES-256-GCM key wrap --> DEK (random 256 bit)
 //	device key (random)    --HKDF-->  wrap key  /
+//	device key + PIN       --HKDF-->  wrap key  (a PIN or pattern device: needs both)
 //	DEK --HKDF(file id)--> per-file content key and per-file metadata key
 //	DEK --HKDF--> directory-name key, index key
 //
@@ -218,7 +219,21 @@ type DeviceWrap struct {
 	ID      string `json:"id"`
 	Name    string `json:"name"`
 	Created int64  `json:"created"`
+	PIN     bool   `json:"pin,omitempty"` // the wrap key also needs the device's PIN or pattern
 	Wrap
+}
+
+// deviceWrapKey derives the wrap key of a device. A PIN device mixes the PIN into the random
+// device key: the PIN alone (short) is useless without the key kept on the device, and the key
+// alone is useless without the PIN, whose tries the server counts.
+func deviceWrapKey(raw []byte, pin string, withPIN bool) []byte {
+	if !withPIN {
+		return hk(raw, "PFV1/device-wrap")
+	}
+	h := sha256.Sum256([]byte(pin))
+	secret := append(append(make([]byte, 0, len(raw)+len(h)), raw...), h[:]...)
+	defer wipe(secret)
+	return hk(secret, "PFV1/device-pin-wrap")
 }
 
 // Descriptor is the content of the .photorack-vault file.
@@ -326,21 +341,35 @@ func (d *Descriptor) UnlockRecovery(recovery string) (*Key, error) {
 	return d.open(wk, *d.Recovery, "recovery", "")
 }
 
-// UnlockDevice unwraps the DEK with a device key (base64) and device id.
-func (d *Descriptor) UnlockDevice(deviceID, deviceKey string) (*Key, error) {
+// UnlockDevice unwraps the DEK with a device key (base64), the device id and, for a PIN device,
+// its PIN.
+func (d *Descriptor) UnlockDevice(deviceID, deviceKey, pin string) (*Key, error) {
 	raw, err := base64.StdEncoding.DecodeString(deviceKey)
 	if err != nil || len(raw) != KeySize {
 		return nil, ErrBadSecret
 	}
 	defer wipe(raw)
-	wk := hk(raw, "PFV1/device-wrap")
-	defer wipe(wk)
 	for _, dw := range d.Devices {
 		if subtle.ConstantTimeCompare([]byte(dw.ID), []byte(deviceID)) == 1 {
+			if dw.PIN && pin == "" {
+				return nil, ErrBadSecret
+			}
+			wk := deviceWrapKey(raw, pin, dw.PIN)
+			defer wipe(wk)
 			return d.open(wk, dw.Wrap, "device", dw.ID)
 		}
 	}
 	return nil, ErrBadSecret
+}
+
+// DevicePIN reports whether the device exists and whether it needs a PIN.
+func (d *Descriptor) DevicePIN(deviceID string) (exists, pin bool) {
+	for _, dw := range d.Devices {
+		if dw.ID == deviceID {
+			return true, dw.PIN
+		}
+	}
+	return false, false
 }
 
 // SetPassword re-wraps the DEK under a new password with a fresh salt; the parameters of kdf
@@ -376,18 +405,19 @@ func (d *Descriptor) RotateRecovery(dek *Key) (string, error) {
 	return FormatRecoveryKey(raw), nil
 }
 
-// AddDevice enrolls a device and returns its id and base64 key (shown once).
-func (d *Descriptor) AddDevice(dek *Key, name string) (id, key string, err error) {
+// AddDevice enrolls a device and returns its id and base64 key (shown once). With a pin, the
+// device also needs that PIN (or pattern) to unlock.
+func (d *Descriptor) AddDevice(dek *Key, name, pin string) (id, key string, err error) {
 	raw := randBytes(KeySize)
 	defer wipe(raw)
-	wk := hk(raw, "PFV1/device-wrap")
+	wk := deviceWrapKey(raw, pin, pin != "")
 	defer wipe(wk)
 	id = "d_" + hex.EncodeToString(randBytes(4))
 	w, err := d.seal(wk, dek, "device", id)
 	if err != nil {
 		return "", "", err
 	}
-	d.Devices = append(d.Devices, DeviceWrap{ID: id, Name: name, Created: time.Now().Unix(), Wrap: w})
+	d.Devices = append(d.Devices, DeviceWrap{ID: id, Name: name, Created: time.Now().Unix(), PIN: pin != "", Wrap: w})
 	return id, base64.StdEncoding.EncodeToString(raw), nil
 }
 

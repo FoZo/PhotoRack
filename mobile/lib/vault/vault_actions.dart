@@ -18,7 +18,9 @@ import '../core/storage.dart';
 import '../ui/actions.dart';
 import '../ui/common.dart';
 import 'secure_scope.dart';
+import 'pin_input.dart';
 import 'vault_logic.dart';
+import 'vault_pin.dart';
 import 'vault_session.dart';
 
 /// True for a path in the signed-in user's own personal space (the only place vaults can be opened).
@@ -410,10 +412,17 @@ class _UnlockSheetState extends ConsumerState<_UnlockSheet> {
 
   VaultBiometrics get _bio => ref.read(vaultBiometricsProvider);
   bool get _enrolled => _bio.isEnrolled(widget.vaultId);
+  VaultPins get _pins => ref.read(vaultPinsProvider);
+  PinKind? _pinKind;
+  bool _usePin = false;
+  bool _pinError = false;
+  int _round = 0; // resets the PIN and pattern pads
 
   @override
   void initState() {
     super.initState();
+    _pinKind = _pins.kind(widget.vaultId);
+    _usePin = _pinKind != null;
     if (widget.autoBiometric && _enrolled) WidgetsBinding.instance.addPostFrameCallback((_) => _biometric());
   }
 
@@ -454,6 +463,80 @@ class _UnlockSheetState extends ConsumerState<_UnlockSheet> {
         break;
     }
     setState(() => _busy = false);
+  }
+
+  Future<void> _pinTry(String secret) async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final l = context.l;
+    final res = await _pins.unlock(ref.read(apiProvider)!, widget.vaultId, secret);
+    if (!mounted) return;
+    switch (res.outcome) {
+      case PinUnlockOutcome.unlocked:
+        ref.read(vaultSessionsProvider.notifier).markUnlocked(res.vault!);
+        Navigator.pop(context, true);
+        return;
+      case PinUnlockOutcome.wrong:
+        _error = l.vaultPinWrong(res.attemptsLeft ?? 0);
+        _pinError = true;
+      case PinUnlockOutcome.removed:
+        _info = l.vaultPinRemoved;
+        _pinKind = null;
+        _usePin = false;
+      case PinUnlockOutcome.failed:
+        _error = errorText(context, res.error!);
+    }
+    setState(() {
+      _busy = false;
+      _round++;
+    });
+  }
+
+  Widget _pinBody(BuildContext context) {
+    final l = context.l;
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text(_pinKind == PinKind.pattern ? l.vaultPatternUnlockHint : l.vaultPinUnlockHint, textAlign: TextAlign.center, style: context.tt.titleMedium),
+      const SizedBox(height: 4),
+      SizedBox(
+        height: 20,
+        child: _error == null ? null : Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: context.cs.error)),
+      ),
+      const SizedBox(height: 8),
+      Center(
+        child: _pinKind == PinKind.pattern
+            ? PatternPad(
+                key: ValueKey('p$_round'),
+                enabled: !_busy,
+                error: _pinError,
+                onComplete: (dots) {
+                  if (!validPattern(dots)) {
+                    setState(() => _error = l.vaultPatternTooShort);
+                    return;
+                  }
+                  _pinTry(patternSecret(dots));
+                },
+              )
+            : PinPad(key: ValueKey('n$_round'), enabled: !_busy, onSubmit: _pinTry, action: l.unlock),
+      ),
+      if (_busy) const Padding(padding: EdgeInsets.only(top: 8), child: Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)))),
+      if (_enrolled)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: OutlinedButton.icon(onPressed: _busy ? null : _biometric, icon: const Icon(Icons.fingerprint), label: Text(l.unlockWithBiometrics)),
+        ),
+      TextButton(
+        onPressed: _busy
+            ? null
+            : () => setState(() {
+                  _usePin = false;
+                  _error = null;
+                }),
+        child: Text(l.usePassword),
+      ),
+    ]);
   }
 
   Future<void> _submit() async {
@@ -498,6 +581,7 @@ class _UnlockSheetState extends ConsumerState<_UnlockSheet> {
           const SizedBox(height: 16),
           if (_info != null)
             Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(_info!, style: TextStyle(color: context.cs.tertiary))),
+          if (_usePin && _pinKind != null) _pinBody(context) else ...[
           TextField(
             controller: _secret,
             obscureText: !_recovery && !_show,
@@ -530,6 +614,18 @@ class _UnlockSheetState extends ConsumerState<_UnlockSheet> {
                     }),
             child: Text(_recovery ? l.usePassword : l.useRecoveryKey),
           ),
+          if (_pinKind != null)
+            TextButton(
+              onPressed: _busy
+                  ? null
+                  : () => setState(() {
+                        _usePin = true;
+                        _error = null;
+                        _recovery = false;
+                      }),
+              child: Text(_pinKind == PinKind.pattern ? l.vaultUsePattern : l.vaultUsePin),
+            ),
+          ],
         ]),
       ),
     );

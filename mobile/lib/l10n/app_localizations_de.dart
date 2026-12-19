@@ -2584,4 +2584,73 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get vaultLocksOnLeave => 'Sperrt beim Verlassen';
+
+  @override
+  String get vaultPinTitle => 'PIN oder Muster';
+
+  @override
+  String get vaultPinOffHint =>
+      'Diesen gesperrten Ordner auf diesem Gerät mit eigener PIN oder eigenem Muster öffnen';
+
+  @override
+  String get vaultPinOnPin => 'An: PIN auf diesem Gerät';
+
+  @override
+  String get vaultPinOnPattern => 'An: Muster auf diesem Gerät';
+
+  @override
+  String get vaultPinKindPin => 'PIN';
+
+  @override
+  String get vaultPinKindPattern => 'Muster';
+
+  @override
+  String get vaultPinEnter => 'PIN eingeben (mindestens 4 Ziffern)';
+
+  @override
+  String get vaultPinRepeat => 'PIN erneut eingeben';
+
+  @override
+  String get vaultPatternDraw => 'Muster zeichnen (mindestens 4 Punkte)';
+
+  @override
+  String get vaultPatternRepeat => 'Muster erneut zeichnen';
+
+  @override
+  String get vaultPinMismatch =>
+      'Stimmt nicht überein. Bitte erneut versuchen.';
+
+  @override
+  String get vaultPatternTooShort => 'Verbinde mindestens 4 Punkte.';
+
+  @override
+  String get vaultPinSetupHint =>
+      'Nur für diesen gesperrten Ordner auf diesem Gerät. Nach 5 Fehlversuchen wird sie entfernt und das Passwort ist nötig.';
+
+  @override
+  String get vaultPinEnabled => 'Entsperren mit PIN ist an';
+
+  @override
+  String get vaultPinDisabled => 'Entsperren mit PIN ist aus';
+
+  @override
+  String vaultPinWrong(int n) {
+    return 'Falsch. Verbleibende Versuche: $n';
+  }
+
+  @override
+  String get vaultPinRemoved =>
+      'Zu viele Fehlversuche: Mit dem Passwort entsperren und die PIN neu festlegen.';
+
+  @override
+  String get vaultUsePin => 'PIN verwenden';
+
+  @override
+  String get vaultUsePattern => 'Muster verwenden';
+
+  @override
+  String get vaultPinUnlockHint => 'PIN eingeben';
+
+  @override
+  String get vaultPatternUnlockHint => 'Muster zeichnen';
 }

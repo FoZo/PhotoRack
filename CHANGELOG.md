@@ -24,6 +24,10 @@ All notable changes to PhotoRack are documented here. The format follows
   fingerprint in the app). They lock on leaving the folder, closing the tab or the app, or sending
   the app to the background; the server locks them after 5 idle minutes in case a device could not
   say so. Chosen in the vault's settings or when locking a folder.
+- Locked folders open with a PIN or a pattern of their own, as a phone's secure folder: set up in
+  the folder's settings, separately on each phone and each browser (the fingerprint unlock of the
+  app stays). The PIN works only together with a key kept on that device; after 5 wrong tries it is
+  removed and the password is needed again.
 
 ## [1.8.2] - 2026-12-19
 

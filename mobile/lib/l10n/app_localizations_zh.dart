@@ -2481,4 +2481,69 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get vaultLocksOnLeave => '离开时锁定';
+
+  @override
+  String get vaultPinTitle => 'PIN 码或图案';
+
+  @override
+  String get vaultPinOffHint => '在此设备上用专属 PIN 码或图案打开此加锁文件夹';
+
+  @override
+  String get vaultPinOnPin => '已开启：此设备上的 PIN 码';
+
+  @override
+  String get vaultPinOnPattern => '已开启：此设备上的图案';
+
+  @override
+  String get vaultPinKindPin => 'PIN 码';
+
+  @override
+  String get vaultPinKindPattern => '图案';
+
+  @override
+  String get vaultPinEnter => '输入 PIN 码（至少 4 位数字）';
+
+  @override
+  String get vaultPinRepeat => '再次输入 PIN 码';
+
+  @override
+  String get vaultPatternDraw => '绘制图案（至少 4 个点）';
+
+  @override
+  String get vaultPatternRepeat => '再次绘制图案';
+
+  @override
+  String get vaultPinMismatch => '不一致，请重试。';
+
+  @override
+  String get vaultPatternTooShort => '至少连接 4 个点。';
+
+  @override
+  String get vaultPinSetupHint => '仅用于此设备上的这个加锁文件夹。错误 5 次后将被移除，需要使用密码。';
+
+  @override
+  String get vaultPinEnabled => 'PIN 码解锁已开启';
+
+  @override
+  String get vaultPinDisabled => 'PIN 码解锁已关闭';
+
+  @override
+  String vaultPinWrong(int n) {
+    return '错误。剩余次数：$n';
+  }
+
+  @override
+  String get vaultPinRemoved => '错误次数过多：请用密码解锁并重新设置 PIN 码。';
+
+  @override
+  String get vaultUsePin => '使用 PIN 码';
+
+  @override
+  String get vaultUsePattern => '使用图案';
+
+  @override
+  String get vaultPinUnlockHint => '输入 PIN 码';
+
+  @override
+  String get vaultPatternUnlockHint => '绘制图案';
 }

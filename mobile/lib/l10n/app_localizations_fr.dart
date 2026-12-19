@@ -2626,4 +2626,72 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get vaultLocksOnLeave => 'Se verrouille quand vous la quittez';
+
+  @override
+  String get vaultPinTitle => 'Code PIN ou schéma';
+
+  @override
+  String get vaultPinOffHint =>
+      'Ouvrir ce dossier verrouillé avec son propre code PIN ou schéma sur cet appareil';
+
+  @override
+  String get vaultPinOnPin => 'Activé : code PIN sur cet appareil';
+
+  @override
+  String get vaultPinOnPattern => 'Activé : schéma sur cet appareil';
+
+  @override
+  String get vaultPinKindPin => 'Code PIN';
+
+  @override
+  String get vaultPinKindPattern => 'Schéma';
+
+  @override
+  String get vaultPinEnter => 'Saisissez un code PIN (au moins 4 chiffres)';
+
+  @override
+  String get vaultPinRepeat => 'Saisissez à nouveau le code PIN';
+
+  @override
+  String get vaultPatternDraw => 'Dessinez un schéma (au moins 4 points)';
+
+  @override
+  String get vaultPatternRepeat => 'Dessinez à nouveau le schéma';
+
+  @override
+  String get vaultPinMismatch => 'Ils ne correspondent pas. Réessayez.';
+
+  @override
+  String get vaultPatternTooShort => 'Reliez au moins 4 points.';
+
+  @override
+  String get vaultPinSetupHint =>
+      'Uniquement pour ce dossier verrouillé sur cet appareil. Après 5 essais erronés, il est supprimé et le mot de passe est nécessaire.';
+
+  @override
+  String get vaultPinEnabled => 'Déverrouillage par code PIN activé';
+
+  @override
+  String get vaultPinDisabled => 'Déverrouillage par code PIN désactivé';
+
+  @override
+  String vaultPinWrong(int n) {
+    return 'Incorrect. Essais restants : $n';
+  }
+
+  @override
+  String get vaultPinRemoved =>
+      'Trop d’essais erronés : déverrouillez avec le mot de passe et définissez à nouveau le code PIN.';
+
+  @override
+  String get vaultUsePin => 'Utiliser le code PIN';
+
+  @override
+  String get vaultUsePattern => 'Utiliser le schéma';
+
+  @override
+  String get vaultPinUnlockHint => 'Saisissez le code PIN';
+
+  @override
+  String get vaultPatternUnlockHint => 'Dessinez le schéma';
 }

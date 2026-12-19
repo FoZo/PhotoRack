@@ -24,6 +24,7 @@ type vaultDeviceJSON struct {
 	Name       string  `json:"name"`
 	CreatedAt  string  `json:"createdAt"`
 	LastUsedAt *string `json:"lastUsedAt"`
+	PIN        bool    `json:"pin"` // unlocks with a PIN or pattern on that device
 }
 
 type vaultJobJSON struct {
@@ -47,7 +48,7 @@ type vaultJSON struct {
 
 func (s *Server) vaultDevices(r *http.Request, rec *vaultRec) []vaultDeviceJSON {
 	out := []vaultDeviceJSON{}
-	rows, err := s.DB.R.QueryContext(r.Context(), `SELECT id,name,created_at,last_used_at FROM vault_devices WHERE vault_id=? ORDER BY created_at, id`, rec.ID)
+	rows, err := s.DB.R.QueryContext(r.Context(), `SELECT id,name,created_at,last_used_at,pin FROM vault_devices WHERE vault_id=? ORDER BY created_at, id`, rec.ID)
 	if err != nil {
 		return out
 	}
@@ -56,7 +57,7 @@ func (s *Server) vaultDevices(r *http.Request, rec *vaultRec) []vaultDeviceJSON 
 		var d vaultDeviceJSON
 		var c int64
 		var l sql.NullInt64
-		if rows.Scan(&d.ID, &d.Name, &c, &l) != nil {
+		if rows.Scan(&d.ID, &d.Name, &c, &l, &d.PIN) != nil {
 			continue
 		}
 		d.CreatedAt = rfc3339(time.Unix(c, 0))
@@ -321,6 +322,9 @@ func (s *Server) vaultUnlock(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		if secretFailed(err) {
 			done(false)
+			if kind == secretDevice {
+				return s.vaultPINFailed(r, rec, in.DeviceID, err)
+			}
 		}
 		return err
 	}
@@ -329,7 +333,7 @@ func (s *Server) vaultUnlock(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	if how == "device" {
-		s.DB.W.ExecContext(r.Context(), `UPDATE vault_devices SET last_used_at=? WHERE vault_id=? AND id=?`, time.Now().Unix(), rec.ID, in.DeviceID)
+		s.DB.W.ExecContext(r.Context(), `UPDATE vault_devices SET last_used_at=?, pin_failures=0 WHERE vault_id=? AND id=?`, time.Now().Unix(), rec.ID, in.DeviceID)
 	}
 	s.vaultAudit(r, "vault_unlocked", rec)
 	writeJSON(w, 200, s.vaultOut(r, rec))
@@ -514,9 +518,13 @@ func (s *Server) vaultDeviceAdd(w http.ResponseWriter, r *http.Request) error {
 	var in struct {
 		Name     string `json:"name"`
 		Password string `json:"password"`
+		PIN      string `json:"pin"` // optional: the device also needs this PIN or pattern
 	}
 	if err := decodeJSON(w, r, &in); err != nil {
 		return err
+	}
+	if in.PIN != "" && (len(in.PIN) < vaultMinPIN || len(in.PIN) > 64) {
+		return errBad("the PIN or pattern is too short")
 	}
 	in.Name = strings.TrimSpace(in.Name)
 	if in.Name == "" || utf8.RuneCountInString(in.Name) > 100 {
@@ -536,7 +544,7 @@ func (s *Server) vaultDeviceAdd(w http.ResponseWriter, r *http.Request) error {
 			return e
 		}
 		defer dek.Zero()
-		id, key, e = d.AddDevice(dek, in.Name)
+		id, key, e = d.AddDevice(dek, in.Name, in.PIN)
 		return e
 	})
 	if err != nil {
@@ -546,7 +554,7 @@ func (s *Server) vaultDeviceAdd(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	done(true)
-	s.DB.W.ExecContext(r.Context(), `INSERT INTO vault_devices(id,vault_id,name,created_at) VALUES(?,?,?,?)`, id, rec.ID, in.Name, time.Now().Unix())
+	s.DB.W.ExecContext(r.Context(), `INSERT INTO vault_devices(id,vault_id,name,created_at,pin) VALUES(?,?,?,?,?)`, id, rec.ID, in.Name, time.Now().Unix(), in.PIN != "")
 	s.vaultAudit(r, "vault_device_added", rec)
 	writeJSON(w, 201, map[string]string{"deviceId": id, "deviceKey": key})
 	return nil
@@ -590,6 +598,36 @@ func (s *Server) vaultDeviceRemove(w http.ResponseWriter, r *http.Request) error
 	s.vaultAudit(r, "vault_device_removed", rec)
 	w.WriteHeader(204)
 	return nil
+}
+
+// vaultMinPIN is the shortest PIN (digits) or pattern (one character per dot) a device may use.
+const vaultMinPIN = 4
+
+// vaultMaxPINFailures is the number of wrong PINs after which a PIN device is removed.
+const vaultMaxPINFailures = 5
+
+// vaultPINFailed counts a wrong PIN of a PIN device; after vaultMaxPINFailures the device is
+// removed (409 vault_pin_removed: the password or the recovery key is needed again). Otherwise
+// the error carries the tries left.
+func (s *Server) vaultPINFailed(r *http.Request, rec *vaultRec, deviceID string, err error) error {
+	var n int
+	if s.DB.W.QueryRowContext(r.Context(), `UPDATE vault_devices SET pin_failures=pin_failures+1 WHERE vault_id=? AND id=? AND pin=1 RETURNING pin_failures`, rec.ID, deviceID).Scan(&n) != nil {
+		return err // not a PIN device
+	}
+	if n < vaultMaxPINFailures {
+		ae := errBadSecret().(*apiError)
+		ae.Extra = map[string]any{"attemptsLeft": vaultMaxPINFailures - n}
+		return ae
+	}
+	if e := s.editDescriptor(rec, false, func(d *vault.Descriptor) error {
+		d.RemoveDevice(deviceID)
+		return nil
+	}); e != nil {
+		return e
+	}
+	s.DB.W.ExecContext(r.Context(), `DELETE FROM vault_devices WHERE vault_id=? AND id=?`, rec.ID, deviceID)
+	s.vaultAudit(r, "vault_device_removed", rec)
+	return &apiError{Status: 409, Code: "vault_pin_removed", Msg: "too many wrong PINs: unlock with the password"}
 }
 
 // checkVaultPassword verifies the password of a vault (rate limited, lockout accounted).

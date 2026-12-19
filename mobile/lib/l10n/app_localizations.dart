@@ -4260,6 +4260,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Locks when you leave'**
   String get vaultLocksOnLeave;
+
+  /// No description provided for @vaultPinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN or pattern'**
+  String get vaultPinTitle;
+
+  /// No description provided for @vaultPinOffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this locked folder with its own PIN or pattern on this device'**
+  String get vaultPinOffHint;
+
+  /// No description provided for @vaultPinOnPin.
+  ///
+  /// In en, this message translates to:
+  /// **'On: PIN on this device'**
+  String get vaultPinOnPin;
+
+  /// No description provided for @vaultPinOnPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'On: pattern on this device'**
+  String get vaultPinOnPattern;
+
+  /// No description provided for @vaultPinKindPin.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN'**
+  String get vaultPinKindPin;
+
+  /// No description provided for @vaultPinKindPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern'**
+  String get vaultPinKindPattern;
+
+  /// No description provided for @vaultPinEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a PIN (at least 4 digits)'**
+  String get vaultPinEnter;
+
+  /// No description provided for @vaultPinRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the PIN again'**
+  String get vaultPinRepeat;
+
+  /// No description provided for @vaultPatternDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw a pattern (at least 4 dots)'**
+  String get vaultPatternDraw;
+
+  /// No description provided for @vaultPatternRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw the pattern again'**
+  String get vaultPatternRepeat;
+
+  /// No description provided for @vaultPinMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'They do not match. Try again.'**
+  String get vaultPinMismatch;
+
+  /// No description provided for @vaultPatternTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Join at least 4 dots.'**
+  String get vaultPatternTooShort;
+
+  /// No description provided for @vaultPinSetupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for this locked folder on this device. After 5 wrong tries it is removed and the password is needed.'**
+  String get vaultPinSetupHint;
+
+  /// No description provided for @vaultPinEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN unlock is on'**
+  String get vaultPinEnabled;
+
+  /// No description provided for @vaultPinDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN unlock is off'**
+  String get vaultPinDisabled;
+
+  /// No description provided for @vaultPinWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong. Tries left: {n}'**
+  String vaultPinWrong(int n);
+
+  /// No description provided for @vaultPinRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong tries: unlock with the password and set the PIN again.'**
+  String get vaultPinRemoved;
+
+  /// No description provided for @vaultUsePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Use PIN'**
+  String get vaultUsePin;
+
+  /// No description provided for @vaultUsePattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Use pattern'**
+  String get vaultUsePattern;
+
+  /// No description provided for @vaultPinUnlockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the PIN'**
+  String get vaultPinUnlockHint;
+
+  /// No description provided for @vaultPatternUnlockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw the pattern'**
+  String get vaultPatternUnlockHint;
 }
 
 class _AppLocalizationsDelegate

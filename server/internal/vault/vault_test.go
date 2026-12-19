@@ -300,19 +300,38 @@ func TestDescriptorUnlockVariants(t *testing.T) {
 		t.Fatal("foreign recovery key accepted")
 	}
 	// Devices.
-	id, key, err := d.AddDevice(dek, "Pixel")
+	id, key, err := d.AddDevice(dek, "Pixel", "")
 	if err != nil {
 		t.Fatal(err)
 	}
-	k3, err := d.UnlockDevice(id, key)
+	k3, err := d.UnlockDevice(id, key, "")
 	if err != nil || !k3.Equal(dek) {
 		t.Fatalf("device unlock: %v", err)
 	}
-	if _, err := d.UnlockDevice(id, "AAAA"); err == nil {
+	if _, err := d.UnlockDevice(id, "AAAA", ""); err == nil {
 		t.Fatal("bad device key accepted")
 	}
-	if _, err := d.UnlockDevice("d_00000000", key); err == nil {
+	if _, err := d.UnlockDevice("d_00000000", key, ""); err == nil {
 		t.Fatal("unknown device accepted")
+	}
+	// A PIN device needs both its key and its PIN.
+	pid, pkey, err := d.AddDevice(dek, "Pixel PIN", "1397")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if k, err := d.UnlockDevice(pid, pkey, "1397"); err != nil || !k.Equal(dek) {
+		t.Fatalf("PIN device unlock: %v", err)
+	}
+	for _, pin := range []string{"", "1398"} {
+		if _, err := d.UnlockDevice(pid, pkey, pin); err == nil {
+			t.Fatalf("PIN %q accepted", pin)
+		}
+	}
+	if _, err := d.UnlockDevice(id, key, "1397"); err != nil {
+		t.Fatal("a PIN given to a device without one must not matter")
+	}
+	if ok, pin := d.DevicePIN(pid); !ok || !pin {
+		t.Fatal("DevicePIN")
 	}
 	// Persistence round trip.
 	dir := t.TempDir()
@@ -329,7 +348,7 @@ func TestDescriptorUnlockVariants(t *testing.T) {
 	if !d2.RemoveDevice(id) || d2.RemoveDevice(id) {
 		t.Fatal("remove device")
 	}
-	if _, err := d2.UnlockDevice(id, key); err == nil {
+	if _, err := d2.UnlockDevice(id, key, ""); err == nil {
 		t.Fatal("revoked device unlocks")
 	}
 	// Password change keeps DEK, invalidates old password, new salt.

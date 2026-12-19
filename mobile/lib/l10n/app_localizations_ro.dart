@@ -2617,4 +2617,72 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get vaultLocksOnLeave => 'Se blochează la ieșire';
+
+  @override
+  String get vaultPinTitle => 'PIN sau model';
+
+  @override
+  String get vaultPinOffHint =>
+      'Deschide acest dosar blocat cu PIN sau model propriu pe acest dispozitiv';
+
+  @override
+  String get vaultPinOnPin => 'Activat: PIN pe acest dispozitiv';
+
+  @override
+  String get vaultPinOnPattern => 'Activat: model pe acest dispozitiv';
+
+  @override
+  String get vaultPinKindPin => 'PIN';
+
+  @override
+  String get vaultPinKindPattern => 'Model';
+
+  @override
+  String get vaultPinEnter => 'Introdu un PIN (cel puțin 4 cifre)';
+
+  @override
+  String get vaultPinRepeat => 'Introdu din nou PIN-ul';
+
+  @override
+  String get vaultPatternDraw => 'Desenează un model (cel puțin 4 puncte)';
+
+  @override
+  String get vaultPatternRepeat => 'Desenează din nou modelul';
+
+  @override
+  String get vaultPinMismatch => 'Nu se potrivesc. Încearcă din nou.';
+
+  @override
+  String get vaultPatternTooShort => 'Unește cel puțin 4 puncte.';
+
+  @override
+  String get vaultPinSetupHint =>
+      'Doar pentru acest dosar blocat pe acest dispozitiv. După 5 încercări greșite este eliminat și e nevoie de parolă.';
+
+  @override
+  String get vaultPinEnabled => 'Deblocarea cu PIN este activată';
+
+  @override
+  String get vaultPinDisabled => 'Deblocarea cu PIN este dezactivată';
+
+  @override
+  String vaultPinWrong(int n) {
+    return 'Greșit. Încercări rămase: $n';
+  }
+
+  @override
+  String get vaultPinRemoved =>
+      'Prea multe încercări greșite: deblochează cu parola și setează din nou PIN-ul.';
+
+  @override
+  String get vaultUsePin => 'Folosește PIN';
+
+  @override
+  String get vaultUsePattern => 'Folosește modelul';
+
+  @override
+  String get vaultPinUnlockHint => 'Introdu PIN-ul';
+
+  @override
+  String get vaultPatternUnlockHint => 'Desenează modelul';
 }

@@ -49,6 +49,8 @@ export interface VaultDevice {
   name: string
   createdAt: string
   lastUsedAt: string | null
+  /** Unlocks with a PIN or pattern on that device or browser. */
+  pin?: boolean
 }
 
 export interface Vault {

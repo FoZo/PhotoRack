@@ -521,7 +521,7 @@ rate-limited or locked out). `POST /vaults/{id}/fs/delete` deletes permanently a
 | PATCH | `/vaults/{id}` | `{"autoLockMinutes"}` (unlocked; 0..60) | Vault |
 | POST | `/vaults/{id}/password` | `{"currentPassword" \| "recoveryKey","newPassword"}` | 204 (re-wraps the DEK, no re-encryption) |
 | POST | `/vaults/{id}/recovery-key` | `{"password"}` | `{"recoveryKey"}` (rotates it) |
-| POST | `/vaults/{id}/devices` | `{"name","password"}` (vault must be unlocked AND the vault password is re-verified: 400 when `password` is missing, 400 `vault_bad_secret` when wrong) | `{"deviceId","deviceKey"}` (base64, returned once; store behind biometrics) |
+| POST | `/vaults/{id}/devices` | `{"name","password","pin"?}` (vault must be unlocked AND the vault password is re-verified: 400 when `password` is missing, 400 `vault_bad_secret` when wrong) | `{"deviceId","deviceKey"}` (base64, returned once; store behind biometrics). With `pin` (at least 4 characters: digits, or a pattern as `P` + its dots) the device also needs that PIN: unlock with `{"deviceId","deviceKey","pin"}`; a wrong PIN answers 400 `vault_bad_secret` with `attemptsLeft`, and the 5th wrong one removes the device (409 `vault_pin_removed`) |
 | DELETE | `/vaults/{id}/devices/{deviceId}` | optional `{"password"}` | 204. Needs a currently unlocked session or the vault password in the body (423 `vault_locked` otherwise) |
 | POST | `/vaults/{id}/decrypt` | `{"password"}` (unlocked) | Vault with decrypt job; at the end the folder is a normal folder again and the vault record is gone |
 | DELETE | `/vaults/{id}` | `{"password"}` (body) | 204, permanently deletes the vault AND all its content (no trash) |

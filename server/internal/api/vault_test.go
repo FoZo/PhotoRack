@@ -1317,3 +1317,58 @@ func TestVaultFsCopy(t *testing.T) {
 	}
 	e.srv.vaults.endJob(id, "")
 }
+
+func TestVaultPINDevice(t *testing.T) {
+	e := newEnv(t)
+	e.vaultSetup()
+	// Many tries from one address in this test: only the PIN counter is under test.
+	e.srv.vaults.rlVault, e.srv.vaults.rlIP = auth.NewLimiter(100, 100), auth.NewLimiter(100, 100)
+	bob := e.login("bob")
+	id, _ := bob.createVault("/personal/Private")
+	if code, _ := bob.do("POST", vp(id, "/devices"), map[string]any{"name": "Phone", "password": vpw, "pin": "123"}, nil); code != 400 {
+		t.Fatalf("short PIN: %d", code)
+	}
+	dev := bob.mustJSON("POST", vp(id, "/devices"), map[string]any{"name": "Phone", "password": vpw, "pin": "2580"}, 201)
+	did, dkey := dev["deviceId"].(string), dev["deviceKey"].(string)
+	if d := bob.vget(id)["devices"].([]any)[0].(map[string]any); d["pin"] != true {
+		t.Fatalf("device: %v", d)
+	}
+	bob.mustJSON("POST", vp(id, "/lock"), nil, 200)
+	// The key alone does not unlock it.
+	if code, _ := bob.do("POST", vp(id, "/unlock"), map[string]any{"deviceId": did, "deviceKey": dkey}, nil); code != 400 {
+		t.Fatalf("no PIN: %d", code)
+	}
+	reset := func() {
+		e.srv.vaults.lockVault.Reset(fmt.Sprintf("v:%d:device", id))
+		e.srv.vaults.lockIP = auth.NewLockout()
+	}
+	wrong := func(left int) {
+		t.Helper()
+		reset()
+		code, b := bob.do("POST", vp(id, "/unlock"), map[string]any{"deviceId": did, "deviceKey": dkey, "pin": "0000"}, nil)
+		if code != 400 || !strings.Contains(string(b), fmt.Sprintf(`"attemptsLeft":%d`, left)) {
+			t.Fatalf("wrong PIN: %d %s", code, b)
+		}
+	}
+	wrong(3) // the try without a PIN counted too
+	// The right PIN unlocks and resets the count.
+	reset()
+	bob.unlock(id, map[string]any{"deviceId": did, "deviceKey": dkey, "pin": "2580"}, 200)
+	bob.mustJSON("POST", vp(id, "/lock"), nil, 200)
+	for left := 4; left >= 1; left-- {
+		wrong(left)
+	}
+	reset()
+	if code, b := bob.do("POST", vp(id, "/unlock"), map[string]any{"deviceId": did, "deviceKey": dkey, "pin": "1111"}, nil); code != 409 || !strings.Contains(string(b), "vault_pin_removed") {
+		t.Fatalf("fifth wrong PIN: %d %s", code, b)
+	}
+	// The device is gone: even the right PIN no longer works; the password does.
+	reset()
+	if code, _ := bob.do("POST", vp(id, "/unlock"), map[string]any{"deviceId": did, "deviceKey": dkey, "pin": "2580"}, nil); code != 400 {
+		t.Fatalf("removed device: %d", code)
+	}
+	bob.unlock(id, map[string]any{"password": vpw}, 200)
+	if n := len(bob.vget(id)["devices"].([]any)); n != 0 {
+		t.Fatalf("%d devices left", n)
+	}
+}

@@ -2580,4 +2580,72 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get vaultLocksOnLeave => 'Vergrendelt bij verlaten';
+
+  @override
+  String get vaultPinTitle => 'Pincode of patroon';
+
+  @override
+  String get vaultPinOffHint =>
+      'Deze vergrendelde map op dit apparaat openen met een eigen pincode of patroon';
+
+  @override
+  String get vaultPinOnPin => 'Aan: pincode op dit apparaat';
+
+  @override
+  String get vaultPinOnPattern => 'Aan: patroon op dit apparaat';
+
+  @override
+  String get vaultPinKindPin => 'Pincode';
+
+  @override
+  String get vaultPinKindPattern => 'Patroon';
+
+  @override
+  String get vaultPinEnter => 'Voer een pincode in (minstens 4 cijfers)';
+
+  @override
+  String get vaultPinRepeat => 'Voer de pincode opnieuw in';
+
+  @override
+  String get vaultPatternDraw => 'Teken een patroon (minstens 4 punten)';
+
+  @override
+  String get vaultPatternRepeat => 'Teken het patroon opnieuw';
+
+  @override
+  String get vaultPinMismatch => 'Ze komen niet overeen. Probeer het opnieuw.';
+
+  @override
+  String get vaultPatternTooShort => 'Verbind minstens 4 punten.';
+
+  @override
+  String get vaultPinSetupHint =>
+      'Alleen voor deze vergrendelde map op dit apparaat. Na 5 foute pogingen wordt hij verwijderd en is het wachtwoord nodig.';
+
+  @override
+  String get vaultPinEnabled => 'Ontgrendelen met pincode staat aan';
+
+  @override
+  String get vaultPinDisabled => 'Ontgrendelen met pincode staat uit';
+
+  @override
+  String vaultPinWrong(int n) {
+    return 'Fout. Resterende pogingen: $n';
+  }
+
+  @override
+  String get vaultPinRemoved =>
+      'Te veel foute pogingen: ontgrendel met het wachtwoord en stel de pincode opnieuw in.';
+
+  @override
+  String get vaultUsePin => 'Pincode gebruiken';
+
+  @override
+  String get vaultUsePattern => 'Patroon gebruiken';
+
+  @override
+  String get vaultPinUnlockHint => 'Voer de pincode in';
+
+  @override
+  String get vaultPatternUnlockHint => 'Teken het patroon';
 }

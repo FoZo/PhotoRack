@@ -2621,4 +2621,72 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get vaultLocksOnLeave => 'Se bloquea al salir';
+
+  @override
+  String get vaultPinTitle => 'PIN o patrón';
+
+  @override
+  String get vaultPinOffHint =>
+      'Abre esta carpeta bloqueada con su propio PIN o patrón en este dispositivo';
+
+  @override
+  String get vaultPinOnPin => 'Activado: PIN en este dispositivo';
+
+  @override
+  String get vaultPinOnPattern => 'Activado: patrón en este dispositivo';
+
+  @override
+  String get vaultPinKindPin => 'PIN';
+
+  @override
+  String get vaultPinKindPattern => 'Patrón';
+
+  @override
+  String get vaultPinEnter => 'Introduce un PIN (al menos 4 dígitos)';
+
+  @override
+  String get vaultPinRepeat => 'Introduce el PIN de nuevo';
+
+  @override
+  String get vaultPatternDraw => 'Dibuja un patrón (al menos 4 puntos)';
+
+  @override
+  String get vaultPatternRepeat => 'Dibuja el patrón de nuevo';
+
+  @override
+  String get vaultPinMismatch => 'No coinciden. Inténtalo de nuevo.';
+
+  @override
+  String get vaultPatternTooShort => 'Une al menos 4 puntos.';
+
+  @override
+  String get vaultPinSetupHint =>
+      'Solo para esta carpeta bloqueada en este dispositivo. Tras 5 intentos fallidos se elimina y hace falta la contraseña.';
+
+  @override
+  String get vaultPinEnabled => 'Desbloqueo con PIN activado';
+
+  @override
+  String get vaultPinDisabled => 'Desbloqueo con PIN desactivado';
+
+  @override
+  String vaultPinWrong(int n) {
+    return 'Incorrecto. Intentos restantes: $n';
+  }
+
+  @override
+  String get vaultPinRemoved =>
+      'Demasiados intentos fallidos: desbloquea con la contraseña y vuelve a configurar el PIN.';
+
+  @override
+  String get vaultUsePin => 'Usar PIN';
+
+  @override
+  String get vaultUsePattern => 'Usar patrón';
+
+  @override
+  String get vaultPinUnlockHint => 'Introduce el PIN';
+
+  @override
+  String get vaultPatternUnlockHint => 'Dibuja el patrón';
 }

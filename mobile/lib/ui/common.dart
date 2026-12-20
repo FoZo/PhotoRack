@@ -58,6 +58,30 @@ String formatDateTime(BuildContext context, DateTime? d) {
 String formatDate(BuildContext context, DateTime d) =>
     DateFormat.yMMMEd(Localizations.localeOf(context).toString()).format(d.toLocal());
 
+/// A day heading such as "Saturday, 12 April 2025" (capitalized like the month titles).
+String formatDay(BuildContext context, DateTime d) {
+  final s = DateFormat.yMMMMEEEEd(Localizations.localeOf(context).toString()).format(d.toLocal());
+  return s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+}
+
+/// A titled group of media (a heading and its grid).
+typedef MediaGroupOf = ({String title, List<Media> items});
+
+/// The media by day, in the order they come (a date order, either direction). Media without a
+/// date form a group without a title.
+List<MediaGroupOf> dayGroups(List<Media> items, String Function(DateTime day) title) {
+  final out = <MediaGroupOf>[];
+  String? last;
+  for (final m in items) {
+    final d = (m.takenAt ?? m.modifiedAt)?.toLocal();
+    final key = d == null ? '' : '${d.year}-${d.month}-${d.day}';
+    if (out.isEmpty || key != last) out.add((title: d == null ? '' : title(d), items: <Media>[]));
+    last = key;
+    out.last.items.add(m);
+  }
+  return out;
+}
+
 String formatMonth(BuildContext context, String month) {
   final parts = month.split('-');
   if (parts.length != 2) return month;
@@ -508,6 +532,41 @@ class SelectionController extends ChangeNotifier {
 }
 
 /// Square-cell grid sliver for plain media lists.
+/// A heading and a grid per group; [onOpen] gets the index in all groups together, so the
+/// viewer swipes through every group in order.
+List<Widget> mediaGroupSlivers(
+  BuildContext context, {
+  required ApiClient api,
+  required List<MediaGroupOf> groups,
+  required int columns,
+  required double gap,
+  required SelectionController selection,
+  required void Function(int index) onOpen,
+}) {
+  final out = <Widget>[];
+  var start = 0;
+  for (final g in groups) {
+    final offset = start;
+    out
+      ..add(
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 16, 12, 8),
+            child: Row(
+              children: [
+                Expanded(child: Text(g.title, style: Theme.of(context).textTheme.titleSmall, maxLines: 2, overflow: TextOverflow.ellipsis)),
+                Text('${g.items.length}', style: Theme.of(context).textTheme.bodySmall),
+              ],
+            ),
+          ),
+        ),
+      )
+      ..add(MediaSliverGrid(api: api, items: g.items, columns: columns, gap: gap, selection: selection, onOpen: (i) => onOpen(offset + i)));
+    start += g.items.length;
+  }
+  return out;
+}
+
 class MediaSliverGrid extends StatelessWidget {
   const MediaSliverGrid({super.key, required this.api, required this.items, required this.columns, required this.selection, required this.onOpen, this.gap = 2});
 

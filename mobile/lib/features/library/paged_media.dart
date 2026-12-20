@@ -12,7 +12,7 @@ import '../viewer/viewer_page.dart';
 typedef MediaFetcher = Future<MediaPage> Function(int offset, int limit);
 
 /// Splits the loaded photos into titled groups; set, every page is loaded first.
-typedef MediaGrouper = List<({String title, List<Media> items})> Function(List<Media> items);
+typedef MediaGrouper = List<MediaGroupOf> Function(List<Media> items);
 
 /// Paged grid over a [MediaFetcher] (favorites, search). Rebuild with a new
 /// [fetchKey] to restart from the first page.
@@ -34,6 +34,7 @@ class PagedMediaScaffold extends ConsumerStatefulWidget {
     this.albumCanWrite = false,
     this.groups,
     this.groupsLoadAll = true,
+    this.byDay = true,
   });
   final int? albumId;
   final bool albumCanWrite;
@@ -60,6 +61,9 @@ class PagedMediaScaffold extends ConsumerStatefulWidget {
   /// Whether [groups] need every page first. Not for groups that follow the order of the pages
   /// (months of a date order): a later page only adds to the last group, so paging goes on.
   final bool groupsLoadAll;
+
+  /// Without [groups] the photos (a date order) are shown under a heading per day.
+  final bool byDay;
 
   @override
   ConsumerState<PagedMediaScaffold> createState() => _PagedMediaScaffoldState();
@@ -188,7 +192,7 @@ class _PagedMediaScaffoldState extends ConsumerState<PagedMediaScaffold> {
                                 if (widget.sliverHeader != null) SliverToBoxAdapter(child: widget.sliverHeader),
                                 if (_items.isEmpty && !widget.hideEmpty)
                                   SliverFillRemaining(hasScrollBody: false, child: EmptyView(icon: widget.emptyIcon, title: widget.emptyTitle, subtitle: widget.emptySubtitle))
-                                else if (widget.groups != null)
+                                else if (widget.groups != null || widget.byDay)
                                   ..._grouped(api, cols)
                                 else
                                   MediaSliverGrid(
@@ -210,8 +214,12 @@ class _PagedMediaScaffoldState extends ConsumerState<PagedMediaScaffold> {
     );
   }
 
-  /// What the fast scroll thumb shows while dragged: the group, else the month of the photo
-  /// at that place (by its share of the loaded photos).
+  /// The groups shown: the caller's, else one per day (in the order of the pages).
+  List<MediaGroupOf>? _groupsOf(List<Media> items) =>
+      widget.groups?.call(items) ?? (widget.byDay ? dayGroups(items, (d) => formatDay(context, d)) : null);
+
+  /// What the fast scroll thumb shows while dragged: the month of the photo at that place (by
+  /// its share of the loaded photos), else for groups that are no dates the group.
   String _labelAt(double offset, double max) {
     final groups = widget.groups?.call(_items);
     final list = groups == null ? _items : [for (final g in groups) ...g.items];
@@ -230,42 +238,22 @@ class _PagedMediaScaffoldState extends ConsumerState<PagedMediaScaffold> {
     return formatMonth(context, '${l.year}-${l.month.toString().padLeft(2, '0')}');
   }
 
-  /// A heading and a grid per group; the viewer swipes through all groups in order.
+  /// A heading and a grid per group; the viewer swipes through all groups in order. Groups that
+  /// follow the order of the pages (days, months) go on paging inside the viewer.
   List<Widget> _grouped(ApiClient api, int cols) {
-    final groups = widget.groups!(_items);
+    final groups = _groupsOf(_items)!;
     final all = [for (final g in groups) ...g.items];
-    final out = <Widget>[];
-    var start = 0;
-    for (final g in groups) {
-      final offset = start;
-      out
-        ..add(
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 16, 12, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(g.title, style: Theme.of(context).textTheme.titleSmall, maxLines: 2, overflow: TextOverflow.ellipsis),
-                  ),
-                  Text('${g.items.length}', style: Theme.of(context).textTheme.bodySmall),
-                ],
-              ),
-            ),
-          ),
-        )
-        ..add(
-          MediaSliverGrid(
-            api: api,
-            items: g.items,
-            columns: cols,
-            gap: ref.watch(compactProvider) ? 1 : 2,
-            selection: _selection,
-            onOpen: (i) => openViewer(context, items: all, index: offset + i, total: all.length),
-          ),
-        );
-      start += g.items.length;
-    }
-    return out;
+    final paging = widget.groups == null || !widget.groupsLoadAll;
+    return mediaGroupSlivers(
+      context,
+      api: api,
+      groups: groups,
+      columns: cols,
+      gap: ref.watch(compactProvider) ? 1 : 2,
+      selection: _selection,
+      onOpen: (i) => paging
+          ? openViewer(context, items: all, index: i, loadMore: _more, total: _total)
+          : openViewer(context, items: all, index: i, total: all.length),
+    );
   }
 }

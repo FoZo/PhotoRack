@@ -9,6 +9,7 @@ import { EmptyState, ErrorState, PageBar, Segmented, Spinner } from '../componen
 import { FolderCard } from '../components/FolderCard'
 import { Icon } from '../components/Icon'
 import { MediaSections } from '../components/MediaSections'
+import { dateSections } from '../lib/dateSections'
 import { Menu } from '../components/Menu'
 import { useI18n } from '../i18n'
 import { startDownload } from '../lib/clipboard'
@@ -187,7 +188,7 @@ function AlbumFolders({ album, canWrite }: { album: Album; canWrite: boolean }) 
 
 export function AlbumPage() {
   const { id = '' } = useParams()
-  const { t, tn, date } = useI18n()
+  const { t, tn, date, locale } = useI18n()
   const navigate = useNavigate()
   const toast = useToast()
   const { confirm } = useDialogs()
@@ -271,7 +272,7 @@ export function AlbumPage() {
         <ErrorState error={res.error} onRetry={() => void res.refetch()} />
       ) : (
         <MediaSections
-          sections={[{ key: 'album', level: 'plain', items: media, count: media.length }]}
+          sections={dateSections(media, locale)}
           lightbox={album ? { album: { id: album.id, canWrite } } : undefined}
           header={
             album && (album.description || (album.folders?.length ?? 0) > 0) ? (

@@ -7,6 +7,7 @@ import { EmptyState, ErrorState, Spinner } from '../components/common'
 import { Icon } from '../components/Icon'
 import { LanguageSelect } from '../components/LanguageSelect'
 import { MediaSections } from '../components/MediaSections'
+import { dateSections } from '../lib/dateSections'
 import { arrowNavigate } from '../lib/gridnav'
 import { useI18n } from '../i18n'
 import { startDownload } from '../lib/clipboard'
@@ -17,7 +18,7 @@ const PAGE = 200
 
 export function PublicLinkPage() {
   const { token = '' } = useParams()
-  const { t, tn } = useI18n()
+  const { t, tn, locale } = useI18n()
   const toast = useToast()
   const qc = useQueryClient()
   const theme = useTheme()
@@ -88,7 +89,7 @@ export function PublicLinkPage() {
   else {
     body = (
       <MediaSections
-        sections={[{ key: 'pub', level: 'plain', items: media, count: media.length }]}
+        sections={dateSections(media, locale)}
         urls={urls}
         readOnly
         lightbox={{ allowDownload: allow }}

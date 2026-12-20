@@ -4,6 +4,7 @@ import { api } from '../api/api'
 import { EmptyState, ErrorState, PageBar, Spinner } from '../components/common'
 import { FolderCard } from '../components/FolderCard'
 import { MediaSections } from '../components/MediaSections'
+import { dateSections } from '../lib/dateSections'
 import { Menu } from '../components/Menu'
 import { useI18n } from '../i18n'
 import { folderDragItem } from '../lib/dropTargets'
@@ -16,7 +17,7 @@ const PAGE = 200
 const noop = () => undefined
 
 export function FavoritesPage() {
-  const { t, tn } = useI18n()
+  const { t, tn, locale } = useI18n()
   const actions = useItemActions()
   const sel = useSelection()
   const q = useInfiniteQuery({
@@ -78,7 +79,7 @@ export function FavoritesPage() {
         <ErrorState error={q.error} onRetry={() => void q.refetch()} />
       ) : (
         <MediaSections
-          sections={[{ key: 'fav', level: 'plain', items: media, count: media.length }]}
+          sections={dateSections(media, locale)}
           header={header}
           onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && void q.fetchNextPage()}
           loadMore={async (offset) => (await api.favorites(offset, PAGE)).media}

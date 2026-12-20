@@ -855,6 +855,15 @@ class AppLocalizationsPl extends AppLocalizations {
   String get typeVideos => 'Filmy';
 
   @override
+  String get typeAll => 'Wszystko';
+
+  @override
+  String get mediaTypeFilter => 'Typ';
+
+  @override
+  String get includeSubfolders => 'Uwzględnij podfoldery';
+
+  @override
   String get dateRange => 'Zakres dat';
 
   @override

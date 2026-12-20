@@ -7,6 +7,12 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- "With subfolders" in a folder (site and app): the folder then lists the photos and videos of all
+  its subfolders too, with the usual sorting (date, name, size) and type filter. Subfolders the
+  user may not open stay out.
+- The app has the "All / Photos / Videos" filter in Folders and in the Timeline, like the site.
+
 ### Changed
 - Shared folder permissions: every inherited rule of a subfolder now has a "Change here" and a
   "Remove here (no access)" button, so a right given on a parent folder can be changed or taken

@@ -841,6 +841,15 @@ class AppLocalizationsRo extends AppLocalizations {
   String get typeVideos => 'Videoclipuri';
 
   @override
+  String get typeAll => 'Toate';
+
+  @override
+  String get mediaTypeFilter => 'Tip';
+
+  @override
+  String get includeSubfolders => 'Include subfolderele';
+
+  @override
   String get dateRange => 'Interval de date';
 
   @override

@@ -392,6 +392,8 @@
   "folders.uploadHere": "Subir aquí",
   "folders.up": "Subir un nivel",
   "folders.sortBy": "Ordenar por",
+  "folders.withSubfolders": "Con subcarpetas",
+  "folders.withSubfoldersHint": "Muestra también las fotos y vídeos de todas las subcarpetas",
   "folders.thisFolder": "Esta carpeta",
   "folders.downloadZip": "Descargar como ZIP",
   "folders.zipStarted": "Preparando la descarga...",

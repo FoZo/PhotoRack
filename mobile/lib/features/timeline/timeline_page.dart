@@ -9,6 +9,7 @@ import '../../ui/actions.dart';
 import '../../ui/fast_scroller.dart';
 import '../../ui/common.dart';
 import '../../ui/scope_menu.dart';
+import '../../ui/type_filter.dart';
 import '../viewer/viewer_page.dart';
 import 'timeline_controller.dart';
 import 'timeline_layout.dart';
@@ -120,6 +121,7 @@ class _TimelinePageState extends ConsumerState<TimelinePage> with AutomaticKeepA
                 title: Text(l.navTimeline),
                 actions: [
                   const ScopeMenuButton(),
+                  TypeFilterButton(type: st.type, onType: ctrl.setType),
                   PopupMenuButton<TimelineZoom>(
                     icon: const Icon(Icons.zoom_in_map),
                     tooltip: l.timelineZoom,

@@ -840,6 +840,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get typeVideos => 'Video';
 
   @override
+  String get typeAll => 'Tutti';
+
+  @override
+  String get mediaTypeFilter => 'Tipo';
+
+  @override
+  String get includeSubfolders => 'Includi sottocartelle';
+
+  @override
   String get dateRange => 'Intervallo di date';
 
   @override

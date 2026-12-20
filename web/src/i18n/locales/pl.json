@@ -396,6 +396,8 @@
   "folders.uploadHere": "Prześlij tutaj",
   "folders.up": "W górę",
   "folders.sortBy": "Sortuj według",
+  "folders.withSubfolders": "Z podfolderami",
+  "folders.withSubfoldersHint": "Pokazuje też zdjęcia i filmy ze wszystkich podfolderów",
   "folders.thisFolder": "Ten folder",
   "folders.downloadZip": "Pobierz jako ZIP",
   "folders.zipStarted": "Przygotowywanie pobierania...",

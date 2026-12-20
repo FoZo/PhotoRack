@@ -823,6 +823,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get typeVideos => 'Videos';
 
   @override
+  String get typeAll => 'All';
+
+  @override
+  String get mediaTypeFilter => 'Type';
+
+  @override
+  String get includeSubfolders => 'Include subfolders';
+
+  @override
   String get dateRange => 'Date range';
 
   @override

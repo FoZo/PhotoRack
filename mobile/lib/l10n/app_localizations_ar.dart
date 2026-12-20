@@ -878,6 +878,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get typeVideos => 'الفيديوهات';
 
   @override
+  String get typeAll => 'الكل';
+
+  @override
+  String get mediaTypeFilter => 'النوع';
+
+  @override
+  String get includeSubfolders => 'تضمين المجلدات الفرعية';
+
+  @override
   String get dateRange => 'النطاق الزمني';
 
   @override

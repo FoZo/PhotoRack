@@ -806,6 +806,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get typeVideos => '视频';
 
   @override
+  String get typeAll => '全部';
+
+  @override
+  String get mediaTypeFilter => '类型';
+
+  @override
+  String get includeSubfolders => '包含子文件夹';
+
+  @override
   String get dateRange => '日期范围';
 
   @override

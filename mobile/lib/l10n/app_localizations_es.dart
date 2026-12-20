@@ -843,6 +843,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get typeVideos => 'Vídeos';
 
   @override
+  String get typeAll => 'Todo';
+
+  @override
+  String get mediaTypeFilter => 'Tipo';
+
+  @override
+  String get includeSubfolders => 'Incluir subcarpetas';
+
+  @override
   String get dateRange => 'Intervalo de fechas';
 
   @override

@@ -826,6 +826,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get typeVideos => 'Videolar';
 
   @override
+  String get typeAll => 'Tümü';
+
+  @override
+  String get mediaTypeFilter => 'Tür';
+
+  @override
+  String get includeSubfolders => 'Alt klasörleri dahil et';
+
+  @override
   String get dateRange => 'Tarih aralığı';
 
   @override

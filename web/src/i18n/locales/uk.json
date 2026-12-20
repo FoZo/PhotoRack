@@ -396,6 +396,8 @@
   "folders.uploadHere": "Завантажити сюди",
   "folders.up": "Вгору",
   "folders.sortBy": "Сортувати за",
+  "folders.withSubfolders": "З підпапками",
+  "folders.withSubfoldersHint": "Показує також фото й відео з усіх підпапок",
   "folders.thisFolder": "Ця папка",
   "folders.downloadZip": "Звантажити як ZIP",
   "folders.zipStarted": "Готуємо звантаження...",

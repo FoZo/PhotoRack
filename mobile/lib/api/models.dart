@@ -174,6 +174,7 @@ class ServerInfo {
   const ServerInfo(this.name, this.version, this.require2fa,
       {this.faces = false,
       this.emailCodes = false,
+      this.folderRecursive = false,
       this.commit = '',
       this.buildDate = '',
       this.apiMajor = 1,
@@ -197,6 +198,9 @@ class ServerInfo {
   /// `features.emailCodes`: two-step verification codes can be sent by e-mail (from 1.8.2).
   final bool emailCodes;
 
+  /// `features.folderRecursive`: /browse can list a whole folder tree (from 1.10.1).
+  final bool folderRecursive;
+
   /// The server's own id (from 1.6.0; empty before): the same at every address of the server.
   final String serverId;
 
@@ -205,6 +209,7 @@ class ServerInfo {
     return ServerInfo(_str(j['name'], 'PhotoRack'), _str(j['version']), _bool(j['require2fa']),
         faces: f is Map && f['faces'] == true,
         emailCodes: f is Map && f['emailCodes'] == true,
+        folderRecursive: f is Map && f['folderRecursive'] == true,
         commit: _str(j['commit']),
         buildDate: _str(j['buildDate']),
         apiMajor: j['apiMajor'] is int ? j['apiMajor'] as int : 1,

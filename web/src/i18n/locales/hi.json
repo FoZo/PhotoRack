@@ -388,6 +388,8 @@
   "folders.uploadHere": "यहाँ अपलोड करें",
   "folders.up": "ऊपर",
   "folders.sortBy": "क्रम से लगाएँ",
+  "folders.withSubfolders": "सबफ़ोल्डर सहित",
+  "folders.withSubfoldersHint": "सभी सबफ़ोल्डर की फ़ोटो और वीडियो भी दिखाता है",
   "folders.thisFolder": "यह फ़ोल्डर",
   "folders.downloadZip": "ZIP के रूप में डाउनलोड करें",
   "folders.zipStarted": "डाउनलोड तैयार हो रहा है...",

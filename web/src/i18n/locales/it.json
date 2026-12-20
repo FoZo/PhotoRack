@@ -392,6 +392,8 @@
   "folders.uploadHere": "Carica qui",
   "folders.up": "Su",
   "folders.sortBy": "Ordina per",
+  "folders.withSubfolders": "Con sottocartelle",
+  "folders.withSubfoldersHint": "Mostra anche le foto e i video di tutte le sottocartelle",
   "folders.thisFolder": "Questa cartella",
   "folders.downloadZip": "Scarica come ZIP",
   "folders.zipStarted": "Preparazione del download...",

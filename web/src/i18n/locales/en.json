@@ -388,6 +388,8 @@
   "folders.uploadHere": "Upload here",
   "folders.up": "Up",
   "folders.sortBy": "Sort by",
+  "folders.withSubfolders": "With subfolders",
+  "folders.withSubfoldersHint": "Also show the photos and videos of every subfolder",
   "folders.thisFolder": "This folder",
   "folders.downloadZip": "Download as ZIP",
   "folders.zipStarted": "Preparing download...",

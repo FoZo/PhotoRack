@@ -8,6 +8,7 @@ import '../../core/providers.dart';
 import '../../ui/actions.dart';
 import '../../ui/common.dart';
 import '../../ui/folder_tile.dart';
+import '../../ui/type_filter.dart';
 import '../albums/album_actions.dart';
 import '../../vault/vault_actions.dart';
 import '../upload/upload_flow.dart';
@@ -15,6 +16,17 @@ import '../viewer/viewer_page.dart';
 import 'folder_actions.dart';
 
 const _pageSize = 200;
+
+/// True when the server can list a whole folder tree (`/browse?recursive=true`, from 1.10.1).
+final folderRecursiveProvider = FutureProvider<bool>((ref) async {
+  final api = ref.watch(apiProvider);
+  if (api == null) return false;
+  try {
+    return (await api.info()).folderRecursive;
+  } catch (_) {
+    return false;
+  }
+});
 
 /// The browse route for [path] in the tab the caller is in: folders opened from "Shared with me"
 /// stay in the More tab, so back returns there.
@@ -41,8 +53,16 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
   bool _loadingMore = false;
   late String _sort = ref.read(localPrefsProvider).folderSort;
   late String _order = ref.read(localPrefsProvider).folderOrder;
+  late String? _type = _typeOrNull(ref.read(localPrefsProvider).folderType);
+  late bool _subfolders = ref.read(localPrefsProvider).folderSubfolders;
 
   bool get _isRoot => widget.path == '/';
+
+  /// The root lists only the virtual top folders: there is no tree to flatten. A server without
+  /// the option ignores the flag and lists the folder's own files.
+  bool get _recursive => _subfolders && !_isRoot;
+
+  static String? _typeOrNull(String v) => v == 'image' || v == 'video' ? v : null;
 
   @override
   void initState() {
@@ -64,7 +84,7 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
   Future<void> _load({bool silent = false}) async {
     if (!silent) setState(() => _loading = true);
     try {
-      final r = await ref.read(apiProvider)!.browse(widget.path, sort: _sort, order: _order, limit: _pageSize);
+      final r = await ref.read(apiProvider)!.browse(widget.path, sort: _sort, order: _order, type: _type, recursive: _recursive, limit: _pageSize);
       if (!mounted) return;
       setState(() {
         _result = r;
@@ -90,7 +110,7 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
     if (r == null || _loadingMore || _media.length >= r.total) return const [];
     _loadingMore = true;
     try {
-      final next = await ref.read(apiProvider)!.browse(widget.path, sort: _sort, order: _order, offset: _media.length, limit: _pageSize);
+      final next = await ref.read(apiProvider)!.browse(widget.path, sort: _sort, order: _order, type: _type, recursive: _recursive, offset: _media.length, limit: _pageSize);
       if (!mounted) return const [];
       setState(() => _media.addAll(next.media));
       return next.media;
@@ -107,6 +127,18 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
     p.folderOrder = order;
     _sort = sort;
     _order = order;
+    _load();
+  }
+
+  void _setType(String? type) {
+    ref.read(localPrefsProvider).folderType = type ?? '';
+    _type = type;
+    _load();
+  }
+
+  void _setSubfolders(bool on) {
+    ref.read(localPrefsProvider).folderSubfolders = on;
+    _subfolders = on;
     _load();
   }
 
@@ -210,6 +242,7 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
     final rights = r?.rights ?? Rights.none;
     final canCreate = rights.create;
     final traverse = r?.traverseOnly ?? false;
+    final canRecurse = ref.watch(folderRecursiveProvider).value ?? false;
 
     return ListenableBuilder(
       listenable: _selection,
@@ -225,6 +258,13 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
                   automaticallyImplyLeading: !_isRoot,
                   title: Text(_isRoot ? l.navFolders : localFolderName(context, widget.path, r?.name ?? widget.path.split('/').last)),
                   actions: [
+                    if (!_isRoot)
+                      TypeFilterButton(
+                        type: _type,
+                        onType: _setType,
+                        subfolders: canRecurse ? _subfolders : null,
+                        onSubfolders: _setSubfolders,
+                      ),
                     PopupMenuButton<String>(
                       icon: const Icon(Icons.sort),
                       tooltip: l.sort,

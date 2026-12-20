@@ -812,6 +812,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get typeVideos => '動画';
 
   @override
+  String get typeAll => 'すべて';
+
+  @override
+  String get mediaTypeFilter => '種類';
+
+  @override
+  String get includeSubfolders => 'サブフォルダーを含める';
+
+  @override
   String get dateRange => '期間';
 
   @override

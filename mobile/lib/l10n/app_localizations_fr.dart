@@ -841,6 +841,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get typeVideos => 'Vidéos';
 
   @override
+  String get typeAll => 'Tout';
+
+  @override
+  String get mediaTypeFilter => 'Type';
+
+  @override
+  String get includeSubfolders => 'Inclure les sous-dossiers';
+
+  @override
   String get dateRange => 'Période';
 
   @override

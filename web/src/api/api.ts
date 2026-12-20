@@ -66,8 +66,9 @@ export const api = {
   appInfo: () => request<AppInfo>('/meta/app', { quiet: true }),
 
   // browsing
-  browse: (p: { path: string; sort?: Sort; order?: Order; offset?: number; limit?: number; type?: TypeFilter }) =>
-    request<BrowseResult>('/browse', { query: p }),
+  // recursive: the media of the folder and of every subfolder the user may read
+  browse: (p: { path: string; sort?: Sort; order?: Order; offset?: number; limit?: number; type?: TypeFilter; recursive?: boolean }) =>
+    request<BrowseResult>('/browse', { query: { ...p, recursive: p.recursive ? 'true' : undefined } }),
   buckets: (scope: Scope, type: TypeFilter) =>
     request<{ buckets: Bucket[] }>('/timeline/buckets', { query: { scope, type } }),
   // A month is fetched page by page (the server caps each page); nextOffset says whether more follow.

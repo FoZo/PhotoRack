@@ -392,6 +392,8 @@
   "folders.uploadHere": "Envoyer ici",
   "folders.up": "Dossier parent",
   "folders.sortBy": "Trier par",
+  "folders.withSubfolders": "Avec les sous-dossiers",
+  "folders.withSubfoldersHint": "Affiche aussi les photos et vidéos de tous les sous-dossiers",
   "folders.thisFolder": "Ce dossier",
   "folders.downloadZip": "Télécharger en ZIP",
   "folders.zipStarted": "Préparation du téléchargement…",

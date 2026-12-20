@@ -111,6 +111,8 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _maybeLoadMore();
       _scrollStrip(jump: true);
+      // Already casting (from another folder or album): the TV shows the item opened now.
+      _castCurrent();
     });
   }
 

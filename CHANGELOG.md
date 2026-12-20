@@ -7,6 +7,11 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- Shared folder permissions: every inherited rule of a subfolder now has a "Change here" and a
+  "Remove here (no access)" button, so a right given on a parent folder can be changed or taken
+  away for one subfolder without picking the user or group again.
+
 ## [1.10.0] - 2026-12-20
 
 ### Added

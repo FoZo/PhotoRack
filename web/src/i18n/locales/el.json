@@ -657,6 +657,8 @@
   "admin.aclInheritedFrom": "Κληρονομείται από {path}",
   "admin.aclInheritedNote": "Ισχύουν για όσους δεν έχουν κανόνα εδώ, προσωπικό ή μέσω ομάδας.",
   "admin.aclOverridden": "αντικαταστάθηκε εδώ",
+  "admin.aclEditHere": "Αλλαγή εδώ",
+  "admin.aclBlockHere": "Αφαίρεση εδώ (χωρίς πρόσβαση)",
   "admin.aclInheritedNone": "Δεν ισχύει κανένας κανόνας πιο πάνω, οπότε πρόσβαση εδώ έχουν μόνο οι διαχειριστές.",
   "admin.aclSubject": "Ποιος",
   "admin.aclAddRule": "Προσθήκη κανόνα",

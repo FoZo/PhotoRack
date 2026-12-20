@@ -657,6 +657,8 @@
   "admin.aclInheritedFrom": "Наследено от {path}",
   "admin.aclInheritedNote": "Важат за всеки, за когото тук няма правило — лично или чрез група.",
   "admin.aclOverridden": "заменено тук",
+  "admin.aclEditHere": "Промени тук",
+  "admin.aclBlockHere": "Махни тук (без достъп)",
   "admin.aclInheritedNone": "Отгоре няма приложимо правило, затова тук имат достъп само администраторите.",
   "admin.aclSubject": "Кой",
   "admin.aclAddRule": "Добави правило",

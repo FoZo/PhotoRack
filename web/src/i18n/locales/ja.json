@@ -649,6 +649,8 @@
   "admin.aclInheritedFrom": "{path} から継承",
   "admin.aclInheritedNote": "ここに個人またはグループの規則がないすべての人に適用されます。",
   "admin.aclOverridden": "ここで置き換え",
+  "admin.aclEditHere": "ここで変更",
+  "admin.aclBlockHere": "ここで削除（アクセスなし）",
   "admin.aclInheritedNone": "上位のどこにもルールがないため、ここには管理者のみアクセスできます。",
   "admin.aclSubject": "対象",
   "admin.aclAddRule": "ルールを追加",

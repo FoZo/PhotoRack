@@ -698,6 +698,8 @@
   "admin.facesStatus": "Visages détectés : {n}, file d'attente : {q}",
   "admin.facesOffline": "Le service de reconnaissance est injoignable.",
   "admin.reindexFaces": "Redétecter les visages",
+  "admin.facesVideos": "Rechercher aussi les visages dans les vidéos",
+  "admin.facesVideosNote": "Jusqu'à 6 images de chaque vidéo sont analysées : environ le travail de 6 photos par vidéo, une seule fois. Les visages déjà trouvés restent si vous désactivez l'option.",
   "admin.reindexStarted": "Détection des visages lancée",
   "admin.tab.users": "Utilisateurs",
   "admin.tab.acl": "Espace partagé",

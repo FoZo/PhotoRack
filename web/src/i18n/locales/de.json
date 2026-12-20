@@ -690,6 +690,8 @@
   "admin.facesStatus": "Erkannte Gesichter: {n}, Warteschlange: {q}",
   "admin.facesOffline": "Der Erkennungsdienst ist nicht erreichbar.",
   "admin.reindexFaces": "Gesichter neu erkennen",
+  "admin.facesVideos": "Gesichter auch in Videos suchen",
+  "admin.facesVideosNote": "Bis zu 6 Bilder jedes Videos werden durchsucht: etwa so viel Arbeit wie 6 Fotos pro Video, einmalig. Bereits gefundene Gesichter bleiben beim Ausschalten erhalten.",
   "admin.reindexStarted": "Gesichtserkennung gestartet",
   "admin.tab.users": "Benutzer",
   "admin.tab.acl": "Gemeinsamer Bereich",

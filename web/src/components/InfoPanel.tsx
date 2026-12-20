@@ -155,10 +155,15 @@ export function InfoPanel({ media, detail, readOnly, showFaces, onToggleFaces, o
               </button>
             ))}
           </div>
-          <label className="check small-text">
-            <input type="checkbox" checked={showFaces} onChange={onToggleFaces} /> {t('people.showBoxes')}
-          </label>
-          <p className="muted small-text">{t('people.clickFace')}</p>
+          {/* faces of a video come from several frames: there is no picture to draw their boxes on */}
+          {media.type !== 'video' && (
+            <>
+              <label className="check small-text">
+                <input type="checkbox" checked={showFaces} onChange={onToggleFaces} /> {t('people.showBoxes')}
+              </label>
+              <p className="muted small-text">{t('people.clickFace')}</p>
+            </>
+          )}
         </div>
       )}
       {detail.isLoading && (!readOnly || hideMap) && <p className="muted">{t('common.loading')}</p>}

@@ -698,6 +698,8 @@
   "admin.facesStatus": "Rostos detectados: {n}, fila: {q}",
   "admin.facesOffline": "O serviço de reconhecimento não está acessível.",
   "admin.reindexFaces": "Detectar rostos novamente",
+  "admin.facesVideos": "Procurar rostos também nos vídeos",
+  "admin.facesVideosNote": "São analisados até 6 fotogramas de cada vídeo: cerca do trabalho de 6 fotos por vídeo, uma só vez. Os rostos já encontrados permanecem se desativar.",
   "admin.reindexStarted": "Detecção de rostos iniciada",
   "admin.tab.users": "Usuários",
   "admin.tab.acl": "Espaço compartilhado",

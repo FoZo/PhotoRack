@@ -682,6 +682,8 @@
   "admin.facesStatus": "已检测到的人脸：{n}，队列：{q}",
   "admin.facesOffline": "无法连接识别服务。",
   "admin.reindexFaces": "重新检测人脸",
+  "admin.facesVideos": "也在视频中查找人脸",
+  "admin.facesVideosNote": "每个视频最多检查 6 帧：每个视频大约相当于 6 张照片的工作量，只做一次。关闭后已找到的人脸会保留。",
   "admin.reindexStarted": "人脸检测已开始",
   "admin.tab.users": "用户",
   "admin.tab.acl": "共享空间",

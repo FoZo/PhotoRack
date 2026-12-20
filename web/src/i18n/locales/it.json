@@ -698,6 +698,8 @@
   "admin.facesStatus": "Volti rilevati: {n}, coda: {q}",
   "admin.facesOffline": "Il servizio di riconoscimento non è raggiungibile.",
   "admin.reindexFaces": "Rileva di nuovo i volti",
+  "admin.facesVideos": "Cerca i volti anche nei video",
+  "admin.facesVideosNote": "Vengono esaminati fino a 6 fotogrammi di ogni video: circa il lavoro di 6 foto per video, una volta sola. I volti già trovati restano se lo disattivi.",
   "admin.reindexStarted": "Rilevamento dei volti avviato",
   "admin.tab.users": "Utenti",
   "admin.tab.acl": "Spazio condiviso",

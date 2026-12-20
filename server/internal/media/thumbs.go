@@ -366,6 +366,40 @@ func (t *Thumbs) videoThumb(ctx context.Context, out, src string, edge int, dura
 	}
 }
 
+// VideoFrame writes the frame at atMs (from the start) of a video to out as WebP, scaled to fit
+// the given thumbnail size. Face detection in videos looks at several such frames.
+func (t *Thumbs) VideoFrame(ctx context.Context, out, src, size string, atMs int64) error {
+	edge, ok := ThumbSizes[size]
+	if !ok {
+		return fmt.Errorf("bad size")
+	}
+	if t.tools.FFmpeg == "" {
+		return ErrToolMissing
+	}
+	select {
+	case t.sem <- struct{}{}:
+		defer func() { <-t.sem }()
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+	in, err := FFInputArgs(src)
+	if err != nil {
+		return err
+	}
+	vf := fmt.Sprintf("scale='min(%d,iw)':'min(%d,ih)':force_original_aspect_ratio=decrease", edge, edge)
+	args := []string{"-nostdin", "-v", "error", "-y"}
+	args = append(args, in...)
+	args = append(args, "-ss", fmt.Sprintf("%.3f", float64(max(atMs, 0))/1000), "-i", src,
+		"-frames:v", "1", "-vf", vf, "-c:v", "libwebp", "-quality", "85", "-f", "webp", out)
+	if _, _, err := Run(ctx, 2*time.Minute, t.tools.FFmpeg, args...); err != nil {
+		return err
+	}
+	if st, err := os.Stat(out); err != nil || st.Size() == 0 {
+		return errors.New("empty output")
+	}
+	return nil
+}
+
 // Render writes a thumbnail of the given size directly to out (no cache, no state-dir files).
 // Intermediate files go to tmpDir. It is used for vault content whose plaintext must stay
 // inside the vault scratch directory.

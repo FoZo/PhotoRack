@@ -690,6 +690,8 @@
   "admin.facesStatus": "Detected faces: {n}, queue: {q}",
   "admin.facesOffline": "The recognition service is not reachable.",
   "admin.reindexFaces": "Re-detect faces",
+  "admin.facesVideos": "Search videos for faces too",
+  "admin.facesVideosNote": "Up to 6 frames of every video are searched: about as much work as 6 photos per video, once. Faces already found stay when this is turned off.",
   "admin.reindexStarted": "Face detection started",
   "admin.tab.users": "Users",
   "admin.tab.acl": "Shared space",

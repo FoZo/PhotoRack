@@ -706,6 +706,8 @@
   "admin.facesStatus": "Wykryte twarze: {n}, kolejka: {q}",
   "admin.facesOffline": "Usługa rozpoznawania jest niedostępna.",
   "admin.reindexFaces": "Wykryj twarze ponownie",
+  "admin.facesVideos": "Szukaj twarzy także w filmach",
+  "admin.facesVideosNote": "Sprawdzanych jest do 6 klatek każdego filmu: około tyle pracy co 6 zdjęć na film, jednorazowo. Znalezione twarze zostają po wyłączeniu.",
   "admin.reindexStarted": "Rozpoczęto wykrywanie twarzy",
   "admin.tab.users": "Użytkownicy",
   "admin.tab.acl": "Przestrzeń wspólna",

@@ -690,6 +690,8 @@
   "admin.facesStatus": "Gevonden gezichten: {n}, wachtrij: {q}",
   "admin.facesOffline": "De herkenningsdienst is niet bereikbaar.",
   "admin.reindexFaces": "Gezichten opnieuw detecteren",
+  "admin.facesVideos": "Ook gezichten in video's zoeken",
+  "admin.facesVideosNote": "Tot 6 beelden van elke video worden doorzocht: ongeveer zoveel werk als 6 foto's per video, eenmalig. Gevonden gezichten blijven als u dit uitzet.",
   "admin.reindexStarted": "Gezichtsdetectie gestart",
   "admin.tab.users": "Gebruikers",
   "admin.tab.acl": "Gedeelde ruimte",

@@ -132,6 +132,19 @@ func TestAdminSettingsAndStatusSchema(t *testing.T) {
 	if code, _ := admin.do("PATCH", "/admin/settings", map[string]any{"checkUpdates": "x"}, nil); code != 400 {
 		t.Fatalf("bad value %d", code)
 	}
+	// Faces in videos: off by default, kept, and checkUpdates is left alone.
+	if s := admin.mustJSON("GET", "/admin/settings", nil, 200); s["faceVideos"] != false {
+		t.Fatalf("faceVideos default must be off: %v", s)
+	}
+	if s := admin.mustJSON("PATCH", "/admin/settings", map[string]any{"faceVideos": true}, 200); s["faceVideos"] != true || s["checkUpdates"] != false {
+		t.Fatalf("%v", s)
+	}
+	if s := admin.mustJSON("GET", "/admin/settings", nil, 200); s["faceVideos"] != true {
+		t.Fatalf("faceVideos not persisted: %v", s)
+	}
+	if code, _ := admin.do("PATCH", "/admin/settings", map[string]any{"faceVideos": 1}, nil); code != 400 {
+		t.Fatalf("bad faceVideos value %d", code)
+	}
 	if code, _ := bob.do("GET", "/admin/settings", nil, nil); code != 403 {
 		t.Fatalf("non-admin %d", code)
 	}

@@ -2698,4 +2698,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get castPause => 'Pause';
+
+  @override
+  String get castBack10 => '10 Sekunden zurück';
+
+  @override
+  String get castForward10 => '10 Sekunden vor';
 }

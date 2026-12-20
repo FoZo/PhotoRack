@@ -2692,4 +2692,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get castPause => 'Pauzeren';
+
+  @override
+  String get castBack10 => '10 seconden terug';
+
+  @override
+  String get castForward10 => '10 seconden vooruit';
 }

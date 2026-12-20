@@ -2721,4 +2721,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get castPause => 'Pausar';
+
+  @override
+  String get castBack10 => 'Recuar 10 segundos';
+
+  @override
+  String get castForward10 => 'Avançar 10 segundos';
 }

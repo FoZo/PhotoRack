@@ -2683,4 +2683,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get castPause => 'Duraklat';
+
+  @override
+  String get castBack10 => '10 saniye geri';
+
+  @override
+  String get castForward10 => '10 saniye ileri';
 }

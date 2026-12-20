@@ -666,6 +666,7 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
                     key: ValueKey('c${it.id}'),
                     thumb: PhotoThumb.media(api: api, media: it, fit: BoxFit.contain),
                     onTap: () => _setChrome(!_chrome),
+                    durationMs: it.durationMs,
                   );
                 }
                 if (it.isVideo) {

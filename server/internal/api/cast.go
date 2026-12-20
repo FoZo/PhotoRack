@@ -5,6 +5,7 @@ import (
 	"crypto/subtle"
 	"encoding/base64"
 	"net/http"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -93,6 +94,19 @@ func (s *Server) mediaCast(w http.ResponseWriter, r *http.Request) error {
 	}
 	switch it.Category {
 	case media.CatVideo:
+		// A video browsers cannot play may still play on the TV as it is (HEVC on Google TV):
+		// it is sent at once instead of after a conversion. A copy converted before is used
+		// instead, it is ready and lighter. When the TV cannot play the original the client asks
+		// again with convert=1 and gets the converted copy, as for any other video.
+		if r.URL.Query().Get("convert") != "1" {
+			if vc, ac, _ := s.videoCodecs(r.Context(), it, abs); !media.BrowserVideo(it.Ext, vc, ac) && media.CastVideo(it.Ext, vc, ac) {
+				if _, err := os.Stat(s.Trans.Path(it.FP)); err != nil {
+					out["url"], out["mime"], out["image"], out["direct"] = link(castOriginal), "video/mp4", false, true
+					writeJSON(w, 200, out)
+					return nil
+				}
+			}
+		}
 		pb, err := s.videoPlayback(r.Context(), it, abs)
 		if err != nil {
 			return err

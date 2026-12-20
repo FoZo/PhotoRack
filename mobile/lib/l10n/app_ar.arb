@@ -723,5 +723,7 @@
   "castFailed": "تعذّر الإرسال إلى التلفزيون",
   "castConnectFailed": "تعذّر الاتصال بالتلفزيون",
   "castPlay": "تشغيل",
-  "castPause": "إيقاف مؤقت"
+  "castPause": "إيقاف مؤقت",
+  "castBack10": "رجوع 10 ثوانٍ",
+  "castForward10": "تقديم 10 ثوانٍ"
 }

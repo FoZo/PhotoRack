@@ -723,5 +723,7 @@
   "castFailed": "无法发送到电视",
   "castConnectFailed": "无法连接到电视",
   "castPlay": "播放",
-  "castPause": "暂停"
+  "castPause": "暂停",
+  "castBack10": "后退 10 秒",
+  "castForward10": "快进 10 秒"
 }

@@ -145,19 +145,15 @@ type videoPlay struct {
 	progress float64
 }
 
-// videoPlayback decides how a video can be played (and starts the conversion when needed).
-func (s *Server) videoPlayback(ctx context.Context, it *library.Item, abs string) (videoPlay, error) {
-	if it.Category != media.CatVideo {
-		return videoPlay{}, errBad("not a video")
-	}
-	vc, ac := "", ""
+// videoCodecs returns the video and audio codec and the duration of a video, probing the file
+// when the scan has not stored them.
+func (s *Server) videoCodecs(ctx context.Context, it *library.Item, abs string) (vc, ac string, dur int64) {
 	if it.VCodec != nil {
 		vc = *it.VCodec
 	}
 	if it.ACodec != nil {
 		ac = *it.ACodec
 	}
-	var dur int64
 	if it.DurationMs != nil {
 		dur = *it.DurationMs
 	}
@@ -167,6 +163,15 @@ func (s *Server) videoPlayback(ctx context.Context, it *library.Item, abs string
 			vc, ac, dur = m.VCodec, m.ACodec, m.DurationMs
 		}
 	}
+	return vc, ac, dur
+}
+
+// videoPlayback decides how a video can be played (and starts the conversion when needed).
+func (s *Server) videoPlayback(ctx context.Context, it *library.Item, abs string) (videoPlay, error) {
+	if it.Category != media.CatVideo {
+		return videoPlay{}, errBad("not a video")
+	}
+	vc, ac, dur := s.videoCodecs(ctx, it, abs)
 	if vc != "" && media.BrowserVideo(it.Ext, vc, ac) {
 		mime := media.MimeOf(it.Ext)
 		if it.Ext == "mov" || it.Ext == "m4v" {

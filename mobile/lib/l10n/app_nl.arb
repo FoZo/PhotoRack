@@ -723,5 +723,7 @@
   "castFailed": "Kon niet naar de tv worden verzonden",
   "castConnectFailed": "Kon geen verbinding maken met de tv",
   "castPlay": "Afspelen",
-  "castPause": "Pauzeren"
+  "castPause": "Pauzeren",
+  "castBack10": "10 seconden terug",
+  "castForward10": "10 seconden vooruit"
 }

@@ -2615,4 +2615,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get castPause => '一時停止';
+
+  @override
+  String get castBack10 => '10 秒戻る';
+
+  @override
+  String get castForward10 => '10 秒進む';
 }

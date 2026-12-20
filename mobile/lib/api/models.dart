@@ -692,13 +692,17 @@ class PlaybackInfo {
 
 /// What the TV is sent for one item: a photo preview or a video, or a video still converting.
 class CastLink {
-  const CastLink(this.status, {this.url, this.mime, this.title = '', this.image = false, this.progress = 0});
+  const CastLink(this.status, {this.url, this.mime, this.title = '', this.image = false, this.progress = 0, this.direct = false});
   final String status; // ready | processing
   final String? url;
   final String? mime;
   final String title;
   final bool image;
   final double progress;
+
+  /// The original of a video browsers may not play (HEVC): the TV may still play it. When it
+  /// cannot, the converted copy is asked for (castLink with convert).
+  final bool direct;
 
   bool get ready => status == 'ready' && url != null;
   bool get processing => status == 'processing';
@@ -712,7 +716,8 @@ class CastLink {
         mime: j['mime'] as String?,
         title: _str(j['title']),
         image: j['image'] == true,
-        progress: _dbl(j['progress']) ?? 0);
+        progress: _dbl(j['progress']) ?? 0,
+        direct: j['direct'] == true);
   }
 }
 

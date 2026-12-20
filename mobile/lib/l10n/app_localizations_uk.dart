@@ -2747,4 +2747,10 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get castPause => 'Пауза';
+
+  @override
+  String get castBack10 => 'Назад на 10 секунд';
+
+  @override
+  String get castForward10 => 'Вперед на 10 секунд';
 }

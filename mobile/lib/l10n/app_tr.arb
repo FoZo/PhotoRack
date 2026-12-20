@@ -723,5 +723,7 @@
   "castFailed": "TV'ye gönderilemedi",
   "castConnectFailed": "TV'ye bağlanılamadı",
   "castPlay": "Oynat",
-  "castPause": "Duraklat"
+  "castPause": "Duraklat",
+  "castBack10": "10 saniye geri",
+  "castForward10": "10 saniye ileri"
 }

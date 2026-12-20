@@ -2709,4 +2709,10 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get castPause => 'Παύση';
+
+  @override
+  String get castBack10 => 'Πίσω 10 δευτερόλεπτα';
+
+  @override
+  String get castForward10 => 'Μπροστά 10 δευτερόλεπτα';
 }

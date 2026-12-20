@@ -2790,4 +2790,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get castPause => 'إيقاف مؤقت';
+
+  @override
+  String get castBack10 => 'رجوع 10 ثوانٍ';
+
+  @override
+  String get castForward10 => 'تقديم 10 ثوانٍ';
 }

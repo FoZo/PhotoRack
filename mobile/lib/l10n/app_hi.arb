@@ -723,5 +723,7 @@
   "castFailed": "टीवी पर नहीं भेजा जा सका",
   "castConnectFailed": "टीवी से कनेक्ट नहीं हो सका",
   "castPlay": "चलाएँ",
-  "castPause": "रोकें"
+  "castPause": "रोकें",
+  "castBack10": "10 सेकंड पीछे",
+  "castForward10": "10 सेकंड आगे"
 }

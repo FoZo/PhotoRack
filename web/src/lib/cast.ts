@@ -174,14 +174,14 @@ export function useCast(enabled: boolean, onEnded?: () => void): CastApi {
   }, [ready])
 
   const show = useCallback(
-    async (m: Media): Promise<CastFailure | null> => {
+    async (m: Media, convert = false): Promise<CastFailure | null> => {
       const w = window as CastWindow
       const session = ready ? w.cast!.framework.CastContext.getInstance().getCurrentSession() : null
       if (!enabled || !session || !w.chrome) return null
       const n = ++seq.current
       try {
         for (let i = 0; i < 400; i++) {
-          const link = await api.castLink(m.id)
+          const link = await api.castLink(m.id, convert)
           if (n !== seq.current) return null
           if (link.status === 'ready') {
             setPreparing(false)
@@ -193,7 +193,13 @@ export function useCast(enabled: boolean, onEnded?: () => void): CastApi {
             meta.title = link.title
             info.metadata = meta
             if (!link.image) info.streamType = cm.StreamType.BUFFERED
-            await session.loadMedia(new cm.LoadRequest(info))
+            try {
+              await session.loadMedia(new cm.LoadRequest(info))
+            } catch (e) {
+              // The TV could not play the original (HEVC on an older Chromecast): the converted copy.
+              if (link.direct && !convert && n === seq.current) return show(m, true)
+              throw e
+            }
             return null
           }
           if (link.status !== 'processing') break

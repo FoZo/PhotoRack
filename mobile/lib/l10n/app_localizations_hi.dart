@@ -2670,4 +2670,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get castPause => 'रोकें';
+
+  @override
+  String get castBack10 => '10 सेकंड पीछे';
+
+  @override
+  String get castForward10 => '10 सेकंड आगे';
 }

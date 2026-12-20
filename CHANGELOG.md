@@ -7,6 +7,8 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-20
+
 ### Added
 - Cast photos and videos to a Chromecast or Google TV: a cast button in the viewer of the app
   (Android) and of the site (Chrome and Edge, on https). Once a TV is chosen, every photo opened or
@@ -505,7 +507,8 @@ All notable changes to PhotoRack are documented here. The format follows
 - Android app with background backup of the camera roll.
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
-[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.9.0...HEAD
+[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.10.0...HEAD
+[1.10.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.10.0
 [1.9.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.9.0
 [1.8.2]: https://github.com/FoZo/PhotoRack/releases/tag/v1.8.2
 [1.8.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.8.1

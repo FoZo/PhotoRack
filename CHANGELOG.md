@@ -14,6 +14,9 @@ All notable changes to PhotoRack are documented here. The format follows
   its subfolders too, with the usual sorting (date, name, size) and type filter. Subfolders the
   user may not open stay out.
 - The app has the "All / Photos / Videos" filter in Folders and in the Timeline, like the site.
+- Faces in videos: up to six frames of every video are searched for faces, and each person found
+  is kept once per video, so videos appear on the people's pages. Off by default (each video costs
+  about as much as six photos, once): Admin > Faces > "Search videos for faces too".
 
 ### Changed
 - Shared folder permissions: every inherited rule of a subfolder now has a "Change here" and a

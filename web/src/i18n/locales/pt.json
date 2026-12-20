@@ -392,6 +392,8 @@
   "folders.uploadHere": "Enviar para cá",
   "folders.up": "Acima",
   "folders.sortBy": "Ordenar por",
+  "folders.withSubfolders": "Com subpastas",
+  "folders.withSubfoldersHint": "Mostra também as fotos e vídeos de todas as subpastas",
   "folders.thisFolder": "Esta pasta",
   "folders.downloadZip": "Baixar como ZIP",
   "folders.zipStarted": "Preparando download...",

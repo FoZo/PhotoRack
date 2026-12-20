@@ -831,6 +831,15 @@ class AppLocalizationsEl extends AppLocalizations {
   String get typeVideos => 'Βίντεο';
 
   @override
+  String get typeAll => 'Όλα';
+
+  @override
+  String get mediaTypeFilter => 'Τύπος';
+
+  @override
+  String get includeSubfolders => 'Συμπερίληψη υποφακέλων';
+
+  @override
   String get dateRange => 'Εύρος ημερομηνιών';
 
   @override

@@ -822,6 +822,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get typeVideos => 'वीडियो';
 
   @override
+  String get typeAll => 'सभी';
+
+  @override
+  String get mediaTypeFilter => 'प्रकार';
+
+  @override
+  String get includeSubfolders => 'सबफ़ोल्डर शामिल करें';
+
+  @override
   String get dateRange => 'तारीख की सीमा';
 
   @override

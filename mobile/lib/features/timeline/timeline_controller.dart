@@ -8,6 +8,7 @@ import '../../core/providers.dart';
 class TimelineState {
   const TimelineState({
     this.scope = 'all',
+    this.type,
     this.buckets = const [],
     this.months = const {},
     this.stale = const {},
@@ -16,6 +17,9 @@ class TimelineState {
     this.version = 0,
   });
   final String scope;
+
+  /// Media type filter: null = all, 'image' or 'video'.
+  final String? type;
   final List<TimelineBucket> buckets;
   final Map<String, List<Media>> months;
 
@@ -38,6 +42,7 @@ class TimelineState {
   }) =>
       TimelineState(
         scope: scope ?? this.scope,
+        type: type, // the filter is changed only by setType, which builds a new state
         buckets: buckets ?? this.buckets,
         months: months ?? this.months,
         stale: stale ?? this.stale,
@@ -58,8 +63,17 @@ class TimelineController extends Notifier<TimelineState> {
       if (next != state.scope) _applyScope(next);
     });
     final scope = ref.read(effectiveScopeProvider);
+    final t = ref.read(localPrefsProvider).timelineType;
     Future.microtask(reload);
-    return TimelineState(scope: scope);
+    return TimelineState(scope: scope, type: t == 'image' || t == 'video' ? t : null);
+  }
+
+  /// Changes the media type filter (persisted) and reloads.
+  Future<void> setType(String? type) async {
+    ref.read(localPrefsProvider).timelineType = type ?? '';
+    _epoch++;
+    state = TimelineState(scope: state.scope, type: type, version: state.version + 1);
+    await reload();
   }
 
   /// Changes the shared browse scope (persisted); the listener above reloads the timeline.
@@ -67,7 +81,7 @@ class TimelineController extends Notifier<TimelineState> {
 
   Future<void> _applyScope(String scope) async {
     _epoch++;
-    state = TimelineState(scope: scope, version: state.version + 1);
+    state = TimelineState(scope: scope, type: state.type, version: state.version + 1);
     await reload();
   }
 
@@ -78,7 +92,7 @@ class TimelineController extends Notifier<TimelineState> {
     if (api == null) return;
     final epoch = _epoch;
     try {
-      final buckets = await api.timelineBuckets(scope: state.scope);
+      final buckets = await api.timelineBuckets(scope: state.scope, type: state.type);
       if (epoch != _epoch) return;
       final keep = <String, List<Media>>{};
       final stale = <String>{};
@@ -107,7 +121,7 @@ class TimelineController extends Notifier<TimelineState> {
     if (!_inFlight.add(month)) return;
     final epoch = _epoch;
     try {
-      final items = await api.timelineMonth(month, scope: state.scope);
+      final items = await api.timelineMonth(month, scope: state.scope, type: state.type);
       if (epoch != _epoch) return;
       state = state.copyWith(
         months: {...state.months, month: items},

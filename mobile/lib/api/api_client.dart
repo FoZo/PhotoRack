@@ -249,7 +249,7 @@ class ApiClient {
 
   // ---- browsing -------------------------------------------------------------
   Future<BrowseResult> browse(String path,
-      {String sort = 'date', String order = 'desc', int offset = 0, int limit = 200, String? type}) async {
+      {String sort = 'date', String order = 'desc', int offset = 0, int limit = 200, String? type, bool recursive = false}) async {
     return BrowseResult.fromJson(_map(await _send('GET', '/browse', query: {
       'path': path,
       'sort': sort,
@@ -257,6 +257,8 @@ class ApiClient {
       'offset': offset,
       'limit': limit,
       'type': ?type,
+      // the media of the folder and of every subfolder the user may read
+      if (recursive) 'recursive': 'true',
     })));
   }
 

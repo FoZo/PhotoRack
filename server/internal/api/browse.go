@@ -32,6 +32,9 @@ type browseOpts struct {
 	offset, limit    int
 	noFilter         bool
 	noVaults         bool // public links: vault folders do not exist
+	// recursive lists the media of the whole folder tree (every subfolder the user may read)
+	// instead of only the folder's own files. Not offered on public links.
+	recursive bool
 }
 
 func likeEscape(s string) string {
@@ -79,7 +82,7 @@ func (s *Server) browse(w http.ResponseWriter, r *http.Request) error {
 		p = "/"
 	}
 	off, lim := pageParams(r)
-	res, err := s.browseCore(r.Context(), a, folderFilterFor(rq.User), p, browseOpts{sort: q.Get("sort"), order: q.Get("order"), typ: q.Get("type"), offset: off, limit: lim})
+	res, err := s.browseCore(r.Context(), a, folderFilterFor(rq.User), p, browseOpts{sort: q.Get("sort"), order: q.Get("order"), typ: q.Get("type"), offset: off, limit: lim, recursive: q.Get("recursive") == "true"})
 	if err != nil {
 		return err
 	}
@@ -175,6 +178,21 @@ func (s *Server) browseCore(ctx context.Context, a *vfs.Access, f library.Filter
 	}
 	where, args := typeCond(o.typ)
 	qy := library.Query{Dir: t.Rel, Where: where, Args: args, Order: sortOrder(o.sort, o.order), Limit: o.limit, Offset: o.offset, NoFilter: o.noFilter}
+	if o.recursive {
+		// The whole tree below the folder, cut down to what the user may read: nested folders
+		// without read (and their subtrees) stay out, exactly as in the timeline. Vault files
+		// are never in the library. A copy kept in two subfolders is shown once.
+		which := "all"
+		if a.FullAccess {
+			which = "library"
+		}
+		sc := a.Scope(which)
+		tree := "(m.path >= ? AND m.path < ?)"
+		if where != "" {
+			tree += " AND " + where
+		}
+		qy.Dir, qy.Scope, qy.Where, qy.Args, qy.Collapse = "", &sc, tree, append([]any{t.Rel + "/", t.Rel + "0"}, args...), true
+	}
 	items, err := s.Lib.List(ctx, f, qy)
 	if err != nil {
 		return nil, err

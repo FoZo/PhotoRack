@@ -384,6 +384,8 @@
   "folders.uploadHere": "上传到此处",
   "folders.up": "上一级",
   "folders.sortBy": "排序方式",
+  "folders.withSubfolders": "含子文件夹",
+  "folders.withSubfoldersHint": "同时显示所有子文件夹中的照片和视频",
   "folders.thisFolder": "此文件夹",
   "folders.downloadZip": "下载为 ZIP",
   "folders.zipStarted": "正在准备下载…",

@@ -854,6 +854,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get typeVideos => 'Видео';
 
   @override
+  String get typeAll => 'Все';
+
+  @override
+  String get mediaTypeFilter => 'Тип';
+
+  @override
+  String get includeSubfolders => 'Включить подпапки';
+
+  @override
   String get dateRange => 'Период';
 
   @override

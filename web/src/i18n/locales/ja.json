@@ -384,6 +384,8 @@
   "folders.uploadHere": "ここにアップロード",
   "folders.up": "上へ",
   "folders.sortBy": "並べ替え",
+  "folders.withSubfolders": "サブフォルダーも",
+  "folders.withSubfoldersHint": "すべてのサブフォルダーの写真と動画も表示します",
   "folders.thisFolder": "このフォルダ",
   "folders.downloadZip": "ZIP でダウンロード",
   "folders.zipStarted": "ダウンロードを準備しています...",

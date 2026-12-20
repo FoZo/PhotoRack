@@ -295,6 +295,16 @@ class LocalPrefs {
 
   String get folderOrder => p.getString('folder_order') ?? 'desc';
   set folderOrder(String v) => p.setString('folder_order', v);
+
+  /// Media type filters ('' = all, 'image', 'video') of the folders and of the timeline.
+  String get folderType => p.getString('folder_type') ?? '';
+  set folderType(String v) => p.setString('folder_type', v);
+  String get timelineType => p.getString('timeline_type') ?? '';
+  set timelineType(String v) => p.setString('timeline_type', v);
+
+  /// Folders also list the media of all their subfolders.
+  bool get folderSubfolders => p.getBool('folder_subfolders') ?? false;
+  set folderSubfolders(bool v) => p.setBool('folder_subfolders', v);
 }
 
 class BackupConfig {

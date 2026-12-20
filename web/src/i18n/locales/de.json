@@ -388,6 +388,8 @@
   "folders.uploadHere": "Hierher hochladen",
   "folders.up": "Nach oben",
   "folders.sortBy": "Sortieren nach",
+  "folders.withSubfolders": "Mit Unterordnern",
+  "folders.withSubfoldersHint": "Zeigt auch die Fotos und Videos aller Unterordner",
   "folders.thisFolder": "Dieser Ordner",
   "folders.downloadZip": "Als ZIP herunterladen",
   "folders.zipStarted": "Download wird vorbereitet...",

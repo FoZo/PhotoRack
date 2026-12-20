@@ -1429,6 +1429,24 @@ abstract class AppLocalizations {
   /// **'Videos'**
   String get typeVideos;
 
+  /// No description provided for @typeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get typeAll;
+
+  /// No description provided for @mediaTypeFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get mediaTypeFilter;
+
+  /// No description provided for @includeSubfolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Include subfolders'**
+  String get includeSubfolders;
+
   /// No description provided for @dateRange.
   ///
   /// In en, this message translates to:

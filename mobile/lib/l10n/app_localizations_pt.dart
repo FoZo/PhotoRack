@@ -841,6 +841,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get typeVideos => 'Vídeos';
 
   @override
+  String get typeAll => 'Tudo';
+
+  @override
+  String get mediaTypeFilter => 'Tipo';
+
+  @override
+  String get includeSubfolders => 'Incluir subpastas';
+
+  @override
   String get dateRange => 'Período';
 
   @override

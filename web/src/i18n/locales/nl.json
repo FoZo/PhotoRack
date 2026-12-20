@@ -388,6 +388,8 @@
   "folders.uploadHere": "Hier uploaden",
   "folders.up": "Omhoog",
   "folders.sortBy": "Sorteren op",
+  "folders.withSubfolders": "Met submappen",
+  "folders.withSubfoldersHint": "Toont ook de foto's en video's van alle submappen",
   "folders.thisFolder": "Deze map",
   "folders.downloadZip": "Downloaden als ZIP",
   "folders.zipStarted": "Download wordt voorbereid...",

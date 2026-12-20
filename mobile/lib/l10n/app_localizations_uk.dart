@@ -852,6 +852,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get typeVideos => 'Відео';
 
   @override
+  String get typeAll => 'Усі';
+
+  @override
+  String get mediaTypeFilter => 'Тип';
+
+  @override
+  String get includeSubfolders => 'Включити підпапки';
+
+  @override
   String get dateRange => 'Діапазон дат';
 
   @override

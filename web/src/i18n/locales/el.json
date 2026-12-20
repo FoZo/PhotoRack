@@ -388,6 +388,8 @@
   "folders.uploadHere": "Μεταφόρτωση εδώ",
   "folders.up": "Πάνω",
   "folders.sortBy": "Ταξινόμηση κατά",
+  "folders.withSubfolders": "Με υποφακέλους",
+  "folders.withSubfoldersHint": "Εμφανίζει και τις φωτογραφίες και τα βίντεο όλων των υποφακέλων",
   "folders.thisFolder": "Αυτός ο φάκελος",
   "folders.downloadZip": "Λήψη ως ZIP",
   "folders.zipStarted": "Προετοιμασία λήψης...",

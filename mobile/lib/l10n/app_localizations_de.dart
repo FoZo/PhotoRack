@@ -828,6 +828,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get typeVideos => 'Videos';
 
   @override
+  String get typeAll => 'Alle';
+
+  @override
+  String get mediaTypeFilter => 'Typ';
+
+  @override
+  String get includeSubfolders => 'Unterordner einbeziehen';
+
+  @override
   String get dateRange => 'Zeitraum';
 
   @override

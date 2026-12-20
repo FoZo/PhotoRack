@@ -50,11 +50,14 @@ export function FoldersPage() {
   const [sort, setSort] = useStored<Sort>('f_sort', 'date')
   const [order, setOrder] = useStored<Order>('f_order', 'desc')
   const [type, setType] = useStored<TypeFilter>('f_type', '')
+  const [withSub, setWithSub] = useStored<boolean>('f_sub', false)
+  // the root lists only the virtual top folders: there is no tree to flatten
+  const recursive = withSub && path !== '/'
   const [sharing, setSharing] = useState<{ path: string; name: string } | null>(null)
 
   const q = useInfiniteQuery({
-    queryKey: ['browse', path, sort, order, type],
-    queryFn: ({ pageParam }) => api.browse({ path, sort, order, type, offset: pageParam, limit: PAGE }),
+    queryKey: ['browse', path, sort, order, type, recursive],
+    queryFn: ({ pageParam }) => api.browse({ path, sort, order, type, recursive, offset: pageParam, limit: PAGE }),
     initialPageParam: 0,
     getNextPageParam: (last, all) => {
       const loaded = all.reduce((n, p) => n + p.media.length, 0)
@@ -364,6 +367,9 @@ export function FoldersPage() {
                 { value: 'video', label: t('common.videos') },
               ]}
             />
+            <button className={`chip${withSub ? ' active' : ''}`} aria-pressed={withSub} onClick={() => setWithSub(!withSub)} title={t('folders.withSubfoldersHint')}>
+              {t('folders.withSubfolders')}
+            </button>
           </>
         )}
         {folderActions.some((a) => !a.hidden) && <Menu label={t('folders.thisFolder')} items={folderActions} />}
@@ -410,7 +416,7 @@ export function FoldersPage() {
           onEndReached={() => {
             if (q.hasNextPage && !q.isFetchingNextPage) void q.fetchNextPage()
           }}
-          loadMore={async (offset) => (await api.browse({ path, sort, order, type, offset, limit: PAGE })).media}
+          loadMore={async (offset) => (await api.browse({ path, sort, order, type, recursive, offset, limit: PAGE })).media}
           footer={q.isFetchingNextPage ? <Spinner /> : undefined}
           empty={
             first && first.folders.length === 0 && !isRoot ? (

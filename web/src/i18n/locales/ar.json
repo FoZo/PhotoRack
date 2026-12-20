@@ -404,6 +404,8 @@
   "folders.uploadHere": "الرفع هنا",
   "folders.up": "للأعلى",
   "folders.sortBy": "الترتيب حسب",
+  "folders.withSubfolders": "مع المجلدات الفرعية",
+  "folders.withSubfoldersHint": "يعرض أيضًا صور ومقاطع فيديو كل المجلدات الفرعية",
   "folders.thisFolder": "هذا المجلد",
   "folders.downloadZip": "تنزيل كملف ZIP",
   "folders.zipStarted": "جارٍ تجهيز التنزيل...",

@@ -392,6 +392,8 @@
   "folders.uploadHere": "Încarcă aici",
   "folders.up": "Sus",
   "folders.sortBy": "Sortează după",
+  "folders.withSubfolders": "Cu subfolderele",
+  "folders.withSubfoldersHint": "Afișează și fotografiile și videoclipurile din toate subfolderele",
   "folders.thisFolder": "Acest dosar",
   "folders.downloadZip": "Descarcă ca ZIP",
   "folders.zipStarted": "Se pregătește descărcarea...",

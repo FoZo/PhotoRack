@@ -388,6 +388,8 @@
   "folders.uploadHere": "Buraya yükle",
   "folders.up": "Yukarı",
   "folders.sortBy": "Sıralama ölçütü",
+  "folders.withSubfolders": "Alt klasörlerle",
+  "folders.withSubfoldersHint": "Tüm alt klasörlerin fotoğraf ve videolarını da gösterir",
   "folders.thisFolder": "Bu klasör",
   "folders.downloadZip": "ZIP olarak indir",
   "folders.zipStarted": "İndirme hazırlanıyor...",

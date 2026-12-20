@@ -825,6 +825,15 @@ class AppLocalizationsBg extends AppLocalizations {
   String get typeVideos => 'Видеа';
 
   @override
+  String get typeAll => 'Всички';
+
+  @override
+  String get mediaTypeFilter => 'Вид';
+
+  @override
+  String get includeSubfolders => 'Включи подпапките';
+
+  @override
   String get dateRange => 'Период';
 
   @override

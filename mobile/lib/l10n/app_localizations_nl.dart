@@ -826,6 +826,15 @@ class AppLocalizationsNl extends AppLocalizations {
   String get typeVideos => 'Video\'s';
 
   @override
+  String get typeAll => 'Alles';
+
+  @override
+  String get mediaTypeFilter => 'Type';
+
+  @override
+  String get includeSubfolders => 'Submappen meenemen';
+
+  @override
   String get dateRange => 'Periode';
 
   @override

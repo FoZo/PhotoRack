@@ -388,6 +388,8 @@
   "folders.uploadHere": "Качи тук",
   "folders.up": "Нагоре",
   "folders.sortBy": "Подреди по",
+  "folders.withSubfolders": "С подпапките",
+  "folders.withSubfoldersHint": "Показва и снимките и видеата от всички подпапки",
   "folders.thisFolder": "Тази папка",
   "folders.downloadZip": "Изтегли като ZIP",
   "folders.zipStarted": "Подготвяне на изтеглянето...",

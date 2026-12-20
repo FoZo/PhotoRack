@@ -543,6 +543,13 @@ func (s *Service) ListSessions(ctx context.Context, userID int64) ([]Session, er
 	return out, rows.Err()
 }
 
+// SessionAlive reports whether the session still exists for the user and has not expired.
+func (s *Service) SessionAlive(ctx context.Context, userID int64, id string) bool {
+	var one int
+	err := s.DB.R.QueryRowContext(ctx, `SELECT 1 FROM sessions WHERE id=? AND user_id=? AND expires_at > ?`, id, userID, time.Now().Unix()).Scan(&one)
+	return err == nil
+}
+
 // RevokeSession deletes one session of a user.
 func (s *Service) RevokeSession(ctx context.Context, userID int64, id string) (bool, error) {
 	res, err := s.DB.W.ExecContext(ctx, `DELETE FROM sessions WHERE id=? AND user_id=?`, id, userID)

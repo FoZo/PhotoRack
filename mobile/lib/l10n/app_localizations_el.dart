@@ -2664,4 +2664,40 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get vaultPatternUnlockHint => 'Σχεδιάστε το μοτίβο';
+
+  @override
+  String get castToTv => 'Μετάδοση στην τηλεόραση';
+
+  @override
+  String get castChooseTv => 'Επιλέξτε τηλεόραση';
+
+  @override
+  String get castSearching => 'Αναζήτηση τηλεοράσεων…';
+
+  @override
+  String castShowingOn(String name) {
+    return 'Προβάλλεται στο $name';
+  }
+
+  @override
+  String get castStop => 'Διακοπή μετάδοσης';
+
+  @override
+  String get castPreparing => 'Προετοιμασία του βίντεο για την τηλεόραση…';
+
+  @override
+  String get castUnsupported =>
+      'Αυτό το αρχείο δεν μπορεί να προβληθεί στην τηλεόραση';
+
+  @override
+  String get castFailed => 'Δεν ήταν δυνατή η αποστολή στην τηλεόραση';
+
+  @override
+  String get castConnectFailed => 'Δεν ήταν δυνατή η σύνδεση με την τηλεόραση';
+
+  @override
+  String get castPlay => 'Αναπαραγωγή';
+
+  @override
+  String get castPause => 'Παύση';
 }

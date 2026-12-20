@@ -2571,4 +2571,39 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get vaultPatternUnlockHint => 'パターンを描く';
+
+  @override
+  String get castToTv => 'テレビにキャスト';
+
+  @override
+  String get castChooseTv => 'テレビを選択';
+
+  @override
+  String get castSearching => 'テレビを検索中…';
+
+  @override
+  String castShowingOn(String name) {
+    return '$name に表示中';
+  }
+
+  @override
+  String get castStop => 'キャストを停止';
+
+  @override
+  String get castPreparing => 'テレビ用に動画を準備中…';
+
+  @override
+  String get castUnsupported => 'このファイルはテレビに表示できません';
+
+  @override
+  String get castFailed => 'テレビに送信できませんでした';
+
+  @override
+  String get castConnectFailed => 'テレビに接続できませんでした';
+
+  @override
+  String get castPlay => '再生';
+
+  @override
+  String get castPause => '一時停止';
 }

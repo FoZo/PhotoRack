@@ -2685,4 +2685,39 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get vaultPatternUnlockHint => 'Desenează modelul';
+
+  @override
+  String get castToTv => 'Proiectează pe TV';
+
+  @override
+  String get castChooseTv => 'Alegeți un televizor';
+
+  @override
+  String get castSearching => 'Se caută televizoare…';
+
+  @override
+  String castShowingOn(String name) {
+    return 'Se afișează pe $name';
+  }
+
+  @override
+  String get castStop => 'Oprește proiectarea';
+
+  @override
+  String get castPreparing => 'Se pregătește videoclipul pentru TV…';
+
+  @override
+  String get castUnsupported => 'Acest fișier nu poate fi afișat pe TV';
+
+  @override
+  String get castFailed => 'Nu s-a putut trimite la TV';
+
+  @override
+  String get castConnectFailed => 'Nu s-a putut conecta la TV';
+
+  @override
+  String get castPlay => 'Redă';
+
+  @override
+  String get castPause => 'Pauză';
 }

@@ -709,5 +709,16 @@
   "vaultUsePin": "Usar PIN",
   "vaultUsePattern": "Usar patrón",
   "vaultPinUnlockHint": "Introduce el PIN",
-  "vaultPatternUnlockHint": "Dibuja el patrón"
+  "vaultPatternUnlockHint": "Dibuja el patrón",
+  "castToTv": "Enviar a la TV",
+  "castChooseTv": "Elige una TV",
+  "castSearching": "Buscando televisores…",
+  "castShowingOn": "Mostrando en {name}",
+  "castStop": "Dejar de enviar",
+  "castPreparing": "Preparando el vídeo para la TV…",
+  "castUnsupported": "Este archivo no se puede mostrar en la TV",
+  "castFailed": "No se pudo enviar a la TV",
+  "castConnectFailed": "No se pudo conectar con la TV",
+  "castPlay": "Reproducir",
+  "castPause": "Pausa"
 }

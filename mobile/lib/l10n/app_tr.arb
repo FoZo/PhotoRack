@@ -709,5 +709,16 @@
   "vaultUsePin": "PIN kullan",
   "vaultUsePattern": "Desen kullan",
   "vaultPinUnlockHint": "PIN’i girin",
-  "vaultPatternUnlockHint": "Deseni çizin"
+  "vaultPatternUnlockHint": "Deseni çizin",
+  "castToTv": "TV'ye yansıt",
+  "castChooseTv": "Bir TV seçin",
+  "castSearching": "TV aranıyor…",
+  "castShowingOn": "{name} üzerinde gösteriliyor",
+  "castStop": "Yansıtmayı durdur",
+  "castPreparing": "Video TV için hazırlanıyor…",
+  "castUnsupported": "Bu dosya TV’de gösterilemiyor",
+  "castFailed": "TV'ye gönderilemedi",
+  "castConnectFailed": "TV'ye bağlanılamadı",
+  "castPlay": "Oynat",
+  "castPause": "Duraklat"
 }

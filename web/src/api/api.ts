@@ -3,7 +3,7 @@ import type { Scope } from '../lib/scope'
 import type {
   AclEntry, AclRuleInput, AdminSettings, ProcessingSettings, ProcessingStatus, DedupeSettings, DedupeStatus, DedupeJob, BackupDevice, CoverFolder, AdminStatus, StorageStatus, Album, AlbumFolder, AlbumShare, Folder, AllowedIps, AppInfo, AuditEntry, NotifyChannelInput, NotifyEvent, PowAnswer, SecuritySettings, SecurityStatus, Bucket, BrowseResult, ConflictPolicy,
   DevelopSettings, DevelopState, EditOp, EffectiveAccess, Face, FormatsResponse, Group, GroupRef, LoginResponse, MapPoint, Media, MediaDetail, MetaInfo,
-  MeResponse, Memory, MoveResult, Person, PlaceCountry, PlaybackInfo, PublicInfo, PublicLink, ReceivedShare, Right,
+  MeResponse, Memory, MoveResult, Person, PlaceCountry, CastLinkInfo, PlaybackInfo, PublicInfo, PublicLink, ReceivedShare, Right,
   PrivacyInfo, SessionInfo, Settings, Share, TrashItem, User, UserRef, Vault, VaultBrowse, VaultItem, ExifDetail, NameSuggestion, InboxItem, PasskeyInfo,
 } from './types'
 
@@ -100,6 +100,7 @@ export const api = {
   media: (id: number) => request<MediaDetail>(`/media/${id}`),
   setFavorite: (id: number, fav: boolean) => j<void>(fav ? 'PUT' : 'DELETE', `/media/${id}/favorite`),
   playback: (id: number) => request<PlaybackInfo>(`/media/${id}/playback`),
+  castLink: (id: number) => request<CastLinkInfo>(`/media/${id}/cast`, { method: 'POST', quiet: true }),
   edit: (id: number, saveMode: 'overwrite' | 'copy', ops: EditOp[]) =>
     request<Media>(`/media/${id}/edit`, { method: 'POST', body: { saveMode, ops } }),
   develop: (id: number) => request<DevelopState>(`/media/${id}/develop`),

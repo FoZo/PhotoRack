@@ -1402,5 +1402,11 @@
   "vaultpin.browserHint": "The key is kept in this browser: use it only on your own computer.",
   "vaultpin.turnOn": "Set up",
   "vaultpin.change": "Change",
-  "vaultpin.turnOff": "Turn off"
+  "vaultpin.turnOff": "Turn off",
+  "cast.toTv": "Cast to TV",
+  "cast.showingOn": "Showing on {name}",
+  "cast.stop": "Stop casting",
+  "cast.preparing": "Preparing the video for the TV…",
+  "cast.unsupported": "This file cannot be shown on the TV",
+  "cast.failed": "Could not send it to the TV"
 }

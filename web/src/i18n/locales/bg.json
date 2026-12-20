@@ -1402,5 +1402,11 @@
   "vaultpin.browserHint": "Ключът се пази в този браузър: ползвайте го само на собствения си компютър.",
   "vaultpin.turnOn": "Настройване",
   "vaultpin.change": "Смяна",
-  "vaultpin.turnOff": "Изключване"
+  "vaultpin.turnOff": "Изключване",
+  "cast.toTv": "Пусни на телевизора",
+  "cast.showingOn": "Показва се на {name}",
+  "cast.stop": "Спри кастването",
+  "cast.preparing": "Видеото се подготвя за телевизора…",
+  "cast.unsupported": "Този файл не може да се покаже на телевизора",
+  "cast.failed": "Не успя да се изпрати към телевизора"
 }

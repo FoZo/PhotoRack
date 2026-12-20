@@ -353,6 +353,17 @@ export interface PublicInfo {
   browse?: BrowseResult
 }
 
+/** POST /media/{id}/cast: what a TV is sent for one item. */
+export interface CastLinkInfo {
+  status: 'ready' | 'processing'
+  url?: string
+  path?: string
+  mime?: string
+  title?: string
+  image?: boolean
+  progress?: number
+}
+
 export interface PlaybackInfo {
   status: 'ready' | 'processing' | 'failed'
   url?: string

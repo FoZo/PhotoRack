@@ -1402,5 +1402,11 @@
   "vaultpin.browserHint": "De sleutel wordt in deze browser bewaard: gebruik dit alleen op je eigen computer.",
   "vaultpin.turnOn": "Instellen",
   "vaultpin.change": "Wijzigen",
-  "vaultpin.turnOff": "Uitzetten"
+  "vaultpin.turnOff": "Uitzetten",
+  "cast.toTv": "Casten naar tv",
+  "cast.showingOn": "Wordt getoond op {name}",
+  "cast.stop": "Casten stoppen",
+  "cast.preparing": "Video wordt voorbereid voor de tv…",
+  "cast.unsupported": "Dit bestand kan niet op de tv worden getoond",
+  "cast.failed": "Kon niet naar de tv worden verzonden"
 }

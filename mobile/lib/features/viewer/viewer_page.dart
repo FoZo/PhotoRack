@@ -12,6 +12,8 @@ import 'package:video_player/video_player.dart';
 
 import '../../api/api_client.dart';
 import '../../api/models.dart';
+import '../../cast/cast.dart';
+import '../../cast/cast_button.dart';
 import '../../core/providers.dart';
 import '../../ui/actions.dart';
 import '../../ui/common.dart';
@@ -71,6 +73,8 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
   bool _moreDone = false;
   bool _playing = false;
   Timer? _slideTimer;
+  late final CastController _cast = ref.read(castProvider.notifier);
+  StreamSubscription<void>? _castEnded;
 
   /// Pictures that failed to load, by media id: retried twice (a busy server answers later), then
   /// the smaller preview stays with a Retry button.
@@ -94,6 +98,16 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
       });
     }
     _pvc.outputStateStream.listen(_onPvState);
+    if (widget.items.isNotEmpty && !widget.items.first.isVault) {
+      _cast.open();
+      // A TV was chosen: show what is open now; afterwards every page change follows.
+      ref.listenManual(castProvider.select((s) => s.connectedTo), (prev, now) {
+        if (prev == null && now != null) _castCurrent();
+      });
+      _castEnded = _cast.finished.listen((_) {
+        if (mounted && _items.isNotEmpty && _cur.isVideo) _onVideoEnded(_cur.id);
+      });
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _maybeLoadMore();
       _scrollStrip(jump: true);
@@ -103,6 +117,8 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
   @override
   void dispose() {
     _slideTimer?.cancel();
+    _castEnded?.cancel();
+    if (widget.items.isNotEmpty && !widget.items.first.isVault) _cast.close();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     _page.dispose();
     _focus.dispose();
@@ -183,6 +199,16 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
     _maybeLoadMore();
     _scrollStrip();
     _scheduleSlide();
+    _castCurrent();
+  }
+
+  /// Sends the open item to the TV, when casting.
+  Future<void> _castCurrent() async {
+    if (_items.isEmpty || _cur.isVault || !ref.read(castProvider).active) return;
+    final err = await _cast.show(_cur);
+    if (err == null || !mounted) return;
+    final l = context.l;
+    showSnack(context, err == CastFailure.unsupported ? l.castUnsupported : l.castFailed, error: true);
   }
 
   void _scrollStrip({bool jump = false}) {
@@ -604,6 +630,7 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
     final m = _cur;
     final compact = VisualDensity.compact;
     final canEditImage = !m.isVideo && (m.rights.edit || m.rights.create) && m.hasPath;
+    final casting = ref.watch(castProvider.select((s) => s.active));
     return SecureScope(
       enabled: m.isVault,
       child: Theme(
@@ -623,6 +650,13 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
               itemBuilder: (context, i) {
                 final it = _items[i];
                 final active = i == _index;
+                if (it.isVideo && casting && !it.isVault) {
+                  return CastVideoPanel(
+                    key: ValueKey('c${it.id}'),
+                    thumb: PhotoThumb.media(api: api, media: it, fit: BoxFit.contain),
+                    onTap: () => _setChrome(!_chrome),
+                  );
+                }
                 if (it.isVideo) {
                   return _VideoPage(
                     key: active ? _videoKey : ValueKey('v${it.id}-${it.thumbVersion}'),
@@ -672,6 +706,7 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
                       child: Row(children: [
                         IconButton(icon: const Icon(Icons.arrow_back), tooltip: l.back, onPressed: () => Navigator.pop(context)),
                         if (!_tools) const Spacer(),
+                        if (!_tools && !m.isVault) const TvCastButton(),
                         if (_tools) ...[
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -683,6 +718,7 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
                             _RawChip(label: '+RAW', tooltip: l.viewerOpenRaw, onTap: _openRaw)
                           else if (m.isRaw && _rawOf.containsKey(m.id))
                             _RawChip(label: 'RAW ✕', tooltip: l.viewerBackFromRaw, onTap: _backFromRaw),
+                          if (!m.isVault) const TvCastButton(),
                           IconButton(
                             icon: Icon(_playing ? Icons.pause_circle_outline : Icons.slideshow),
                             tooltip: _playing ? l.slideshowPause : l.slideshowPlay,

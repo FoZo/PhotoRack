@@ -1430,5 +1430,11 @@
   "vaultpin.browserHint": "Klucz jest przechowywany w tej przeglądarce: używaj tylko na własnym komputerze.",
   "vaultpin.turnOn": "Ustaw",
   "vaultpin.change": "Zmień",
-  "vaultpin.turnOff": "Wyłącz"
+  "vaultpin.turnOff": "Wyłącz",
+  "cast.toTv": "Przesyłaj na telewizor",
+  "cast.showingOn": "Wyświetlane na {name}",
+  "cast.stop": "Zatrzymaj przesyłanie",
+  "cast.preparing": "Przygotowywanie filmu dla telewizora…",
+  "cast.unsupported": "Tego pliku nie można pokazać na telewizorze",
+  "cast.failed": "Nie udało się wysłać na telewizor"
 }

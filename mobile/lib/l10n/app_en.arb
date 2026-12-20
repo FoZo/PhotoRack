@@ -1448,5 +1448,23 @@
         "type": "int"
       }
     }
-  }
+  },
+  "castToTv": "Cast to TV",
+  "castChooseTv": "Choose a TV",
+  "castSearching": "Looking for TVs…",
+  "castShowingOn": "Showing on {name}",
+  "@castShowingOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "castStop": "Stop casting",
+  "castPreparing": "Preparing the video for the TV…",
+  "castUnsupported": "This file cannot be shown on the TV",
+  "castFailed": "Could not send it to the TV",
+  "castConnectFailed": "Could not connect to the TV",
+  "castPlay": "Play",
+  "castPause": "Pause"
 }

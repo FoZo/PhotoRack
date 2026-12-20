@@ -709,5 +709,16 @@
   "vaultUsePin": "استخدام رمز PIN",
   "vaultUsePattern": "استخدام النمط",
   "vaultPinUnlockHint": "أدخل رمز PIN",
-  "vaultPatternUnlockHint": "ارسم النمط"
+  "vaultPatternUnlockHint": "ارسم النمط",
+  "castToTv": "البث إلى التلفزيون",
+  "castChooseTv": "اختر تلفزيونًا",
+  "castSearching": "جارٍ البحث عن أجهزة تلفزيون…",
+  "castShowingOn": "يُعرض على {name}",
+  "castStop": "إيقاف البث",
+  "castPreparing": "جارٍ تجهيز الفيديو للتلفزيون…",
+  "castUnsupported": "لا يمكن عرض هذا الملف على التلفزيون",
+  "castFailed": "تعذّر الإرسال إلى التلفزيون",
+  "castConnectFailed": "تعذّر الاتصال بالتلفزيون",
+  "castPlay": "تشغيل",
+  "castPause": "إيقاف مؤقت"
 }

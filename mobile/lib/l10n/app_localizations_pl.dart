@@ -2714,4 +2714,39 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get vaultPatternUnlockHint => 'Narysuj wzór';
+
+  @override
+  String get castToTv => 'Przesyłaj na telewizor';
+
+  @override
+  String get castChooseTv => 'Wybierz telewizor';
+
+  @override
+  String get castSearching => 'Szukanie telewizorów…';
+
+  @override
+  String castShowingOn(String name) {
+    return 'Wyświetlane na $name';
+  }
+
+  @override
+  String get castStop => 'Zatrzymaj przesyłanie';
+
+  @override
+  String get castPreparing => 'Przygotowywanie filmu dla telewizora…';
+
+  @override
+  String get castUnsupported => 'Tego pliku nie można pokazać na telewizorze';
+
+  @override
+  String get castFailed => 'Nie udało się wysłać na telewizor';
+
+  @override
+  String get castConnectFailed => 'Nie udało się połączyć z telewizorem';
+
+  @override
+  String get castPlay => 'Odtwórz';
+
+  @override
+  String get castPause => 'Wstrzymaj';
 }

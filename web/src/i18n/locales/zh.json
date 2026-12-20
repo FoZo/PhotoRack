@@ -1388,5 +1388,11 @@
   "vaultpin.browserHint": "密钥保存在此浏览器中：请只在自己的电脑上使用。",
   "vaultpin.turnOn": "设置",
   "vaultpin.change": "更改",
-  "vaultpin.turnOff": "关闭"
+  "vaultpin.turnOff": "关闭",
+  "cast.toTv": "投放到电视",
+  "cast.showingOn": "正在 {name} 上显示",
+  "cast.stop": "停止投放",
+  "cast.preparing": "正在为电视准备视频…",
+  "cast.unsupported": "此文件无法在电视上显示",
+  "cast.failed": "无法发送到电视"
 }

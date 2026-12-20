@@ -709,5 +709,16 @@
   "vaultUsePin": "PIN を使う",
   "vaultUsePattern": "パターンを使う",
   "vaultPinUnlockHint": "PIN を入力",
-  "vaultPatternUnlockHint": "パターンを描く"
+  "vaultPatternUnlockHint": "パターンを描く",
+  "castToTv": "テレビにキャスト",
+  "castChooseTv": "テレビを選択",
+  "castSearching": "テレビを検索中…",
+  "castShowingOn": "{name} に表示中",
+  "castStop": "キャストを停止",
+  "castPreparing": "テレビ用に動画を準備中…",
+  "castUnsupported": "このファイルはテレビに表示できません",
+  "castFailed": "テレビに送信できませんでした",
+  "castConnectFailed": "テレビに接続できませんでした",
+  "castPlay": "再生",
+  "castPause": "一時停止"
 }

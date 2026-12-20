@@ -330,6 +330,9 @@ class ApiClient {
 
   Future<PlaybackInfo> playback(int id) async => PlaybackInfo.fromJson(_map(await _send('GET', '/media/$id/playback')));
 
+  /// A link the TV can open for one item (Chromecast, Google TV); see docs/API.md.
+  Future<CastLink> castLink(int id) async => CastLink.fromJson(_map(await _send('POST', '/media/$id/cast')), origin);
+
   Future<void> setFavorite(int id, bool fav) => _send(fav ? 'PUT' : 'DELETE', '/media/$id/favorite');
 
   Future<void> setFolderFavorite(String path, bool fav) => _send(fav ? 'PUT' : 'DELETE', '/folders/favorite', data: {'path': path});

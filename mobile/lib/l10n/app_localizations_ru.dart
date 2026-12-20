@@ -2708,4 +2708,39 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get vaultPatternUnlockHint => 'Нарисуйте ключ';
+
+  @override
+  String get castToTv => 'Показать на телевизоре';
+
+  @override
+  String get castChooseTv => 'Выберите телевизор';
+
+  @override
+  String get castSearching => 'Поиск телевизоров…';
+
+  @override
+  String castShowingOn(String name) {
+    return 'Показывается на $name';
+  }
+
+  @override
+  String get castStop => 'Остановить трансляцию';
+
+  @override
+  String get castPreparing => 'Видео готовится для телевизора…';
+
+  @override
+  String get castUnsupported => 'Этот файл нельзя показать на телевизоре';
+
+  @override
+  String get castFailed => 'Не удалось отправить на телевизор';
+
+  @override
+  String get castConnectFailed => 'Не удалось подключиться к телевизору';
+
+  @override
+  String get castPlay => 'Воспроизвести';
+
+  @override
+  String get castPause => 'Пауза';
 }

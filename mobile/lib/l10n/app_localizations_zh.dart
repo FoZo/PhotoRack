@@ -2546,4 +2546,39 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get vaultPatternUnlockHint => '绘制图案';
+
+  @override
+  String get castToTv => '投放到电视';
+
+  @override
+  String get castChooseTv => '选择电视';
+
+  @override
+  String get castSearching => '正在查找电视…';
+
+  @override
+  String castShowingOn(String name) {
+    return '正在 $name 上显示';
+  }
+
+  @override
+  String get castStop => '停止投放';
+
+  @override
+  String get castPreparing => '正在为电视准备视频…';
+
+  @override
+  String get castUnsupported => '此文件无法在电视上显示';
+
+  @override
+  String get castFailed => '无法发送到电视';
+
+  @override
+  String get castConnectFailed => '无法连接到电视';
+
+  @override
+  String get castPlay => '播放';
+
+  @override
+  String get castPause => '暂停';
 }

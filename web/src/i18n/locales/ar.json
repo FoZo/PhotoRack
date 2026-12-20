@@ -1458,5 +1458,11 @@
   "vaultpin.browserHint": "يُحفظ المفتاح في هذا المتصفح: استخدمه على حاسوبك الشخصي فقط.",
   "vaultpin.turnOn": "إعداد",
   "vaultpin.change": "تغيير",
-  "vaultpin.turnOff": "إيقاف"
+  "vaultpin.turnOff": "إيقاف",
+  "cast.toTv": "البث إلى التلفزيون",
+  "cast.showingOn": "يُعرض على {name}",
+  "cast.stop": "إيقاف البث",
+  "cast.preparing": "جارٍ تجهيز الفيديو للتلفزيون…",
+  "cast.unsupported": "لا يمكن عرض هذا الملف على التلفزيون",
+  "cast.failed": "تعذّر الإرسال إلى التلفزيون"
 }

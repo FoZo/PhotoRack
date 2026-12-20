@@ -1402,5 +1402,11 @@
   "vaultpin.browserHint": "Der Schlüssel liegt in diesem Browser: nur auf dem eigenen Computer verwenden.",
   "vaultpin.turnOn": "Einrichten",
   "vaultpin.change": "Ändern",
-  "vaultpin.turnOff": "Ausschalten"
+  "vaultpin.turnOff": "Ausschalten",
+  "cast.toTv": "Auf den Fernseher streamen",
+  "cast.showingOn": "Wird auf {name} gezeigt",
+  "cast.stop": "Streamen beenden",
+  "cast.preparing": "Video wird für den Fernseher vorbereitet…",
+  "cast.unsupported": "Diese Datei kann auf dem Fernseher nicht gezeigt werden",
+  "cast.failed": "Senden an den Fernseher fehlgeschlagen"
 }

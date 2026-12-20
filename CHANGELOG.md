@@ -11,6 +11,8 @@ All notable changes to PhotoRack are documented here. The format follows
 - Shared folder permissions: every inherited rule of a subfolder now has a "Change here" and a
   "Remove here (no access)" button, so a right given on a parent folder can be changed or taken
   away for one subfolder without picking the user or group again.
+- The screen stays on while a slideshow runs, in the app and on the site, so it no longer stops when
+  the phone or computer would lock; this matters most while casting to a TV.
 
 ## [1.10.0] - 2026-12-20
 

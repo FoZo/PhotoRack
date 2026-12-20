@@ -69,6 +69,8 @@ dependencies:
   biometric_storage: ^6.0.0-dev.9
   # Casting to a Chromecast or Google TV (Google Cast SDK).
   flutter_chrome_cast: ^2.0.0
+  # Keeps the screen on while the slideshow runs.
+  wakelock_plus: ^1.8.0
 
 dev_dependencies:
   flutter_test:

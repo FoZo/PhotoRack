@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:video_player/video_player.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../api/api_client.dart';
 import '../../api/models.dart';
@@ -119,6 +120,7 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
   @override
   void dispose() {
     _slideTimer?.cancel();
+    if (_playing) WakelockPlus.disable();
     _castEnded?.cancel();
     if (widget.items.isNotEmpty && !widget.items.first.isVault) _cast.close();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
@@ -201,6 +203,7 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
     _maybeLoadMore();
     _scrollStrip();
     _scheduleSlide();
+    if (_playing) _syncWake();
     _castCurrent();
   }
 
@@ -278,7 +281,12 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
       _setChrome(false);
     }
     _scheduleSlide();
+    _syncWake();
   }
+
+  /// The screen stays on while the slideshow runs, so it does not stop when the phone would lock.
+  /// Asked again on every slide: the video player's full screen turns it off when it closes.
+  void _syncWake() => WakelockPlus.toggle(enable: _playing);
 
   void _scheduleSlide() {
     _slideTimer?.cancel();
@@ -302,6 +310,7 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
         _go(1);
       case SlideStep.stop:
         setState(() => _playing = false);
+        _syncWake();
         _setChrome(true);
     }
   }

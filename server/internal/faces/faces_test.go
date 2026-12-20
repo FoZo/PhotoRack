@@ -472,7 +472,7 @@ func TestStoreFacesKeepsIdsOnRedetect(t *testing.T) {
 	emb[1] = 1
 	same := DetectedFace{Box: [4]float64{0.11, 0.1, 0.2, 0.2}, Score: 0.95, Embedding: emb}
 	other := DetectedFace{Box: [4]float64{0.7, 0.7, 0.2, 0.2}, Score: 0.9, Embedding: emb}
-	if err := e.svc.storeFaces(e.ctx, ref, []DetectedFace{same, other}, "sface"); err != nil {
+	if err := e.svc.storeFaces(e.ctx, ref, []DetectedFace{same, other}, nil, "sface"); err != nil {
 		t.Fatal(err)
 	}
 	var n int
@@ -482,7 +482,7 @@ func TestStoreFacesKeepsIdsOnRedetect(t *testing.T) {
 		t.Fatalf("n=%d first=%d want kept id %d", n, firstID, fid)
 	}
 	// Dropping a face removes it; the scan row records the fingerprint.
-	if err := e.svc.storeFaces(e.ctx, ref, []DetectedFace{same}, "sface"); err != nil {
+	if err := e.svc.storeFaces(e.ctx, ref, []DetectedFace{same}, nil, "sface"); err != nil {
 		t.Fatal(err)
 	}
 	e.d.R.QueryRow(`SELECT COUNT(*) FROM faces WHERE media_id=?`, mid).Scan(&n)

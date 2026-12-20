@@ -276,9 +276,35 @@ function StatusTab() {
         <div className="card stack">
           <h3>{t('admin.faces')}</h3>
           <p>{t('admin.facesStatus', { n: s.faces.detected, q: s.faces.queue })}{!s.faces.mlReachable && <span className="form-error"> {t('admin.facesOffline')}</span>}</p>
+          <FaceVideosSwitch onChange={() => void q.refetch()} />
           <div><button className="btn" onClick={async () => { try { await api.adminReindexFaces(); toast.success(t('admin.reindexStarted')); void q.refetch() } catch (e) { toast.error(errorMessage(e)) } }}>{t('admin.reindexFaces')}</button></div>
         </div>
       )}
+    </div>
+  )
+}
+
+/** Faces in videos: off by default, each video costs about as much as six photos once. */
+function FaceVideosSwitch({ onChange }: { onChange: () => void }) {
+  const { t } = useI18n()
+  const toast = useToast()
+  const qc = useQueryClient()
+  const settings = useQuery({ queryKey: ['admin', 'settings'], queryFn: api.adminSettings })
+  const toggle = async (on: boolean) => {
+    try {
+      await api.adminSaveSettings({ faceVideos: on })
+      await qc.invalidateQueries({ queryKey: ['admin', 'settings'] })
+      onChange()
+    } catch (e) {
+      toast.error(errorMessage(e))
+    }
+  }
+  return (
+    <div>
+      <label className="check">
+        <input type="checkbox" checked={settings.data?.faceVideos ?? false} disabled={!settings.data} onChange={(e) => void toggle(e.target.checked)} /> {t('admin.facesVideos')}
+      </label>
+      <p className="muted small-text">{t('admin.facesVideosNote')}</p>
     </div>
   )
 }

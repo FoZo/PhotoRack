@@ -224,7 +224,7 @@ func TestServiceModelChange(t *testing.T) {
 			v[k] = c[k] + float32(r2.NormFloat64()*0.01)
 		}
 		ref := MediaRef{ID: it.media, FP: it.fp}
-		if err := e.svc.storeFaces(e.ctx, ref, []DetectedFace{{Box: [4]float64{0.1, 0.1, 0.2, 0.2}, Score: 0.9, Embedding: normalize(v)}}, "arcface"); err != nil {
+		if err := e.svc.storeFaces(e.ctx, ref, []DetectedFace{{Box: [4]float64{0.1, 0.1, 0.2, 0.2}, Score: 0.9, Embedding: normalize(v)}}, nil, "arcface"); err != nil {
 			t.Fatal(err)
 		}
 		if i == 2 { // half way: nothing changes yet

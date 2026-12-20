@@ -34,8 +34,9 @@ func (s *Service) CropFile(ctx context.Context, faceID int64) (string, error) {
 	var ref MediaRef
 	var x, y, w, h float64
 	var ffp string
-	err := s.DB.R.QueryRowContext(ctx, `SELECT f.fp,f.x,f.y,f.w,f.h,m.id,m.fp,m.path,m.ext,m.category,COALESCE(m.duration_ms,0)
-		FROM faces f JOIN media m ON m.id=f.media_id WHERE f.id=?`, faceID).Scan(&ffp, &x, &y, &w, &h, &ref.ID, &ref.FP, &ref.Path, &ref.Ext, &ref.Category, &ref.DurationMs)
+	var frame sql.NullInt64
+	err := s.DB.R.QueryRowContext(ctx, `SELECT f.fp,f.x,f.y,f.w,f.h,f.frame_ms,m.id,m.fp,m.path,m.ext,m.category,COALESCE(m.duration_ms,0)
+		FROM faces f JOIN media m ON m.id=f.media_id WHERE f.id=?`, faceID).Scan(&ffp, &x, &y, &w, &h, &frame, &ref.ID, &ref.FP, &ref.Path, &ref.Ext, &ref.Category, &ref.DurationMs)
 	if err == sql.ErrNoRows || (err == nil && ffp != ref.FP) {
 		return "", ErrNotFound
 	}
@@ -52,8 +53,14 @@ func (s *Service) CropFile(ctx context.Context, faceID int64) (string, error) {
 	case <-ctx.Done():
 		return "", ctx.Err()
 	}
-	thumb, err := s.Thumb(ctx, ref, "md")
-	if err != nil {
+	var thumb string
+	if frame.Valid {
+		// a face of a video: its box belongs to the frame it was found in
+		if thumb, err = s.frameFile(ctx, ref, frame.Int64); err != nil {
+			return "", err
+		}
+		defer os.Remove(thumb)
+	} else if thumb, err = s.Thumb(ctx, ref, "md"); err != nil {
 		return "", err
 	}
 	if s.Magick == "" {

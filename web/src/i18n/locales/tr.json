@@ -690,6 +690,8 @@
   "admin.facesStatus": "Algılanan yüzler: {n}, kuyruk: {q}",
   "admin.facesOffline": "Tanıma hizmetine ulaşılamıyor.",
   "admin.reindexFaces": "Yüzleri yeniden algıla",
+  "admin.facesVideos": "Videolarda da yüz ara",
+  "admin.facesVideosNote": "Her videonun en fazla 6 karesi taranır: video başına yaklaşık 6 fotoğraf kadar iş, yalnızca bir kez. Kapatıldığında bulunan yüzler kalır.",
   "admin.reindexStarted": "Yüz algılama başladı",
   "admin.tab.users": "Kullanıcılar",
   "admin.tab.acl": "Paylaşılan alan",

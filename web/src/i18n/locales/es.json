@@ -698,6 +698,8 @@
   "admin.facesStatus": "Caras detectadas: {n}, en cola: {q}",
   "admin.facesOffline": "No se puede acceder al servicio de reconocimiento.",
   "admin.reindexFaces": "Volver a detectar caras",
+  "admin.facesVideos": "Buscar caras también en los vídeos",
+  "admin.facesVideosNote": "Se revisan hasta 6 fotogramas de cada vídeo: unas 6 fotos de trabajo por vídeo, una sola vez. Las caras ya encontradas se mantienen si se desactiva.",
   "admin.reindexStarted": "Detección de caras iniciada",
   "admin.tab.users": "Usuarios",
   "admin.tab.acl": "Espacio compartido",

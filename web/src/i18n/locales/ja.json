@@ -682,6 +682,8 @@
   "admin.facesStatus": "検出された顔: {n}、キュー: {q}",
   "admin.facesOffline": "認識サービスに接続できません。",
   "admin.reindexFaces": "顔を再検出",
+  "admin.facesVideos": "動画でも顔を探す",
+  "admin.facesVideosNote": "各動画の最大 6 フレームを調べます。動画 1 本あたり写真 6 枚分ほどの処理で、1 回だけです。オフにしても見つかった顔は残ります。",
   "admin.reindexStarted": "顔の検出を開始しました",
   "admin.tab.users": "ユーザー",
   "admin.tab.acl": "共有スペース",

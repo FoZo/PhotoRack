@@ -53,6 +53,9 @@ type Service struct {
 
 	// Thumb returns the path of a thumbnail ("md") of the media item, generating it if needed.
 	Thumb func(ctx context.Context, m MediaRef, size string) (string, error)
+	// Frame writes the frame at atMs of a video to out (WebP, thumbnail "md" size). Videos are
+	// searched for faces only with it set and the admin setting on (see KVVideos).
+	Frame func(ctx context.Context, m MediaRef, atMs int64, out string) error
 	// Magick is the ImageMagick binary used for face crops.
 	Magick string
 	// Access returns the SQL condition (alias m, over the media table) selecting the media
@@ -81,6 +84,7 @@ type Service struct {
 func (s *Service) Init() {
 	s.wake = make(chan struct{}, 1)
 	s.cropSem = make(chan struct{}, 2)
+	os.RemoveAll(s.frameDir()) // frames left over by a stop in the middle of a video
 	if s.Workers < 1 {
 		s.Workers = 1
 	}
@@ -113,9 +117,14 @@ func (s *Service) sleep(ctx context.Context, d time.Duration) bool {
 
 // pendingWhere selects the images (alias m, scans s) to detect: new or changed ones, and, once the
 // ML service's model is known, the images with faces that were recognized with another model.
-func pendingWhere(model string) (string, []any) {
+// With videos set the videos count as well.
+func pendingWhere(model string, videos bool) (string, []any) {
+	vid := ""
+	if videos {
+		vid = ` OR m.category='video'`
+	}
 	w := `m.meta_state<>0 AND (m.category='image' OR (m.category='raw' AND NOT EXISTS
-	(SELECT 1 FROM media j WHERE j.dir=m.dir AND j.stem=m.stem AND j.category='image')))
+	(SELECT 1 FROM media j WHERE j.dir=m.dir AND j.stem=m.stem AND j.category='image'))` + vid + `)
 	AND (s.media_id IS NULL OR s.fp<>m.fp`
 	if model == "" {
 		return w + `)`, nil
@@ -123,10 +132,15 @@ func pendingWhere(model string) (string, []any) {
 	return w + ` OR (s.state=1 AND s.face_count>0 AND s.model<>?))`, []any{model}
 }
 
+// pendingWhere selects the media to detect, the videos included while the admin setting is on.
+func (s *Service) pendingWhere(ctx context.Context, model string) (string, []any) {
+	return pendingWhere(model, s.Frame != nil && s.VideosOn(ctx))
+}
+
 // Queue returns the number of images waiting for detection.
 func (s *Service) Queue(ctx context.Context) int {
 	var n int
-	w, args := pendingWhere(s.Model(ctx))
+	w, args := s.pendingWhere(ctx, s.Model(ctx))
 	s.DB.R.QueryRowContext(ctx, `SELECT COUNT(*) FROM media m LEFT JOIN face_scans s ON s.media_id=m.id WHERE `+w, args...).Scan(&n)
 	return n
 }
@@ -250,7 +264,7 @@ func (s *Service) detectLoop(ctx context.Context) {
 }
 
 func (s *Service) pending(ctx context.Context, n int) []MediaRef {
-	w, args := pendingWhere(s.Model(ctx))
+	w, args := s.pendingWhere(ctx, s.Model(ctx))
 	rows, err := s.DB.R.QueryContext(ctx, `SELECT m.id,m.fp,m.path,m.ext,m.category,COALESCE(m.duration_ms,0) FROM media m
 		LEFT JOIN face_scans s ON s.media_id=m.id WHERE `+w+` ORDER BY m.id LIMIT ?`, append(args, n)...)
 	if err != nil {
@@ -271,6 +285,9 @@ const maxImageBytes = 20 << 20
 
 // processOne detects the faces of one media item. A returned error means "try again later".
 func (s *Service) processOne(ctx context.Context, ref MediaRef) error {
+	if ref.Category == "video" {
+		return s.processVideo(ctx, ref)
+	}
 	thumb, err := s.Thumb(ctx, ref, "md")
 	if err != nil {
 		if ctx.Err() != nil {
@@ -301,7 +318,7 @@ func (s *Service) processOne(ctx context.Context, ref MediaRef) error {
 		return err
 	}
 	s.setModel(model)
-	return s.storeFaces(ctx, ref, found, model)
+	return s.storeFaces(ctx, ref, found, nil, model)
 }
 
 func (s *Service) markScan(ctx context.Context, ref MediaRef, state, n int) error {
@@ -333,7 +350,10 @@ func encodeLandmarks(l []float64) any {
 	return EncodeVec(f)
 }
 
-func (s *Service) storeFaces(ctx context.Context, ref MediaRef, found []DetectedFace, model string) error {
+// storeFaces replaces the faces of a media item, keeping the id (and so the assignment) of a face
+// found again at the same place. frames holds the moment of each face's frame for a video (nil
+// for photos): a face is the same again only in the same frame.
+func (s *Service) storeFaces(ctx context.Context, ref MediaRef, found []DetectedFace, frames []int64, model string) error {
 	return s.DB.Tx(ctx, func(tx *sql.Tx) error {
 		var cur string
 		if err := tx.QueryRowContext(ctx, `SELECT fp FROM media WHERE id=?`, ref.ID).Scan(&cur); err != nil || cur != ref.FP {
@@ -342,16 +362,17 @@ func (s *Service) storeFaces(ctx context.Context, ref MediaRef, found []Detected
 		type old struct {
 			id         int64
 			x, y, w, h float64
+			frame      sql.NullInt64
 			used       bool
 		}
 		var olds []*old
-		rows, err := tx.QueryContext(ctx, `SELECT id,x,y,w,h FROM faces WHERE media_id=?`, ref.ID)
+		rows, err := tx.QueryContext(ctx, `SELECT id,x,y,w,h,frame_ms FROM faces WHERE media_id=?`, ref.ID)
 		if err != nil {
 			return err
 		}
 		for rows.Next() {
 			o := &old{}
-			if err := rows.Scan(&o.id, &o.x, &o.y, &o.w, &o.h); err != nil {
+			if err := rows.Scan(&o.id, &o.x, &o.y, &o.w, &o.h, &o.frame); err != nil {
 				rows.Close()
 				return err
 			}
@@ -359,11 +380,15 @@ func (s *Service) storeFaces(ctx context.Context, ref MediaRef, found []Detected
 		}
 		rows.Close()
 		changed := len(olds) > 0 || len(found) > 0
-		for _, d := range found {
+		for i, d := range found {
+			var frame sql.NullInt64
+			if frames != nil {
+				frame = sql.NullInt64{Int64: frames[i], Valid: true}
+			}
 			var match *old
 			best := 0.5
 			for _, o := range olds {
-				if o.used {
+				if o.used || o.frame != frame {
 					continue
 				}
 				if v := iou(o.x, o.y, o.w, o.h, d.Box[0], d.Box[1], d.Box[2], d.Box[3]); v >= best {
@@ -372,14 +397,14 @@ func (s *Service) storeFaces(ctx context.Context, ref MediaRef, found []Detected
 			}
 			if match != nil {
 				match.used = true
-				if _, err := tx.ExecContext(ctx, `UPDATE faces SET fp=?,x=?,y=?,w=?,h=?,score=?,landmarks=?,embedding=?,model=? WHERE id=?`,
-					ref.FP, d.Box[0], d.Box[1], d.Box[2], d.Box[3], d.Score, encodeLandmarks(d.Landmarks), EncodeVec(d.Embedding), model, match.id); err != nil {
+				if _, err := tx.ExecContext(ctx, `UPDATE faces SET fp=?,x=?,y=?,w=?,h=?,score=?,landmarks=?,embedding=?,model=?,frame_ms=? WHERE id=?`,
+					ref.FP, d.Box[0], d.Box[1], d.Box[2], d.Box[3], d.Score, encodeLandmarks(d.Landmarks), EncodeVec(d.Embedding), model, frame, match.id); err != nil {
 					return err
 				}
 				continue
 			}
-			if _, err := tx.ExecContext(ctx, `INSERT INTO faces(media_id,fp,x,y,w,h,score,landmarks,embedding,model) VALUES(?,?,?,?,?,?,?,?,?,?)`,
-				ref.ID, ref.FP, d.Box[0], d.Box[1], d.Box[2], d.Box[3], d.Score, encodeLandmarks(d.Landmarks), EncodeVec(d.Embedding), model); err != nil {
+			if _, err := tx.ExecContext(ctx, `INSERT INTO faces(media_id,fp,x,y,w,h,score,landmarks,embedding,model,frame_ms) VALUES(?,?,?,?,?,?,?,?,?,?,?)`,
+				ref.ID, ref.FP, d.Box[0], d.Box[1], d.Box[2], d.Box[3], d.Score, encodeLandmarks(d.Landmarks), EncodeVec(d.Embedding), model, frame); err != nil {
 				return err
 			}
 		}
@@ -547,7 +572,7 @@ func (s *Service) recognizing(ctx context.Context, model string) bool {
 	if model == "" {
 		return false
 	}
-	w, args := pendingWhere(model)
+	w, args := s.pendingWhere(ctx, model)
 	var one int
 	err := s.DB.R.QueryRowContext(ctx, `SELECT 1 FROM face_scans s JOIN media m ON m.id=s.media_id
 		WHERE s.state=1 AND s.face_count>0 AND s.model<>? AND `+w+` LIMIT 1`, append([]any{model}, args...)...).Scan(&one)

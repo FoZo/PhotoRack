@@ -698,6 +698,8 @@
   "admin.facesStatus": "Fețe detectate: {n}, coadă: {q}",
   "admin.facesOffline": "Serviciul de recunoaștere nu poate fi accesat.",
   "admin.reindexFaces": "Detectează din nou fețele",
+  "admin.facesVideos": "Caută fețe și în videoclipuri",
+  "admin.facesVideosNote": "Se verifică până la 6 cadre din fiecare videoclip: cam cât pentru 6 fotografii per videoclip, o singură dată. Fețele deja găsite rămân dacă dezactivați opțiunea.",
   "admin.reindexStarted": "Detectarea fețelor a început",
   "admin.tab.users": "Utilizatori",
   "admin.tab.acl": "Spațiu partajat",

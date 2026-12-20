@@ -637,6 +637,8 @@ export interface SecurityStatus extends SecuritySettings {
 
 export interface AdminSettings {
   checkUpdates: boolean
+  /** faces are searched in videos too (from 1.12.0) */
+  faceVideos?: boolean
 }
 
 export type ProcessingMode = 'always' | 'window' | 'paused'

@@ -461,6 +461,9 @@ func serve() error {
 			Threshold: float32(cfg.FaceThreshold), MinCluster: cfg.FaceMinCluster, MinPx: float32(cfg.FaceMinPx), Workers: max(1, min(2, cfg.Workers)), Load: gov, Magick: tools.Magick,
 			Thumb: func(ctx context.Context, m faces.MediaRef, size string) (string, error) {
 				return thumbs.Ensure(ctx, m.FP, size, filepath.Join(res.Root, filepath.FromSlash(m.Path)), m.Ext, m.Category, m.DurationMs)
+			},
+			Frame: func(ctx context.Context, m faces.MediaRef, atMs int64, out string) error {
+				return thumbs.VideoFrame(ctx, out, filepath.Join(res.Root, filepath.FromSlash(m.Path)), "md", atMs)
 			}}
 		fs.Init()
 		wk.Faces = fs

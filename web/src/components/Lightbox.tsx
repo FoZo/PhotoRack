@@ -12,6 +12,7 @@ import { parentPath, toLocalInput } from '../lib/format'
 import { actionsFor, rightsOf } from '../lib/rights'
 import { mediaDragItem } from '../lib/dropTargets'
 import { useCast } from '../lib/cast'
+import { useWakeLock } from '../lib/wakeLock'
 import { stripWindow } from '../lib/strip'
 import { useTransfer } from '../state/transfer'
 import { useDialogs } from '../state/confirm'
@@ -370,6 +371,8 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
   useEffect(() => {
     if (!playing) setXfade(null)
   }, [playing])
+  // The screen stays on while the slideshow runs, so it does not stop when the device would sleep.
+  useWakeLock(playing)
   // Zooming in (wheel, pinch, double click) means a closer look: the slideshow pauses.
   useEffect(() => {
     if (zoomed) setPlaying(false)

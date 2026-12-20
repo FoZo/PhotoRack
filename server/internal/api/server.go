@@ -313,7 +313,9 @@ func (s *Server) clientIP(r *http.Request) string {
 
 // ---- middleware ----
 
-const csp = "default-src 'self'; img-src 'self' data: blob: https://tile.openstreetmap.org; media-src 'self' blob:; object-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://api.github.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+// script-src also allows Google's Cast sender SDK (only its own paths): casting to a TV from
+// Chrome and Edge (web/src/lib/cast.ts).
+const csp = "default-src 'self'; img-src 'self' data: blob: https://tile.openstreetmap.org; media-src 'self' blob:; object-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' https://www.gstatic.com/cv/js/sender/ https://www.gstatic.com/cast/sdk/libs/sender/ https://www.gstatic.com/eureka/clank/; connect-src 'self' https://api.github.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 
 func (s *Server) secureHeaders(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -572,6 +574,8 @@ func (s *Server) routes(r chi.Router) {
 	r.Get("/media/{id}/original", s.authed(s.mediaOriginal))
 	r.Get("/media/{id}/playback", s.authed(s.mediaPlayback))
 	r.Get("/media/{id}/video", s.authed(s.mediaVideo))
+	r.Post("/media/{id}/cast", s.authed(s.mediaCast))
+	r.Get("/cast/{token}", s.h(s.castServe))
 	r.Put("/media/{id}/favorite", s.authed(s.favoriteSet(true)))
 	r.Delete("/media/{id}/favorite", s.authed(s.favoriteSet(false)))
 	r.Post("/media/{id}/edit", s.authed(s.mediaEdit))

@@ -142,5 +142,5 @@ func (s *Server) downloadAPK(w http.ResponseWriter, r *http.Request) {
 // subsystem adds its own key here (faces = ML service configured).
 func (s *Server) featureFlags() map[string]any {
 	return map[string]any{"faces": s.Faces != nil, "places": s.Geo != nil && s.Geo.Ready(), "rawEditor": s.Develop.Available(),
-		"emailCodes": s.mailCodesAvailable(), "passkeys": s.passkeyHost()}
+		"emailCodes": s.mailCodesAvailable(), "passkeys": s.passkeyHost(), "cast": true}
 }

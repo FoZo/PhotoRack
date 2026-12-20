@@ -2639,4 +2639,39 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get vaultPatternUnlockHint => 'Deseni çizin';
+
+  @override
+  String get castToTv => 'TV\'ye yansıt';
+
+  @override
+  String get castChooseTv => 'Bir TV seçin';
+
+  @override
+  String get castSearching => 'TV aranıyor…';
+
+  @override
+  String castShowingOn(String name) {
+    return '$name üzerinde gösteriliyor';
+  }
+
+  @override
+  String get castStop => 'Yansıtmayı durdur';
+
+  @override
+  String get castPreparing => 'Video TV için hazırlanıyor…';
+
+  @override
+  String get castUnsupported => 'Bu dosya TV’de gösterilemiyor';
+
+  @override
+  String get castFailed => 'TV\'ye gönderilemedi';
+
+  @override
+  String get castConnectFailed => 'TV\'ye bağlanılamadı';
+
+  @override
+  String get castPlay => 'Oynat';
+
+  @override
+  String get castPause => 'Duraklat';
 }

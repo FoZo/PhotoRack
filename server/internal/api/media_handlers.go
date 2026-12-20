@@ -136,10 +136,19 @@ func (s *Server) mediaOriginal(w http.ResponseWriter, r *http.Request) error {
 	return s.serveOriginal(w, r, it, abs, true)
 }
 
-// playback decides how a video can be played.
-func (s *Server) playback(ctx context.Context, w http.ResponseWriter, it *library.Item, abs, origURL, videoURL string) error {
+// videoPlay is how a video can be played: the original as it is, the converted copy, still
+// converting, or not at all.
+type videoPlay struct {
+	status   string // ready, processing, failed
+	original bool   // ready: the original file plays as it is
+	mime     string
+	progress float64
+}
+
+// videoPlayback decides how a video can be played (and starts the conversion when needed).
+func (s *Server) videoPlayback(ctx context.Context, it *library.Item, abs string) (videoPlay, error) {
 	if it.Category != media.CatVideo {
-		return errBad("not a video")
+		return videoPlay{}, errBad("not a video")
 	}
 	vc, ac := "", ""
 	if it.VCodec != nil {
@@ -163,15 +172,31 @@ func (s *Server) playback(ctx context.Context, w http.ResponseWriter, it *librar
 		if it.Ext == "mov" || it.Ext == "m4v" {
 			mime = "video/mp4"
 		}
-		writeJSON(w, 200, map[string]any{"status": "ready", "url": origURL, "mime": mime})
-		return nil
+		return videoPlay{status: "ready", original: true, mime: mime}, nil
 	}
 	st, prog := s.Trans.Status(it.FP, abs, dur)
 	switch st {
 	case media.TranscodeReady:
-		writeJSON(w, 200, map[string]any{"status": "ready", "url": videoURL, "mime": "video/mp4"})
+		return videoPlay{status: "ready", mime: "video/mp4"}, nil
 	case media.TranscodeProcessing:
-		writeJSON(w, 200, map[string]any{"status": "processing", "progress": prog})
+		return videoPlay{status: "processing", progress: prog}, nil
+	}
+	return videoPlay{status: "failed"}, nil
+}
+
+// playback answers how a video can be played, with the URLs of the original and the converted copy.
+func (s *Server) playback(ctx context.Context, w http.ResponseWriter, it *library.Item, abs, origURL, videoURL string) error {
+	pb, err := s.videoPlayback(ctx, it, abs)
+	if err != nil {
+		return err
+	}
+	switch {
+	case pb.status == "ready" && pb.original:
+		writeJSON(w, 200, map[string]any{"status": "ready", "url": origURL, "mime": pb.mime})
+	case pb.status == "ready":
+		writeJSON(w, 200, map[string]any{"status": "ready", "url": videoURL, "mime": pb.mime})
+	case pb.status == "processing":
+		writeJSON(w, 200, map[string]any{"status": "processing", "progress": pb.progress})
 	default:
 		writeJSON(w, 200, map[string]any{"status": "failed"})
 	}

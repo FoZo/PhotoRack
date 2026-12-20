@@ -1416,5 +1416,11 @@
   "vaultpin.browserHint": "Cheia este păstrată în acest browser: folosește-l doar pe propriul computer.",
   "vaultpin.turnOn": "Configurează",
   "vaultpin.change": "Schimbă",
-  "vaultpin.turnOff": "Dezactivează"
+  "vaultpin.turnOff": "Dezactivează",
+  "cast.toTv": "Proiectează pe TV",
+  "cast.showingOn": "Se afișează pe {name}",
+  "cast.stop": "Oprește proiectarea",
+  "cast.preparing": "Se pregătește videoclipul pentru TV…",
+  "cast.unsupported": "Acest fișier nu poate fi afișat pe TV",
+  "cast.failed": "Nu s-a putut trimite la TV"
 }

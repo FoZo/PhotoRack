@@ -7,6 +7,13 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Cast photos and videos to a Chromecast or Google TV: a cast button in the viewer of the app
+  (Android) and of the site (Chrome and Edge, on https). Once a TV is chosen, every photo opened or
+  swiped to follows on the TV, the slideshow too; videos play on the TV. The TV gets a signed link
+  for one item at a time that works only while the session that sent it exists; vault content is
+  never cast.
+
 ## [1.9.0] - 2026-12-19
 
 ### Added

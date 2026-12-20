@@ -709,5 +709,16 @@
   "vaultUsePin": "PIN इस्तेमाल करें",
   "vaultUsePattern": "पैटर्न इस्तेमाल करें",
   "vaultPinUnlockHint": "PIN डालें",
-  "vaultPatternUnlockHint": "पैटर्न बनाएँ"
+  "vaultPatternUnlockHint": "पैटर्न बनाएँ",
+  "castToTv": "टीवी पर कास्ट करें",
+  "castChooseTv": "टीवी चुनें",
+  "castSearching": "टीवी खोजे जा रहे हैं…",
+  "castShowingOn": "{name} पर दिख रहा है",
+  "castStop": "कास्ट करना बंद करें",
+  "castPreparing": "टीवी के लिए वीडियो तैयार हो रहा है…",
+  "castUnsupported": "यह फ़ाइल टीवी पर नहीं दिखाई जा सकती",
+  "castFailed": "टीवी पर नहीं भेजा जा सका",
+  "castConnectFailed": "टीवी से कनेक्ट नहीं हो सका",
+  "castPlay": "चलाएँ",
+  "castPause": "रोकें"
 }

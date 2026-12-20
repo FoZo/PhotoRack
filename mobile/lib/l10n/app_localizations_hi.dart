@@ -2626,4 +2626,39 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get vaultPatternUnlockHint => 'पैटर्न बनाएँ';
+
+  @override
+  String get castToTv => 'टीवी पर कास्ट करें';
+
+  @override
+  String get castChooseTv => 'टीवी चुनें';
+
+  @override
+  String get castSearching => 'टीवी खोजे जा रहे हैं…';
+
+  @override
+  String castShowingOn(String name) {
+    return '$name पर दिख रहा है';
+  }
+
+  @override
+  String get castStop => 'कास्ट करना बंद करें';
+
+  @override
+  String get castPreparing => 'टीवी के लिए वीडियो तैयार हो रहा है…';
+
+  @override
+  String get castUnsupported => 'यह फ़ाइल टीवी पर नहीं दिखाई जा सकती';
+
+  @override
+  String get castFailed => 'टीवी पर नहीं भेजा जा सका';
+
+  @override
+  String get castConnectFailed => 'टीवी से कनेक्ट नहीं हो सका';
+
+  @override
+  String get castPlay => 'चलाएँ';
+
+  @override
+  String get castPause => 'रोकें';
 }

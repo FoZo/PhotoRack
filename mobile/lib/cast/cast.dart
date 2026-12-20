@@ -1,0 +1,169 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../api/api_client.dart';
+import '../api/models.dart';
+import '../core/providers.dart';
+import 'google_cast.dart';
+
+/// A TV on the network that can show photos and videos (Chromecast, Google TV).
+class CastTarget {
+  const CastTarget(this.id, this.name, [this.model]);
+  final String id;
+  final String name;
+  final String? model;
+}
+
+/// What the app needs from the cast SDK; replaced by a fake in tests.
+abstract class CastBackend {
+  /// False when casting cannot work on this phone (no Google Play services, not Android).
+  Future<bool> init();
+  Stream<List<CastTarget>> get devices;
+
+  /// The name of the TV in use, null when none.
+  Stream<String?> get connected;
+
+  /// Fires when a video ends on the TV.
+  Stream<void> get finished;
+  Future<void> startDiscovery();
+  Future<void> stopDiscovery();
+  Future<bool> connect(CastTarget t);
+  Future<void> disconnect();
+  Future<void> load(CastLink link);
+  Future<void> play();
+  Future<void> pause();
+}
+
+final castBackendProvider = Provider<CastBackend>((ref) => GoogleCastBackend());
+
+class CastState {
+  const CastState({this.available = false, this.devices = const [], this.connectedTo, this.connecting = false, this.preparing = false});
+  final bool available;
+  final List<CastTarget> devices;
+  final String? connectedTo;
+  final bool connecting;
+
+  /// A video is being converted before the TV can play it.
+  final bool preparing;
+
+  bool get active => connectedTo != null;
+
+  /// The cast button is shown only when there is a TV to cast to.
+  bool get visible => available && (devices.isNotEmpty || active || connecting);
+
+  CastState copyWith({bool? available, List<CastTarget>? devices, String? connectedTo, bool clearConnected = false, bool? connecting, bool? preparing}) =>
+      CastState(
+        available: available ?? this.available,
+        devices: devices ?? this.devices,
+        connectedTo: clearConnected ? null : (connectedTo ?? this.connectedTo),
+        connecting: connecting ?? this.connecting,
+        preparing: preparing ?? this.preparing,
+      );
+}
+
+/// Why an item could not be shown on the TV.
+enum CastFailure { unsupported, failed }
+
+class CastController extends Notifier<CastState> {
+  CastBackend get _b => ref.read(castBackendProvider);
+  final _subs = <StreamSubscription<Object?>>[];
+  final _finished = StreamController<void>.broadcast();
+  Future<bool>? _init;
+  int _users = 0;
+  int _seq = 0;
+
+  /// How long to wait between checks while a video is being converted, and for how many checks.
+  static Duration prepareDelay = const Duration(seconds: 3);
+  static const prepareChecks = 400;
+
+  @override
+  CastState build() {
+    ref.onDispose(() {
+      for (final s in _subs) {
+        s.cancel();
+      }
+      _finished.close();
+    });
+    return const CastState();
+  }
+
+  /// Fires when the video on the TV has played to its end.
+  Stream<void> get finished => _finished.stream;
+
+  Future<bool> _ready() => _init ??= () async {
+        final ok = await _b.init().catchError((Object _) => false);
+        if (!ok) return false;
+        _subs
+          ..add(_b.devices.listen((d) => state = state.copyWith(devices: d)))
+          ..add(_b.connected.listen((name) {
+            state = name == null ? state.copyWith(clearConnected: true, connecting: false, preparing: false) : state.copyWith(connectedTo: name, connecting: false);
+            if (name == null && _users == 0) _b.stopDiscovery().ignore();
+          }))
+          ..add(_b.finished.listen((_) => _finished.add(null)));
+        state = state.copyWith(available: true);
+        return true;
+      }();
+
+  /// A screen that can cast opened: look for TVs while it is open.
+  Future<void> open() async {
+    _users++;
+    if (await _ready() && _users > 0) await _b.startDiscovery().catchError((Object _) {});
+  }
+
+  /// The screen closed. Discovery stops, unless something is being cast.
+  void close() {
+    if (_users > 0) _users--;
+    if (_users == 0 && !state.active && state.available) _b.stopDiscovery().ignore();
+  }
+
+  Future<bool> connect(CastTarget t) async {
+    state = state.copyWith(connecting: true);
+    final ok = await _b.connect(t).catchError((Object _) => false);
+    if (!ok) state = state.copyWith(connecting: false);
+    return ok;
+  }
+
+  Future<void> disconnect() async {
+    _seq++;
+    await _b.disconnect().catchError((Object _) {});
+    state = state.copyWith(clearConnected: true, connecting: false, preparing: false);
+  }
+
+  Future<void> play() => _b.play().catchError((Object _) {});
+  Future<void> pause() => _b.pause().catchError((Object _) {});
+
+  /// Shows [m] on the TV. A newer call wins over an older one still waiting. Vault items are
+  /// never sent. Returns null when shown (or skipped), else why it failed.
+  Future<CastFailure?> show(Media m) async {
+    if (!state.active || m.isVault) return null;
+    final api = ref.read(apiProvider);
+    if (api == null) return null;
+    final seq = ++_seq;
+    try {
+      for (var i = 0; i < prepareChecks; i++) {
+        final link = await api.castLink(m.id);
+        if (seq != _seq || !state.active) return null;
+        if (link.ready) {
+          state = state.copyWith(preparing: false);
+          await _b.load(link);
+          return null;
+        }
+        if (!link.processing) break;
+        state = state.copyWith(preparing: true);
+        await Future<void>.delayed(prepareDelay);
+        if (seq != _seq || !state.active) return null;
+      }
+      state = state.copyWith(preparing: false);
+      return CastFailure.unsupported;
+    } on ApiException catch (e) {
+      if (seq == _seq) state = state.copyWith(preparing: false);
+      return e.code == 'unsupported_type' ? CastFailure.unsupported : CastFailure.failed;
+    } catch (_) {
+      if (seq == _seq) state = state.copyWith(preparing: false);
+      return CastFailure.failed;
+    }
+  }
+}
+
+final castProvider = NotifierProvider<CastController, CastState>(CastController.new);

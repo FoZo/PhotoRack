@@ -1308,5 +1308,16 @@
   "vaultUsePin": "С PIN",
   "vaultUsePattern": "Със шаблон",
   "vaultPinUnlockHint": "Въведете PIN-а",
-  "vaultPatternUnlockHint": "Нарисувайте шаблона"
+  "vaultPatternUnlockHint": "Нарисувайте шаблона",
+  "castToTv": "Пусни на телевизора",
+  "castChooseTv": "Изберете телевизор",
+  "castSearching": "Търсене на телевизори…",
+  "castShowingOn": "Показва се на {name}",
+  "castStop": "Спри кастването",
+  "castPreparing": "Видеото се подготвя за телевизора…",
+  "castUnsupported": "Този файл не може да се покаже на телевизора",
+  "castFailed": "Не успя да се изпрати към телевизора",
+  "castConnectFailed": "Неуспешна връзка с телевизора",
+  "castPlay": "Пусни",
+  "castPause": "Пауза"
 }

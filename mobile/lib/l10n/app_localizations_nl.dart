@@ -2648,4 +2648,39 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get vaultPatternUnlockHint => 'Teken het patroon';
+
+  @override
+  String get castToTv => 'Casten naar tv';
+
+  @override
+  String get castChooseTv => 'Kies een tv';
+
+  @override
+  String get castSearching => 'Zoeken naar tv\'s…';
+
+  @override
+  String castShowingOn(String name) {
+    return 'Wordt getoond op $name';
+  }
+
+  @override
+  String get castStop => 'Casten stoppen';
+
+  @override
+  String get castPreparing => 'Video wordt voorbereid voor de tv…';
+
+  @override
+  String get castUnsupported => 'Dit bestand kan niet op de tv worden getoond';
+
+  @override
+  String get castFailed => 'Kon niet naar de tv worden verzonden';
+
+  @override
+  String get castConnectFailed => 'Kon geen verbinding maken met de tv';
+
+  @override
+  String get castPlay => 'Afspelen';
+
+  @override
+  String get castPause => 'Pauzeren';
 }

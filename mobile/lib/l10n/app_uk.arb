@@ -709,5 +709,16 @@
   "vaultUsePin": "PIN-кодом",
   "vaultUsePattern": "Графічним ключем",
   "vaultPinUnlockHint": "Введіть PIN-код",
-  "vaultPatternUnlockHint": "Намалюйте ключ"
+  "vaultPatternUnlockHint": "Намалюйте ключ",
+  "castToTv": "Показати на телевізорі",
+  "castChooseTv": "Виберіть телевізор",
+  "castSearching": "Пошук телевізорів…",
+  "castShowingOn": "Показується на {name}",
+  "castStop": "Зупинити трансляцію",
+  "castPreparing": "Відео готується для телевізора…",
+  "castUnsupported": "Цей файл не можна показати на телевізорі",
+  "castFailed": "Не вдалося надіслати на телевізор",
+  "castConnectFailed": "Не вдалося підключитися до телевізора",
+  "castPlay": "Відтворити",
+  "castPause": "Пауза"
 }

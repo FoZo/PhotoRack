@@ -11,6 +11,7 @@ import { useI18n } from '../i18n'
 import { parentPath, toLocalInput } from '../lib/format'
 import { actionsFor, rightsOf } from '../lib/rights'
 import { mediaDragItem } from '../lib/dropTargets'
+import { useCast } from '../lib/cast'
 import { stripWindow } from '../lib/strip'
 import { useTransfer } from '../state/transfer'
 import { useDialogs } from '../state/confirm'
@@ -387,6 +388,19 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
     else if (exhausted.current) setPlaying(false)
   }, [playing, atEnd, go])
 
+  // Casting to a TV: once one is chosen, the open item follows on it (never vault items, and
+  // not on public links, which have no session to sign the TV's link with).
+  const cast = useCast(!readOnly && !vault, onVideoEnded)
+  const castShow = cast.show
+  useEffect(() => {
+    if (!cast.device || !media) return
+    void castShow(media).then((err) => {
+      if (err) toast.error(t(err === 'unsupported' ? 'cast.unsupported' : 'cast.failed'))
+    })
+    // only a new item or a new TV sends again
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cast.device, media?.id, castShow])
+
   const quickRotate = async (degrees: 90 | 270 = 90) => {
     if (!media || media.type !== 'image' || playing) return
     if (!(media.category === 'raw' ? act.editCopy : act.editOverwrite) || !vaultWritable) return
@@ -480,6 +494,16 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
   }
   const mediaView = useMemo(() => {
     if (!media) return null
+    if (media.type === 'video' && cast.device !== null)
+      return (
+        <div className="lb-cast" key={media.id}>
+          <img src={urls.thumb(media, 'lg')} alt="" />
+          <div className="lb-cast-note">
+            <Icon name="cast" />
+            <span>{cast.preparing ? t('cast.preparing') : t('cast.showingOn', { name: cast.device })}</span>
+          </div>
+        </div>
+      )
     if (media.type === 'video') return <VideoPlayer key={media.id} media={media} urls={urls} onEnded={onVideoEnded} />
     const useOriginal = media.ext === 'gif'
     return (
@@ -499,7 +523,7 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
         faces={showFaces && !playing && features.faces && detail.data?.faces?.length ? { faces: detail.data.faces, active: hoverFace, onPick: setAssign, label: (f) => f.personName || t('people.faceUnknown') } : undefined}
       />
     )
-  }, [media, urls, go, onClose, toggleChrome, onVideoEnded, showFaces, playing, features.faces, detail.data, hoverFace, t])
+  }, [media, urls, go, onClose, toggleChrome, onVideoEnded, showFaces, playing, features.faces, detail.data, hoverFace, t, cast.device, cast.preparing])
 
   if (!media) return null
 
@@ -575,6 +599,7 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
               ))}
             </select>
           )}
+          {cast.available && btn(cast.device !== null ? t('cast.showingOn', { name: cast.device }) : t('cast.toTv'), 'cast', cast.start, { on: cast.device !== null })}
           {btn(t('lb.filmstrip'), 'timeline', () => setStrip(!strip), { on: strip })}
           {btn(isFs ? t('lb.exitFullscreen') : t('lb.fullscreen'), 'expand', toggleFullscreen, { on: isFs, hideSm: true })}
           {btn(`${t('lb.info')} (I)`, 'info', () => setInfo((v) => { localStorage.setItem('photorack_info', v ? '0' : '1'); return !v }), { on: info })}

@@ -1416,5 +1416,11 @@
   "vaultpin.browserHint": "La clé est conservée dans ce navigateur : utilisez-le seulement sur votre propre ordinateur.",
   "vaultpin.turnOn": "Configurer",
   "vaultpin.change": "Modifier",
-  "vaultpin.turnOff": "Désactiver"
+  "vaultpin.turnOff": "Désactiver",
+  "cast.toTv": "Caster sur la TV",
+  "cast.showingOn": "Affiché sur {name}",
+  "cast.stop": "Arrêter la diffusion",
+  "cast.preparing": "Préparation de la vidéo pour la TV…",
+  "cast.unsupported": "Ce fichier ne peut pas être affiché sur la TV",
+  "cast.failed": "Impossible de l'envoyer à la TV"
 }

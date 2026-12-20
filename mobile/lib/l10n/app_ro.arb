@@ -709,5 +709,16 @@
   "vaultUsePin": "Folosește PIN",
   "vaultUsePattern": "Folosește modelul",
   "vaultPinUnlockHint": "Introdu PIN-ul",
-  "vaultPatternUnlockHint": "Desenează modelul"
+  "vaultPatternUnlockHint": "Desenează modelul",
+  "castToTv": "Proiectează pe TV",
+  "castChooseTv": "Alegeți un televizor",
+  "castSearching": "Se caută televizoare…",
+  "castShowingOn": "Se afișează pe {name}",
+  "castStop": "Oprește proiectarea",
+  "castPreparing": "Se pregătește videoclipul pentru TV…",
+  "castUnsupported": "Acest fișier nu poate fi afișat pe TV",
+  "castFailed": "Nu s-a putut trimite la TV",
+  "castConnectFailed": "Nu s-a putut conecta la TV",
+  "castPlay": "Redă",
+  "castPause": "Pauză"
 }

@@ -1388,5 +1388,11 @@
   "vaultpin.browserHint": "鍵はこのブラウザに保存されます。自分のパソコンでのみ使ってください。",
   "vaultpin.turnOn": "設定",
   "vaultpin.change": "変更",
-  "vaultpin.turnOff": "オフにする"
+  "vaultpin.turnOff": "オフにする",
+  "cast.toTv": "テレビにキャスト",
+  "cast.showingOn": "{name} に表示中",
+  "cast.stop": "キャストを停止",
+  "cast.preparing": "テレビ用に動画を準備中…",
+  "cast.unsupported": "このファイルはテレビに表示できません",
+  "cast.failed": "テレビに送信できませんでした"
 }

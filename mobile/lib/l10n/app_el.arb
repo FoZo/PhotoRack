@@ -709,5 +709,16 @@
   "vaultUsePin": "Χρήση PIN",
   "vaultUsePattern": "Χρήση μοτίβου",
   "vaultPinUnlockHint": "Εισαγάγετε το PIN",
-  "vaultPatternUnlockHint": "Σχεδιάστε το μοτίβο"
+  "vaultPatternUnlockHint": "Σχεδιάστε το μοτίβο",
+  "castToTv": "Μετάδοση στην τηλεόραση",
+  "castChooseTv": "Επιλέξτε τηλεόραση",
+  "castSearching": "Αναζήτηση τηλεοράσεων…",
+  "castShowingOn": "Προβάλλεται στο {name}",
+  "castStop": "Διακοπή μετάδοσης",
+  "castPreparing": "Προετοιμασία του βίντεο για την τηλεόραση…",
+  "castUnsupported": "Αυτό το αρχείο δεν μπορεί να προβληθεί στην τηλεόραση",
+  "castFailed": "Δεν ήταν δυνατή η αποστολή στην τηλεόραση",
+  "castConnectFailed": "Δεν ήταν δυνατή η σύνδεση με την τηλεόραση",
+  "castPlay": "Αναπαραγωγή",
+  "castPause": "Παύση"
 }

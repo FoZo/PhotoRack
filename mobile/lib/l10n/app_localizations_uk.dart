@@ -2703,4 +2703,39 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get vaultPatternUnlockHint => 'Намалюйте ключ';
+
+  @override
+  String get castToTv => 'Показати на телевізорі';
+
+  @override
+  String get castChooseTv => 'Виберіть телевізор';
+
+  @override
+  String get castSearching => 'Пошук телевізорів…';
+
+  @override
+  String castShowingOn(String name) {
+    return 'Показується на $name';
+  }
+
+  @override
+  String get castStop => 'Зупинити трансляцію';
+
+  @override
+  String get castPreparing => 'Відео готується для телевізора…';
+
+  @override
+  String get castUnsupported => 'Цей файл не можна показати на телевізорі';
+
+  @override
+  String get castFailed => 'Не вдалося надіслати на телевізор';
+
+  @override
+  String get castConnectFailed => 'Не вдалося підключитися до телевізора';
+
+  @override
+  String get castPlay => 'Відтворити';
+
+  @override
+  String get castPause => 'Пауза';
 }

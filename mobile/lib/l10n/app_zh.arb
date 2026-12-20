@@ -709,5 +709,16 @@
   "vaultUsePin": "使用 PIN 码",
   "vaultUsePattern": "使用图案",
   "vaultPinUnlockHint": "输入 PIN 码",
-  "vaultPatternUnlockHint": "绘制图案"
+  "vaultPatternUnlockHint": "绘制图案",
+  "castToTv": "投放到电视",
+  "castChooseTv": "选择电视",
+  "castSearching": "正在查找电视…",
+  "castShowingOn": "正在 {name} 上显示",
+  "castStop": "停止投放",
+  "castPreparing": "正在为电视准备视频…",
+  "castUnsupported": "此文件无法在电视上显示",
+  "castFailed": "无法发送到电视",
+  "castConnectFailed": "无法连接到电视",
+  "castPlay": "播放",
+  "castPause": "暂停"
 }

@@ -709,5 +709,16 @@
   "vaultUsePin": "Pincode gebruiken",
   "vaultUsePattern": "Patroon gebruiken",
   "vaultPinUnlockHint": "Voer de pincode in",
-  "vaultPatternUnlockHint": "Teken het patroon"
+  "vaultPatternUnlockHint": "Teken het patroon",
+  "castToTv": "Casten naar tv",
+  "castChooseTv": "Kies een tv",
+  "castSearching": "Zoeken naar tv's…",
+  "castShowingOn": "Wordt getoond op {name}",
+  "castStop": "Casten stoppen",
+  "castPreparing": "Video wordt voorbereid voor de tv…",
+  "castUnsupported": "Dit bestand kan niet op de tv worden getoond",
+  "castFailed": "Kon niet naar de tv worden verzonden",
+  "castConnectFailed": "Kon geen verbinding maken met de tv",
+  "castPlay": "Afspelen",
+  "castPause": "Pauzeren"
 }

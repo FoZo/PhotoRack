@@ -2629,4 +2629,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultPatternUnlockHint => 'Draw the pattern';
+
+  @override
+  String get castToTv => 'Cast to TV';
+
+  @override
+  String get castChooseTv => 'Choose a TV';
+
+  @override
+  String get castSearching => 'Looking for TVs…';
+
+  @override
+  String castShowingOn(String name) {
+    return 'Showing on $name';
+  }
+
+  @override
+  String get castStop => 'Stop casting';
+
+  @override
+  String get castPreparing => 'Preparing the video for the TV…';
+
+  @override
+  String get castUnsupported => 'This file cannot be shown on the TV';
+
+  @override
+  String get castFailed => 'Could not send it to the TV';
+
+  @override
+  String get castConnectFailed => 'Could not connect to the TV';
+
+  @override
+  String get castPlay => 'Play';
+
+  @override
+  String get castPause => 'Pause';
 }

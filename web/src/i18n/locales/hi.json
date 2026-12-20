@@ -1402,5 +1402,11 @@
   "vaultpin.browserHint": "कुंजी इस ब्राउज़र में रखी जाती है: इसे केवल अपने कंप्यूटर पर इस्तेमाल करें।",
   "vaultpin.turnOn": "सेट करें",
   "vaultpin.change": "बदलें",
-  "vaultpin.turnOff": "बंद करें"
+  "vaultpin.turnOff": "बंद करें",
+  "cast.toTv": "टीवी पर कास्ट करें",
+  "cast.showingOn": "{name} पर दिख रहा है",
+  "cast.stop": "कास्ट करना बंद करें",
+  "cast.preparing": "टीवी के लिए वीडियो तैयार हो रहा है…",
+  "cast.unsupported": "यह फ़ाइल टीवी पर नहीं दिखाई जा सकती",
+  "cast.failed": "टीवी पर नहीं भेजा जा सका"
 }

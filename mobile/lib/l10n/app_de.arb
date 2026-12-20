@@ -709,5 +709,16 @@
   "vaultUsePin": "PIN verwenden",
   "vaultUsePattern": "Muster verwenden",
   "vaultPinUnlockHint": "PIN eingeben",
-  "vaultPatternUnlockHint": "Muster zeichnen"
+  "vaultPatternUnlockHint": "Muster zeichnen",
+  "castToTv": "Auf den Fernseher streamen",
+  "castChooseTv": "Fernseher auswählen",
+  "castSearching": "Suche nach Fernsehern…",
+  "castShowingOn": "Wird auf {name} gezeigt",
+  "castStop": "Streamen beenden",
+  "castPreparing": "Video wird für den Fernseher vorbereitet…",
+  "castUnsupported": "Diese Datei kann auf dem Fernseher nicht gezeigt werden",
+  "castFailed": "Senden an den Fernseher fehlgeschlagen",
+  "castConnectFailed": "Verbindung zum Fernseher fehlgeschlagen",
+  "castPlay": "Abspielen",
+  "castPause": "Pause"
 }

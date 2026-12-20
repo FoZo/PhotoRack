@@ -1402,5 +1402,11 @@
   "vaultpin.browserHint": "Anahtar bu tarayıcıda saklanır: yalnızca kendi bilgisayarınızda kullanın.",
   "vaultpin.turnOn": "Ayarla",
   "vaultpin.change": "Değiştir",
-  "vaultpin.turnOff": "Kapat"
+  "vaultpin.turnOff": "Kapat",
+  "cast.toTv": "TV'ye yansıt",
+  "cast.showingOn": "{name} üzerinde gösteriliyor",
+  "cast.stop": "Yansıtmayı durdur",
+  "cast.preparing": "Video TV için hazırlanıyor…",
+  "cast.unsupported": "Bu dosya TV’de gösterilemiyor",
+  "cast.failed": "TV'ye gönderilemedi"
 }

@@ -4386,6 +4386,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Draw the pattern'**
   String get vaultPatternUnlockHint;
+
+  /// No description provided for @castToTv.
+  ///
+  /// In en, this message translates to:
+  /// **'Cast to TV'**
+  String get castToTv;
+
+  /// No description provided for @castChooseTv.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a TV'**
+  String get castChooseTv;
+
+  /// No description provided for @castSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for TVs…'**
+  String get castSearching;
+
+  /// No description provided for @castShowingOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing on {name}'**
+  String castShowingOn(String name);
+
+  /// No description provided for @castStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop casting'**
+  String get castStop;
+
+  /// No description provided for @castPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the video for the TV…'**
+  String get castPreparing;
+
+  /// No description provided for @castUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This file cannot be shown on the TV'**
+  String get castUnsupported;
+
+  /// No description provided for @castFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send it to the TV'**
+  String get castFailed;
+
+  /// No description provided for @castConnectFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not connect to the TV'**
+  String get castConnectFailed;
+
+  /// No description provided for @castPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get castPlay;
+
+  /// No description provided for @castPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get castPause;
 }
 
 class _AppLocalizationsDelegate

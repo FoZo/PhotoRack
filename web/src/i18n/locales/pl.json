@@ -673,6 +673,8 @@
   "admin.aclInheritedFrom": "Odziedziczone z {path}",
   "admin.aclInheritedNote": "Obowiązują każdego, kto nie ma tu reguły — osobistej lub przez grupę.",
   "admin.aclOverridden": "zastąpiona tutaj",
+  "admin.aclEditHere": "Zmień tutaj",
+  "admin.aclBlockHere": "Usuń tutaj (brak dostępu)",
   "admin.aclInheritedNone": "Żadna reguła powyżej nie ma zastosowania, więc dostęp mają tu tylko administratorzy.",
   "admin.aclSubject": "Kto",
   "admin.aclAddRule": "Dodaj regułę",

@@ -665,6 +665,8 @@
   "admin.aclInheritedFrom": "Heredado de {path}",
   "admin.aclInheritedNote": "Se aplican a quien no tenga aquí una regla, personal o por un grupo.",
   "admin.aclOverridden": "sustituida aquí",
+  "admin.aclEditHere": "Cambiar aquí",
+  "admin.aclBlockHere": "Quitar aquí (sin acceso)",
   "admin.aclInheritedNone": "No se aplica ninguna regla por encima, así que aquí solo tienen acceso los administradores.",
   "admin.aclSubject": "Quién",
   "admin.aclAddRule": "Añadir regla",

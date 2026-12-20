@@ -657,6 +657,8 @@
   "admin.aclInheritedFrom": "{path} से लिया गया",
   "admin.aclInheritedNote": "ये उन सभी पर लागू होते हैं जिनका यहाँ कोई नियम नहीं है — व्यक्तिगत या समूह के ज़रिए।",
   "admin.aclOverridden": "यहाँ बदला गया",
+  "admin.aclEditHere": "यहाँ बदलें",
+  "admin.aclBlockHere": "यहाँ हटाएँ (कोई पहुँच नहीं)",
   "admin.aclInheritedNone": "ऊपर कहीं भी कोई नियम लागू नहीं है, इसलिए यहाँ सिर्फ़ एडमिन की पहुँच है।",
   "admin.aclSubject": "कौन",
   "admin.aclAddRule": "नियम जोड़ें",

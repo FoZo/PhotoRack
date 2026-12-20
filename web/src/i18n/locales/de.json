@@ -657,6 +657,8 @@
   "admin.aclInheritedFrom": "Geerbt von {path}",
   "admin.aclInheritedNote": "Sie gelten für alle ohne Regel hier, persönlich oder über eine Gruppe.",
   "admin.aclOverridden": "hier ersetzt",
+  "admin.aclEditHere": "Hier ändern",
+  "admin.aclBlockHere": "Hier entfernen (kein Zugriff)",
   "admin.aclInheritedNone": "Darüber gilt nirgends eine Regel, daher haben hier nur Administratoren Zugriff.",
   "admin.aclSubject": "Wer",
   "admin.aclAddRule": "Regel hinzufügen",

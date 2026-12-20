@@ -89,6 +89,8 @@ function FolderRules({ path, entries }: { path: string; entries: AclEntry[] }) {
     r.type === 'user'
       ? draft.some((d) => (d.type === 'user' && d.id === r.id) || (d.type === 'group' && inGroup(d.id, r.id)))
       : draft.some((d) => d.type === 'group' && d.id === r.id)
+  // An inherited rule is changed or taken away for this folder by giving its subject a rule here.
+  const overrideHere = (r: Rule, rights: Right[]) => setDraft([...draft, { ...r, rights }])
   const inheritedList = inherited && (
     <div className="inherited">
       <strong className="small-text">{t('admin.aclInheritedFrom', { path: inherited })}</strong>
@@ -99,6 +101,18 @@ function FolderRules({ path, entries }: { path: string; entries: AclEntry[] }) {
             <Icon name={r.type === 'group' ? 'users' : 'user'} size={16} /> <span className="grow">{r.name}</span>
             {overridden(r) && <span className="badge">{t('admin.aclOverridden')}</span>}
             <span className="badge">{r.rights.length ? rightsLabel(t, r.rights) : t('preset.none')}</span>
+            {!overridden(r) && (
+              <>
+                <button className="icon-btn" aria-label={`${r.name}: ${t('admin.aclEditHere')}`} title={t('admin.aclEditHere')} onClick={() => overrideHere(r, r.rights)}>
+                  <Icon name="edit" size={16} />
+                </button>
+                {r.rights.length > 0 && (
+                  <button className="icon-btn" aria-label={`${r.name}: ${t('admin.aclBlockHere')}`} title={t('admin.aclBlockHere')} onClick={() => overrideHere(r, [])}>
+                    <Icon name="trash" size={16} />
+                  </button>
+                )}
+              </>
+            )}
           </li>
         ))}
       </ul>

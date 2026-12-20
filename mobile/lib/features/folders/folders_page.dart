@@ -17,7 +17,7 @@ import 'folder_actions.dart';
 
 const _pageSize = 200;
 
-/// True when the server can list a whole folder tree (`/browse?recursive=true`, from 1.10.1).
+/// True when the server can list a whole folder tree (`/browse?recursive=true`, from 1.11.0).
 final folderRecursiveProvider = FutureProvider<bool>((ref) async {
   final api = ref.watch(apiProvider);
   if (api == null) return false;

@@ -7,6 +7,8 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-20
+
 ### Added
 - "With subfolders" in a folder (site and app): the folder then lists the photos and videos of all
   its subfolders too, with the usual sorting (date, name, size) and type filter. Subfolders the
@@ -520,7 +522,8 @@ All notable changes to PhotoRack are documented here. The format follows
 - Android app with background backup of the camera roll.
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
-[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.10.0...HEAD
+[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.11.0...HEAD
+[1.11.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.11.0
 [1.10.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.10.0
 [1.9.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.9.0
 [1.8.2]: https://github.com/FoZo/PhotoRack/releases/tag/v1.8.2

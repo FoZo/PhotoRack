@@ -16,8 +16,14 @@ class FakeTv implements CastBackend {
   final devicesC = StreamController<List<CastTarget>>.broadcast();
   final connectedC = StreamController<String?>.broadcast();
   final finishedC = StreamController<void>.broadcast();
+  final failedC = StreamController<void>.broadcast();
+  final playbackC = StreamController<CastPlayback>.broadcast();
   final loaded = <CastLink>[];
+  final seeks = <Duration>[];
   bool discovering = false;
+
+  /// The TV refuses originals at once (an error from load) instead of reporting it later.
+  bool refuseOriginals = false;
 
   @override
   Future<bool> init() async => ok;
@@ -27,6 +33,10 @@ class FakeTv implements CastBackend {
   Stream<String?> get connected => connectedC.stream;
   @override
   Stream<void> get finished => finishedC.stream;
+  @override
+  Stream<void> get failed => failedC.stream;
+  @override
+  Stream<CastPlayback> get playback => playbackC.stream;
   @override
   Future<void> startDiscovery() async => discovering = true;
   @override
@@ -40,11 +50,16 @@ class FakeTv implements CastBackend {
   @override
   Future<void> disconnect() async => connectedC.add(null);
   @override
-  Future<void> load(CastLink link) async => loaded.add(link);
+  Future<void> load(CastLink link) async {
+    if (refuseOriginals && link.direct) throw Exception('LOAD_FAILED');
+    loaded.add(link);
+  }
   @override
   Future<void> play() async {}
   @override
   Future<void> pause() async {}
+  @override
+  Future<void> seek(Duration to) async => seeks.add(to);
 }
 
 /// The server's cast endpoint: photos are ready, video 2 converts twice first, 3 is unsupported.
@@ -59,6 +74,11 @@ class CastServer implements HttpClientAdapter {
     if (o.method != 'POST' || m == null) return _json({'error': {'code': 'not_found', 'message': 'no'}}, 404);
     final id = int.parse(m.group(1)!);
     final n = calls[id] = (calls[id] ?? 0) + 1;
+    // 6 is an HEVC video: its original first, the converted copy when asked for
+    if (id == 6) {
+      final convert = o.queryParameters['convert'] == '1';
+      return _json({'status': 'ready', 'path': '/api/v1/cast/T6${convert ? 'v' : 'o'}', 'mime': 'video/mp4', 'title': '6.mp4', 'image': false, 'direct': !convert});
+    }
     if (id == 3) return _json({'error': {'code': 'unsupported_type', 'message': 'no'}}, 415);
     if (id == 2 && n <= 2) return _json({'status': 'processing', 'progress': 0.5});
     return _json({
@@ -159,6 +179,37 @@ void main() {
     final secret = Media(id: 5, path: '/v', name: 'v.jpg', type: 'image', vaultId: 3);
     expect(await ctl.show(secret), isNull);
     expect(server.calls.containsKey(5), isFalse);
+  });
+
+  test('an original the TV cannot play is replaced by the converted copy', () async {
+    final ctl = c.read(castProvider.notifier);
+    await ctl.open();
+    await ctl.connect(const CastTarget('tv1', 'TV'));
+    await settle();
+    expect(await ctl.show(_media(6, type: 'video')), isNull);
+    expect(tv.loaded.single.url, 'http://nas.home:8082/api/v1/cast/T6o');
+    expect(tv.loaded.single.direct, isTrue);
+
+    tv.failedC.add(null); // the TV reports an error a moment later
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    expect(tv.loaded.map((l) => l.url!.split('/').last), ['T6o', 'T6v']);
+
+    // A later error (of the converted copy) does not ask again.
+    tv.failedC.add(null);
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    expect(tv.loaded, hasLength(2));
+
+    // Refused at once: straight to the converted copy.
+    tv.refuseOriginals = true;
+    expect(await ctl.show(_media(6, type: 'video')), isNull);
+    expect(tv.loaded.last.url, 'http://nas.home:8082/api/v1/cast/T6v');
+  });
+
+  test('seeking goes to the TV', () async {
+    final ctl = c.read(castProvider.notifier);
+    await ctl.open();
+    await ctl.seek(const Duration(seconds: 42));
+    expect(tv.seeks, [const Duration(seconds: 42)]);
   });
 
   test('the TV reports the end of a video', () async {

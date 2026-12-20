@@ -125,3 +125,21 @@ func BrowserVideo(ext, vcodec, acodec string) bool {
 	}
 	return false
 }
+
+// CastVideo reports whether a video that browsers may not play is still worth sending to a TV
+// as it is: Google TV devices decode HEVC (and VP9, AV1 on newer ones) in MP4/MOV themselves.
+// The TV says when it cannot, and the client then asks for the converted copy.
+func CastVideo(ext, vcodec, acodec string) bool {
+	vcodec, acodec = strings.ToLower(vcodec), strings.ToLower(acodec)
+	switch ext {
+	case "mp4", "m4v", "mov":
+	default:
+		return false
+	}
+	switch vcodec {
+	case "hevc", "h265", "vp9", "av1":
+	default:
+		return false
+	}
+	return acodec == "" || acodec == "aac" || acodec == "mp3"
+}

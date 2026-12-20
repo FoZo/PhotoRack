@@ -1469,5 +1469,7 @@
   "castFailed": "Could not send it to the TV",
   "castConnectFailed": "Could not connect to the TV",
   "castPlay": "Play",
-  "castPause": "Pause"
+  "castPause": "Pause",
+  "castBack10": "Back 10 seconds",
+  "castForward10": "Forward 10 seconds"
 }

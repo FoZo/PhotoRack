@@ -4470,6 +4470,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pause'**
   String get castPause;
+
+  /// No description provided for @castBack10.
+  ///
+  /// In en, this message translates to:
+  /// **'Back 10 seconds'**
+  String get castBack10;
+
+  /// No description provided for @castForward10.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward 10 seconds'**
+  String get castForward10;
 }
 
 class _AppLocalizationsDelegate

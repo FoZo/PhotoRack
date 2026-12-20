@@ -26,6 +26,12 @@ abstract class CastBackend {
 
   /// Fires when a video ends on the TV.
   Stream<void> get finished;
+
+  /// Fires when the TV could not play what it was sent.
+  Stream<void> get failed;
+
+  /// Where the video on the TV is, while one plays or is paused.
+  Stream<CastPlayback> get playback;
   Future<void> startDiscovery();
   Future<void> stopDiscovery();
   Future<bool> connect(CastTarget t);
@@ -33,6 +39,15 @@ abstract class CastBackend {
   Future<void> load(CastLink link);
   Future<void> play();
   Future<void> pause();
+  Future<void> seek(Duration to);
+}
+
+/// The position of the video on the TV. [duration] is null until the TV knows it.
+class CastPlayback {
+  const CastPlayback(this.position, this.duration, this.playing);
+  final Duration position;
+  final Duration? duration;
+  final bool playing;
 }
 
 final castBackendProvider = Provider<CastBackend>((ref) => GoogleCastBackend());
@@ -73,6 +88,10 @@ class CastController extends Notifier<CastState> {
   int _users = 0;
   int _seq = 0;
 
+  /// The video sent as its original (see CastLink.direct) and the call that sent it: when the
+  /// TV cannot play it, the converted copy follows.
+  (Media, int)? _direct;
+
   /// How long to wait between checks while a video is being converted, and for how many checks.
   static Duration prepareDelay = const Duration(seconds: 3);
   static const prepareChecks = 400;
@@ -100,7 +119,11 @@ class CastController extends Notifier<CastState> {
             state = name == null ? state.copyWith(clearConnected: true, connecting: false, preparing: false) : state.copyWith(connectedTo: name, connecting: false);
             if (name == null && _users == 0) _b.stopDiscovery().ignore();
           }))
-          ..add(_b.finished.listen((_) => _finished.add(null)));
+          ..add(_b.finished.listen((_) => _finished.add(null)))
+          ..add(_b.failed.listen((_) {
+            final d = _direct;
+            if (d != null && d.$2 == _seq) show(d.$1, convert: true).ignore();
+          }));
         state = state.copyWith(available: true);
         return true;
       }();
@@ -132,21 +155,33 @@ class CastController extends Notifier<CastState> {
 
   Future<void> play() => _b.play().catchError((Object _) {});
   Future<void> pause() => _b.pause().catchError((Object _) {});
+  Future<void> seek(Duration to) => _b.seek(to).catchError((Object _) {});
+
+  /// Where the video on the TV is (for the seek bar).
+  Stream<CastPlayback> get playback => _b.playback;
 
   /// Shows [m] on the TV. A newer call wins over an older one still waiting. Vault items are
-  /// never sent. Returns null when shown (or skipped), else why it failed.
-  Future<CastFailure?> show(Media m) async {
+  /// never sent. Returns null when shown (or skipped), else why it failed. A video may go as its
+  /// original first; [convert] asks for the converted copy (after the TV refused the original).
+  Future<CastFailure?> show(Media m, {bool convert = false}) async {
     if (!state.active || m.isVault) return null;
     final api = ref.read(apiProvider);
     if (api == null) return null;
     final seq = ++_seq;
+    _direct = null;
     try {
       for (var i = 0; i < prepareChecks; i++) {
-        final link = await api.castLink(m.id);
+        final link = await api.castLink(m.id, convert: convert);
         if (seq != _seq || !state.active) return null;
         if (link.ready) {
           state = state.copyWith(preparing: false);
-          await _b.load(link);
+          if (link.direct) _direct = (m, seq);
+          try {
+            await _b.load(link);
+          } catch (_) {
+            if (!link.direct || seq != _seq) rethrow;
+            return await show(m, convert: true); // refused at once
+          }
           return null;
         }
         if (!link.processing) break;

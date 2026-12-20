@@ -2590,4 +2590,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get castPause => '暂停';
+
+  @override
+  String get castBack10 => '后退 10 秒';
+
+  @override
+  String get castForward10 => '快进 10 秒';
 }

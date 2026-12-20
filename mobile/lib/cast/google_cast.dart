@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_chrome_cast/flutter_chrome_cast.dart';
@@ -37,6 +38,39 @@ class GoogleCastBackend implements CastBackend {
       .map((_) {});
 
   @override
+  Stream<void> get failed => GoogleCastRemoteMediaClient.instance.mediaStatusStream
+      .where((s) => s != null && s.playerState == CastMediaPlayerState.idle && s.idleReason == GoogleCastMediaIdleReason.error)
+      .map((_) {});
+
+  /// The position comes about once a second while playing; the status (pause, duration) when it
+  /// changes. Each of them gives a new value made of both.
+  @override
+  Stream<CastPlayback> get playback {
+    final client = GoogleCastRemoteMediaClient.instance;
+    CastPlayback now() {
+      final s = client.mediaStatus;
+      return CastPlayback(client.playerPosition, s?.mediaInformation?.duration, s?.playerState == CastMediaPlayerState.playing);
+    }
+
+    final subs = <StreamSubscription<Object?>>[];
+    late final StreamController<CastPlayback> c;
+    c = StreamController<CastPlayback>(
+      onListen: () {
+        c.add(now());
+        subs
+          ..add(client.playerPositionStream.listen((_) => c.add(now())))
+          ..add(client.mediaStatusStream.listen((_) => c.add(now())));
+      },
+      onCancel: () {
+        for (final s in subs) {
+          s.cancel();
+        }
+      },
+    );
+    return c.stream;
+  }
+
+  @override
   Future<void> startDiscovery() => GoogleCastDiscoveryManager.instance.startDiscovery();
 
   @override
@@ -70,4 +104,7 @@ class GoogleCastBackend implements CastBackend {
 
   @override
   Future<void> pause() => GoogleCastRemoteMediaClient.instance.pause();
+
+  @override
+  Future<void> seek(Duration to) => GoogleCastRemoteMediaClient.instance.seek(GoogleCastMediaSeekOption(position: to));
 }

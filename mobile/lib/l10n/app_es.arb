@@ -723,5 +723,7 @@
   "castFailed": "No se pudo enviar a la TV",
   "castConnectFailed": "No se pudo conectar con la TV",
   "castPlay": "Reproducir",
-  "castPause": "Pausa"
+  "castPause": "Pausa",
+  "castBack10": "Retroceder 10 segundos",
+  "castForward10": "Avanzar 10 segundos"
 }

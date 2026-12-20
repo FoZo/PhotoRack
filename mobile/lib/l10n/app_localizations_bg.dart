@@ -2683,4 +2683,10 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get castPause => 'Пауза';
+
+  @override
+  String get castBack10 => 'Назад 10 секунди';
+
+  @override
+  String get castForward10 => 'Напред 10 секунди';
 }

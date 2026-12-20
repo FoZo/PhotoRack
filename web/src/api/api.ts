@@ -101,7 +101,8 @@ export const api = {
   media: (id: number) => request<MediaDetail>(`/media/${id}`),
   setFavorite: (id: number, fav: boolean) => j<void>(fav ? 'PUT' : 'DELETE', `/media/${id}/favorite`),
   playback: (id: number) => request<PlaybackInfo>(`/media/${id}/playback`),
-  castLink: (id: number) => request<CastLinkInfo>(`/media/${id}/cast`, { method: 'POST', quiet: true }),
+  // convert: the converted copy of a video, after the TV could not play its original
+  castLink: (id: number, convert = false) => request<CastLinkInfo>(`/media/${id}/cast`, { method: 'POST', quiet: true, query: { convert: convert ? '1' : undefined } }),
   edit: (id: number, saveMode: 'overwrite' | 'copy', ops: EditOp[]) =>
     request<Media>(`/media/${id}/edit`, { method: 'POST', body: { saveMode, ops } }),
   develop: (id: number) => request<DevelopState>(`/media/${id}/develop`),

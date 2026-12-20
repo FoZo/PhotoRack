@@ -80,3 +80,49 @@ func TestCastLinks(t *testing.T) {
 		t.Fatalf("after logout: %d", resp.StatusCode)
 	}
 }
+
+// A video browsers cannot play but a Google TV can (HEVC) is cast as it is, unless the client
+// asks for the converted copy after the TV refused it.
+func TestCastVideoOriginalFirst(t *testing.T) {
+	e := newEnv(t)
+	bob := e.login("bob")
+	// Uploads are checked by content: a photo becomes the "video" in the database.
+	data := append(jpegBytes(), []byte("clip")...)
+	code, out := bob.upload("/personal", "clip.jpg", data, nil)
+	if code != 200 {
+		t.Fatalf("upload: %d %v", code, out)
+	}
+	idS := itoa64(int64(out["media"].(map[string]any)["id"].(float64)))
+	set := func(vc string) {
+		if _, err := e.srv.DB.W.Exec(`UPDATE media SET category='video', ext='mp4', vcodec=?, acodec='aac', duration_ms=5000 WHERE id=?`, vc, idS); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	set("hevc")
+	r := bob.mustJSON("POST", "/media/"+idS+"/cast", nil, 200)
+	link, _ := r["url"].(string)
+	claim, ok := e.srv.castParse(link[strings.LastIndex(link, "/")+1:])
+	if r["status"] != "ready" || r["direct"] != true || r["image"] != false || r["mime"] != "video/mp4" || !ok || claim.kind != castOriginal {
+		t.Fatalf("hevc cast: %v %+v", r, claim)
+	}
+	resp, body := castGet(t, e, link)
+	if resp.StatusCode != 200 || string(body) != string(data) {
+		t.Fatalf("original over the cast link: %d %q", resp.StatusCode, body)
+	}
+	// After the TV refused it: the converted copy (no ffmpeg in the test: it cannot be made).
+	if code, b := bob.do("POST", "/media/"+idS+"/cast?convert=1", nil, nil); code != 415 || strings.Contains(string(b), `"direct"`) {
+		t.Fatalf("convert=1: %d %s", code, b)
+	}
+
+	// H.264 plays everywhere: the original, nothing to fall back to.
+	set("h264")
+	if r := bob.mustJSON("POST", "/media/"+idS+"/cast", nil, 200); r["direct"] != nil || r["status"] != "ready" {
+		t.Fatalf("h264 cast: %v", r)
+	}
+	// A codec TVs do not play either (MPEG-2) goes straight to the conversion.
+	set("mpeg2video")
+	if code, b := bob.do("POST", "/media/"+idS+"/cast", nil, nil); code != 415 || strings.Contains(string(b), `"direct"`) {
+		t.Fatalf("mpeg2 cast: %d %s", code, b)
+	}
+}

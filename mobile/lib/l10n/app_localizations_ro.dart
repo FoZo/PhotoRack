@@ -2729,4 +2729,10 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get castPause => 'Pauză';
+
+  @override
+  String get castBack10 => 'Înapoi 10 secunde';
+
+  @override
+  String get castForward10 => 'Înainte 10 secunde';
 }

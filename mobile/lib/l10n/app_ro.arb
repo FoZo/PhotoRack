@@ -723,5 +723,7 @@
   "castFailed": "Nu s-a putut trimite la TV",
   "castConnectFailed": "Nu s-a putut conecta la TV",
   "castPlay": "Redă",
-  "castPause": "Pauză"
+  "castPause": "Pauză",
+  "castBack10": "Înapoi 10 secunde",
+  "castForward10": "Înainte 10 secunde"
 }

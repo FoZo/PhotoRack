@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -77,44 +79,113 @@ class _CastSheet extends ConsumerWidget {
 
 /// Shown in place of the video player while the video plays on the TV.
 class CastVideoPanel extends ConsumerStatefulWidget {
-  const CastVideoPanel({super.key, required this.thumb, required this.onTap});
+  const CastVideoPanel({super.key, required this.thumb, required this.onTap, this.durationMs});
   final Widget thumb;
   final VoidCallback onTap;
+
+  /// The length of the video as the library knows it, until the TV reports its own.
+  final int? durationMs;
 
   @override
   ConsumerState<CastVideoPanel> createState() => _CastVideoPanelState();
 }
 
 class _CastVideoPanelState extends ConsumerState<CastVideoPanel> {
-  bool _paused = false;
+  StreamSubscription<CastPlayback>? _sub;
+  CastPlayback? _p;
+
+  /// Where the seek bar is held while dragged (seconds); the TV's position shows otherwise.
+  double? _drag;
+
+  @override
+  void initState() {
+    super.initState();
+    _sub = ref.read(castProvider.notifier).playback.listen((p) {
+      if (mounted) setState(() => _p = p);
+    });
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
+  }
+
+  void _seek(Duration to) {
+    ref.read(castProvider.notifier).seek(to);
+    // show the new place at once; the TV confirms it with its next position
+    setState(() => _p = CastPlayback(to, _p?.duration, _p?.playing ?? true));
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l;
     final s = ref.watch(castProvider);
+    final ctl = ref.read(castProvider.notifier);
+    final total = _p?.duration ?? (widget.durationMs != null ? Duration(milliseconds: widget.durationMs!) : null);
+    final pos = _p?.position ?? Duration.zero;
+    final playing = _p?.playing ?? true;
+    final max = (total?.inMilliseconds ?? 0) / 1000;
+    const white = TextStyle(color: Colors.white);
     return GestureDetector(
       onTap: widget.onTap,
       child: Stack(fit: StackFit.expand, children: [
         Opacity(opacity: 0.35, child: widget.thumb),
         Center(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.cast_connected, color: Colors.white, size: 48),
-            const SizedBox(height: 12),
-            Text(s.preparing ? l.castPreparing : l.castShowingOn(s.connectedTo ?? ''),
-                textAlign: TextAlign.center, style: const TextStyle(color: Colors.white)),
-            const SizedBox(height: 12),
-            if (!s.preparing)
-              IconButton.filledTonal(
-                iconSize: 32,
-                icon: Icon(_paused ? Icons.play_arrow : Icons.pause),
-                tooltip: _paused ? l.castPlay : l.castPause,
-                onPressed: () {
-                  final ctl = ref.read(castProvider.notifier);
-                  _paused ? ctl.play() : ctl.pause();
-                  setState(() => _paused = !_paused);
-                },
-              ),
-          ]),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const Icon(Icons.cast_connected, color: Colors.white, size: 48),
+              const SizedBox(height: 12),
+              Text(s.preparing ? l.castPreparing : l.castShowingOn(s.connectedTo ?? ''), textAlign: TextAlign.center, style: white),
+              const SizedBox(height: 12),
+              if (!s.preparing) ...[
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  IconButton(
+                    iconSize: 32,
+                    color: Colors.white,
+                    icon: const Icon(Icons.replay_10),
+                    tooltip: l.castBack10,
+                    onPressed: () => _seek(pos - const Duration(seconds: 10) < Duration.zero ? Duration.zero : pos - const Duration(seconds: 10)),
+                  ),
+                  const SizedBox(width: 12),
+                  IconButton.filledTonal(
+                    iconSize: 32,
+                    icon: Icon(playing ? Icons.pause : Icons.play_arrow),
+                    tooltip: playing ? l.castPause : l.castPlay,
+                    onPressed: () {
+                      playing ? ctl.pause() : ctl.play();
+                      setState(() => _p = CastPlayback(pos, _p?.duration, !playing));
+                    },
+                  ),
+                  const SizedBox(width: 12),
+                  IconButton(
+                    iconSize: 32,
+                    color: Colors.white,
+                    icon: const Icon(Icons.forward_10),
+                    tooltip: l.castForward10,
+                    onPressed: () => _seek(total != null && pos + const Duration(seconds: 10) > total ? total : pos + const Duration(seconds: 10)),
+                  ),
+                ]),
+                if (max > 0)
+                  Row(children: [
+                    Text(formatDuration(((_drag ?? pos.inMilliseconds / 1000) * 1000).round()), style: white),
+                    Expanded(
+                      child: Slider(
+                        value: (_drag ?? pos.inMilliseconds / 1000).clamp(0, max).toDouble(),
+                        max: max,
+                        onChanged: (v) => setState(() => _drag = v),
+                        onChangeEnd: (v) {
+                          _drag = null;
+                          _seek(Duration(milliseconds: (v * 1000).round()));
+                        },
+                      ),
+                    ),
+                    Text(formatDuration(total!.inMilliseconds), style: white),
+                  ]),
+              ],
+            ]),
+          ),
         ),
       ]),
     );

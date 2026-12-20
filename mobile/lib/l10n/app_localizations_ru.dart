@@ -2752,4 +2752,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get castPause => 'Пауза';
+
+  @override
+  String get castBack10 => 'Назад на 10 секунд';
+
+  @override
+  String get castForward10 => 'Вперёд на 10 секунд';
 }

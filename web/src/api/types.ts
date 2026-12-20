@@ -362,6 +362,8 @@ export interface CastLinkInfo {
   title?: string
   image?: boolean
   progress?: number
+  /** the original of a video browsers may not play (HEVC): the TV may still play it */
+  direct?: boolean
 }
 
 export interface PlaybackInfo {

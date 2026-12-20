@@ -723,5 +723,7 @@
   "castFailed": "テレビに送信できませんでした",
   "castConnectFailed": "テレビに接続できませんでした",
   "castPlay": "再生",
-  "castPause": "一時停止"
+  "castPause": "一時停止",
+  "castBack10": "10 秒戻る",
+  "castForward10": "10 秒進む"
 }

@@ -198,7 +198,7 @@ class ServerInfo {
   /// `features.emailCodes`: two-step verification codes can be sent by e-mail (from 1.8.2).
   final bool emailCodes;
 
-  /// `features.folderRecursive`: /browse can list a whole folder tree (from 1.10.1).
+  /// `features.folderRecursive`: /browse can list a whole folder tree (from 1.11.0).
   final bool folderRecursive;
 
   /// The server's own id (from 1.6.0; empty before): the same at every address of the server.

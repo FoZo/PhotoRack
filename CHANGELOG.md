@@ -7,6 +7,8 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-21
+
 ### Added
 - Photos are grouped by date everywhere, as in the timeline: a heading per month and day on the
   site and per day in the app, in folders (when sorted by date, also with subfolders), albums,
@@ -544,7 +546,8 @@ All notable changes to PhotoRack are documented here. The format follows
 - Android app with background backup of the camera roll.
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
-[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.11.0...HEAD
+[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.12.0...HEAD
+[1.12.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.12.0
 [1.11.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.11.0
 [1.10.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.10.0
 [1.9.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.9.0

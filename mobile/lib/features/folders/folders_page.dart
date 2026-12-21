@@ -265,23 +265,7 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
                         subfolders: canRecurse ? _subfolders : null,
                         onSubfolders: _setSubfolders,
                       ),
-                    PopupMenuButton<String>(
-                      icon: const Icon(Icons.sort),
-                      tooltip: l.sort,
-                      onSelected: (v) {
-                        final p = v.split(':');
-                        _setSort(p[0], p[1]);
-                      },
-                      itemBuilder: (_) => [
-                        for (final s in [('date', l.sortDate), ('name', l.sortName), ('size', l.sortSize)])
-                          for (final o in ['desc', 'asc'])
-                            CheckedPopupMenuItem(
-                              value: '${s.$1}:$o',
-                              checked: _sort == s.$1 && _order == o,
-                              child: Text('${s.$2} ${o == 'desc' ? '(${l.descending})' : '(${l.ascending})'}'),
-                            ),
-                      ],
-                    ),
+                    SortButton(sort: _sort, order: _order, onSort: _setSort),
                     if (!_isRoot && !traverse)
                       PopupMenuButton<String>(
                         onSelected: (v) async {

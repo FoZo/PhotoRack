@@ -939,6 +939,9 @@ class _VideoPageState extends State<_VideoPage> {
             looping: false,
             aspectRatio: vc.value.aspectRatio == 0 ? 16 / 9 : vc.value.aspectRatio,
             allowFullScreen: false,
+            // one bar: play, jumps, time and the progress bar on a single line (the material
+            // controls put the time and the progress bar on two lines)
+            customControls: const CupertinoControls(backgroundColor: Color(0xAA000000), iconColor: Colors.white),
           );
           setState(() {
             _vc = vc;

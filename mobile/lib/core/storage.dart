@@ -296,6 +296,14 @@ class LocalPrefs {
   String get folderOrder => p.getString('folder_order') ?? 'desc';
   set folderOrder(String v) => p.setString('folder_order', v);
 
+  /// Sort, order and media type filter of vault folders.
+  String get vaultSort => p.getString('vault_sort') ?? 'date';
+  set vaultSort(String v) => p.setString('vault_sort', v);
+  String get vaultOrder => p.getString('vault_order') ?? 'desc';
+  set vaultOrder(String v) => p.setString('vault_order', v);
+  String get vaultType => p.getString('vault_type') ?? '';
+  set vaultType(String v) => p.setString('vault_type', v);
+
   /// Media type filters ('' = all, 'image', 'video') of the folders and of the timeline.
   String get folderType => p.getString('folder_type') ?? '';
   set folderType(String v) => p.setString('folder_type', v);

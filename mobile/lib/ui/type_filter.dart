@@ -46,3 +46,35 @@ class TypeFilterButton extends StatelessWidget {
     );
   }
 }
+
+/// App bar menu that sorts a listing by date, name or size, newest/largest first or the other way.
+class SortButton extends StatelessWidget {
+  const SortButton({super.key, required this.sort, required this.order, required this.onSort});
+
+  /// 'date', 'name' or 'size'; [order] 'desc' or 'asc'.
+  final String sort;
+  final String order;
+  final void Function(String sort, String order) onSort;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return PopupMenuButton<String>(
+      icon: const Icon(Icons.sort),
+      tooltip: l.sort,
+      onSelected: (v) {
+        final p = v.split(':');
+        onSort(p[0], p[1]);
+      },
+      itemBuilder: (_) => [
+        for (final s in [('date', l.sortDate), ('name', l.sortName), ('size', l.sortSize)])
+          for (final o in ['desc', 'asc'])
+            CheckedPopupMenuItem(
+              value: '${s.$1}:$o',
+              checked: sort == s.$1 && order == o,
+              child: Text('${s.$2} ${o == 'desc' ? '(${l.descending})' : '(${l.ascending})'}'),
+            ),
+      ],
+    );
+  }
+}

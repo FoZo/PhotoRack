@@ -678,9 +678,10 @@ class ApiClient {
 
   Future<Vault> encryptPlaintext(int id) async => Vault.fromJson(_map(await _send('POST', '${_v(id)}/encrypt-plaintext')));
 
-  Future<VaultBrowse> vaultBrowse(int id, String path, {String sort = 'date', String order = 'desc', int offset = 0, int limit = 200}) async =>
+  Future<VaultBrowse> vaultBrowse(int id, String path, {String sort = 'date', String order = 'desc', String? type, int offset = 0, int limit = 200}) async =>
       VaultBrowse.fromJson(
-          _map(await _send('GET', '${_v(id)}/browse', query: {'path': path, 'sort': sort, 'order': order, 'offset': offset, 'limit': limit})),
+          _map(await _send('GET', '${_v(id)}/browse',
+              query: {'path': path, 'sort': sort, 'order': order, 'type': ?type, 'offset': offset, 'limit': limit})),
           vaultId: id);
 
   String vaultItemUrl(Media m, String tail) => '$origin/api/v1/vaults/${m.vaultId}/items/${Uri.encodeComponent(m.itemId ?? '')}/$tail';

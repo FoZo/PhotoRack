@@ -178,17 +178,21 @@ class _NewVaultPageState extends State<_NewVaultPage> {
           ),
         ),
         const SizedBox(height: 16),
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.timer_outlined),
-          title: Text(l.vaultAutoLock),
-          subtitle: Text(l.vaultAutoLockHint),
-          trailing: DropdownButton<int>(
-            value: _minutes,
-            underline: const SizedBox.shrink(),
-            items: [for (final m in vaultAutoLockChoices) DropdownMenuItem(value: m, child: Text(autoLockLabel(context, m)))],
-            onChanged: (v) => setState(() => _minutes = v ?? 5),
+        DropdownButtonFormField<int>(
+          initialValue: _minutes,
+          isExpanded: true,
+          decoration: InputDecoration(
+            labelText: l.vaultAutoLock,
+            helperText: l.vaultAutoLockHint,
+            helperMaxLines: 4,
+            prefixIcon: const Icon(Icons.timer_outlined),
+            border: const OutlineInputBorder(),
           ),
+          items: [
+            for (final m in vaultAutoLockChoices)
+              DropdownMenuItem(value: m, child: Text(autoLockLabel(context, m), overflow: TextOverflow.ellipsis)),
+          ],
+          onChanged: (v) => setState(() => _minutes = v ?? 5),
         ),
         const SizedBox(height: 16),
         FilledButton(onPressed: _valid ? () => Navigator.pop(context, _NewVaultInput(_pw.text, _minutes)) : null, child: Text(l.vaultLockFolderAction)),

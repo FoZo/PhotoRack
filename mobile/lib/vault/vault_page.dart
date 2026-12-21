@@ -536,10 +536,12 @@ class _VaultPageState extends ConsumerState<VaultPage> {
                 }, childCount: r.folders.length),
               ),
             ),
+          // newest first: a heading per day, as in the timeline
           if (_media.isNotEmpty)
-            MediaSliverGrid(
+            ...mediaGroupSlivers(
+              context,
               api: api,
-              items: _media,
+              groups: dayGroups(_media, (d) => formatDay(context, d)),
               columns: cols,
               gap: compact ? 1 : 2,
               selection: _selection,

@@ -417,7 +417,18 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
                 ),
               ),
             ),
-          if (_media.isNotEmpty)
+          // sorted by date: a heading per day, as in the timeline
+          if (_media.isNotEmpty && _sort == 'date')
+            ...mediaGroupSlivers(
+              context,
+              api: api,
+              groups: dayGroups(_media, (d) => formatDay(context, d)),
+              columns: cols,
+              gap: compact ? 1 : 2,
+              selection: _selection,
+              onOpen: (i) => openViewer(context, items: List.of(_media), index: i, loadMore: _loadMore, total: r.total),
+            )
+          else if (_media.isNotEmpty)
             MediaSliverGrid(
               api: api,
               items: _media,

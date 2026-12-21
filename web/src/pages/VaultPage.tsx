@@ -7,6 +7,7 @@ import type { Folder, Vault, VaultFolder } from '../api/types'
 import { EmptyState, ErrorState, PageBar, Segmented, Spinner } from '../components/common'
 import { Icon } from '../components/Icon'
 import { MediaSections } from '../components/MediaSections'
+import { dateSections } from '../lib/dateSections'
 import { Menu } from '../components/Menu'
 import { useUploadTarget, useUploadUi } from '../components/UploadUi'
 import { VaultImportDialog } from '../components/VaultImportDialog'
@@ -223,7 +224,7 @@ function VaultFolderCard({ vault, f, writable, selected, selecting, onDrop, onFi
 }
 
 function VaultView({ vault, rel }: { vault: Vault; rel: string }) {
-  const { t, tn } = useI18n()
+  const { t, tn, locale } = useI18n()
   const toast = useToast()
   const navigate = useNavigate()
   const vaults = useVaults()
@@ -521,7 +522,7 @@ function VaultView({ vault, rel }: { vault: Vault; rel: string }) {
           <MediaSections
             draggable={writable}
             urls={urls}
-            sections={[{ key: 'vault', level: 'plain', items: media, count: media.length }]}
+            sections={sort === 'date' ? dateSections(media, locale) : [{ key: 'vault', level: 'plain', items: media, count: media.length }]}
             header={header}
             lightbox={{ vault: vlb }}
             contextMenu={(m, e) => {

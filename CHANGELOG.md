@@ -7,6 +7,14 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Photos are grouped by date everywhere, as in the timeline: a heading per month and day on the
+  site and per day in the app, in folders (when sorted by date, also with subfolders), albums,
+  favorites, search, places, the vault and public links.
+
+### Fixed
+- The "With subfolders" button on the site has the height of the buttons next to it.
+
 ## [1.11.0] - 2026-12-20
 
 ### Added

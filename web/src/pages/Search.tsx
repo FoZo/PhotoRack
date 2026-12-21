@@ -5,13 +5,14 @@ import { api, type TypeFilter } from '../api/api'
 import { useScopeOptions } from '../state/scope'
 import { EmptyState, ErrorState, PageBar, Spinner } from '../components/common'
 import { MediaSections } from '../components/MediaSections'
+import { dateSections } from '../lib/dateSections'
 import { useI18n } from '../i18n'
 import { useFeatures } from '../state/features'
 
 const PAGE = 200
 
 export function SearchPage() {
-  const { t, tn } = useI18n()
+  const { t, tn, locale } = useI18n()
   const [params, setParams] = useSearchParams()
   const q = params.get('q') ?? ''
   const from = params.get('from') ?? ''
@@ -139,7 +140,7 @@ export function SearchPage() {
         <ErrorState error={res.error} onRetry={() => void res.refetch()} />
       ) : (
         <MediaSections
-          sections={[{ key: 'search', level: 'plain', items: media, count: media.length }]}
+          sections={dateSections(media, locale)}
           onEndReached={() => res.hasNextPage && !res.isFetchingNextPage && void res.fetchNextPage()}
           loadMore={async (offset) => (await api.search({ q, from, to, type, favorite: fav, scope, personId: personId || undefined, countryCode, city, offset, limit: PAGE })).media}
           empty={<EmptyState icon="search" title={t('search.noResults')} text={t('search.noResultsText')} />}

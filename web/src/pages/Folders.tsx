@@ -8,7 +8,7 @@ import { EmptyState, ErrorState, PageBar, Segmented, Spinner } from '../componen
 import { Crumb, FolderCard } from '../components/FolderCard'
 import { FolderTree } from '../components/FolderTree'
 import { Icon } from '../components/Icon'
-import { MediaSections } from '../components/MediaSections'
+import { MediaSections, type Section } from '../components/MediaSections'
 import { Menu, type MenuItem } from '../components/Menu'
 import { ShareDialog } from '../components/ShareDialog'
 import { useUploadTarget, useUploadUi } from '../components/UploadUi'
@@ -16,6 +16,7 @@ import { useI18n } from '../i18n'
 import { startDownload } from '../lib/clipboard'
 import { folderDragItem, isRealFolder, validateDrop, type DragItem } from '../lib/dropTargets'
 import { arrowNavigate } from '../lib/gridnav'
+import { dateSections } from '../lib/dateSections'
 import { baseName, joinPath, parentPath } from '../lib/format'
 import { useDialogs } from '../state/confirm'
 import { NO_RIGHTS, rightsOf } from '../lib/rights'
@@ -36,7 +37,7 @@ function depth(p: string) {
 }
 
 export function FoldersPage() {
-  const { t, tn } = useI18n()
+  const { t, tn, locale } = useI18n()
   const [params, setParams] = useSearchParams()
   const path = params.get('path') || '/'
   const toast = useToast()
@@ -66,6 +67,11 @@ export function FoldersPage() {
   })
   const first = q.data?.pages[0]
   const media = useMemo(() => q.data?.pages.flatMap((p) => p.media) ?? [], [q.data])
+  // sorted by date, the media are grouped under month and day headings as in the timeline
+  const sections = useMemo<Section[]>(
+    () => (sort === 'date' ? dateSections(media, locale) : [{ key: 'folder', level: 'plain', items: media, count: media.length }]),
+    [media, sort, locale],
+  )
   const myRights = rightsOf(first)
   const locked = first?.permission === 'none'
   const writable = !!first && myRights.create && depth(path) >= 1 && path !== '/with-me'
@@ -367,9 +373,11 @@ export function FoldersPage() {
                 { value: 'video', label: t('common.videos') },
               ]}
             />
-            <button className={`chip${withSub ? ' active' : ''}`} aria-pressed={withSub} onClick={() => setWithSub(!withSub)} title={t('folders.withSubfoldersHint')}>
-              {t('folders.withSubfolders')}
-            </button>
+            <div className="segmented">
+              <button className={withSub ? 'active' : ''} aria-pressed={withSub} onClick={() => setWithSub(!withSub)} title={t('folders.withSubfoldersHint')}>
+                {t('folders.withSubfolders')}
+              </button>
+            </div>
           </>
         )}
         {folderActions.some((a) => !a.hidden) && <Menu label={t('folders.thisFolder')} items={folderActions} />}
@@ -411,7 +419,7 @@ export function FoldersPage() {
       ) : (
         <MediaSections
           draggable
-          sections={[{ key: 'folder', level: 'plain', items: media, count: media.length }]}
+          sections={sections}
           header={header}
           onEndReached={() => {
             if (q.hasNextPage && !q.isFetchingNextPage) void q.fetchNextPage()

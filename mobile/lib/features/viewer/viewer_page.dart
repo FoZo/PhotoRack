@@ -58,7 +58,7 @@ class ViewerPage extends ConsumerStatefulWidget {
   ConsumerState<ViewerPage> createState() => _ViewerPageState();
 }
 
-class _ViewerPageState extends ConsumerState<ViewerPage> {
+class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProviderStateMixin {
   late final List<Media> _items = List.of(widget.items);
   late final PageController _page = PageController(initialPage: widget.index.clamp(0, widget.items.isEmpty ? 0 : widget.items.length - 1));
   late int _index = widget.index.clamp(0, widget.items.isEmpty ? 0 : widget.items.length - 1);
@@ -69,6 +69,13 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
   GlobalKey<_VideoPageState> _videoKey = GlobalKey<_VideoPageState>();
   double _fitScale = 0;
   bool _zoomed = false;
+
+  // Double tap: zoom in at the tapped spot, or back to the fit when zoomed.
+  final _taps = DoubleTapSpotter();
+  late final AnimationController _zoomAnim = AnimationController(vsync: this, duration: const Duration(milliseconds: 220))
+    ..addListener(_onZoomAnim);
+  double _zoomFrom = 1, _zoomTo = 1;
+  Offset _posFrom = Offset.zero, _posTo = Offset.zero;
   bool _chrome = true;
   bool _loadingMore = false;
   bool _moreDone = false;
@@ -127,6 +134,7 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
     _page.dispose();
     _focus.dispose();
     _strip.dispose();
+    _zoomAnim.dispose();
     _pvc.dispose();
     _pvs.dispose();
     super.dispose();
@@ -152,7 +160,41 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
     _pvs.scaleState = PhotoViewScaleState.initial;
   }
 
+  void _onDoubleTap(Offset at, Size viewport) {
+    if (_cur.isVideo || _fitScale <= 0) return;
+    if (_zoomed) return _zoomFit(); // the photo view animates back itself
+    final m = _cur;
+    _zoomFrom = _pvc.scale ?? _fitScale;
+    _zoomTo = _fitScale * doubleTapZoomFactor;
+    _posFrom = _pvc.position;
+    _posTo = doubleTapZoomPosition(
+      viewport: viewport,
+      image: m.width != null && m.height != null ? Size(m.width!.toDouble(), m.height!.toDouble()) : null,
+      tap: at,
+    );
+    _zoomAnim.forward(from: 0);
+  }
+
+  void _onZoomAnim() {
+    final t = Curves.easeOut.transform(_zoomAnim.value);
+    _pvc.updateMultiple(scale: _zoomFrom + (_zoomTo - _zoomFrom) * t, position: Offset.lerp(_posFrom, _posTo, t));
+  }
+
+  /// The photo view with double-tap zoom: raw pointer events, so its own gestures stay as they are.
+  Widget _doubleTapZoom(Widget child) => LayoutBuilder(
+        builder: (context, box) => Listener(
+          onPointerDown: (e) => _taps.down(e.localPosition, DateTime.now()),
+          onPointerUp: (e) {
+            final at = _taps.up(e.localPosition, DateTime.now());
+            if (at != null) _onDoubleTap(at, box.biggest);
+          },
+          onPointerCancel: (_) => _taps.cancel(),
+          child: child,
+        ),
+      );
+
   void _resetZoomControllers() {
+    _zoomAnim.stop();
     _pvc.dispose();
     _pvs.dispose();
     _pvc = PhotoViewController()..outputStateStream.listen(_onPvState);
@@ -680,13 +722,15 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
                     onPlaying: _scheduleSlide,
                   );
                 }
-                return PhotoView(
+                final photo = PhotoView(
                   key: ValueKey('p${it.id}-${it.thumbVersion}-${_failures[it.id] ?? 0}'),
                   imageProvider: _imageProvider(api, it),
                   controller: active ? _pvc : null,
                   scaleStateController: active ? _pvs : null,
                   minScale: PhotoViewComputedScale.contained,
                   maxScale: PhotoViewComputedScale.covered * 4,
+                  // its own double tap does nothing: ours zooms at the tapped spot
+                  scaleStateCycle: (s) => s,
                   heroAttributes: null,
                   backgroundDecoration: const BoxDecoration(color: Colors.black),
                   onTapUp: (_, _, _) => _setChrome(!_chrome),
@@ -696,6 +740,7 @@ class _ViewerPageState extends ConsumerState<ViewerPage> {
                   ]),
                   errorBuilder: (c, e, s) => _imageFailed(api, it, e),
                 );
+                return active ? _doubleTapZoom(photo) : photo;
               },
             ),
             // Side navigation buttons (in addition to swiping).

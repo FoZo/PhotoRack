@@ -7,6 +7,11 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- App: a double tap on a photo always zooms in, at the tapped spot, and a second double tap goes
+  back to the whole photo. Before it stepped through "fill the screen" and "original size", and a
+  step that changed nothing looked like a missed tap.
+
 ## [1.12.0] - 2026-12-21
 
 ### Added

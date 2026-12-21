@@ -11,9 +11,20 @@ All notable changes to PhotoRack are documented here. The format follows
 - Photos are grouped by date everywhere, as in the timeline: a heading per month and day on the
   site and per day in the app, in folders (when sorted by date, also with subfolders), albums,
   favorites, search, places, the vault and public links.
+- Casting a video from the app: a seek bar, 10-second jumps and a pause button that follows the TV.
+- The vault in the app can be sorted (date, name, size) and filtered (all, photos, videos), like
+  the other folders.
+
+### Changed
+- Casting a video browsers cannot play (HEVC, also VP9 and AV1 in MP4/MOV) sends the original to
+  the TV at once: Google TV devices play it themselves, so there is no wait for a conversion. When
+  the TV cannot play it, the site and the app switch to the converted copy as before.
 
 ### Fixed
 - The "With subfolders" button on the site has the height of the buttons next to it.
+- App: the video player shows the time and the progress bar on one line.
+- App: the auto-lock choice when a folder becomes a vault no longer squeezes its title into a
+  narrow vertical column.
 
 ## [1.11.0] - 2026-12-20
 

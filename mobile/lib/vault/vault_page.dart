@@ -12,6 +12,7 @@ import '../features/viewer/viewer_page.dart';
 import '../ui/actions.dart';
 import '../ui/common.dart';
 import '../ui/folder_picker.dart';
+import '../ui/type_filter.dart';
 import 'secure_scope.dart';
 import 'vault_actions.dart';
 import 'vault_logic.dart';
@@ -43,6 +44,9 @@ class _VaultPageState extends ConsumerState<VaultPage> {
   bool _prompting = false;
   bool _gone = false;
   Timer? _jobPoll;
+  late String _sort = ref.read(localPrefsProvider).vaultSort;
+  late String _order = ref.read(localPrefsProvider).vaultOrder;
+  late String? _type = ref.read(localPrefsProvider).vaultType.isEmpty ? null : ref.read(localPrefsProvider).vaultType;
 
   bool get _isRoot => widget.path == '/';
   bool get _unlocked => ref.read(vaultSessionsProvider).isUnlocked(widget.vaultId);
@@ -131,7 +135,7 @@ class _VaultPageState extends ConsumerState<VaultPage> {
       }
       _vault = v;
       if (v.locked) return; // the lock listener handles the prompt
-      final r = await api.vaultBrowse(widget.vaultId, widget.path, limit: _pageSize);
+      final r = await api.vaultBrowse(widget.vaultId, widget.path, sort: _sort, order: _order, type: _type, limit: _pageSize);
       if (!mounted) return;
       setState(() {
         _result = r;
@@ -184,7 +188,9 @@ class _VaultPageState extends ConsumerState<VaultPage> {
     if (r == null || _loadingMore || _media.length >= r.total) return const [];
     _loadingMore = true;
     try {
-      final next = await ref.read(apiProvider)!.vaultBrowse(widget.vaultId, widget.path, offset: _media.length, limit: _pageSize);
+      final next = await ref
+          .read(apiProvider)!
+          .vaultBrowse(widget.vaultId, widget.path, sort: _sort, order: _order, type: _type, offset: _media.length, limit: _pageSize);
       if (mounted) setState(() => _media.addAll(next.media));
       return next.media;
     } catch (_) {
@@ -192,6 +198,21 @@ class _VaultPageState extends ConsumerState<VaultPage> {
     } finally {
       _loadingMore = false;
     }
+  }
+
+  void _setSort(String sort, String order) {
+    final p = ref.read(localPrefsProvider);
+    p.vaultSort = sort;
+    p.vaultOrder = order;
+    _sort = sort;
+    _order = order;
+    _load(silent: true);
+  }
+
+  void _setType(String? type) {
+    ref.read(localPrefsProvider).vaultType = type ?? '';
+    _type = type;
+    _load(silent: true);
   }
 
   void _openFolder(String path) =>
@@ -374,6 +395,8 @@ class _VaultPageState extends ConsumerState<VaultPage> {
         ]),
         actions: [
           _IdleChip(vaultId: widget.vaultId),
+          TypeFilterButton(type: _type, onType: _setType),
+          SortButton(sort: _sort, order: _order, onSort: _setSort),
           IconButton(
             icon: const Icon(Icons.lock),
             tooltip: l.vaultLockNow,
@@ -536,12 +559,21 @@ class _VaultPageState extends ConsumerState<VaultPage> {
                 }, childCount: r.folders.length),
               ),
             ),
-          // newest first: a heading per day, as in the timeline
-          if (_media.isNotEmpty)
+          // sorted by date: a heading per day, as in the timeline
+          if (_media.isNotEmpty && _sort == 'date')
             ...mediaGroupSlivers(
               context,
               api: api,
               groups: dayGroups(_media, (d) => formatDay(context, d)),
+              columns: cols,
+              gap: compact ? 1 : 2,
+              selection: _selection,
+              onOpen: (i) => openViewer(context, items: List.of(_media), index: i, loadMore: _loadMore, total: r.total),
+            )
+          else if (_media.isNotEmpty)
+            MediaSliverGrid(
+              api: api,
+              items: _media,
               columns: cols,
               gap: compact ? 1 : 2,
               selection: _selection,

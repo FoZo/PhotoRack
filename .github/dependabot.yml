@@ -13,6 +13,11 @@ updates:
     schedule: { interval: weekly, day: monday }
     groups:
       npm-minor: { update-types: [minor, patch] }
+    ignore:
+      # TypeScript 7 (the native compiler) until typescript-eslint supports it: its peer range
+      # stops below 6.1, so `npm ci` fails. Remove this when typescript-eslint allows ^7.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: pub
     directory: /mobile

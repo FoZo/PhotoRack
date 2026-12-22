@@ -7,6 +7,8 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.12.1] - 2026-12-22
+
 ### Fixed
 - App: a double tap on a photo always zooms in, at the tapped spot, and a second double tap goes
   back to the whole photo. Before it stepped through "fill the screen" and "original size", and a
@@ -551,7 +553,8 @@ All notable changes to PhotoRack are documented here. The format follows
 - Android app with background backup of the camera roll.
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
-[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.12.0...HEAD
+[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.12.1...HEAD
+[1.12.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.12.1
 [1.12.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.12.0
 [1.11.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.11.0
 [1.10.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.10.0

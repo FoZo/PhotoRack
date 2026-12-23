@@ -7,6 +7,8 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-23
+
 ### Added
 - **Backups of the server in Admin > Backups**: scheduled copies of the database and settings and, if you
   want, the photos and vaults, to a folder (another disk), another computer (SSH/SFTP) or S3 storage. Only what
@@ -576,7 +578,8 @@ All notable changes to PhotoRack are documented here. The format follows
 - Android app with background backup of the camera roll.
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
-[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.12.2...HEAD
+[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.13.0...HEAD
+[1.13.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.13.0
 [1.12.2]: https://github.com/FoZo/PhotoRack/releases/tag/v1.12.2
 [1.12.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.12.1
 [1.12.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.12.0

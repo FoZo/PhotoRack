@@ -2715,4 +2715,9 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get castForward10 => 'Μπροστά 10 δευτερόλεπτα';
+
+  @override
+  String inboxBackupFailed(String name) {
+    return 'Το αντίγραφο ασφαλείας $name απέτυχε';
+  }
 }

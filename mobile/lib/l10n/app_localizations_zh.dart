@@ -2596,4 +2596,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get castForward10 => '快进 10 秒';
+
+  @override
+  String inboxBackupFailed(String name) {
+    return '备份 $name 失败';
+  }
 }

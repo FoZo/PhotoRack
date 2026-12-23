@@ -2764,4 +2764,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get castForward10 => '10 sekund do przodu';
+
+  @override
+  String inboxBackupFailed(String name) {
+    return 'Kopia zapasowa $name nie powiodła się';
+  }
 }

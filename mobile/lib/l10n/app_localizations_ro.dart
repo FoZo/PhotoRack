@@ -2735,4 +2735,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get castForward10 => 'Înainte 10 secunde';
+
+  @override
+  String inboxBackupFailed(String name) {
+    return 'Copia de rezervă $name a eșuat';
+  }
 }

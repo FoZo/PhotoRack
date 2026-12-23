@@ -2689,4 +2689,9 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get castForward10 => 'Напред 10 секунди';
+
+  @override
+  String inboxBackupFailed(String name) {
+    return 'Резервното копие $name не успя';
+  }
 }

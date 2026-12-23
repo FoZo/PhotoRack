@@ -2744,4 +2744,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get castForward10 => 'Avancer de 10 secondes';
+
+  @override
+  String inboxBackupFailed(String name) {
+    return 'La sauvegarde $name a échoué';
+  }
 }

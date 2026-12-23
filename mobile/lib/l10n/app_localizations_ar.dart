@@ -2796,4 +2796,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get castForward10 => 'تقديم 10 ثوانٍ';
+
+  @override
+  String inboxBackupFailed(String name) {
+    return 'فشلت النسخة الاحتياطية $name';
+  }
 }

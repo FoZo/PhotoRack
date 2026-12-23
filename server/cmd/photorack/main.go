@@ -181,6 +181,7 @@ func usage() {
                                                    within seconds); the way back in after blocking yourself
   photorack vault resync [ID]                      repair vault registry entries from their descriptor after an interrupted password change
   photorack version                                print version, commit and build date
+  photorack egress-proxy                           proxy for backups to other hosts; connects only to PHOTORACK_EGRESS_ALLOW
   photorack backup --out FILE                      consistent online backup of the database (safe while the server runs)
   photorack storage status|adopt|confirm-scan|init-db   storage health, accept the mounted library, confirm a held-back
                                                    mass removal, create a new empty database on purpose

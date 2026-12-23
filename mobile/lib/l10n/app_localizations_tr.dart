@@ -2689,4 +2689,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get castForward10 => '10 saniye ileri';
+
+  @override
+  String inboxBackupFailed(String name) {
+    return '$name yedeği başarısız oldu';
+  }
 }

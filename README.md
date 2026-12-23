@@ -531,7 +531,8 @@ redone on the CPU, so turning this on never costs a video.
   change the password, 2FA, disabled or admin state of such an account. The bootstrap
   `PHOTORACK_ADMIN_PASSWORD` must be long and not a placeholder, and should be removed after first login.
 - **Network isolation.** In the compose file the app and ML service sit on an `internal: true`
-  network with no internet access; only Caddy reaches the outside.
+  network with no internet access; only Caddy reaches the outside, and `egress`, a proxy that connects
+  only to the backup addresses you list in `PHOTORACK_EGRESS_ALLOW`.
 - **Vaults.** Decrypted scratch data goes to `PHOTORACK_VAULT_TMP`, a tmpfs in compose (the server warns
   at startup if it shares a filesystem with the state directory). Save the recovery key when
   creating a vault: without it and the password the content is unrecoverable. Encrypting an

@@ -3,6 +3,7 @@ package api
 import (
 	"net/http"
 	"strings"
+	"time"
 
 	"photorack/internal/config"
 	"photorack/internal/db"
@@ -28,6 +29,11 @@ func (s *Server) schemaInfo() map[string]any {
 // would write to a directory that is not the real library.
 func (s *Server) storageGate(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if s.Backup.Exclusive() && r.Method != http.MethodGet && r.Method != http.MethodHead && r.Method != http.MethodOptions {
+			// What is written now would vanish when the restored database takes over.
+			s.writeErr(w, r, &apiError{Status: 503, Code: "restoring", Msg: "a backup is being restored; try again in a few minutes", Retry: time.Minute})
+			return
+		}
 		if s.Storage != nil && s.Storage.Blocked() {
 			switch r.Method {
 			case http.MethodGet, http.MethodHead, http.MethodOptions:

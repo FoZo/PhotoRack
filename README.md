@@ -286,6 +286,8 @@ The project was renamed from PhotoFolder to PhotoRack. Existing installations ke
 
 ### Backups
 
+Use Admin > Backups ([docs/BACKUP.md](docs/BACKUP.md)), or do it by hand:
+
 Back up the photo directory (`PHOTORACK_DATA_HOST_DIR`), the state volume and `.env` (it holds
 the secret key). Details and a consistent SQLite copy command are in "Backup advice" below. The
 state volume lives under `/var/lib/docker/volumes/photorack_photorack-state/_data`; a simple way to
@@ -529,7 +531,8 @@ redone on the CPU, so turning this on never costs a video.
   change the password, 2FA, disabled or admin state of such an account. The bootstrap
   `PHOTORACK_ADMIN_PASSWORD` must be long and not a placeholder, and should be removed after first login.
 - **Network isolation.** In the compose file the app and ML service sit on an `internal: true`
-  network with no internet access; only Caddy reaches the outside.
+  network with no internet access; only Caddy reaches the outside, and `egress`, a proxy that connects
+  only to the backup addresses you list in `PHOTORACK_EGRESS_ALLOW`.
 - **Vaults.** Decrypted scratch data goes to `PHOTORACK_VAULT_TMP`, a tmpfs in compose (the server warns
   at startup if it shares a filesystem with the state directory). Save the recovery key when
   creating a vault: without it and the password the content is unrecoverable. Encrypting an
@@ -549,6 +552,10 @@ redone on the CPU, so turning this on never costs a video.
 - Public links use 256-bit random tokens, can expire, can be password protected and are read-only.
 
 ## Backup advice
+
+The simplest way is **Admin > Backups**: scheduled copies of the database and, if you want, the photos to another
+disk, another computer (SFTP) or S3, with versions, encryption and restore by date. See
+[docs/BACKUP.md](docs/BACKUP.md). To do it with your own tools:
 
 1. **The library (`/photos`) is the valuable part.** Back it up like any file tree (restic, borg,
    rsync, ZFS/btrfs snapshots), offsite. Include `.photorack/trash` if you want deleted items

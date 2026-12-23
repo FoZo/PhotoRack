@@ -17,11 +17,12 @@ import (
 
 // Kinds of inbox items. data holds what the clients show (all optional strings/numbers).
 const (
-	inboxShare      = "share"       // a folder was shared with the user: by, name
-	inboxAlbumShare = "album_share" // an album was shared with the user: by, name, albumId
-	inboxNewPeople  = "new_people"  // count = people found (unnamed)
-	inboxSharedAdd  = "shared_add"  // by, name (folder), path (real); count = files
-	inboxLinkOpened = "link_opened" // name, linkId; count = times opened
+	inboxShare      = "share"         // a folder was shared with the user: by, name
+	inboxAlbumShare = "album_share"   // an album was shared with the user: by, name, albumId
+	inboxNewPeople  = "new_people"    // count = people found (unnamed)
+	inboxSharedAdd  = "shared_add"    // by, name (folder), path (real); count = files
+	inboxLinkOpened = "link_opened"   // name, linkId; count = times opened
+	inboxBackup     = "backup_failed" // administrators: name (of the backup task); count = failures
 )
 
 // inboxKeep is how many items a user keeps; older ones go.

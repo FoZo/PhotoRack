@@ -725,5 +725,6 @@
   "castPlay": "Abspielen",
   "castPause": "Pause",
   "castBack10": "10 Sekunden zurück",
-  "castForward10": "10 Sekunden vor"
+  "castForward10": "10 Sekunden vor",
+  "inboxBackupFailed": "Die Sicherung {name} ist fehlgeschlagen"
 }

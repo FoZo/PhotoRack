@@ -6,6 +6,8 @@ file, shown in Settings > About and in Admin > Updates, and printed by `photorac
 
 ## 1. Back up first
 
+With a backup in Admin > Backups ([BACKUP.md](BACKUP.md)) press **Copy now** and you are done. By hand:
+
 Two things hold your data, and both need a backup:
 
 | What | Where (Docker Compose) | Notes |

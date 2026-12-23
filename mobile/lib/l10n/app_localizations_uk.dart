@@ -2753,4 +2753,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get castForward10 => 'Вперед на 10 секунд';
+
+  @override
+  String inboxBackupFailed(String name) {
+    return 'Не вдалося створити резервну копію $name';
+  }
 }

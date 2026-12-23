@@ -725,5 +725,6 @@
   "castPlay": "تشغيل",
   "castPause": "إيقاف مؤقت",
   "castBack10": "رجوع 10 ثوانٍ",
-  "castForward10": "تقديم 10 ثوانٍ"
+  "castForward10": "تقديم 10 ثوانٍ",
+  "inboxBackupFailed": "فشلت النسخة الاحتياطية {name}"
 }

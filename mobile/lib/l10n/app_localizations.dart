@@ -4482,6 +4482,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Forward 10 seconds'**
   String get castForward10;
+
+  /// No description provided for @inboxBackupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup {name} failed'**
+  String inboxBackupFailed(String name);
 }
 
 class _AppLocalizationsDelegate

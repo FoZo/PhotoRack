@@ -725,5 +725,6 @@
   "castPlay": "再生",
   "castPause": "一時停止",
   "castBack10": "10 秒戻る",
-  "castForward10": "10 秒進む"
+  "castForward10": "10 秒進む",
+  "inboxBackupFailed": "バックアップ {name} に失敗しました"
 }

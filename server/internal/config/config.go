@@ -55,28 +55,31 @@ func BuildInfo() (version, commit, buildDate string) {
 
 // Config holds all runtime settings.
 type Config struct {
-	Listen          string
-	BaseURL         string
-	BaseOrigin      string // scheme://host[:port] derived from BaseURL
-	DataDir         string
-	StateDir        string
-	WebDir          string
-	SecretKey       []byte
-	AdminUsername   string
-	AdminPassword   string
-	ScanInterval    time.Duration
-	Workers         int
-	TranscodeOnScan bool
-	HWAccel         string // "" (software) or "vaapi"
-	HWAccelDevice   string
-	Require2FA      bool
-	TrustedProxies  []*net.IPNet
-	InsecureCookies bool
-	TrashDays       int
-	MaxUploadBytes  int64
-	MinFreeBytes    int64 // free space on the data volume that uploads must leave untouched (0 = no check)
-	LogLevel        slog.Level
-	ExtraOrigins    []string // additional allowed Origin values (dev servers)
+	Listen           string
+	BaseURL          string
+	BaseOrigin       string // scheme://host[:port] derived from BaseURL
+	DataDir          string
+	StateDir         string
+	BackupDir        string // where folder backups are written (a mount), see internal/backup
+	EgressProxy      string // proxy for backups to other hosts; "" = direct
+	WebDir           string
+	SecretKey        []byte
+	SecretKeyFromEnv bool // PHOTORACK_SECRET_KEY is set
+	AdminUsername    string
+	AdminPassword    string
+	ScanInterval     time.Duration
+	Workers          int
+	TranscodeOnScan  bool
+	HWAccel          string // "" (software) or "vaapi"
+	HWAccelDevice    string
+	Require2FA       bool
+	TrustedProxies   []*net.IPNet
+	InsecureCookies  bool
+	TrashDays        int
+	MaxUploadBytes   int64
+	MinFreeBytes     int64 // free space on the data volume that uploads must leave untouched (0 = no check)
+	LogLevel         slog.Level
+	ExtraOrigins     []string // additional allowed Origin values (dev servers)
 
 	// Faces (optional ML service); MLURL empty = feature disabled.
 	MLURL          string
@@ -205,6 +208,12 @@ func Load() (*Config, error) {
 	c.BaseOrigin = u.Scheme + "://" + u.Host
 	c.DataDir = env("PHOTORACK_DATA_DIR", "/photos")
 	c.StateDir = env("PHOTORACK_STATE_DIR", "/state")
+	c.BackupDir = env("PHOTORACK_BACKUP_DIR", "/backup")
+	if c.EgressProxy = env("PHOTORACK_EGRESS_PROXY", ""); c.EgressProxy != "" {
+		if u, err := url.Parse(c.EgressProxy); err != nil || u.Scheme != "http" || u.Host == "" {
+			return nil, fmt.Errorf("PHOTORACK_EGRESS_PROXY must look like http://host:port")
+		}
+	}
 	c.WebDir = env("PHOTORACK_WEB_DIR", "/app/web")
 	c.AdminUsername = env("PHOTORACK_ADMIN_USERNAME", "")
 	c.AdminPassword = Getenv("PHOTORACK_ADMIN_PASSWORD")
@@ -366,7 +375,7 @@ func (c *Config) LoadSecretKey() error {
 		if err != nil {
 			return fmt.Errorf("PHOTORACK_SECRET_KEY: %w", err)
 		}
-		c.SecretKey = k
+		c.SecretKey, c.SecretKeyFromEnv = k, true
 		return nil
 	}
 	p := filepath.Join(c.StateDir, "secret.key")

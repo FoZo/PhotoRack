@@ -33,6 +33,8 @@ export function Bell() {
         return t('inbox.sharedAdd', { by: String(d.by ?? ''), name: String(d.name ?? '') })
       case 'link_opened':
         return t('inbox.linkOpened', { name: String(d.name ?? '') })
+      case 'backup_failed':
+        return t('inbox.backupFailed', { name: String(d.name ?? '') })
       default:
         return it.kind
     }
@@ -44,6 +46,8 @@ export function Bell() {
         return `/albums/${Number(d.albumId)}`
       case 'new_people':
         return '/people'
+      case 'backup_failed':
+        return '/admin?tab=backups'
       case 'shared_add':
         return `/folders?path=${encodeURIComponent('/' + String(d.path ?? 'shared'))}`
       default:

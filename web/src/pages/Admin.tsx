@@ -16,6 +16,7 @@ import { useDialogs } from '../state/confirm'
 import { useToast } from '../state/toast'
 import { AclTab } from './AdminAcl'
 import { BackupsCard, DedupeCard } from './AdminDedupe'
+import { ServerBackupTab } from './AdminBackup'
 import { ProcessingCard } from './AdminProcessing'
 import { GroupsTab } from './AdminGroups'
 import { splitIps } from '../lib/ipList'
@@ -27,7 +28,7 @@ import { useStorageAlert, useUpdateState } from '../state/updates'
 
 export function AdminPage() {
   const { t } = useI18n()
-  const tabs = ['users', 'groups', 'acl', 'status', 'storage', 'updates', 'security', 'audit'] as const
+  const tabs = ['users', 'groups', 'acl', 'status', 'storage', 'backups', 'updates', 'security', 'audit'] as const
   const [params] = useSearchParams()
   const wanted = params.get('tab')
   const [tab, setTab] = useState<(typeof tabs)[number]>(tabs.find((x) => x === wanted) ?? 'users')
@@ -52,6 +53,7 @@ export function AdminPage() {
         {tab === 'acl' && <AclTab />}
         {tab === 'status' && <StatusTab />}
         {tab === 'storage' && <StorageTab />}
+        {tab === 'backups' && <ServerBackupTab />}
         {tab === 'updates' && <UpdatesTab />}
         {tab === 'security' && <SecurityTab />}
         {tab === 'audit' && <AuditTab />}

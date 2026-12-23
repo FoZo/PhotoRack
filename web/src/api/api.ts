@@ -1,7 +1,7 @@
 import { API, handleStatus, parseError, request } from './client'
 import type { Scope } from '../lib/scope'
 import type {
-  AclEntry, AclRuleInput, AdminSettings, ProcessingSettings, ProcessingStatus, DedupeSettings, DedupeStatus, DedupeJob, BackupDevice, CoverFolder, AdminStatus, StorageStatus, Album, AlbumFolder, AlbumShare, Folder, AllowedIps, AppInfo, AuditEntry, NotifyChannelInput, NotifyEvent, PowAnswer, SecuritySettings, SecurityStatus, Bucket, BrowseResult, ConflictPolicy,
+  AclEntry, AclRuleInput, AdminSettings, ProcessingSettings, ProcessingStatus, DedupeSettings, DedupeStatus, DedupeJob, BackupDevice, BackupRestore, BackupRun, BackupSnapshot, BackupTask, BackupTaskNew, BackupTaskSettings, ServerBackup, CoverFolder, AdminStatus, StorageStatus, Album, AlbumFolder, AlbumShare, Folder, AllowedIps, AppInfo, AuditEntry, NotifyChannelInput, NotifyEvent, PowAnswer, SecuritySettings, SecurityStatus, Bucket, BrowseResult, ConflictPolicy,
   DevelopSettings, DevelopState, EditOp, EffectiveAccess, Face, FormatsResponse, Group, GroupRef, LoginResponse, MapPoint, Media, MediaDetail, MetaInfo,
   MeResponse, Memory, MoveResult, Person, PlaceCountry, CastLinkInfo, PlaybackInfo, PublicInfo, PublicLink, ReceivedShare, Right,
   PrivacyInfo, SessionInfo, Settings, Share, TrashItem, User, UserRef, Vault, VaultBrowse, VaultItem, ExifDetail, NameSuggestion, InboxItem, PasskeyInfo,
@@ -300,6 +300,14 @@ export const api = {
   adminSaveDedupe: (b: DedupeSettings) => request<DedupeStatus>('/admin/dedupe', { method: 'PUT', body: b }),
   adminDedupeRun: (kind: 'scan' | 'merge') => request<DedupeJob>(`/admin/dedupe/run?kind=${kind}`, { method: 'POST' }),
   adminBackups: () => request<{ devices: BackupDevice[] }>('/admin/backups'),
+  serverBackup: () => request<ServerBackup>('/admin/server-backup'),
+  serverBackupCreate: (b: BackupTaskNew) => request<{ task: BackupTask; existing: boolean }>('/admin/server-backup/tasks', { method: 'POST', body: b }),
+  serverBackupUpdate: (id: number, b: BackupTaskSettings) => request<BackupTask>(`/admin/server-backup/tasks/${id}`, { method: 'PUT', body: b }),
+  serverBackupDelete: (id: number) => request<void>(`/admin/server-backup/tasks/${id}`, { method: 'DELETE' }),
+  serverBackupRun: (id: number) => request<BackupRun>(`/admin/server-backup/tasks/${id}/run`, { method: 'POST' }),
+  serverBackupCancel: () => request<void>('/admin/server-backup/cancel', { method: 'POST' }),
+  serverBackupSnapshots: (id: number) => request<{ snapshots: BackupSnapshot[] }>(`/admin/server-backup/tasks/${id}/snapshots`),
+  serverBackupRestore: (id: number, b: BackupRestore) => request<BackupRun>(`/admin/server-backup/tasks/${id}/restore`, { method: 'POST', body: b }),
   adminSettings: () => request<AdminSettings>('/admin/settings'),
   adminSaveSettings: (b: Partial<AdminSettings>) => request<AdminSettings>('/admin/settings', { method: 'PATCH', body: b }),
   adminSecurity: () => request<SecurityStatus>('/admin/security'),

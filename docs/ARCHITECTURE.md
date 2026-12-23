@@ -36,6 +36,8 @@ $PHOTORACK_STATE_DIR/                (app state, can be on fast local disk)
   photorack.db              SQLite (WAL)
   instance.json             identity marker (same instance id as in the DB and in the data dir)
   backups/                  pre-migration database backups (last 5), see "Releases and upgrades"
+  backup/                   work files and the SSH key of Admin > Backups, see "Server backups"
+  restore-pending/          a restored database waiting for the restart
   thumbs/<fp[0:2]>/<fp>-<size>.webp
   transcode/<fp[0:2]>/<fp>.mp4
 ```
@@ -457,7 +459,8 @@ Supported extensions (lowercase):
   password, otherwise the server refuses to start. The state directory is 0700 and the database
   files 0600.
 - Deployment (compose): app and ml are on an `internal: true` network without internet access;
-  only Caddy also joins the `edge` network. `PHOTORACK_VAULT_TMP` is a tmpfs, `PHOTORACK_REQUIRE_2FA` defaults to
+  only Caddy and `egress` also join the `edge` network. `egress` is a proxy that connects only to the addresses
+  in `PHOTORACK_EGRESS_ALLOW` (none by default); the app uses it for backups to other hosts. `PHOTORACK_VAULT_TMP` is a tmpfs, `PHOTORACK_REQUIRE_2FA` defaults to
   true, base images are pinned to minor/point tags, the container healthcheck is
   `photorack healthcheck` (no curl in the image), and the build context is an allowlist.
 - Responses: strict CSP, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`,
@@ -486,6 +489,18 @@ Supported extensions (lowercase):
   A database whose schema is newer than the binary knows is never opened for writing: the server refuses to start
   (no downgrade). `photorack backup --out FILE` makes the same kind of online backup at any time (safe while the
   server runs).
+- **Server backups** (`internal/backup`, guide: [BACKUP.md](BACKUP.md)). restic runs as a subprocess with a clean
+  environment. A snapshot holds two trees: a stage directory (database made with `VACUUM INTO`, server key,
+  manifest) and the library without `.photorack`. SFTP goes through `photorack sftp-pipe` (x/crypto/ssh, host key
+  pinned when the task is created) because OpenSSH refuses a uid without an account. A backup does not run in
+  storage safe mode, so that an unmounted library cannot push out good versions.
+  *Merge* restores files with `--overwrite never`, scans, then adds records from the old database: users and
+  groups are matched by name, media by path, people by the faces they share. Rules of a shared folder that was
+  gone come back with it, so that it is not more open than it was. *Replace* takes a safety snapshot, blocks
+  writes (503 `restoring`), moves newer files to the trash, restores the rest, and prepares the old database with
+  what belongs to the present: trash, existing vaults, open sessions, backup tasks, `instance_id`. It is left in
+  `restore-pending/` and put in place at the next start, before the database is opened; the replaced one is kept
+  as `backups/before-restore-<ts>.db` (newest 3). Existing vaults are never touched: they cannot be compared.
 - **Update check.** The server has no internet access by design. The admin's browser fetches
   `https://api.github.com/repos/FoZo/PhotoRack/releases/latest` (single constant `RELEASES_API_URL` in `web/src/lib/release.ts`;
   no credentials, `referrerPolicy: no-referrer`), caches the answer 12 h in memory and `localStorage`, compares
@@ -546,6 +561,10 @@ Supported extensions (lowercase):
 | `PHOTORACK_APP_DIR`           | `$PHOTORACK_STATE_DIR/app`     | where the Android APK (+ .json version file) is served from |
 | `PHOTORACK_BUNDLED_APP_DIR`   | `/usr/share/photorack/app` | APK shipped inside the image; used when it has a higher `versionCode` than `$PHOTORACK_APP_DIR` |
 | `PHOTORACK_SKIP_MIGRATION_BACKUP` | `false`             | start even when the pre-migration database backup fails (not recommended) |
+| `PHOTORACK_BACKUP_DIR`        | `/backup`               | where backups to a folder go (Admin > Backups); compose mounts `PHOTORACK_BACKUP_HOST_DIR` there |
+| `PHOTORACK_EGRESS_PROXY`      | (empty = direct)        | HTTP proxy for backups to other hosts, `http://host:port` |
+| `PHOTORACK_EGRESS_ALLOW`      | (empty = nothing)       | `photorack egress-proxy` only: `host:port,...` it may connect to |
+| `TZ`                          | `UTC`                   | time zone of the backup schedule                |
 | `PHOTORACK_ALLOW_NEW_DB`      | `false`                 | allow creating an empty database although markers show that one existed (state volume lost on purpose) |
 | `PHOTORACK_STORAGE_WARN_FREE_PERCENT` | `5`             | storage health warns below this free percentage |
 | `PHOTORACK_STORAGE_WARN_FREE_BYTES`   | `2147483648`    | storage health warns below this many free bytes |
@@ -568,7 +587,7 @@ CLI: `photorack serve` (default), `photorack user create --username X --admin`,
 `photorack user set-admin X on|off` (never removes the last admin), `photorack user unlock X` (clears the login lockout, also in a running server within seconds), `photorack user allowed-ips X any|LIST` (allowed addresses of an account), `photorack security reset` (blocked addresses, captcha and lockout settings back to the defaults),
 `photorack vault resync [ID]` (repair vault registry KDF copy), `photorack healthcheck`, `photorack rescan`,
 `photorack geodata update [--dir D] [--no-alt]` (download GeoNames: https, size limits, zip CRC check, atomic replace),
-`photorack version`, `photorack backup --out FILE` (consistent online DB backup, refuses to overwrite),
+`photorack version`, `photorack egress-proxy` (see `PHOTORACK_EGRESS_ALLOW`), `photorack backup --out FILE` (consistent online DB backup, refuses to overwrite),
 `photorack storage status|adopt|confirm-scan|init-db` (storage health, accept the mounted library, confirm a held-back
 mass removal, explicitly create a new empty database).
 

@@ -725,5 +725,6 @@
   "castPlay": "Oynat",
   "castPause": "Duraklat",
   "castBack10": "10 saniye geri",
-  "castForward10": "10 saniye ileri"
+  "castForward10": "10 saniye ileri",
+  "inboxBackupFailed": "{name} yedeği başarısız oldu"
 }

@@ -725,5 +725,6 @@
   "castPlay": "Riproduci",
   "castPause": "Pausa",
   "castBack10": "Indietro di 10 secondi",
-  "castForward10": "Avanti di 10 secondi"
+  "castForward10": "Avanti di 10 secondi",
+  "inboxBackupFailed": "Il backup {name} non è riuscito"
 }

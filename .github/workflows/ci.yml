@@ -34,6 +34,14 @@ jobs:
           go-version-file: server/go.mod
           cache-dependency-path: server/go.sum
       - run: go vet ./...
+      # The backup tests need restic (they are skipped without it).
+      - run: |
+          curl -fsSL -o "$RUNNER_TEMP/restic.bz2" https://github.com/restic/restic/releases/download/v0.20.0/restic_0.20.0_linux_amd64.bz2
+          echo "0ccd9fa7885074a24603b051e01bf9bd8b5e45d6a1791e9d9887e9e9372107f7  $RUNNER_TEMP/restic.bz2" | sha256sum -c
+          mkdir -p "$RUNNER_TEMP/bin"
+          bunzip2 -c "$RUNNER_TEMP/restic.bz2" > "$RUNNER_TEMP/bin/restic"
+          chmod +x "$RUNNER_TEMP/bin/restic"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - run: go test ./...
       # Vulnerabilities in Go or a module that the code actually reaches.
       - run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...

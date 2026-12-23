@@ -725,5 +725,6 @@
   "castPlay": "Lire",
   "castPause": "Pause",
   "castBack10": "Reculer de 10 secondes",
-  "castForward10": "Avancer de 10 secondes"
+  "castForward10": "Avancer de 10 secondes",
+  "inboxBackupFailed": "La sauvegarde {name} a échoué"
 }

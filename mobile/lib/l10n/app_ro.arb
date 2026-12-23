@@ -725,5 +725,6 @@
   "castPlay": "Redă",
   "castPause": "Pauză",
   "castBack10": "Înapoi 10 secunde",
-  "castForward10": "Înainte 10 secunde"
+  "castForward10": "Înainte 10 secunde",
+  "inboxBackupFailed": "Copia de rezervă {name} a eșuat"
 }

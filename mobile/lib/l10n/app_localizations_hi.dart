@@ -2676,4 +2676,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get castForward10 => '10 सेकंड आगे';
+
+  @override
+  String inboxBackupFailed(String name) {
+    return 'बैकअप $name विफल रहा';
+  }
 }

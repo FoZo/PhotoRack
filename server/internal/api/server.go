@@ -23,6 +23,7 @@ import (
 
 	"photorack/internal/audit"
 	"photorack/internal/auth"
+	"photorack/internal/backup"
 	"photorack/internal/config"
 	"photorack/internal/db"
 	"photorack/internal/dedupe"
@@ -61,6 +62,7 @@ type Server struct {
 	Geo     *geo.Service     // nil only in tests
 	Develop *develop.Engine  // RAW editor; created with LibRaw when nil
 	Storage *storage.Manager // nil only in tests
+	Backup  *backup.Service  // nil only in tests
 	Hub     *Hub
 	adds    sharedAdds // uploads to the shared space waiting to be announced (inbox.go)
 	Log     *slog.Logger
@@ -130,6 +132,7 @@ func NewServer(s *Server) *Server {
 			s.inboxAdd(context.Background(), []int64{userID}, inboxNewPeople, "people", n, map[string]any{})
 		}
 	}
+	s.initBackup()
 	go s.vaults.janitor()
 	go s.unlockWatcher()
 	return s
@@ -709,6 +712,14 @@ func (s *Server) routes(r chi.Router) {
 	r.Put("/admin/dedupe", s.adminOnly(s.adminDedupePut))
 	r.Post("/admin/dedupe/run", s.adminOnly(s.adminDedupeStart))
 	r.Get("/admin/backups", s.adminOnly(s.adminBackups))
+	r.Get("/admin/server-backup", s.adminOnly(s.backupStatus))
+	r.Post("/admin/server-backup/tasks", s.adminOnly(s.backupTaskCreate))
+	r.Put("/admin/server-backup/tasks/{id}", s.adminOnly(s.backupTaskUpdate))
+	r.Delete("/admin/server-backup/tasks/{id}", s.adminOnly(s.backupTaskDelete))
+	r.Post("/admin/server-backup/tasks/{id}/run", s.adminOnly(s.backupTaskRun))
+	r.Get("/admin/server-backup/tasks/{id}/snapshots", s.adminOnly(s.backupSnapshots))
+	r.Post("/admin/server-backup/tasks/{id}/restore", s.adminOnly(s.backupRestore))
+	r.Post("/admin/server-backup/cancel", s.adminOnly(s.backupCancel))
 	r.Post("/backup/report", s.authed(s.backupReport))
 	r.Post("/admin/rescan", s.adminOnly(s.adminRescan))
 	r.Get("/admin/audit", s.adminOnly(s.adminAudit))

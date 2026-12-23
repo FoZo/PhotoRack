@@ -725,5 +725,6 @@
   "castPlay": "Воспроизвести",
   "castPause": "Пауза",
   "castBack10": "Назад на 10 секунд",
-  "castForward10": "Вперёд на 10 секунд"
+  "castForward10": "Вперёд на 10 секунд",
+  "inboxBackupFailed": "Не удалось создать резервную копию {name}"
 }

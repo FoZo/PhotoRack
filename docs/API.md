@@ -462,7 +462,8 @@ InboxItem: `{"id","kind","data":{...},"count","createdAt","updatedAt","read"}`. 
 `share` (a folder was shared with the user: `by`, `name`), `album_share` (`by`, `name`, `albumId`),
 `new_people` (new unnamed people were found in the user's photos; `count` people; not on the first grouping),
 `shared_add` (someone added files to a shared folder the user can read: `by`, `name`, `path` (real); `count` files,
-announced after 45 s without more), `link_opened` (the user's public link was opened: `name`, `linkId`; `count` times).
+announced after 45 s without more), `link_opened` (the user's public link was opened: `name`, `linkId`; `count` times), `backup_failed`
+(administrators, from 1.13.0: a scheduled backup failed: `name`).
 
 ## People (faces)
 
@@ -580,6 +581,14 @@ the vault endpoints for everything inside a vault.
 | PUT | `/admin/dedupe` | settings | the same object; 400 for an unknown mode |
 | POST | `/admin/dedupe/run` | `?kind=scan\|merge` | 202 DedupeJob; 409 while one runs. `scan` counts identical files, `merge` makes them share their disk blocks (reflink filesystems) or, inside one space, turns them into hard links. No photo is deleted |
 | GET | `/admin/backups` | - | `{"devices":[{"userId","username","displayName","device","folder","appVersion","status","message","onDevice","backedUp","uploaded","already","placed","failed","errors","startedAt","finishedAt","updatedAt"}]}` |
+| GET | `/admin/server-backup` | - | ServerBackup (below, from 1.13.0): backups of the server itself |
+| POST | `/admin/server-backup/tasks` | BackupTask without `id` + `"password"?` (of the backup, needed when `encrypted`), `"sshPassword"?`, `"secretKey"?` | `{"task":BackupTask,"existing":bool}`. Connects to the place and sets it up; `existing` = versions were found there. 400 `bad_request` with `field`, `backup_wrong_password`, `backup_ssh_auth`; 502 `backup_not_allowed` (not in `PHOTORACK_EGRESS_ALLOW`), `backup_unreachable` |
+| PUT | `/admin/server-backup/tasks/{id}` | BackupTask | BackupTask; `kind`, `target` and `encrypted` are ignored, they cannot change |
+| DELETE | `/admin/server-backup/tasks/{id}` | - | 204; the versions stay where they are |
+| POST | `/admin/server-backup/tasks/{id}/run` | - | 202 BackupRun; 409 `backup_busy` |
+| GET | `/admin/server-backup/tasks/{id}/snapshots` | - | `{"snapshots":[{"id","time","bytes","files","photos":bool}]}`, newest first |
+| POST | `/admin/server-backup/tasks/{id}/restore` | `{"snapshot","mode":"merge"\|"replace","files":bool,"albums","favorites","people","shares","password"}` | 202 BackupRun. `password` is the administrator's own (403 when wrong). `albums`, `favorites`, `people`, `shares` count for `merge` only. During the second half of a `replace` writes answer 503 `restoring`; then the server restarts |
+| POST | `/admin/server-backup/cancel` | - | 204; 409 when nothing can be stopped |
 | GET | `/admin/settings` | - | `{"checkUpdates":bool,"faceVideos":bool}` (`checkUpdates` default true, `faceVideos` default false, from 1.11.0: see "People (faces)") |
 | PATCH | `/admin/settings` | `{"checkUpdates"?:bool,"faceVideos"?:bool}` | the same object. When on, the admin's browser (never the server) asks `https://api.github.com/repos/FoZo/PhotoRack/releases/latest` for the newest release; see "Update check" in ARCHITECTURE.md |
 | GET | `/admin/security` | - | SecurityStatus (below) |
@@ -592,6 +601,10 @@ the vault endpoints for everything inside a vault.
 | POST | `/admin/storage/adopt` | `{"confirm":true}` | StorageStatus. Accepts the library that is mounted now as the library of this instance: (re)writes `<data>/.photorack/instance.json` with this instance's id and leaves safe mode. 409 when the data directory is not usable |
 | POST | `/admin/storage/confirm-scan` | - | 202. Confirms the pending mass-removal of the scanner (see below) and starts a rescan; 409 when nothing is pending |
 | POST | `/admin/rescan` | `{"path"?}` virtual path, optional | 202 |
+ServerBackup: `{"available":bool,"tasks":[BackupTask],"runs":[BackupRun] (last 20),"running":null\|BackupRun + {"phase","percent":0-1,"cancelable"},"restarting":bool,"serverTime":"HH:MM","timeZone","folder":{"path","ready","error","freeBytes","totalBytes"},"sshKey","proxied":bool}`.
+BackupTask: `{"id","name","enabled","kind":"folder"|"sftp"|"s3","target":{"path","host","port","user","endpoint","bucket","region","accessKey"},"encrypted","photos","vaults","at":"HH:MM","weekday":-1 (daily)..6 (0 = Sunday),"keepDaily","keepWeekly","keepMonthly","nextRunAt","lastRun":null|BackupRun,"lastSuccess"}`. Secrets are write-only.
+BackupRun: `{"id","taskId","kind":"backup"|"merge"|"replace","scheduled","status":"running"|"ok"|"warning"|"failed"|"cancelled","snapshot","result":{"files","bytes","added","trashed",...},"error","startedAt","finishedAt"}`.
+
 DedupeJob: `{"running","kind","started","finished"?,"error"?,"groups","files","bytes","unhashed","done","merged","hardlinks","saved","already","skipped","failed"}`.
 
 | Method | Path | Body | Response |
@@ -608,7 +621,7 @@ Usernames: `^[a-z0-9][a-z0-9._-]{1,31}$`. Username is the folder name under `use
  "locks": [{"id": "p:198.51.100.7|u:bob", "ip": "198.51.100.7", "username": "bob", "until": "..."}], // ip or username missing = any
  "yourIp": "192.168.1.20",
  "notifications": {"enabled": true, "lang": "bg",
-   "events": {"newLogin":true,"sessionIp":true,"failures":true,"account":true,"login":false,"links":false},
+   "events": {"newLogin":true,"sessionIp":true,"failures":true,"account":true,"login":false,"links":false,"backup":true},
    "channels": [{"id":"a1b2...","kind":"ntfy","enabled":true,"url":"https://ntfy.sh/my-topic",
                  "secrets":["token"],                       // stored, never returned
                  "lastSentAt":"...","lastError":"...","lastErrorAt":"..."}]}}

@@ -1471,5 +1471,13 @@
   "castPlay": "Play",
   "castPause": "Pause",
   "castBack10": "Back 10 seconds",
-  "castForward10": "Forward 10 seconds"
+  "castForward10": "Forward 10 seconds",
+  "inboxBackupFailed": "The backup {name} failed",
+  "@inboxBackupFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

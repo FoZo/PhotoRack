@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -88,14 +89,14 @@ func ValidateOps(ops []EditOp, video bool) error {
 }
 
 // ImageDims returns the orientation-corrected dimensions of an image via ImageMagick.
-func ImageDims(ctx context.Context, tools *Tools, coder, path string) (int, int, error) {
+func ImageDims(ctx context.Context, tools *Tools, coder, path, tmpDir string) (int, int, error) {
 	in := path + "[0]"
 	if coder != "" {
 		in = coder + ":" + in
 	}
 	args := append([]string{}, MagickLimits...)
 	args = append(args, in, "-auto-orient", "-format", "%w %h", "info:")
-	out, _, err := runMagick(ctx, time.Minute, tools, args...)
+	out, _, err := runMagick(ctx, time.Minute, tools, tmpDir, args...)
 	if err != nil {
 		return 0, 0, err
 	}
@@ -111,13 +112,14 @@ func ImageDims(ctx context.Context, tools *Tools, coder, path string) (int, int,
 	return w, h, nil
 }
 
-// EditImage applies ops to src (already a decodable path) and writes out.
+// EditImage applies ops to src (already a decodable path) and writes out, whose directory also
+// takes the temporary files.
 // coder is the ImageMagick coder prefix for src ("jpeg" etc.); outExt selects output format.
 func EditImage(ctx context.Context, tools *Tools, coder, src, out, outExt string, ops []EditOp) error {
 	if tools.Magick == "" {
 		return ErrToolMissing
 	}
-	w, h, err := ImageDims(ctx, tools, coder, src)
+	w, h, err := ImageDims(ctx, tools, coder, src, filepath.Dir(out))
 	if err != nil {
 		return err
 	}
@@ -188,7 +190,7 @@ func EditImage(ctx context.Context, tools *Tools, coder, src, out, outExt string
 		prefix = "jpeg"
 	}
 	args = append(args, prefix+":"+out)
-	_, _, err = runMagick(ctx, 5*time.Minute, tools, args...)
+	_, _, err = runMagick(ctx, 5*time.Minute, tools, filepath.Dir(out), args...)
 	return err
 }
 

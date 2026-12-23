@@ -1514,5 +1514,9 @@
   "audit.admin_backup_create": "Back-up gemaakt",
   "audit.admin_backup_update": "Back-up gewijzigd",
   "audit.admin_backup_delete": "Back-up verwijderd",
-  "audit.admin_backup_restore": "Terugzetten vanuit een back-up"
+  "audit.admin_backup_restore": "Terugzetten vanuit een back-up",
+  "sb.progress": "{done} van {total}",
+  "sb.left": "nog {time}",
+  "sb.limit": "Snelheidslimiet in MB/s (0 = geen limiet)",
+  "sb.limitHint": "Houdt schijven en netwerk vrij voor andere dingen. Geldt vanaf de volgende keer, ook bij terugzetten."
 }

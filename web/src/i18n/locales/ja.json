@@ -1500,5 +1500,9 @@
   "audit.admin_backup_create": "バックアップを作成",
   "audit.admin_backup_update": "バックアップを変更",
   "audit.admin_backup_delete": "バックアップを削除",
-  "audit.admin_backup_restore": "バックアップから復元"
+  "audit.admin_backup_restore": "バックアップから復元",
+  "sb.progress": "{done} / {total}",
+  "sb.left": "残り {time}",
+  "sb.limit": "速度制限（MB/s、0 = 制限なし）",
+  "sb.limitHint": "ディスクとネットワークをほかの用途のために空けておきます。次回の実行から、復元時にも適用されます。"
 }

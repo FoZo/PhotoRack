@@ -102,3 +102,28 @@ func TestApplyPendingAfterCrash(t *testing.T) {
 		t.Error("an unfinished restore was used")
 	}
 }
+
+func TestMeter(t *testing.T) {
+	var m meter
+	t0 := time.Unix(1000, 0)
+	m.add(t0, 0, 1000)
+	if v := m.speed(t0.Add(time.Second)); v != 0 {
+		t.Errorf("too early: %d", v)
+	}
+	for i := 1; i <= 60; i++ { // 10 a second, then 20 a second
+		done := int64(i * 10)
+		if i > 30 {
+			done = int64(300 + (i-30)*20)
+		}
+		m.add(t0.Add(time.Duration(i)*time.Second), done, 1000)
+	}
+	if v := m.speed(t0.Add(60 * time.Second)); v != 20 {
+		t.Errorf("speed %d, want 20: only the last 30 seconds count", v)
+	}
+	if v := m.speed(t0.Add(90 * time.Second)); v != 10 {
+		t.Errorf("speed %d, want 10: a standstill shows", v)
+	}
+	if len(m.samples) > 32 {
+		t.Errorf("%d samples kept", len(m.samples))
+	}
+}

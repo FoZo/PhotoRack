@@ -1528,5 +1528,9 @@
   "audit.admin_backup_create": "Sauvegarde créée",
   "audit.admin_backup_update": "Sauvegarde modifiée",
   "audit.admin_backup_delete": "Sauvegarde retirée",
-  "audit.admin_backup_restore": "Restauration depuis une sauvegarde"
+  "audit.admin_backup_restore": "Restauration depuis une sauvegarde",
+  "sb.progress": "{done} sur {total}",
+  "sb.left": "{time} restantes",
+  "sb.limit": "Limite de vitesse en Mo/s (0 = sans limite)",
+  "sb.limitHint": "Laisse les disques et le réseau libres pour le reste. S'applique dès la prochaine exécution, y compris à la restauration."
 }

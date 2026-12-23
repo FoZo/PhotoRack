@@ -1514,5 +1514,9 @@
   "audit.admin_backup_create": "बैकअप बनाया गया",
   "audit.admin_backup_update": "बैकअप बदला गया",
   "audit.admin_backup_delete": "बैकअप हटाया गया",
-  "audit.admin_backup_restore": "बैकअप से पुनर्स्थापना"
+  "audit.admin_backup_restore": "बैकअप से पुनर्स्थापना",
+  "sb.progress": "{total} में से {done}",
+  "sb.left": "{time} बाकी",
+  "sb.limit": "गति सीमा MB/s में (0 = कोई सीमा नहीं)",
+  "sb.limitHint": "डिस्क और नेटवर्क को दूसरे कामों के लिए खाली रखता है। अगली बार चलने से लागू होता है, पुनर्स्थापना पर भी।"
 }

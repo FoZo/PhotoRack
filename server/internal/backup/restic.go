@@ -17,6 +17,7 @@ import (
 	"os"
 	"os/exec"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -53,11 +54,16 @@ type repo struct {
 	opts     []string // extra global options
 	cache    string
 	tmp      string
+	limit    int  // MiB/s, 0 = none
 	hasty    bool // someone is waiting for the answer: give up when restic starts repeating itself
 }
 
 func (r *repo) command(ctx context.Context, args ...string) *exec.Cmd {
 	global := append([]string{"--repo", r.url, "--retry-lock", "2m"}, r.opts...)
+	if r.limit > 0 {
+		kib := strconv.Itoa(r.limit * 1024)
+		global = append(global, "--limit-upload", kib, "--limit-download", kib)
+	}
 	if r.password == "" {
 		global = append(global, "--insecure-no-password")
 	}
@@ -210,6 +216,10 @@ func (r *repo) init(ctx context.Context) error { return r.run(ctx, nil, "init") 
 type progress struct {
 	Type       string  `json:"message_type"`
 	Percent    float64 `json:"percent_done"`
+	Total      int64   `json:"total_bytes"`
+	Done       int64   `json:"bytes_done"`     // backup
+	Written    int64   `json:"bytes_restored"` // restore
+	Skipped    int64   `json:"bytes_skipped"`
 	SnapshotID string  `json:"snapshot_id"`
 	FilesNew   int64   `json:"files_new"`
 	FilesChg   int64   `json:"files_changed"`
@@ -224,7 +234,7 @@ type progress struct {
 }
 
 // backup writes a snapshot. incomplete reports that some files could not be read.
-func (r *repo) backup(ctx context.Context, paths, excludes []string, on func(float64)) (sum progress, incomplete bool, err error) {
+func (r *repo) backup(ctx context.Context, paths, excludes []string, on func(progress)) (sum progress, incomplete bool, err error) {
 	args := []string{"backup", "--json", "--host", hostName, "--tag", tagName}
 	for _, e := range excludes {
 		args = append(args, "--exclude", escapePattern(e))
@@ -237,7 +247,7 @@ func (r *repo) backup(ctx context.Context, paths, excludes []string, on func(flo
 		}
 		switch p.Type {
 		case "status":
-			on(p.Percent)
+			on(p)
 		case "summary":
 			sum = p
 		}
@@ -251,7 +261,7 @@ func (r *repo) backup(ctx context.Context, paths, excludes []string, on func(flo
 
 // restore writes the tree below path (absolute, as in the snapshot) into target. excludes are
 // relative to path.
-func (r *repo) restore(ctx context.Context, snapshot, path, target, overwrite string, excludes []string, on func(float64)) (sum progress, err error) {
+func (r *repo) restore(ctx context.Context, snapshot, path, target, overwrite string, excludes []string, on func(progress)) (sum progress, err error) {
 	args := []string{"restore", snapshot + ":" + path, "--json", "-vv", "--target", target, "--overwrite", overwrite}
 	written := int64(0)
 	for _, e := range excludes {
@@ -264,7 +274,7 @@ func (r *repo) restore(ctx context.Context, snapshot, path, target, overwrite st
 		}
 		switch p.Type {
 		case "status":
-			on(p.Percent)
+			on(p)
 		case "verbose_status":
 			if (p.Action == "restored" || p.Action == "updated") && p.Size > 0 { // folders have no size
 				written++

@@ -1528,5 +1528,9 @@
   "audit.admin_backup_create": "Copie de rezervă creată",
   "audit.admin_backup_update": "Copie de rezervă modificată",
   "audit.admin_backup_delete": "Copie de rezervă eliminată",
-  "audit.admin_backup_restore": "Restaurare dintr-o copie de rezervă"
+  "audit.admin_backup_restore": "Restaurare dintr-o copie de rezervă",
+  "sb.progress": "{done} din {total}",
+  "sb.left": "au rămas {time}",
+  "sb.limit": "Limită de viteză în MB/s (0 = fără limită)",
+  "sb.limitHint": "Lasă discurile și rețeaua libere pentru altele. Se aplică de la următoarea rulare, și la restaurare."
 }

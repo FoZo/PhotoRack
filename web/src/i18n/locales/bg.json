@@ -1514,5 +1514,9 @@
   "audit.admin_backup_create": "Създадено резервно копие",
   "audit.admin_backup_update": "Променено резервно копие",
   "audit.admin_backup_delete": "Премахнато резервно копие",
-  "audit.admin_backup_restore": "Възстановяване от резервно копие"
+  "audit.admin_backup_restore": "Възстановяване от резервно копие",
+  "sb.progress": "{done} от {total}",
+  "sb.left": "остават {time}",
+  "sb.limit": "Ограничение на скоростта в MB/s (0 = без ограничение)",
+  "sb.limitHint": "Оставя дисковете и мрежата свободни за другите неща. Важи от следващото пускане, също и при възстановяване."
 }

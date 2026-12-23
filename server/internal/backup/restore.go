@@ -80,7 +80,7 @@ func (s *Service) Restore(ctx context.Context, id int64, opt RestoreOptions) (*R
 		dir := filepath.Join(s.dir(), "restore")
 		os.RemoveAll(dir)
 		defer os.RemoveAll(dir)
-		if _, err := rp.restore(ctx, snap.ID, snap.stage, dir, "always", nil, func(float64) {}); err != nil {
+		if _, err := rp.restore(ctx, snap.ID, snap.stage, dir, "always", nil, func(progress) {}); err != nil {
 			return fmt.Errorf("fetch the database: %w", err)
 		}
 		// Opening it brings an older schema up to date, and refuses one from a newer release.
@@ -112,7 +112,7 @@ func (s *Service) merge(ctx context.Context, rp *repo, snap *Snapshot, old *db.D
 			return err
 		}
 		s.phase("files")
-		sum, err := rp.restore(ctx, snap.ID, snap.library, s.DataDir, "never", skip, s.percent)
+		sum, err := rp.restore(ctx, snap.ID, snap.library, s.DataDir, "never", skip, s.progress)
 		// Rules first, whatever happened: a folder that is back must not be more open than it was.
 		if e := m.addMissingRules(); e != nil {
 			return e
@@ -312,7 +312,7 @@ func (s *Service) replace(ctx context.Context, rp *repo, t *Task, snap *Snapshot
 			return err
 		}
 		s.phase("files")
-		sum, err := rp.restore(ctx, snap.ID, snap.library, s.DataDir, "if-changed", skip, s.percent)
+		sum, err := rp.restore(ctx, snap.ID, snap.library, s.DataDir, "if-changed", skip, s.progress)
 		if err != nil {
 			return fmt.Errorf("restore files: %w", err)
 		}

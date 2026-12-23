@@ -1542,5 +1542,9 @@
   "audit.admin_backup_create": "Utworzono kopię zapasową",
   "audit.admin_backup_update": "Zmieniono kopię zapasową",
   "audit.admin_backup_delete": "Usunięto kopię zapasową",
-  "audit.admin_backup_restore": "Przywracanie z kopii zapasowej"
+  "audit.admin_backup_restore": "Przywracanie z kopii zapasowej",
+  "sb.progress": "{done} z {total}",
+  "sb.left": "pozostało {time}",
+  "sb.limit": "Limit szybkości w MB/s (0 = bez limitu)",
+  "sb.limitHint": "Zostawia dyski i sieć wolne dla innych zadań. Działa od następnego uruchomienia, także przy przywracaniu."
 }

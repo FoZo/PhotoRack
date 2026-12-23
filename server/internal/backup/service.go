@@ -15,6 +15,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"photorack/internal/db"
@@ -82,6 +83,7 @@ type current struct {
 	task       string
 	phase      string
 	percent    float64
+	meter      meter
 	fixed      bool // cannot be cancelled any more
 	exclusive  bool // nobody else may change the library
 	cancel     context.CancelFunc
@@ -91,9 +93,13 @@ type current struct {
 // Current is the run in progress.
 type Current struct {
 	Run
-	Phase      string  `json:"phase"`
-	Percent    float64 `json:"percent"`
-	Cancelable bool    `json:"cancelable"`
+	Phase       string  `json:"phase"`
+	Percent     float64 `json:"percent"`
+	Done        int64   `json:"done"`        // bytes gone through so far
+	Total       int64   `json:"total"`       // bytes in all, grows while the files are still being counted
+	Speed       int64   `json:"speed"`       // bytes per second lately, 0 = not known
+	SecondsLeft int64   `json:"secondsLeft"` // 0 = not known
+	Cancelable  bool    `json:"cancelable"`
 }
 
 func (s *Service) now() time.Time {
@@ -183,7 +189,11 @@ func (s *Service) Running() *Current {
 	if s.cur == nil {
 		return nil
 	}
-	return &Current{Run: s.cur.run, Phase: s.cur.phase, Percent: s.cur.percent, Cancelable: !s.cur.fixed}
+	c := &Current{Run: s.cur.run, Phase: s.cur.phase, Percent: s.cur.percent, Cancelable: !s.cur.fixed, Done: s.cur.meter.done, Total: s.cur.meter.total}
+	if c.Speed = s.cur.meter.speed(s.now()); c.Speed > 0 && c.Total > c.Done {
+		c.SecondsLeft = (c.Total - c.Done) / c.Speed
+	}
+	return c
 }
 
 // Exclusive reports that a replacing restore is changing the library: writes must wait.
@@ -218,15 +228,16 @@ func (s *Service) Cancel() bool {
 func (s *Service) phase(name string) {
 	s.mu.Lock()
 	if s.cur != nil {
-		s.cur.phase, s.cur.percent = name, 0
+		s.cur.phase, s.cur.percent, s.cur.meter = name, 0, meter{}
 	}
 	s.mu.Unlock()
 }
 
-func (s *Service) percent(p float64) {
+func (s *Service) progress(p progress) {
 	s.mu.Lock()
 	if s.cur != nil {
-		s.cur.percent = p
+		s.cur.percent = p.Percent
+		s.cur.meter.add(s.now(), p.Done+p.Written, p.Total)
 	}
 	s.mu.Unlock()
 }
@@ -392,7 +403,7 @@ func (s *Service) snapshot(ctx context.Context, rp *repo, t *Task, r *Run, w *wa
 		}
 	}
 	s.phase("copy")
-	sum, incomplete, err := rp.backup(ctx, paths, excludes, s.percent)
+	sum, incomplete, err := rp.backup(ctx, paths, excludes, s.progress)
 	if err != nil {
 		return err
 	}
@@ -471,11 +482,20 @@ func (s *Service) CheckFolderRoot() error {
 	}
 	f, err := os.CreateTemp(s.FolderRoot, ".photorack-write-test-*")
 	if err != nil {
+		if sameDevice(s.FolderRoot, filepath.Dir(s.FolderRoot)) {
+			// The image has an empty folder of that name.
+			return fmt.Errorf("nothing is mounted at %s: docker-compose.yml is older than 1.13.0, take the new one", s.FolderRoot)
+		}
 		return fmt.Errorf("the backup folder %s is not writable for the server's user (uid %d)", s.FolderRoot, os.Getuid())
 	}
 	f.Close()
 	os.Remove(f.Name())
 	return nil
+}
+
+func sameDevice(a, b string) bool {
+	var x, y syscall.Stat_t
+	return syscall.Stat(a, &x) == nil && syscall.Stat(b, &y) == nil && x.Dev == y.Dev
 }
 
 // prepare is the first contact of a new task with its destination: it pins the SSH host key and

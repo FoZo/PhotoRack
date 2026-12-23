@@ -1528,5 +1528,9 @@
   "audit.admin_backup_create": "Cópia de segurança criada",
   "audit.admin_backup_update": "Cópia de segurança alterada",
   "audit.admin_backup_delete": "Cópia de segurança removida",
-  "audit.admin_backup_restore": "Restauro a partir de uma cópia"
+  "audit.admin_backup_restore": "Restauro a partir de uma cópia",
+  "sb.progress": "{done} de {total}",
+  "sb.left": "faltam {time}",
+  "sb.limit": "Limite de velocidade em MB/s (0 = sem limite)",
+  "sb.limitHint": "Deixa os discos e a rede livres para outras coisas. Aplica-se a partir da próxima execução, também ao restaurar."
 }

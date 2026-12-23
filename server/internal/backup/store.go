@@ -63,6 +63,7 @@ type Task struct {
 	KeepDaily   int     `json:"keepDaily"`
 	KeepWeekly  int     `json:"keepWeekly"`
 	KeepMonthly int     `json:"keepMonthly"`
+	LimitMB     int     `json:"limitMB"` // MiB/s, 0 = none
 	Secrets     Secrets `json:"-"`
 
 	createdAt int64
@@ -128,6 +129,9 @@ func (t *Task) validate() error {
 		if k < 0 || k > 1000 {
 			return bad("keep", "0 to 1000")
 		}
+	}
+	if t.LimitMB < 0 || t.LimitMB > 100000 {
+		return bad("limitMB", "must be 0 (no limit) to 100000")
 	}
 	if t.KeepDaily+t.KeepWeekly+t.KeepMonthly == 0 {
 		return bad("keep", "at least one version must be kept")
@@ -204,7 +208,7 @@ func (s *Service) repo(t *Task) (*repo, error) {
 	if t.secretErr != nil {
 		return nil, t.secretErr
 	}
-	r := &repo{bin: s.Restic, password: t.Secrets.Password, cache: filepath.Join(s.dir(), "cache"), tmp: filepath.Join(s.dir(), "tmp")}
+	r := &repo{bin: s.Restic, password: t.Secrets.Password, limit: t.LimitMB, cache: filepath.Join(s.dir(), "cache"), tmp: filepath.Join(s.dir(), "tmp")}
 	g := t.Target
 	switch t.Kind {
 	case KindFolder:
@@ -238,14 +242,14 @@ func (s *Service) repo(t *Task) (*repo, error) {
 	return r, nil
 }
 
-const taskCols = `id,name,enabled,kind,config,secrets_enc,encrypted,photos,vaults,at,weekday,keep_daily,keep_weekly,keep_monthly,created_at`
+const taskCols = `id,name,enabled,kind,config,secrets_enc,encrypted,photos,vaults,at,weekday,keep_daily,keep_weekly,keep_monthly,limit_mb,created_at`
 
 func (s *Service) scanTask(row interface{ Scan(...any) error }) (*Task, error) {
 	t := &Task{}
 	var cfg string
 	var sec []byte
 	if err := row.Scan(&t.ID, &t.Name, &t.Enabled, &t.Kind, &cfg, &sec, &t.Encrypted, &t.Photos, &t.Vaults, &t.At, &t.Weekday,
-		&t.KeepDaily, &t.KeepWeekly, &t.KeepMonthly, &t.createdAt); err != nil {
+		&t.KeepDaily, &t.KeepWeekly, &t.KeepMonthly, &t.LimitMB, &t.createdAt); err != nil {
 		return nil, err
 	}
 	if err := json.Unmarshal([]byte(cfg), &t.Target); err != nil {
@@ -320,8 +324,8 @@ func (s *Service) Create(ctx context.Context, t *Task) (existing bool, err error
 		return false, err
 	}
 	t.createdAt = s.now().Unix()
-	res, err := s.DB.W.ExecContext(ctx, `INSERT INTO backup_tasks(name,enabled,kind,config,secrets_enc,encrypted,photos,vaults,at,weekday,keep_daily,keep_weekly,keep_monthly,created_at)
-		VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, t.Name, t.Enabled, t.Kind, string(cfg), sec, t.Encrypted, t.Photos, t.Vaults, t.At, t.Weekday, t.KeepDaily, t.KeepWeekly, t.KeepMonthly, t.createdAt)
+	res, err := s.DB.W.ExecContext(ctx, `INSERT INTO backup_tasks(name,enabled,kind,config,secrets_enc,encrypted,photos,vaults,at,weekday,keep_daily,keep_weekly,keep_monthly,limit_mb,created_at)
+		VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, t.Name, t.Enabled, t.Kind, string(cfg), sec, t.Encrypted, t.Photos, t.Vaults, t.At, t.Weekday, t.KeepDaily, t.KeepWeekly, t.KeepMonthly, t.LimitMB, t.createdAt)
 	if err != nil {
 		return false, err
 	}
@@ -344,11 +348,12 @@ func (s *Service) Update(ctx context.Context, id int64, in *Task) (*Task, error)
 	serr := t.secretErr
 	t.Name, t.Enabled, t.Photos, t.Vaults, t.At, t.Weekday = in.Name, in.Enabled, in.Photos, in.Vaults, in.At, in.Weekday
 	t.KeepDaily, t.KeepWeekly, t.KeepMonthly = in.KeepDaily, in.KeepWeekly, in.KeepMonthly
+	t.LimitMB = in.LimitMB
 	if err := t.validate(); err != nil && serr == nil {
 		return nil, err
 	}
-	_, err = s.DB.W.ExecContext(ctx, `UPDATE backup_tasks SET name=?,enabled=?,photos=?,vaults=?,at=?,weekday=?,keep_daily=?,keep_weekly=?,keep_monthly=? WHERE id=?`,
-		t.Name, t.Enabled, t.Photos, t.Vaults, t.At, t.Weekday, t.KeepDaily, t.KeepWeekly, t.KeepMonthly, id)
+	_, err = s.DB.W.ExecContext(ctx, `UPDATE backup_tasks SET name=?,enabled=?,photos=?,vaults=?,at=?,weekday=?,keep_daily=?,keep_weekly=?,keep_monthly=?,limit_mb=? WHERE id=?`,
+		t.Name, t.Enabled, t.Photos, t.Vaults, t.At, t.Weekday, t.KeepDaily, t.KeepWeekly, t.KeepMonthly, t.LimitMB, id)
 	return t, err
 }
 

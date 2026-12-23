@@ -7,6 +7,16 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.14.0] - 2026-12-23
+
+### Added
+- Admin > Backups shows how much is copied, the speed and the time left while a backup or a restore runs.
+- A speed limit for each backup, so that it leaves the disks and the network free for other things.
+
+### Changed
+- When the backup folder is not mounted because `docker-compose.yml` is older than 1.13.0, Admin > Backups says
+  so instead of reporting a folder that is not writable.
+
 ## [1.13.0] - 2026-12-23
 
 ### Added
@@ -578,7 +588,8 @@ All notable changes to PhotoRack are documented here. The format follows
 - Android app with background backup of the camera roll.
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
-[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.13.0...HEAD
+[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.14.0...HEAD
+[1.14.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.14.0
 [1.13.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.13.0
 [1.12.2]: https://github.com/FoZo/PhotoRack/releases/tag/v1.12.2
 [1.12.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.12.1

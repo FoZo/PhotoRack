@@ -1514,5 +1514,9 @@
   "audit.admin_backup_create": "Backup created",
   "audit.admin_backup_update": "Backup changed",
   "audit.admin_backup_delete": "Backup removed",
-  "audit.admin_backup_restore": "Restore from a backup"
+  "audit.admin_backup_restore": "Restore from a backup",
+  "sb.progress": "{done} of {total}",
+  "sb.left": "{time} left",
+  "sb.limit": "Speed limit in MB/s (0 = no limit)",
+  "sb.limitHint": "Leaves the disks and the network free for other things. Applies from the next run on, also to restoring."
 }

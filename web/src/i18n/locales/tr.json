@@ -1514,5 +1514,9 @@
   "audit.admin_backup_create": "Yedek oluşturuldu",
   "audit.admin_backup_update": "Yedek değiştirildi",
   "audit.admin_backup_delete": "Yedek kaldırıldı",
-  "audit.admin_backup_restore": "Yedekten geri yükleme"
+  "audit.admin_backup_restore": "Yedekten geri yükleme",
+  "sb.progress": "{done} / {total}",
+  "sb.left": "{time} kaldı",
+  "sb.limit": "MB/sn cinsinden hız sınırı (0 = sınırsız)",
+  "sb.limitHint": "Diskleri ve ağı başka işler için boş bırakır. Bir sonraki çalıştırmadan itibaren, geri yüklemede de geçerlidir."
 }

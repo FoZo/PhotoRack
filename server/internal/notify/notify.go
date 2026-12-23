@@ -19,11 +19,12 @@ const (
 	GroupAccount   = "account"   // password, 2FA, administrator and full-access changes
 	GroupLogin     = "login"     // every sign-in
 	GroupLinks     = "links"     // public links created and downloaded through
+	GroupBackup    = "backup"    // a scheduled backup failed
 )
 
 // DefaultEvents is the selection of a new configuration.
 func DefaultEvents() map[string]bool {
-	return map[string]bool{GroupNewLogin: true, GroupSessionIP: true, GroupFailures: true, GroupAccount: true, GroupLogin: false, GroupLinks: false}
+	return map[string]bool{GroupNewLogin: true, GroupSessionIP: true, GroupFailures: true, GroupAccount: true, GroupLogin: false, GroupLinks: false, GroupBackup: true}
 }
 
 // Channel kinds.
@@ -153,7 +154,11 @@ func (s *Service) ChannelStatus(id string) Status {
 func (s *Service) Wants(group string) bool { return wants(s.Config(), group) }
 
 func wants(c Config, group string) bool {
-	if !c.Enabled || !c.Events[group] {
+	on, known := c.Events[group]
+	if !known && group == GroupBackup {
+		on = true // settings stored before this group existed
+	}
+	if !c.Enabled || !on {
 		return false
 	}
 	for _, ch := range c.Channels {

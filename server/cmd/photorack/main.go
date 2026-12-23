@@ -12,19 +12,23 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"os/exec"
 	"os/signal"
 	"path/filepath"
 	"strings"
 	"syscall"
 	"time"
+	_ "time/tzdata" // TZ works without the zone files in the image
 
 	"golang.org/x/term"
 
 	"photorack/internal/api"
 	"photorack/internal/audit"
 	"photorack/internal/auth"
+	"photorack/internal/backup"
 	"photorack/internal/config"
 	"photorack/internal/db"
+	"photorack/internal/egress"
 	"photorack/internal/faces"
 	"photorack/internal/geo"
 	"photorack/internal/jobs"
@@ -73,6 +77,11 @@ func setup(isServer bool) (*app, error) {
 		}
 	}
 	dbPath := filepath.Join(cfg.StateDir, legacy.NewDBName)
+	if isServer {
+		if err := backup.ApplyPending(cfg.StateDir, legacy.NewDBName, log); err != nil {
+			return nil, fmt.Errorf("put the restored database in place: %w", err)
+		}
+	}
 	// A missing database next to existing identity markers means the state volume is probably not
 	// mounted: never create a fresh empty database silently.
 	if err := storage.CheckNewDB(cfg.DataDir, cfg.StateDir, dbPath, cfg.AllowNewDB || forceNewDB); err != nil {
@@ -136,6 +145,10 @@ func main() {
 		fmt.Printf("photorack %s (commit %s, built %s)\n", v, orDash(c), orDash(b))
 	case "backup":
 		err = backupCmd(args)
+	case "sftp-pipe": // internal: started by restic, see internal/backup
+		err = backup.SFTPPipe()
+	case "egress-proxy":
+		err = egressCmd()
 	case "storage":
 		err = storageCmd(args)
 	case "geodata":
@@ -470,8 +483,17 @@ func serve() error {
 		log.Info("faces enabled", "ml", cfg.MLURL, "threshold", cfg.FaceThreshold, "minCluster", cfg.FaceMinCluster)
 	}
 
+	rootCtx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer cancel()
+	restart := false
+	self, _ := os.Executable()
+	restic, _ := exec.LookPath("restic")
+	bk := &backup.Service{DB: a.db, Log: log, Key: cfg.SecretKey, KeyFromEnv: cfg.SecretKeyFromEnv, DBPath: filepath.Join(cfg.StateDir, legacy.NewDBName),
+		DataDir: res.Root, StateDir: cfg.StateDir, FolderRoot: cfg.BackupDir, Restic: restic, Self: self, Proxy: cfg.EgressProxy, Version: config.Version,
+		Blocked: a.stor.Blocked, Rescan: sc.FullScanWait, Restart: func() { restart = true; cancel() }}
+
 	srv := api.NewServer(&api.Server{Cfg: cfg, DB: a.db, Auth: a.auth, Audit: audit.New(a.db), Res: res, Lib: &library.Lib{DB: a.db}, Scan: sc,
-		Tools: tools, Exif: exif, Thumbs: thumbs, Trans: trans, Jobs: wk, Faces: fs, Load: gov, Geo: gs, Storage: a.stor, Log: log})
+		Tools: tools, Exif: exif, Thumbs: thumbs, Trans: trans, Jobs: wk, Faces: fs, Load: gov, Geo: gs, Storage: a.stor, Backup: bk, Log: log})
 	a.stor.OnRecover = func() {
 		select {
 		case srv.Rescan <- "":
@@ -515,9 +537,9 @@ func serve() error {
 		}
 	}
 
-	rootCtx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer cancel()
 	go a.stor.Run(rootCtx)
+	bkdone := make(chan struct{})
+	go func() { bk.Run(rootCtx); close(bkdone) }()
 	done := make(chan struct{})
 	go func() { sc.Run(rootCtx, cfg.ScanInterval, srv.Rescan); close(done) }()
 	wdone := make(chan struct{})
@@ -557,7 +579,34 @@ func serve() error {
 	<-wdone
 	<-bgdone
 	<-bgdone
+	<-bkdone
+	if restart {
+		// Start over in the same process, so that it does not depend on who supervises it.
+		log.Info("restarting with the restored database")
+		exif.Close()
+		a.db.Close()
+		return syscall.Exec(self, os.Args, os.Environ())
+	}
 	log.Info("bye")
+	return nil
+}
+
+// egressCmd is the allow-list proxy between the app, which has no internet access, and the hosts
+// backups go to.
+func egressCmd() error {
+	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
+	allow, err := egress.ParseAllow(config.Getenv("PHOTORACK_EGRESS_ALLOW"))
+	if err != nil {
+		return fmt.Errorf("PHOTORACK_EGRESS_ALLOW: %w", err)
+	}
+	srv := &http.Server{Addr: ":3128", Handler: egress.Handler(allow, log), ReadHeaderTimeout: 10 * time.Second}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	go func() { <-ctx.Done(); srv.Close() }()
+	log.Info("egress proxy listening", "addr", srv.Addr, "allowed", len(allow))
+	if err := srv.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
+		return err
+	}
 	return nil
 }
 

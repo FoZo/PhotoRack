@@ -49,6 +49,19 @@ func (s *Scanner) Roots(ctx context.Context) []string {
 	return roots
 }
 
+// FullScanWait is FullScan that first waits for a scan already running: files that appeared after
+// that one passed by are indexed for sure when it returns.
+func (s *Scanner) FullScanWait(ctx context.Context) error {
+	for s.running.Load() {
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(200 * time.Millisecond):
+		}
+	}
+	return s.FullScan(ctx)
+}
+
 // FullScan walks the whole library and reconciles the index.
 func (s *Scanner) FullScan(ctx context.Context) error {
 	if !s.running.CompareAndSwap(false, true) {

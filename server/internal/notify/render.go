@@ -49,12 +49,14 @@ var titles = map[string]text{
 	"session_ip_denied":          {"Отворена сесия е отказана от неразрешен адрес", "An open session was refused at an address that is not allowed"},
 	"private_space_access":       {"Отворено чуждо лично пространство", "Another user's personal space was opened"},
 	"admin_security":             {"Променени настройки за сигурност", "Security settings changed"},
+	"backup_failed":              {"Резервното копие не успя", "A backup failed"},
 	"link_create":                {"Нов публичен линк", "New public link"},
 	"link_download":              {"Изтегляне през публичен линк", "Download through a public link"},
 }
 
 var labels = map[string]text{
 	"user":    {"Потребител", "User"},
+	"backup":  {"Копие", "Backup"},
 	"target":  {"Засегнат профил", "Account concerned"},
 	"ip":      {"IP адрес", "IP address"},
 	"topip":   {"Най-много от IP адрес", "Most from IP address"},
@@ -130,6 +132,8 @@ func Render(lang string, ev Event) Message {
 		} else {
 			add("ip", ev.IP)
 		}
+	case "backup_failed":
+		add("backup", clean(ev.Target, 120))
 	default:
 		add("user", ev.User)
 		add("target", ev.Target)

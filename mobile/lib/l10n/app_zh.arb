@@ -725,5 +725,6 @@
   "castPlay": "播放",
   "castPause": "暂停",
   "castBack10": "后退 10 秒",
-  "castForward10": "快进 10 秒"
+  "castForward10": "快进 10 秒",
+  "inboxBackupFailed": "备份 {name} 失败"
 }

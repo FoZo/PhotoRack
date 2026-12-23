@@ -725,5 +725,6 @@
   "castPlay": "Afspelen",
   "castPause": "Pauzeren",
   "castBack10": "10 seconden terug",
-  "castForward10": "10 seconden vooruit"
+  "castForward10": "10 seconden vooruit",
+  "inboxBackupFailed": "De back-up {name} is mislukt"
 }

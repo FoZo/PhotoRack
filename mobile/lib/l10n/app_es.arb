@@ -725,5 +725,6 @@
   "castPlay": "Reproducir",
   "castPause": "Pausa",
   "castBack10": "Retroceder 10 segundos",
-  "castForward10": "Avanzar 10 segundos"
+  "castForward10": "Avanzar 10 segundos",
+  "inboxBackupFailed": "La copia de seguridad {name} ha fallado"
 }

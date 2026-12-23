@@ -113,7 +113,7 @@ func (s *Server) backupTaskJSON(ctx context.Context, t *backup.Task) backupTaskO
 func (s *Server) backupStatus(w http.ResponseWriter, r *http.Request) error {
 	now := time.Now()
 	zone, _ := now.Zone()
-	out := map[string]any{"available": s.Backup != nil && s.Backup.Restic != "", "tasks": []any{}, "running": nil, "runs": []any{},
+	out := map[string]any{"available": s.Backup != nil && s.Backup.Restic != "", "tasks": []any{}, "running": nil, "restarting": false, "runs": []any{},
 		"serverTime": now.Format("15:04"), "timeZone": zone}
 	if s.Backup == nil {
 		writeJSON(w, 200, out)
@@ -144,7 +144,7 @@ func (s *Server) backupStatus(w http.ResponseWriter, r *http.Request) error {
 	if k, err := s.Backup.PublicKey(); err == nil {
 		out["sshKey"] = k
 	}
-	out["proxied"] = s.Backup.Proxy != ""
+	out["proxied"], out["restarting"] = s.Backup.Proxy != "", s.Backup.Restarting()
 	writeJSON(w, 200, out)
 	return nil
 }

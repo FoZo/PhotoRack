@@ -1324,5 +1324,6 @@
   "castPlay": "Пусни",
   "castPause": "Пауза",
   "castBack10": "Назад 10 секунди",
-  "castForward10": "Напред 10 секунди"
+  "castForward10": "Напред 10 секунди",
+  "inboxBackupFailed": "Резервното копие {name} не успя"
 }

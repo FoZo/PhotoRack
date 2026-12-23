@@ -196,6 +196,13 @@ func (s *Service) Exclusive() bool {
 	return s.restarting || (s.cur != nil && s.cur.exclusive)
 }
 
+// Restarting reports that a replacing restore is done and the server is about to start again.
+func (s *Service) Restarting() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.restarting
+}
+
 // Cancel stops the run in progress. It reports whether there was one that can be stopped.
 func (s *Service) Cancel() bool {
 	s.mu.Lock()

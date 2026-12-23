@@ -725,5 +725,6 @@
   "castPlay": "चलाएँ",
   "castPause": "रोकें",
   "castBack10": "10 सेकंड पीछे",
-  "castForward10": "10 सेकंड आगे"
+  "castForward10": "10 सेकंड आगे",
+  "inboxBackupFailed": "बैकअप {name} विफल रहा"
 }

@@ -591,7 +591,7 @@ export interface PowAnswer extends PowChallenge {
 export type CaptchaMode = 'off' | 'auto' | 'always'
 export type ChannelKind = 'email' | 'ntfy' | 'pushover' | 'webhook'
 export type ChannelSecret = 'token' | 'password' | 'header'
-export const NOTIFY_EVENTS = ['newLogin', 'sessionIp', 'failures', 'account', 'login', 'links'] as const
+export const NOTIFY_EVENTS = ['newLogin', 'sessionIp', 'failures', 'account', 'login', 'links', 'backup'] as const
 export type NotifyEvent = (typeof NOTIFY_EVENTS)[number]
 
 /** Secrets are write-only: missing = keep the stored one, '' = remove it. */
@@ -714,6 +714,97 @@ export interface BackupDevice {
   startedAt: string | null
   finishedAt: string | null
   updatedAt: string
+}
+
+export type BackupKind = 'folder' | 'sftp' | 's3'
+
+export interface BackupTarget {
+  path?: string
+  host?: string
+  port?: number
+  user?: string
+  endpoint?: string
+  bucket?: string
+  region?: string
+  accessKey?: string
+}
+
+/** What can be changed later; the destination and the encryption cannot. */
+export interface BackupTaskSettings {
+  name: string
+  enabled: boolean
+  photos: boolean
+  vaults: boolean
+  at: string
+  /** 0 = Sunday, -1 = every day */
+  weekday: number
+  keepDaily: number
+  keepWeekly: number
+  keepMonthly: number
+}
+
+export interface BackupTaskNew extends BackupTaskSettings {
+  kind: BackupKind
+  target: BackupTarget
+  encrypted: boolean
+  password?: string
+  sshPassword?: string
+  secretKey?: string
+}
+
+export interface BackupRun {
+  id: number
+  taskId: number
+  kind: 'backup' | 'merge' | 'replace'
+  scheduled: boolean
+  status: 'running' | 'ok' | 'warning' | 'failed' | 'cancelled'
+  snapshot: string
+  result: Record<string, number>
+  error: string
+  startedAt: string
+  finishedAt: string | null
+}
+
+export interface BackupTask extends BackupTaskSettings {
+  id: number
+  kind: BackupKind
+  target: BackupTarget
+  encrypted: boolean
+  nextRunAt: string | null
+  lastRun: BackupRun | null
+  lastSuccess: string | null
+}
+
+export interface ServerBackup {
+  available: boolean
+  tasks: BackupTask[]
+  runs: BackupRun[]
+  running: (BackupRun & { phase: string; percent: number; cancelable: boolean }) | null
+  restarting: boolean
+  serverTime: string
+  timeZone: string
+  sshKey?: string
+  proxied?: boolean
+  folder?: { path: string; ready: boolean; error: string | null; freeBytes: number; totalBytes: number }
+}
+
+export interface BackupSnapshot {
+  id: string
+  time: string
+  bytes: number
+  files: number
+  photos: boolean
+}
+
+export interface BackupRestore {
+  snapshot: string
+  mode: 'merge' | 'replace'
+  files: boolean
+  albums: boolean
+  favorites: boolean
+  people: boolean
+  shares: boolean
+  password: string
 }
 
 export interface AdminStatus {

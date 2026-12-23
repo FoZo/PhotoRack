@@ -7,6 +7,21 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- **Backups of the server in Admin > Backups**: scheduled copies of the database and settings and, if you
+  want, the photos and vaults, to a folder (another disk), another computer (SSH/SFTP) or S3 storage. Only what
+  changed is copied, several versions are kept (daily, weekly, monthly), and the copy can be encrypted with a
+  password. A failed backup is announced to the administrators.
+- Restore by date: *merge* brings back what is missing and touches nothing else, *full replace* makes everything as
+  it was, with newer photos in the trash and the present state saved first. It also works on a freshly
+  installed server. Guide: [docs/BACKUP.md](docs/BACKUP.md).
+
+### Upgrade notes
+- **Take the new `docker-compose.yml`** (or `docker-compose.gpu.yml`) for backups: it mounts the backup folder
+  (`PHOTORACK_BACKUP_HOST_DIR`, default `./backup`) and adds the small `egress` service. The app still has no
+  internet access; `egress` connects only to the addresses in `PHOTORACK_EGRESS_ALLOW`, none by default. Set
+  `TZ` in `.env` for the hour of the backups.
+
 ## [1.12.1] - 2026-12-22
 
 ### Fixed

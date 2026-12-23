@@ -30,6 +30,7 @@ String inboxText(BuildContext context, InboxItem it) {
     'new_people' => l.inboxNewPeople,
     'shared_add' => l.inboxSharedAdd(by, name),
     'link_opened' => l.inboxLinkOpened(name),
+    'backup_failed' => l.inboxBackupFailed(name),
     _ => it.kind,
   };
 }
@@ -38,6 +39,7 @@ String inboxText(BuildContext context, InboxItem it) {
 String inboxTarget(InboxItem it) => switch (it.kind) {
       'album_share' => '/albums/${it.data['albumId']}',
       'new_people' => '/more/people',
+      'backup_failed' => '/more',
       'shared_add' => '/folders/browse?path=${Uri.encodeQueryComponent('/${it.data['path'] ?? 'shared'}')}',
       _ => '/more/shared',
     };
@@ -139,6 +141,7 @@ class _InboxPageState extends ConsumerState<InboxPage> {
                               'new_people' => Icons.face_outlined,
                               'shared_add' => Icons.add_photo_alternate_outlined,
                               'link_opened' => Icons.link,
+                              'backup_failed' => Icons.warning_amber,
                               _ => Icons.notifications_none,
                             }),
                             title: Text(inboxText(c, it), style: it.read ? null : const TextStyle(fontWeight: FontWeight.w600)),

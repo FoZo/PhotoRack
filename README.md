@@ -286,6 +286,8 @@ The project was renamed from PhotoFolder to PhotoRack. Existing installations ke
 
 ### Backups
 
+Use Admin > Backups ([docs/BACKUP.md](docs/BACKUP.md)), or do it by hand:
+
 Back up the photo directory (`PHOTORACK_DATA_HOST_DIR`), the state volume and `.env` (it holds
 the secret key). Details and a consistent SQLite copy command are in "Backup advice" below. The
 state volume lives under `/var/lib/docker/volumes/photorack_photorack-state/_data`; a simple way to
@@ -549,6 +551,10 @@ redone on the CPU, so turning this on never costs a video.
 - Public links use 256-bit random tokens, can expire, can be password protected and are read-only.
 
 ## Backup advice
+
+The simplest way is **Admin > Backups**: scheduled copies of the database and, if you want, the photos to another
+disk, another computer (SFTP) or S3, with versions, encryption and restore by date. See
+[docs/BACKUP.md](docs/BACKUP.md). To do it with your own tools:
 
 1. **The library (`/photos`) is the valuable part.** Back it up like any file tree (restic, borg,
    rsync, ZFS/btrfs snapshots), offsite. Include `.photorack/trash` if you want deleted items

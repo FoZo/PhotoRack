@@ -562,7 +562,7 @@ All notable changes to PhotoRack are documented here. The format follows
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
 [Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.12.2...HEAD
-[1.12.2]: https://github.com/FoZo/PhotoRack/compare/v1.12.1...v1.12.2
+[1.12.2]: https://github.com/FoZo/PhotoRack/releases/tag/v1.12.2
 [1.12.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.12.1
 [1.12.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.12.0
 [1.11.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.11.0

@@ -503,6 +503,7 @@ func (s *Service) prepare(ctx context.Context, t *Task) (existing bool, err erro
 	if err != nil {
 		return false, err
 	}
+	rp.hasty = true
 	err = s.ready(ctx, rp, t, false)
 	if err == nil {
 		return true, nil
@@ -526,6 +527,7 @@ func (s *Service) Snapshots(ctx context.Context, id int64) ([]Snapshot, error) {
 	if err != nil {
 		return nil, err
 	}
+	rp.hasty = true
 	if err := s.ready(ctx, rp, t, false); err != nil {
 		return nil, err
 	}

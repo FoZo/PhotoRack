@@ -16,6 +16,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"regexp"
 	"strings"
 	"time"
 )
@@ -27,6 +28,7 @@ var (
 	ErrLocked        = errors.New("another program is using this backup")
 	ErrBusy          = errors.New("a backup or restore is already running")
 	ErrNoRestic      = errors.New("restic is not installed")
+	ErrSSHAuth       = errors.New("the SSH server refused the sign-in: check the user, the password or the key")
 )
 
 // restic exit codes (0.17 and newer).
@@ -51,6 +53,7 @@ type repo struct {
 	opts     []string // extra global options
 	cache    string
 	tmp      string
+	hasty    bool // someone is waiting for the answer: give up when restic starts repeating itself
 }
 
 func (r *repo) command(ctx context.Context, args ...string) *exec.Cmd {
@@ -73,8 +76,14 @@ func (r *repo) command(ctx context.Context, args ...string) *exec.Cmd {
 
 // run executes restic and hands every line of its output to line (nil = ignore).
 func (r *repo) run(ctx context.Context, line func([]byte), args ...string) error {
+	outer := ctx
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
 	cmd := r.command(ctx, args...)
 	var stderr tail
+	if r.hasty {
+		stderr.giveUp = cancel
+	}
 	cmd.Stderr = &stderr
 	out, err := cmd.StdoutPipe()
 	if err != nil {
@@ -101,8 +110,11 @@ func (r *repo) run(ctx context.Context, line func([]byte), args ...string) error
 	if err == nil {
 		return nil
 	}
-	if ctx.Err() != nil {
-		return ctx.Err()
+	if stderr.reason != "" && ctx.Err() != nil && !errors.Is(outer.Err(), context.Canceled) {
+		return &resticError{msg: stderr.reason}
+	}
+	if outer.Err() != nil {
+		return outer.Err()
 	}
 	var ee *exec.ExitError
 	if errors.As(err, &ee) {
@@ -134,6 +146,11 @@ func (e *resticError) Error() string {
 // message is the useful part of restic's error output: its last line, taken out of JSON.
 func message(s string) string {
 	lines := strings.Split(strings.TrimSpace(s), "\n")
+	for _, l := range lines { // sftp-pipe says why; restic then only sees a closed connection
+		if _, why, ok := strings.Cut(l, ": error: "); ok && strings.HasPrefix(l, "subprocess ") {
+			return strings.ToValidUTF8(why, "")
+		}
+	}
 	for i := len(lines) - 1; i >= 0; i-- {
 		l := strings.TrimSpace(lines[i])
 		var m struct {
@@ -157,10 +174,25 @@ func message(s string) string {
 	return ""
 }
 
+// retrying is what restic prints when it repeats a request, which it does for up to 15 minutes even
+// when the bucket does not exist or the key is wrong. The reason comes after it.
+var retrying = regexp.MustCompile(`retrying after [^:]+: (.+)`)
+
 // tail keeps the end of a stream.
-type tail struct{ b []byte }
+type tail struct {
+	b      []byte
+	giveUp func() // called at the second repeated request
+	tries  int
+	reason string // why the last request was repeated
+}
 
 func (t *tail) Write(p []byte) (int, error) {
+	if m := retrying.FindSubmatch(p); m != nil {
+		t.reason = strings.ToValidUTF8(string(m[1]), "")
+		if t.tries++; t.tries == 2 && t.giveUp != nil {
+			t.giveUp()
+		}
+	}
 	t.b = append(t.b, p...)
 	if len(t.b) > 16<<10 {
 		t.b = append([]byte(nil), t.b[len(t.b)-8<<10:]...)

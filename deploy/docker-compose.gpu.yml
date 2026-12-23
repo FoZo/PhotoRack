@@ -22,6 +22,8 @@ x-settings:
   domain: &domain ${PHOTORACK_DOMAIN:?set PHOTORACK_DOMAIN (for example photos.example.com) in .env or in docker-compose.yml}
   # Host directory with the photo library (may be an SMB/NFS mount).
   photos: &photos ${PHOTORACK_DATA_HOST_DIR:-./photos}
+  # Host directory for backups to a folder (Admin -> Backups). Best on another disk than the photos.
+  backup: &backup ${PHOTORACK_BACKUP_HOST_DIR:-./backup}
   # uid:gid the app runs as. For an existing photo folder use its owner: stat -c '%u:%g' /srv/photos
   user: &user "${PHOTORACK_UID:-1000}:${PHOTORACK_GID:-1000}"
   # Who does HTTPS: off = your own reverse proxy (PhotoRack speaks plain HTTP), auto = PhotoRack with a
@@ -66,6 +68,9 @@ services:
         if [ ! -e /state/photorack.db ] && [ -z "$$(ls -A /photos)" ]; then
           chown "$$OWNER" /photos || echo "could not change the owner of the photo directory, make it writable for $$OWNER"
         fi
+        if [ -z "$$(ls -A /backup)" ]; then
+          chown "$$OWNER" /backup || echo "could not change the owner of the backup directory, make it writable for $$OWNER"
+        fi
     environment:
       OWNER: *user
     volumes:
@@ -74,6 +79,11 @@ services:
       - type: bind
         source: *photos
         target: /photos
+        bind:
+          create_host_path: true
+      - type: bind
+        source: *backup
+        target: /backup
         bind:
           create_host_path: true
     cap_drop: [ALL]
@@ -115,6 +125,9 @@ services:
       PHOTORACK_TRUSTED_PROXIES: "172.29.0.2/32"
       # Decrypted vault scratch space lives on RAM-backed storage, never on the state volume.
       PHOTORACK_VAULT_TMP: /vault-tmp
+      # The app has no internet access. Backups to other hosts go through this proxy, which lets
+      # only the addresses in PHOTORACK_EGRESS_ALLOW through.
+      PHOTORACK_EGRESS_PROXY: http://egress:3128
       PHOTORACK_HWACCEL: vaapi # gpu
     volumes:
       # The library: the filesystem is the source of truth. Copy files in here directly
@@ -122,6 +135,11 @@ services:
       - type: bind
         source: *photos
         target: /photos
+        bind:
+          create_host_path: true
+      - type: bind
+        source: *backup
+        target: /backup
         bind:
           create_host_path: true
       # Database, thumbnails, transcodes, generated secret key, vault registry, database backups
@@ -156,6 +174,30 @@ services:
     pids_limit: 512
     mem_limit: ${PHOTORACK_MEM_LIMIT:-4g}
     cpus: ${PHOTORACK_CPU_LIMIT:-0} # 0 = no limit
+    logging: *logging
+
+  # The way out for backups to another host (SFTP, S3), and for nothing else: a proxy that connects
+  # only to the addresses listed in PHOTORACK_EGRESS_ALLOW in .env. Empty = it refuses everything.
+  egress:
+    image: ghcr.io/fozo/photorack:${PHOTORACK_VERSION:-latest}
+    # build: ..
+    command: ["egress-proxy"]
+    restart: unless-stopped
+    user: *user
+    environment:
+      PHOTORACK_EGRESS_ALLOW: ${PHOTORACK_EGRESS_ALLOW:-}
+    networks:
+      internal:
+        ipv4_address: 172.29.0.12
+      edge: {}
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    healthcheck:
+      disable: true # the check in the image is for the server
+    pids_limit: 64
+    mem_limit: 128m
     logging: *logging
 
   # Face detection and embeddings (see ml/README.md). Reachable only from the app over the
@@ -327,8 +369,9 @@ volumes:
 # `internal` has no route to the outside world; the app and the ml service live only there, so a
 # compromised media parser cannot call out or exfiltrate data. Caddy is also on `edge`, the only
 # network with internet access and published ports; ml-models, which only downloads the model and
-# exits, is on `edge` alone. The fixed subnet lets PHOTORACK_TRUSTED_PROXIES
-# name exactly the Caddy container: change the subnet, the three addresses and that value together
+# exits, is on `edge` alone; so is egress, which connects only to the backup addresses you
+# list. The fixed subnet lets PHOTORACK_TRUSTED_PROXIES
+# name exactly the Caddy container: change the subnet, the four addresses and that value together
 # if it collides with something on your host.
 networks:
   internal:

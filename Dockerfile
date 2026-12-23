@@ -80,7 +80,8 @@ LABEL org.opencontainers.image.title="PhotoRack" \
       org.opencontainers.image.licenses="AGPL-3.0-only" \
       org.opencontainers.image.description="Self-hosted photo and video library"
 # ffmpeg: video thumbnails, transcoding, edits. imagemagick + coder modules: image thumbnails/edits
-# incl. HEIC/AVIF (libheif with libde265/aom) and JPEG XL. exiftool: metadata. tini: PID 1.
+# incl. HEIC/AVIF (libheif with libde265/aom) and JPEG XL. exiftool: metadata. restic: backups.
+# tini: PID 1.
 # `apk upgrade` brings the base image's own packages (busybox, OpenSSL, ...) to the newest fixed
 # versions, so that a rebuild picks up security fixes even before alpine:3.25 itself is refreshed.
 RUN set -eux; \
@@ -96,15 +97,15 @@ RUN set -eux; \
     done; \
     apk add --no-cache ca-certificates tini ffmpeg \
       imagemagick imagemagick-jpeg imagemagick-heic imagemagick-webp imagemagick-tiff imagemagick-jxl \
-      libheif aom-libs exiftool libraw-tools $gpu
+      libheif aom-libs exiftool libraw-tools restic $gpu
 
 # Restrictive ImageMagick policy (resource limits + coder allowlist). Alpine ships ImageMagick 7,
 # which reads /etc/ImageMagick-7/policy.xml (verified with `magick -list policy`).
 COPY deploy/imagemagick-policy.xml /etc/ImageMagick-7/policy.xml
 
 RUN adduser -D -u 1000 -s /sbin/nologin photorack \
- && mkdir -p /photos /state /app/web \
- && chown -R 1000:1000 /photos /state
+ && mkdir -p /photos /state /backup /app/web \
+ && chown -R 1000:1000 /photos /state /backup
 
 COPY --from=server /out/photorack /usr/local/bin/photorack
 COPY --from=web /web/dist /app/web

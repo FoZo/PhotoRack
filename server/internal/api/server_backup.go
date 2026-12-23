@@ -75,6 +75,8 @@ func backupErr(err error) error {
 		return &apiError{Status: 409, Code: "backup_busy", Msg: err.Error()}
 	case errors.Is(err, backup.ErrWrongPassword):
 		return &apiError{Status: 400, Code: "backup_wrong_password", Msg: err.Error()}
+	case errors.Is(err, backup.ErrSSHAuth):
+		return &apiError{Status: 400, Code: "backup_ssh_auth", Msg: err.Error()}
 	case errors.Is(err, egress.ErrNotAllowed):
 		return &apiError{Status: 502, Code: "backup_not_allowed", Msg: err.Error()}
 	case errors.Is(err, context.DeadlineExceeded):

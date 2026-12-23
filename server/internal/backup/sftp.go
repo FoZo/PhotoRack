@@ -85,6 +85,10 @@ func sshDial(ctx context.Context, proxy, addr, user, password, keyFile, hostKey 
 	c, chans, reqs, err := ssh.NewClientConn(conn, addr, cfg)
 	if err != nil {
 		conn.Close()
+		var ne net.Error
+		if seen != "" && (hostKey == "" || seen == hostKey) && !errors.As(err, &ne) {
+			err = ErrSSHAuth // past the host key only signing in is left; the library's message names an internal step
+		}
 		return nil, seen, err
 	}
 	conn.SetDeadline(time.Time{})
@@ -117,12 +121,16 @@ func SFTPPipe() error {
 	if err != nil {
 		return err
 	}
-	s.Stdout, s.Stderr = os.Stdout, os.Stderr
+	out, err := s.StdoutPipe() // Session.Wait and Session.Stdout do nothing for a subsystem
+	if err != nil {
+		return err
+	}
 	if err := s.RequestSubsystem("sftp"); err != nil {
 		return fmt.Errorf("the server does not offer SFTP: %w", err)
 	}
 	go func() { io.Copy(in, os.Stdin); in.Close() }()
-	return s.Wait()
+	_, err = io.Copy(os.Stdout, out)
+	return err
 }
 
 // sshKey returns the file of this server's SSH key and its public half, creating it on first use.

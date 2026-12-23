@@ -407,8 +407,6 @@
   "folders.toggleTree": "Show or hide the folder tree",
   "folders.expand": "Expand",
   "folders.collapse": "Collapse",
-  "folders.locked": "Pass-through folder: no access to its own content",
-  "folders.lockedTitle": "Pass-through folder",
   "folders.dragHint": "Drag photos onto a folder to move them (hold Ctrl or Alt to copy).",
   "folders.dropMove": "Drop to move here",
   "bulk.undone": "Move undone",

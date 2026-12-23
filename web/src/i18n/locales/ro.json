@@ -411,8 +411,6 @@
   "folders.toggleTree": "Afișează sau ascunde arborele de dosare",
   "folders.expand": "Extinde",
   "folders.collapse": "Restrânge",
-  "folders.locked": "Dosar de trecere: fără acces la propriul conținut",
-  "folders.lockedTitle": "Dosar de trecere",
   "folders.dragHint": "Trageți fotografiile pe un dosar pentru a le muta (țineți apăsat Ctrl sau Alt pentru a copia).",
   "folders.dropMove": "Plasați aici pentru a muta",
   "bulk.undone": "Mutarea a fost anulată",

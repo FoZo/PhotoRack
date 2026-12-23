@@ -411,8 +411,6 @@
   "folders.toggleTree": "Afficher ou masquer l'arborescence",
   "folders.expand": "Développer",
   "folders.collapse": "Réduire",
-  "folders.locked": "Dossier de passage : aucun accès à son propre contenu",
-  "folders.lockedTitle": "Dossier de passage",
   "folders.dragHint": "Faites glisser des photos sur un dossier pour les déplacer (maintenez Ctrl ou Alt pour copier).",
   "folders.dropMove": "Déposer pour déplacer ici",
   "bulk.undone": "Déplacement annulé",

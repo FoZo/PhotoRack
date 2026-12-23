@@ -403,8 +403,6 @@
   "folders.toggleTree": "フォルダツリーの表示 / 非表示",
   "folders.expand": "展開",
   "folders.collapse": "折りたたむ",
-  "folders.locked": "通過用フォルダ: このフォルダ自体の内容にはアクセスできません",
-  "folders.lockedTitle": "通過用フォルダ",
   "folders.dragHint": "写真をフォルダにドラッグすると移動できます (Ctrl または Alt を押しながらでコピー)。",
   "folders.dropMove": "ドロップしてここに移動",
   "bulk.undone": "移動を取り消しました",

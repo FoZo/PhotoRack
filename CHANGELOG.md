@@ -7,6 +7,13 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.14.1] - 2026-12-23
+
+### Fixed
+- Shared folders where the user can open only some of the subfolders (often "Shared" itself) looked closed, with a
+  lock and no cover. On the web and in the app they now look like every other folder. The cover is always a photo
+  the user may see.
+
 ## [1.14.0] - 2026-12-23
 
 ### Added
@@ -588,7 +595,8 @@ All notable changes to PhotoRack are documented here. The format follows
 - Android app with background backup of the camera roll.
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
-[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.14.0...HEAD
+[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.14.1...HEAD
+[1.14.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.14.1
 [1.14.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.14.0
 [1.13.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.13.0
 [1.12.2]: https://github.com/FoZo/PhotoRack/releases/tag/v1.12.2

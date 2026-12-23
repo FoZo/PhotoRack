@@ -407,8 +407,6 @@
   "folders.toggleTree": "Klasör ağacını göster veya gizle",
   "folders.expand": "Genişlet",
   "folders.collapse": "Daralt",
-  "folders.locked": "Geçiş klasörü: kendi içeriğine erişim yok",
-  "folders.lockedTitle": "Geçiş klasörü",
   "folders.dragHint": "Taşımak için fotoğrafları bir klasörün üzerine sürükleyin (kopyalamak için Ctrl veya Alt tuşunu basılı tutun).",
   "folders.dropMove": "Buraya taşımak için bırakın",
   "bulk.undone": "Taşıma geri alındı",

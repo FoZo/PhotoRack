@@ -407,8 +407,6 @@
   "folders.toggleTree": "Ordnerbaum ein- oder ausblenden",
   "folders.expand": "Aufklappen",
   "folders.collapse": "Zuklappen",
-  "folders.locked": "Durchgangsordner: kein Zugriff auf den eigenen Inhalt",
-  "folders.lockedTitle": "Durchgangsordner",
   "folders.dragHint": "Zieh Fotos auf einen Ordner, um sie zu verschieben (Strg oder Alt gedrückt halten zum Kopieren).",
   "folders.dropMove": "Hier ablegen zum Verschieben",
   "bulk.undone": "Verschieben rückgängig gemacht",

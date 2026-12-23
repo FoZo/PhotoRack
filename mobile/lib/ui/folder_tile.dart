@@ -34,8 +34,8 @@ class FolderTile extends StatelessWidget {
           child: Stack(fit: StackFit.expand, children: [
             ColoredBox(color: cs.surfaceContainerHighest),
             if (folder.isVault) Center(child: Icon(folder.vault!.locked ? Icons.lock_rounded : Icons.lock_open_rounded, size: 56, color: cs.primary.withValues(alpha: 0.7)))
-            else if (folder.coverId != null && !folder.traverseOnly) PhotoThumb(api: api, id: folder.coverId!, version: folder.coverThumbVersion, cacheWidth: 400)
-            else Center(child: Icon(folder.path == '/users' ? Icons.groups_rounded : (folder.traverseOnly ? Icons.folder_off_outlined : Icons.folder_rounded), size: 56, color: cs.primary.withValues(alpha: 0.6))),
+            else if (folder.coverId != null) PhotoThumb(api: api, id: folder.coverId!, version: folder.coverThumbVersion, cacheWidth: 400)
+            else Center(child: Icon(folder.path == '/users' ? Icons.groups_rounded : Icons.folder_rounded, size: 56, color: cs.primary.withValues(alpha: 0.6))),
             const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.center, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black87]))),
             Positioned(
               top: 8,
@@ -43,7 +43,6 @@ class FolderTile extends StatelessWidget {
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 for (final i in [
                   if (folder.shared) Icons.people_alt,
-                  if (folder.traverseOnly) Icons.lock_outline,
                   if (folder.isVault) (folder.vault!.locked ? Icons.lock : Icons.lock_open),
                   if (linked) Icons.link,
                   if (folder.favorite) Icons.favorite,
@@ -75,7 +74,7 @@ class FolderTile extends StatelessWidget {
               bottom: 8,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                 Text(localFolderName(context, folder.path, folder.name), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-                Text(folder.path == '/users' ? context.l.allUsersHint : (folder.isVault ? (folder.vault!.locked ? context.l.vaultLocked : context.l.vaultUnlocked) : (folder.traverseOnly ? context.l.traverseOnlyTitle : folderContents(context, folder))), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                Text(folder.path == '/users' ? context.l.allUsersHint : (folder.isVault ? (folder.vault!.locked ? context.l.vaultLocked : context.l.vaultUnlocked) : folderContents(context, folder)), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 12)),
               ]),
             ),
           ]),

@@ -411,8 +411,6 @@
   "folders.toggleTree": "Mostrar u ocultar el árbol de carpetas",
   "folders.expand": "Expandir",
   "folders.collapse": "Contraer",
-  "folders.locked": "Carpeta de paso: sin acceso a su propio contenido",
-  "folders.lockedTitle": "Carpeta de paso",
   "folders.dragHint": "Arrastra fotos a una carpeta para moverlas (mantén Ctrl o Alt para copiar).",
   "folders.dropMove": "Suelta para mover aquí",
   "bulk.undone": "Movimiento deshecho",

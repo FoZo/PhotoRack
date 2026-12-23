@@ -135,36 +135,50 @@ const MaxThumbPixels = 300_000_000
 // magickSem bounds concurrent ImageMagick processes independently of the thumbnail workers.
 var magickSem = make(chan struct{}, 2)
 
-// runMagick runs ImageMagick under the global concurrency limit.
-func runMagick(ctx context.Context, timeout time.Duration, tools *Tools, args ...string) ([]byte, []byte, error) {
+// runMagick runs ImageMagick under the global concurrency limit. Pixels that do not fit in memory go
+// to files in tmpDir: /tmp is a small RAM disk in the container, too small for a panorama.
+func runMagick(ctx context.Context, timeout time.Duration, tools *Tools, tmpDir string, args ...string) ([]byte, []byte, error) {
 	select {
 	case magickSem <- struct{}{}:
 		defer func() { <-magickSem }()
 	case <-ctx.Done():
 		return nil, nil, ctx.Err()
 	}
-	return Run(ctx, timeout, tools.Magick, args...)
+	return Run(ctx, timeout, tools.Magick, append([]string{"-define", "registry:temporary-path=" + tmpDir}, args...)...)
 }
 
-// pingTooLarge reads only the header of in (an ImageMagick input spec) and reports whether
-// the image exceeds MaxThumbPixels.
-func pingTooLarge(ctx context.Context, tools *Tools, in string) error {
+// pingSize reads only the header of in (an ImageMagick input spec) and returns the size of the
+// image; more than MaxThumbPixels is an error.
+func pingSize(ctx context.Context, tools *Tools, tmpDir, in string) (w, h int64, err error) {
 	args := append([]string{}, ThumbLimits...)
 	args = append(args, "-ping", in, "-format", "%w %h", "info:")
-	out, _, err := runMagick(ctx, time.Minute, tools, args...)
+	out, _, err := runMagick(ctx, time.Minute, tools, tmpDir, args...)
 	if err != nil {
-		return err
+		return 0, 0, err
 	}
 	f := strings.Fields(string(out))
 	if len(f) != 2 {
-		return errors.New("bad ping output")
+		return 0, 0, errors.New("bad ping output")
 	}
-	w, e1 := strconv.ParseInt(f[0], 10, 64)
-	h, e2 := strconv.ParseInt(f[1], 10, 64)
+	var e1, e2 error
+	w, e1 = strconv.ParseInt(f[0], 10, 64)
+	h, e2 = strconv.ParseInt(f[1], 10, 64)
 	if e1 != nil || e2 != nil || w <= 0 || h <= 0 || w*h > MaxThumbPixels {
-		return errors.New("image too large for thumbnail")
+		return 0, 0, errors.New("image too large for thumbnail")
 	}
-	return nil
+	return w, h, nil
+}
+
+// jpegSizeHint is the size libjpeg may shrink a w x h photo to while decoding it for a thumbnail of
+// edge pixels: 1.5 times the thumbnail, in the shape of the photo. The shape matters: ImageMagick
+// goes by the side that would shrink least, so with a square hint a long panorama was decoded at
+// full size because of its short side.
+func jpegSizeHint(w, h int64, edge int) string {
+	long, want := max(w, h), int64(edge*3/2)
+	if long <= want {
+		return fmt.Sprintf("%dx%d", w, h)
+	}
+	return fmt.Sprintf("%dx%d", max(1, w*want/long), max(1, h*want/long))
 }
 
 // Ensure returns the thumbnail path, generating it when missing.
@@ -246,7 +260,7 @@ func (t *Thumbs) generate(ctx context.Context, out, src, ext, category string, e
 	case CatRaw:
 		err = t.rawThumb(ctx, tmpName, src, ext, edge, t.tmp)
 	default:
-		err = t.magickThumb(ctx, tmpName, CoderForFile(src, ext), src, edge)
+		err = t.magickThumb(ctx, tmpName, CoderForFile(src, ext), src, edge, t.tmp)
 	}
 	if err != nil {
 		return fmt.Errorf("%w: %v", ErrUnsupported, err)
@@ -258,7 +272,7 @@ func (t *Thumbs) generate(ctx context.Context, out, src, ext, category string, e
 	return os.Rename(tmpName, out)
 }
 
-func (t *Thumbs) magickThumb(ctx context.Context, out, coder, src string, edge int) error {
+func (t *Thumbs) magickThumb(ctx context.Context, out, coder, src string, edge int, tmpDir string) error {
 	if t.tools.Magick == "" {
 		return ErrToolMissing
 	}
@@ -267,7 +281,8 @@ func (t *Thumbs) magickThumb(ctx context.Context, out, coder, src string, edge i
 		in = coder + ":" + in
 	}
 	geom := strconv.Itoa(edge) + "x" + strconv.Itoa(edge) + ">"
-	if err := pingTooLarge(ctx, t.tools, in); err != nil {
+	w, h, err := pingSize(ctx, t.tools, tmpDir, in)
+	if err != nil {
 		return err
 	}
 	args := append([]string{}, ThumbLimits...)
@@ -277,10 +292,10 @@ func (t *Thumbs) magickThumb(ctx context.Context, out, coder, src string, edge i
 		// the time and memory. Twice the edge was too much for the large preview: a 40 MP photo
 		// (7728 px) was decoded at full size, the pixel cache went to disk and it took 24 s instead
 		// of 2 (minutes on a NAS, so the preview failed).
-		args = append(args, "-define", fmt.Sprintf("jpeg:size=%dx%d", edge*3/2, edge*3/2))
+		args = append(args, "-define", "jpeg:size="+jpegSizeHint(w, h, edge))
 	}
 	args = append(args, in, "-auto-orient", "-thumbnail", geom, "-strip", "-quality", "80", "-define", "webp:method=4", "webp:"+out)
-	_, _, err := runMagick(ctx, 2*time.Minute, t.tools, args...)
+	_, _, err = runMagick(ctx, 2*time.Minute, t.tools, tmpDir, args...)
 	return err
 }
 
@@ -289,7 +304,7 @@ func (t *Thumbs) rawThumb(ctx context.Context, out, src, ext string, edge int, t
 		prev, err := ExtractRawPreview(ctx, t.tools, tmpDir, src)
 		if err == nil {
 			defer os.Remove(prev)
-			if err := t.magickThumb(ctx, out, "jpeg", prev, edge); err == nil {
+			if err := t.magickThumb(ctx, out, "jpeg", prev, edge, tmpDir); err == nil {
 				return nil
 			}
 		}
@@ -299,12 +314,12 @@ func (t *Thumbs) rawThumb(ctx context.Context, out, src, ext string, edge int, t
 		return ErrToolMissing
 	}
 	geom := strconv.Itoa(edge) + "x" + strconv.Itoa(edge) + ">"
-	if err := pingTooLarge(ctx, t.tools, ext+":"+src+"[0]"); err != nil {
+	if _, _, err := pingSize(ctx, t.tools, tmpDir, ext+":"+src+"[0]"); err != nil {
 		return err
 	}
 	args := append([]string{}, ThumbLimits...)
 	args = append(args, ext+":"+src+"[0]", "-auto-orient", "-thumbnail", geom, "-strip", "-quality", "80", "webp:"+out)
-	_, _, err := runMagick(ctx, 3*time.Minute, t.tools, args...)
+	_, _, err := runMagick(ctx, 3*time.Minute, t.tools, tmpDir, args...)
 	return err
 }
 
@@ -421,7 +436,7 @@ func (t *Thumbs) Render(ctx context.Context, out, src, ext, category, size strin
 	case CatRaw:
 		err = t.rawThumb(ctx, out, src, ext, edge, tmpDir)
 	default:
-		err = t.magickThumb(ctx, out, CoderForFile(src, ext), src, edge)
+		err = t.magickThumb(ctx, out, CoderForFile(src, ext), src, edge, tmpDir)
 	}
 	if err != nil {
 		return fmt.Errorf("%w: %v", ErrUnsupported, err)

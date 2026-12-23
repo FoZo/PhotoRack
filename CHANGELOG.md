@@ -22,6 +22,14 @@ All notable changes to PhotoRack are documented here. The format follows
   internet access; `egress` connects only to the addresses in `PHOTORACK_EGRESS_ALLOW`, none by default. Set
   `TZ` in `.env` for the hour of the backups.
 
+## [1.12.2] - 2026-12-23
+
+### Fixed
+- Large panoramas open: the preview failed with "The photo could not be loaded" because the photo was
+  decoded at full size and did not fit in the container's small temporary space. JPEG panoramas are
+  now decoded at a fraction of their size (and much faster), other formats use the state volume. The
+  same goes for editing them.
+
 ## [1.12.1] - 2026-12-22
 
 ### Fixed
@@ -568,7 +576,8 @@ All notable changes to PhotoRack are documented here. The format follows
 - Android app with background backup of the camera roll.
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
-[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.12.1...HEAD
+[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.12.2...HEAD
+[1.12.2]: https://github.com/FoZo/PhotoRack/releases/tag/v1.12.2
 [1.12.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.12.1
 [1.12.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.12.0
 [1.11.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.11.0

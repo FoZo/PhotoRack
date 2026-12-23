@@ -13,6 +13,8 @@ All notable changes to PhotoRack are documented here. The format follows
 - Shared folders where the user can open only some of the subfolders (often "Shared" itself) looked closed, with a
   lock and no cover. On the web and in the app they now look like every other folder. The cover is always a photo
   the user may see.
+- Web: buttons at the bottom of a dialog no longer run out of it when their texts are long, such as in the dialog
+  that changes whose face it is.
 
 ## [1.14.0] - 2026-12-23
 

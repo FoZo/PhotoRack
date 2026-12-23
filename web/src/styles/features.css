@@ -55,6 +55,7 @@
 .album-find input[type='search'] { flex: 1; border: 0; background: transparent; padding: 9px 0; outline: none; color: var(--text); }
 /* The list scrolls on its own so the search field stays in view with many albums. */
 .album-pick { max-height: min(360px, 50vh); overflow-y: auto; margin-top: 8px; }
+.person-find { width: 100%; margin-bottom: 8px; }
 .person-pick { max-height: 320px; overflow: auto; }
 .person-mini { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: var(--surface-2); flex: none; }
 .person-mini.big { width: 44px; height: 44px; }

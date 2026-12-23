@@ -31,6 +31,10 @@ Thumbnails and converted videos are left out, the server makes them again.
 2. Admin > Backups > **New backup**. Choose the place, what to copy, when, and how many versions to keep.
 3. **Copy now**, and look for "Last good copy".
 
+The first copy with photos takes long, the next ones copy only what changed. The card shows the speed and the
+time left. When a backup slows other things down, give it a **speed limit** (it applies from the next run on,
+and to restoring too).
+
 With **encryption** on, write the password down somewhere outside the server. Without it nobody can open the
 backup. A copy on another computer or at a provider should be encrypted; without encryption anyone who can
 read it sees the photos and the server key.

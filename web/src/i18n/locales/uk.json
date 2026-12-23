@@ -1542,5 +1542,9 @@
   "audit.admin_backup_create": "Резервну копію створено",
   "audit.admin_backup_update": "Резервну копію змінено",
   "audit.admin_backup_delete": "Резервну копію прибрано",
-  "audit.admin_backup_restore": "Відновлення з резервної копії"
+  "audit.admin_backup_restore": "Відновлення з резервної копії",
+  "sb.progress": "{done} з {total}",
+  "sb.left": "залишилося {time}",
+  "sb.limit": "Обмеження швидкості в МБ/с (0 = без обмеження)",
+  "sb.limitHint": "Залишає диски й мережу вільними для інших завдань. Діє з наступного запуску, також під час відновлення."
 }

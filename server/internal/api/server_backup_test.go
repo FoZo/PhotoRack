@@ -1,6 +1,7 @@
 package api
 
 import (
+	"crypto/rand"
 	"encoding/json"
 	"io"
 	"log/slog"
@@ -341,6 +342,7 @@ func TestBackupTasks(t *testing.T) {
 		"password": {"encrypted": true, "password": "short"},
 		"at":       {"at": "25:00"},
 		"keep":     {"keepDaily": 0},
+		"limitMB":  {"limitMB": -1},
 		"endpoint": {"kind": "s3", "target": map[string]any{"endpoint": "ftp://x", "bucket": "photos", "accessKey": "k"}, "secretKey": "s"},
 		"host":     {"kind": "sftp", "target": map[string]any{"host": "a b", "user": "u", "path": "/x"}},
 	} {
@@ -402,5 +404,36 @@ func TestBackupSecretsSealed(t *testing.T) {
 	}
 	if b, err := auth.Decrypt(e.srv.Cfg.SecretKey, raw); err != nil || !strings.Contains(string(b), "repo-password") {
 		t.Fatal(string(b), err)
+	}
+}
+
+// The limit is stored, can be changed, and really slows the copy down.
+func TestBackupLimit(t *testing.T) {
+	e := newBackupEnv(t)
+	noise := make([]byte, 6<<20)
+	rand.Read(noise)
+	e.put("users/bob/big.jpg", string(noise))
+	id := e.create(map[string]any{"limitMB": 500})
+	out := e.admin.mustJSON("PUT", "/admin/server-backup/tasks/"+id, task(map[string]any{"limitMB": 1}), 200)
+	if out["limitMB"] != float64(1) {
+		t.Fatalf("limit: %v", out["limitMB"])
+	}
+	start := time.Now()
+	e.admin.mustJSON("POST", "/admin/server-backup/tasks/"+id+"/run", nil, 202)
+	total := int64(0)
+	for e.srv.Backup.Running() != nil {
+		if c := e.srv.Backup.Running(); c != nil {
+			total = max(total, c.Total)
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	if r := e.wait(); r.Status != "ok" {
+		t.Fatalf("%+v", r)
+	}
+	if d := time.Since(start); d < 4*time.Second {
+		t.Errorf("6 MB at 1 MB/s took only %s", d)
+	}
+	if total < 6<<20 {
+		t.Errorf("progress total %d", total)
 	}
 }

@@ -741,6 +741,8 @@ export interface BackupTaskSettings {
   keepDaily: number
   keepWeekly: number
   keepMonthly: number
+  /** MB/s, 0 = no limit */
+  limitMB: number
 }
 
 export interface BackupTaskNew extends BackupTaskSettings {
@@ -779,7 +781,7 @@ export interface ServerBackup {
   available: boolean
   tasks: BackupTask[]
   runs: BackupRun[]
-  running: (BackupRun & { phase: string; percent: number; cancelable: boolean }) | null
+  running: (BackupRun & { phase: string; percent: number; done: number; total: number; speed: number; secondsLeft: number; cancelable: boolean }) | null
   restarting: boolean
   serverTime: string
   timeZone: string

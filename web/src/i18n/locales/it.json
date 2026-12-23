@@ -1528,5 +1528,9 @@
   "audit.admin_backup_create": "Backup creato",
   "audit.admin_backup_update": "Backup modificato",
   "audit.admin_backup_delete": "Backup rimosso",
-  "audit.admin_backup_restore": "Ripristino da un backup"
+  "audit.admin_backup_restore": "Ripristino da un backup",
+  "sb.progress": "{done} di {total}",
+  "sb.left": "{time} rimanenti",
+  "sb.limit": "Limite di velocità in MB/s (0 = nessun limite)",
+  "sb.limitHint": "Lascia dischi e rete liberi per il resto. Vale dalla prossima esecuzione, anche per il ripristino."
 }

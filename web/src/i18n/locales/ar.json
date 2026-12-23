@@ -1570,5 +1570,9 @@
   "audit.admin_backup_create": "أُنشئت نسخة احتياطية",
   "audit.admin_backup_update": "عُدّلت نسخة احتياطية",
   "audit.admin_backup_delete": "أُزيلت نسخة احتياطية",
-  "audit.admin_backup_restore": "استعادة من نسخة احتياطية"
+  "audit.admin_backup_restore": "استعادة من نسخة احتياطية",
+  "sb.progress": "{done} من {total}",
+  "sb.left": "المتبقي {time}",
+  "sb.limit": "حد السرعة بالميغابايت/ث (0 = بلا حد)",
+  "sb.limitHint": "يترك الأقراص والشبكة متاحة لأمور أخرى. يسري من التشغيل التالي، وعند الاستعادة أيضًا."
 }

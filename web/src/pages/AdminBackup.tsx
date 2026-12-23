@@ -8,7 +8,7 @@ import { Dialog } from '../components/Dialog'
 import { Icon } from '../components/Icon'
 import type { TKey } from '../i18n'
 import { useI18n } from '../i18n'
-import { formatBytes } from '../lib/format'
+import { formatBytes, formatDuration } from '../lib/format'
 import { useDialogs } from '../state/confirm'
 import { useToast } from '../state/toast'
 
@@ -104,6 +104,13 @@ function TaskCard({ s, task, onEdit, onRestore }: { s: ServerBackup; task: Backu
         <div>
           <p className="small-text">{t(`sb.phase.${run.phase}` as TKey)}{pct > 0 && ` ${pct}%`}</p>
           <div className="progress" role="progressbar" aria-label={task.name} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><div style={{ width: `${pct}%` }} /></div>
+          {run.total > 0 && (
+            <p className="muted small-text">
+              {t('sb.progress', { done: formatBytes(run.done), total: formatBytes(run.total) })}
+              {run.speed > 0 && ` · ${formatBytes(run.speed)}/s`}
+              {run.secondsLeft > 0 && ` · ${t('sb.left', { time: formatDuration(run.secondsLeft * 1000) })}`}
+            </p>
+          )}
         </div>
       )}
       <div className="row wrap">
@@ -146,7 +153,7 @@ function History({ s }: { s: ServerBackup }) {
   )
 }
 
-const DEFAULTS: BackupTaskSettings = { name: '', enabled: true, photos: true, vaults: true, at: '03:00', weekday: -1, keepDaily: 7, keepWeekly: 4, keepMonthly: 6 }
+const DEFAULTS: BackupTaskSettings = { name: '', enabled: true, photos: true, vaults: true, at: '03:00', weekday: -1, keepDaily: 7, keepWeekly: 4, keepMonthly: 6, limitMB: 0 }
 
 function TaskDialog({ s, task, onClose }: { s: ServerBackup; task: BackupTask | null; onClose: () => void }) {
   const { t, date } = useI18n()
@@ -154,8 +161,8 @@ function TaskDialog({ s, task, onClose }: { s: ServerBackup; task: BackupTask | 
   const toast = useToast()
   const [v, setV] = useState<BackupTaskSettings>(() => {
     if (!task) return DEFAULTS
-    const { name, enabled, photos, vaults, at, weekday, keepDaily, keepWeekly, keepMonthly } = task
-    return { name, enabled, photos, vaults, at, weekday, keepDaily, keepWeekly, keepMonthly }
+    const { name, enabled, photos, vaults, at, weekday, keepDaily, keepWeekly, keepMonthly, limitMB } = task
+    return { name, enabled, photos, vaults, at, weekday, keepDaily, keepWeekly, keepMonthly, limitMB }
   })
   const [kind, setKind] = useState<BackupKind>('folder')
   const [target, setTarget] = useState<BackupTarget>({ path: 'photorack', port: 22 })
@@ -199,9 +206,9 @@ function TaskDialog({ s, task, onClose }: { s: ServerBackup; task: BackupTask | 
       <input type="password" autoComplete="new-password" value={sec[k]} required={required} minLength={minLength} onChange={(e) => setSec({ ...sec, [k]: e.target.value })} />
     </label>
   )
-  const number = (k: 'keepDaily' | 'keepWeekly' | 'keepMonthly', label: TKey) => (
+  const number = (k: 'keepDaily' | 'keepWeekly' | 'keepMonthly' | 'limitMB', label: TKey, max = 1000) => (
     <label className="field"><span>{t(label)}</span>
-      <input type="number" min={0} max={1000} required value={v[k]} onChange={(e) => set({ [k]: Number(e.target.value) })} />
+      <input type="number" min={0} max={max} required value={v[k]} onChange={(e) => set({ [k]: Number(e.target.value) })} />
     </label>
   )
   const check = (k: 'enabled' | 'photos' | 'vaults', label: TKey, disabled = false) => (
@@ -303,6 +310,8 @@ function TaskDialog({ s, task, onClose }: { s: ServerBackup; task: BackupTask | 
           <legend>{t('sb.keep')}</legend>
           <div className="form-grid">{number('keepDaily', 'sb.daily')}{number('keepWeekly', 'sb.weekly')}{number('keepMonthly', 'sb.monthly')}</div>
         </fieldset>
+        {number('limitMB', 'sb.limit', 100000)}
+        <p className="muted small-text">{t('sb.limitHint')}</p>
         {err && <p className="form-error" role="alert">{err}</p>}
       </form>
     </Dialog>

@@ -1514,5 +1514,9 @@
   "audit.admin_backup_create": "Sicherung angelegt",
   "audit.admin_backup_update": "Sicherung geändert",
   "audit.admin_backup_delete": "Sicherung entfernt",
-  "audit.admin_backup_restore": "Wiederherstellung aus einer Sicherung"
+  "audit.admin_backup_restore": "Wiederherstellung aus einer Sicherung",
+  "sb.progress": "{done} von {total}",
+  "sb.left": "noch {time}",
+  "sb.limit": "Tempolimit in MB/s (0 = kein Limit)",
+  "sb.limitHint": "Lässt Festplatten und Netzwerk für anderes frei. Gilt ab dem nächsten Lauf, auch beim Wiederherstellen."
 }

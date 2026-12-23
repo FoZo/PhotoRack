@@ -1500,5 +1500,9 @@
   "audit.admin_backup_create": "已创建备份",
   "audit.admin_backup_update": "已更改备份",
   "audit.admin_backup_delete": "已移除备份",
-  "audit.admin_backup_restore": "从备份恢复"
+  "audit.admin_backup_restore": "从备份恢复",
+  "sb.progress": "{done} / {total}",
+  "sb.left": "剩余 {time}",
+  "sb.limit": "速度限制（MB/s，0 = 不限制）",
+  "sb.limitHint": "为其他任务留出磁盘和网络资源。从下次运行起生效，恢复时同样适用。"
 }

@@ -347,7 +347,8 @@ a.crumb:hover, button.crumb:hover { background: var(--surface-2); }
 .trash-actions { display: flex; justify-content: flex-end; padding: 0 6px 6px; }
 
 /* maps */
-.map-wrap { position: relative; flex: 1; min-height: 300px; }
+/* isolated: the panel and the overlays stay above the map, but below menus and an open photo */
+.map-wrap { position: relative; isolation: isolate; flex: 1; min-height: 300px; }
 .bigmap { position: absolute; inset: 0; z-index: 0; }
 .map-overlay { position: absolute; inset: 0; z-index: 500; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 70%, transparent); }
 .map-overlay.passive { pointer-events: none; background: transparent; }

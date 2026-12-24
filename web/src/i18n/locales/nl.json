@@ -407,8 +407,6 @@
   "folders.toggleTree": "Mappenstructuur tonen of verbergen",
   "folders.expand": "Uitklappen",
   "folders.collapse": "Inklappen",
-  "folders.locked": "Doorgangsmap: geen toegang tot de eigen inhoud",
-  "folders.lockedTitle": "Doorgangsmap",
   "folders.dragHint": "Sleep foto's naar een map om ze te verplaatsen (houd Ctrl of Alt ingedrukt om te kopiëren).",
   "folders.dropMove": "Loslaten om hierheen te verplaatsen",
   "bulk.undone": "Verplaatsen ongedaan gemaakt",

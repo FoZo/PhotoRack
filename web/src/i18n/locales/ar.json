@@ -423,8 +423,6 @@
   "folders.toggleTree": "إظهار شجرة المجلدات أو إخفاؤها",
   "folders.expand": "توسيع",
   "folders.collapse": "طي",
-  "folders.locked": "مجلد عبور: لا وصول إلى محتواه الخاص",
-  "folders.lockedTitle": "مجلد عبور",
   "folders.dragHint": "اسحب الصور إلى مجلد لنقلها (اضغط مع الاستمرار على Ctrl أو Alt للنسخ).",
   "folders.dropMove": "أفلت للنقل إلى هنا",
   "bulk.undone": "تم التراجع عن النقل",

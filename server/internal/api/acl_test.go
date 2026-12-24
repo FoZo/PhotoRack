@@ -197,8 +197,8 @@ func TestSharedACLDeepAndTraverse(t *testing.T) {
 		e.mkShared(admin, p)
 	}
 	e.uploadID(admin, "/shared", "root.jpg")
-	e.uploadID(admin, "/shared/Family", "fam.jpg")
-	e.uploadID(admin, "/shared/Family/Kids/Photos", "kid.jpg")
+	famCover := e.uploadID(admin, "/shared/Family", "fam.jpg")
+	kid := e.uploadID(admin, "/shared/Family/Kids/Photos", "kid.jpg")
 	e.uploadID(admin, "/shared/Family/Private", "secret.jpg")
 	e.uploadID(admin, "/shared/Work", "work.jpg")
 
@@ -224,6 +224,15 @@ func TestSharedACLDeepAndTraverse(t *testing.T) {
 	res := bob.mustJSON("GET", "/browse?path=/", nil, 200)
 	if !strings.Contains(strings.Join(folderNames(res), ","), "Shared") {
 		t.Fatalf("shared root hidden despite reachable content: %v", res)
+	}
+	// Every folder on the way has a cover: a photo bob may see, also when another was chosen by hand.
+	admin.mustJSON("PUT", "/folders/cover", map[string]any{"path": "/shared/Family", "mediaId": famCover}, 204)
+	for parent, name := range map[string]string{"/": "Shared", "/shared": "Family", "/shared/Family": "Kids"} {
+		for _, x := range bob.mustJSON("GET", "/browse?path="+parent, nil, 200)["folders"].([]any) {
+			if f := x.(map[string]any); f["name"] == name && (f["coverId"] != float64(kid) || f["folderCount"] != float64(1)) {
+				t.Fatalf("%s in %s: cover %v, want %d; %v folders", name, parent, f["coverId"], kid, f["folderCount"])
+			}
+		}
 	}
 	res = bob.mustJSON("GET", "/browse?path=/shared", nil, 200)
 	if res["permission"] != "none" || res["rights"].(map[string]any)["read"] != false || len(mediaNames(res)) != 0 || strings.Join(folderNames(res), ",") != "Family" {

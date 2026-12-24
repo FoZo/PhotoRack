@@ -403,8 +403,6 @@
   "folders.toggleTree": "显示或隐藏文件夹树",
   "folders.expand": "展开",
   "folders.collapse": "收起",
-  "folders.locked": "通行文件夹：无权访问其自身内容",
-  "folders.lockedTitle": "通行文件夹",
   "folders.dragHint": "将照片拖到文件夹上即可移动（按住 Ctrl 或 Alt 可复制）。",
   "folders.dropMove": "松开即可移动到此处",
   "bulk.undone": "已撤销移动",

@@ -98,7 +98,7 @@ export function FaceAssignDialog({ face, onClose }: Props) {
         <ErrorState error={q.error} onRetry={() => void q.refetch()} />
       ) : (
         <>
-          <input type="search" aria-label={t('people.search')} placeholder={t('people.search')} value={filter} onChange={(e) => setFilter(e.target.value)} />
+          <input type="search" className="person-find" aria-label={t('people.search')} placeholder={t('people.search')} value={filter} onChange={(e) => setFilter(e.target.value)} />
           <ul className="list person-pick">
             {people.map((p) => (
               <li key={p.id}>

@@ -411,8 +411,6 @@
   "folders.toggleTree": "Mostra o nascondi l'albero delle cartelle",
   "folders.expand": "Espandi",
   "folders.collapse": "Comprimi",
-  "folders.locked": "Cartella di passaggio: nessun accesso al suo contenuto",
-  "folders.lockedTitle": "Cartella di passaggio",
   "folders.dragHint": "Trascina le foto su una cartella per spostarle (tieni premuto Ctrl o Alt per copiarle).",
   "folders.dropMove": "Rilascia per spostare qui",
   "bulk.undone": "Spostamento annullato",

@@ -33,7 +33,6 @@
 .folder-card { border-width: 2px; }
 .folder-card.drop-ok { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
 .drop-hint { position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 4px 8px; border-radius: 6px; background: var(--accent); color: var(--accent-text); font-size: 0.8rem; text-align: center; pointer-events: none; }
-.folder-card.locked .folder-cover { background: repeating-linear-gradient(45deg, var(--surface-2), var(--surface-2) 8px, var(--surface) 8px, var(--surface) 16px); }
 .folders-layout { flex: 1; min-height: 0; display: flex; }
 .folders-main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .tree-panel { width: 250px; flex: none; overflow: auto; padding: 4px 8px 16px 12px; border-right: 1px solid var(--border); }
@@ -56,6 +55,7 @@
 .album-find input[type='search'] { flex: 1; border: 0; background: transparent; padding: 9px 0; outline: none; color: var(--text); }
 /* The list scrolls on its own so the search field stays in view with many albums. */
 .album-pick { max-height: min(360px, 50vh); overflow-y: auto; margin-top: 8px; }
+.person-find { width: 100%; margin-bottom: 8px; }
 .person-pick { max-height: 320px; overflow: auto; }
 .person-mini { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: var(--surface-2); flex: none; }
 .person-mini.big { width: 44px; height: 44px; }

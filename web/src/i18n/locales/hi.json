@@ -407,8 +407,6 @@
   "folders.toggleTree": "फ़ोल्डर ट्री दिखाएँ या छिपाएँ",
   "folders.expand": "फैलाएँ",
   "folders.collapse": "समेटें",
-  "folders.locked": "पास-थ्रू फ़ोल्डर: इसके अपने कॉन्टेंट तक पहुँच नहीं है",
-  "folders.lockedTitle": "पास-थ्रू फ़ोल्डर",
   "folders.dragHint": "फ़ोटो को किसी फ़ोल्डर पर खींचकर ले जाएँ (कॉपी करने के लिए Ctrl या Alt दबाए रखें)।",
   "folders.dropMove": "यहाँ ले जाने के लिए छोड़ें",
   "bulk.undone": "ले जाना रद्द किया गया",

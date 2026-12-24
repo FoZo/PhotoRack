@@ -411,8 +411,6 @@
   "folders.toggleTree": "Mostrar ou ocultar a árvore de pastas",
   "folders.expand": "Expandir",
   "folders.collapse": "Recolher",
-  "folders.locked": "Pasta de passagem: sem acesso ao seu próprio conteúdo",
-  "folders.lockedTitle": "Pasta de passagem",
   "folders.dragHint": "Arraste fotos para uma pasta para movê-las (segure Ctrl ou Alt para copiar).",
   "folders.dropMove": "Solte para mover para cá",
   "bulk.undone": "Movimentação desfeita",

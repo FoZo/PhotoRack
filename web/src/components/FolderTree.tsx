@@ -110,10 +110,9 @@ function TreeChildren({ path, depth, ...rest }: Shared & { path: string; depth: 
 function TreeNode({ folder, depth, expanded, toggle, selected, onSelect, onDrop, onFiles, parentRights, forceKids }: Shared & { folder: Folder; depth: number; forceKids?: boolean }) {
   const { t } = useI18n()
   const rights = rightsOf(folder)
-  const locked = folder.permission === 'none'
   const open = expanded.has(folder.path)
   const kids = forceKids || folder.folderCount > 0
-  const zone = useDropZone({ path: folder.path, rights, traverseOnly: locked }, onDrop, onFiles)
+  const zone = useDropZone({ path: folder.path, rights, traverseOnly: folder.permission === 'none' }, onDrop, onFiles)
   // a collapsed node opens when a drag rests on it, so that deeper folders can be reached
   useHoverOpen(!!zone.over, kids && !open, () => toggle(folder.path, true))
   const dragItem = onDrop && parentRights ? folderDragItem(folder, parentRights) : null
@@ -155,10 +154,10 @@ function TreeNode({ folder, depth, expanded, toggle, selected, onSelect, onDrop,
           data-path={folder.path}
           data-kids={kids ? '1' : '0'}
           tabIndex={selected === folder.path || depth === 0 ? 0 : -1}
-          title={locked ? t('folders.locked') : folder.name}
+          title={folder.name}
           onClick={() => onSelect(folder.path)}
         >
-          <Icon name={locked ? 'lock' : 'folder'} size={15} /> <span>{folder.name}</span>
+          <Icon name="folder" size={15} /> <span>{folder.name}</span>
         </button>
       </div>
       {open && kids && (

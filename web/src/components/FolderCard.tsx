@@ -43,8 +43,10 @@ export function FolderCard({ f, parentRights, selected, selecting, cut, onDrop, 
   const ownVault = f.vault ? vaults.vaults.find((v) => v.id === f.vault!.id) : undefined
   const foreignVault = !!f.vault && !ownVault && vaults.loaded
   const vaultLocked = !!f.vault && (ownVault ? ownVault.locked : true)
-  const locked = f.permission === 'none'
-  const zone = useDropZone({ path: f.path, rights: rightsOf(f), traverseOnly: locked || vaultLocked }, onDrop, onFiles)
+  // Only something inside is accessible. It opens like any other folder and its cover is a photo
+  // the caller may see, so it looks like one too; it just takes no drops.
+  const traverseOnly = f.permission === 'none'
+  const zone = useDropZone({ path: f.path, rights: rightsOf(f), traverseOnly: traverseOnly || vaultLocked }, onDrop, onFiles)
   const drag = useDragState()
   const item = folderDragItem(f, parentRights)
   const selectable = !!item
@@ -57,7 +59,7 @@ export function FolderCard({ f, parentRights, selected, selecting, cut, onDrop, 
   const hint = zone.over?.state === 'ok' ? (zone.over.files ? t('folders.dropUpload') : drag?.copy ? t('folders.dropCopy') : t('folders.dropMove')) : reason
   return (
     <div
-      className={`folder-card${locked ? ' locked' : ''}${f.vault ? ` vault${vaultLocked ? ' vault-locked' : ''}` : ''}${selected ? ' selected' : ''}${selecting ? ' selecting' : ''}${cut ? ' cut' : ''}${zone.over ? ` drop-${zone.over.state}` : ''}`}
+      className={`folder-card${f.vault ? ` vault${vaultLocked ? ' vault-locked' : ''}` : ''}${selected ? ' selected' : ''}${selecting ? ' selecting' : ''}${cut ? ' cut' : ''}${zone.over ? ` drop-${zone.over.state}` : ''}`}
       data-dropzone={noDrop ? undefined : f.path}
       data-path={f.path}
       draggable={draggable || undefined}
@@ -89,7 +91,7 @@ export function FolderCard({ f, parentRights, selected, selecting, cut, onDrop, 
         to={f.vault && ownVault ? `/vault/${ownVault.id}` : `/folders?path=${encodeURIComponent(f.path)}`}
         className="folder-link"
         aria-label={f.vault ? `${f.name} - ${foreignVault ? t('vault.foreignLocked') : vaultLocked ? t('vault.locked') : t('vault.unlocked')}` : f.name}
-        title={foreignVault ? t('vault.foreignHint') : locked ? t('folders.locked') : undefined}
+        title={foreignVault ? t('vault.foreignHint') : undefined}
         draggable={false}
         onClick={(e) => {
           if (f.vault) {
@@ -117,7 +119,7 @@ export function FolderCard({ f, parentRights, selected, selecting, cut, onDrop, 
         }}
       >
         <div className="folder-cover">
-          {f.vault ? <Icon name="lock" size={36} /> : locked ? <Icon name="lock" size={36} /> : f.coverId ? <img src={appUrls.thumb({ id: f.coverId, thumbVersion: f.coverThumbVersion ?? '' }, 'sm')} alt="" loading="lazy" draggable={false} /> : <Icon name="folder" size={40} />}
+          {f.vault ? <Icon name="lock" size={36} /> : f.coverId ? <img src={appUrls.thumb({ id: f.coverId, thumbVersion: f.coverThumbVersion ?? '' }, 'sm')} alt="" loading="lazy" draggable={false} /> : <Icon name="folder" size={40} />}
         </div>
         <div className="folder-meta">
           <strong title={f.name}>{f.name}</strong>
@@ -130,12 +132,10 @@ export function FolderCard({ f, parentRights, selected, selecting, cut, onDrop, 
                   : ownVault?.itemCount != null
                     ? `${t('vault.unlocked')} - ${tn('items', ownVault.itemCount)}`
                     : t('vault.unlocked')
-              : locked
-                ? t('folders.lockedTitle')
-                : f.itemCount === 0 && f.folderCount > 0
-                  ? tn('folders', f.folderCount)
-                  : tn('items', f.itemCount)}
-            {!f.vault && !locked && f.itemCount > 0 && f.folderCount > 0 && ` - ${tn('folders', f.folderCount)}`}
+              : f.itemCount === 0 && f.folderCount > 0
+                ? tn('folders', f.folderCount)
+                : tn('items', f.itemCount)}
+            {!f.vault && f.itemCount > 0 && f.folderCount > 0 && ` - ${tn('folders', f.folderCount)}`}
           </span>
         </div>
       </Link>

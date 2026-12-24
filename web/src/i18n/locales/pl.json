@@ -415,8 +415,6 @@
   "folders.toggleTree": "Pokaż lub ukryj drzewo folderów",
   "folders.expand": "Rozwiń",
   "folders.collapse": "Zwiń",
-  "folders.locked": "Folder przejściowy: brak dostępu do jego zawartości",
-  "folders.lockedTitle": "Folder przejściowy",
   "folders.dragHint": "Przeciągnij zdjęcia na folder, aby je przenieść (przytrzymaj Ctrl lub Alt, aby skopiować).",
   "folders.dropMove": "Upuść, aby przenieść tutaj",
   "bulk.undone": "Cofnięto przeniesienie",

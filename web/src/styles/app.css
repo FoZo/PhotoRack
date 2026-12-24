@@ -356,7 +356,8 @@ a.crumb:hover, button.crumb:hover { background: var(--surface-2); }
 .info-map { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
 .cluster-icon { background: transparent; border: 0; }
 .cluster-thumb { position: relative; width: 52px; height: 52px; border-radius: 10px; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); overflow: visible; background: #888; }
-.cluster-thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 7px; }
+/* the long selector beats the "width: auto" Leaflet sets on marker images */
+.leaflet-container .leaflet-marker-pane .cluster-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 7px; }
 .cluster-thumb span { position: absolute; right: -8px; top: -8px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: var(--accent); color: var(--accent-text); font-size: 0.75rem; font-weight: 700; display: grid; place-items: center; border: 2px solid #fff; }
 .pin-icon span { display: block; width: 22px; height: 22px; background: var(--accent); border: 3px solid #fff; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4); }
 

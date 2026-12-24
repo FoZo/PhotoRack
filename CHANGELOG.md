@@ -11,6 +11,7 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ### Fixed
 - Web: the list of countries on the map covered the information panel of a photo opened from there.
+- Web: photos on the map ran out of their white frame, panoramas most of all.
 
 ## [1.14.1] - 2026-12-23
 

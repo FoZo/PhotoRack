@@ -230,8 +230,8 @@ docker compose up -d
   (last 5 kept) and refuses to start when that fails, and it refuses to start on a database from a newer
   release. `photorack backup --out FILE` makes a backup at any time, also while the server runs.
 - **New versions** are detected in the administrator's browser (Admin > Updates, can be switched off), because the
-  containers have no internet access. The server image bundles the Android app of the same version, so phones are
-  offered the matching update after the server is updated.
+  containers have no internet access. The server image bundles the Android app, so after the server is updated phones
+  are offered the new app when something in it changed.
 
 ### Where is my data stored and is it persistent?
 

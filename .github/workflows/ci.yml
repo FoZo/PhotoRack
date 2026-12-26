@@ -18,6 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # check-version.sh compares the app with the previous release
       - run: deploy/check-version.sh
       - run: deploy/check-compose.sh
 

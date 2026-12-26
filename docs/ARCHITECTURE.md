@@ -473,12 +473,15 @@ Supported extensions (lowercase):
 
 ## Releases and upgrades
 
-- **One version.** The `VERSION` file at the repository root (`X.Y.Z`) is the single source of truth. The
+- **Version.** The `VERSION` file at the repository root (`X.Y.Z`) is the single source of truth. The
   Dockerfile passes it with `-ldflags` into `config.Version` (plus `config.Commit`, `config.BuildDate`); a plain
-  `go build` reports `dev`. `deploy/check-version.sh` (run in CI) fails when `mobile/pubspec.yaml`
-  (`X.Y.Z+build`) disagrees. `photorack version` prints version, commit and build date; `/meta/info` returns them.
+  `go build` reports `dev`. `photorack version` prints version, commit and build date; `/meta/info` returns them.
+- **App version.** `mobile/pubspec.yaml` (`X.Y.Z+build`) holds the release in which the app last changed, so a
+  release that changes nothing in the app does not ask phones to update. `deploy/check-version.sh` (run in CI and
+  before a release) compares `mobile/` (without tests) and the Flutter version with the previous release tag: when
+  the app changed, it needs the version of the release and a higher build number; when not, it keeps both.
 - **Images.** A `v*` tag builds the signed APK and multi-arch images `ghcr.io/fozo/photorack` and
-  `ghcr.io/fozo/photorack-ml` (tags `X.Y.Z`, `X.Y`, `latest`). The server image contains the APK of the same version
+  `ghcr.io/fozo/photorack-ml` (tags `X.Y.Z`, `X.Y`, `latest`). The server image contains the APK of that release
   in `/usr/share/photorack/app` (build context `app-dist/photorack.apk` + `.json`, optional). The image path is
   deliberately outside the state volume: a named volume would otherwise keep an old APK forever. The server serves
   the APK with the higher `versionCode` of `$PHOTORACK_APP_DIR` and the bundled directory, so updating the server

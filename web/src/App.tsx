@@ -20,6 +20,7 @@ import { TimelinePage } from './pages/Timeline'
 import { TrashPage } from './pages/Trash'
 import { VaultPage } from './pages/VaultPage'
 import { useMe } from './state/auth'
+import { setColors } from './state/theme'
 import { ItemActionsProvider } from './state/itemActions'
 import { vaultSession } from './state/vaultSession'
 import { VaultProvider } from './state/vaults'
@@ -68,6 +69,10 @@ function Handlers() {
 
 function RequireAuth() {
   const me = useMe()
+  const theme = me.data?.settings.theme
+  useEffect(() => {
+    if (theme) setColors(theme)
+  }, [theme])
   const loc = useLocation()
   if (me.isLoading) return <Spinner />
   if (me.isError) {

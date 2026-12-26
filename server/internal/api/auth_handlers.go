@@ -574,6 +574,13 @@ func (s *Server) putSettings(w http.ResponseWriter, r *http.Request) error {
 		}
 		st.DefaultView = l
 	}
+	if v, ok := m["theme"]; ok {
+		var th auth.Theme
+		if err := jsonUnmarshal(v, &th); err != nil || !validTheme(th) {
+			return errBad("theme must hold a name and #rrggbb colors")
+		}
+		st.Theme = th
+	}
 	if v, ok := m["backupFolder"]; ok {
 		var l string
 		if err := jsonUnmarshal(v, &l); err != nil {

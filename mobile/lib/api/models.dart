@@ -1,5 +1,6 @@
 // JSON models mirroring docs/API.md. All parsing is defensive: unknown or
 // missing optional fields never throw.
+import '../ui/palette.dart';
 import 'rights.dart';
 
 export 'rights.dart';
@@ -75,6 +76,7 @@ class Settings {
     this.language = '',
     this.backupFolder = 'MobileBackup',
     this.defaultView = 'timeline',
+    this.theme,
   });
 
   /// null means "all supported extensions".
@@ -84,6 +86,9 @@ class Settings {
   final String language;
   final String backupFolder;
   final String defaultView;
+
+  /// Colors of the interface; null on servers before 1.16.0, which cannot keep them.
+  final ThemeColors? theme;
 
   factory Settings.fromJson(Map<String, dynamic> j) => Settings(
         visibleExtensions: j['visibleExtensions'] is List
@@ -95,6 +100,7 @@ class Settings {
         language: _str(j['language'], ''),
         backupFolder: _str(j['backupFolder'], 'MobileBackup'),
         defaultView: _str(j['defaultView'], 'timeline'),
+        theme: j['theme'] is Map ? ThemeColors.fromJson(j['theme']) : null,
       );
 
   Map<String, dynamic> toJson() => {
@@ -104,6 +110,7 @@ class Settings {
         'language': language,
         'backupFolder': backupFolder,
         'defaultView': defaultView,
+        if (theme != null) 'theme': theme!.toJson(),
       };
 
   Settings copyWith({
@@ -113,6 +120,7 @@ class Settings {
     String? language,
     String? backupFolder,
     String? defaultView,
+    ThemeColors? theme,
   }) =>
       Settings(
         visibleExtensions: clearExtensions ? null : (visibleExtensions ?? this.visibleExtensions),
@@ -120,6 +128,7 @@ class Settings {
         language: language ?? this.language,
         backupFolder: backupFolder ?? this.backupFolder,
         defaultView: defaultView ?? this.defaultView,
+        theme: theme ?? this.theme,
       );
 }
 
@@ -179,7 +188,8 @@ class ServerInfo {
       this.buildDate = '',
       this.apiMajor = 1,
       this.storageOk = true,
-      this.serverId = ''});
+      this.serverId = '',
+      this.loginPicture = ''});
   final String name;
   final String version;
   final bool require2fa;
@@ -204,6 +214,9 @@ class ServerInfo {
   /// The server's own id (from 1.6.0; empty before): the same at every address of the server.
   final String serverId;
 
+  /// Version of the picture on the sign-in page (from 1.16.0), empty = none.
+  final String loginPicture;
+
   factory ServerInfo.fromJson(Map<String, dynamic> j) {
     final f = j['features'];
     return ServerInfo(_str(j['name'], 'PhotoRack'), _str(j['version']), _bool(j['require2fa']),
@@ -214,7 +227,8 @@ class ServerInfo {
         buildDate: _str(j['buildDate']),
         apiMajor: j['apiMajor'] is int ? j['apiMajor'] as int : 1,
         storageOk: j['storageOk'] != false,
-        serverId: _str(j['serverId']));
+        serverId: _str(j['serverId']),
+        loginPicture: _str(j['loginPicture']));
   }
 }
 

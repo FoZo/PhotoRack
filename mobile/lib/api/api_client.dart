@@ -244,6 +244,13 @@ class ApiClient {
 
   // ---- settings -------------------------------------------------------------
   Future<Settings> settings() async => Settings.fromJson(_map(await _send('GET', '/me/settings')));
+  /// Public address of the server's sign-in picture ([version] from [ServerInfo.loginPicture]).
+  static String loginPictureUrl(String serverUrl, String version) =>
+      '${normalizeServerUrl(serverUrl)}/api/v1/meta/login-picture?v=${Uri.encodeQueryComponent(version)}';
+
+  /// Administrators: shows a photo of the library on the sign-in page.
+  Future<void> setLoginPicture(int mediaId) async => _send('PUT', '/admin/login-picture', data: {'mediaId': mediaId});
+
   Future<Settings> updateSettings(Settings s) async =>
       Settings.fromJson(_map(await _send('PUT', '/me/settings', data: s.toJson())));
 

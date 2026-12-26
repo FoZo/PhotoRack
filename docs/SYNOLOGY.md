@@ -30,10 +30,16 @@ delete it from the Synology and from your computer when you are done.
 1. Log in as the user who should own the albums.
 2. Open **Albums > Import from Synology** and choose the file. You see every album, whose it was, how many of its
    photos were found, and examples of those that were not. Nothing has been changed yet.
-3. Untick the albums you do not want and press **Import**.
+   The albums are listed by owner. Only your own are ticked: those whose owner has the same name as you, by user name
+   or displayed name. If the names differ, tick the box next to the right owner.
+3. Tick the albums you want and press **Import**.
 
 Every user does this with their own account and the same file, and picks their own albums. Only photos the user can
 open in PhotoRack are found. For an album that several people should see, import it once and then share it.
+
+An administrator can also do it for others (from 1.16.0): choose the user in **Import for**. The photos are then looked
+up among those of that user, and the albums belong to that user. This needs active full access: the account has it, and
+two-step verification with an authenticator app is on. A passkey or codes by e-mail are not enough.
 
 You can repeat the import. An album of the same name is added to, and nothing is added twice.
 

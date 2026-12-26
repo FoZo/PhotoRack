@@ -251,6 +251,10 @@ class LocalPrefs {
   String get theme => p.getString('theme') ?? 'system';
   set theme(String v) => p.setString('theme', v);
 
+  /// The colors of the account last shown (JSON), for the start of the app and the sign-in page.
+  String get colors => p.getString('colors') ?? '';
+  set colors(String v) => p.setString('colors', v);
+
   String get language => matchLanguage(p.getString('language')) ?? deviceLanguage();
   set language(String v) => p.setString('language', v);
 

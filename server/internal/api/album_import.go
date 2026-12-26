@@ -207,7 +207,8 @@ func (s *Server) importCandidates(ctx context.Context, scope vfs.Scope, want map
 }
 
 // albumsImport implements POST /albums/import. Without ?albums= it only reports what would be
-// found; with it, the albums with these numbers are created for the caller.
+// found; with it, the albums with these numbers are created for the caller. With effective full
+// access ?user=id does all this for another user: with the rights, albums and photos of that user.
 func (s *Server) albumsImport(w http.ResponseWriter, r *http.Request) error {
 	chosen := map[int64]bool{}
 	apply := r.URL.Query().Has("albums")
@@ -223,6 +224,23 @@ func (s *Server) albumsImport(w http.ResponseWriter, r *http.Request) error {
 	a, err := s.access(r)
 	if err != nil {
 		return err
+	}
+	forUser := ""
+	if v := r.URL.Query().Get("user"); v != "" {
+		id, err := strconv.ParseInt(v, 10, 64)
+		if err != nil {
+			return errBad("invalid user")
+		}
+		if id != a.UserID {
+			if !a.FullAccess {
+				return errForbidden("full access required")
+			}
+			if a = s.ownerAccess(r.Context(), id); a == nil { // unknown or disabled
+				return errNotFound()
+			}
+			forUser = a.Username
+			s.notePrivate(r, forUser)
+		}
 	}
 	http.NewResponseController(w).SetReadDeadline(time.Now().Add(5 * time.Minute))
 	albums, err := parseSynoAlbums(http.MaxBytesReader(w, r.Body, maxAlbumImportBytes))
@@ -310,7 +328,11 @@ func (s *Server) albumsImport(w http.ResponseWriter, r *http.Request) error {
 					s.touchAlbum(ctx, o.AlbumID)
 				}
 			} else {
-				s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "album_create", strconv.FormatInt(o.AlbumID, 10), alb.Name)
+				detail := alb.Name
+				if forUser != "" {
+					detail += " (for " + forUser + ")"
+				}
+				s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "album_create", strconv.FormatInt(o.AlbumID, 10), detail)
 			}
 		}
 		out = append(out, o)

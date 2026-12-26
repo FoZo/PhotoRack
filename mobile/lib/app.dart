@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/providers.dart';
 import 'features/shell.dart';
 import 'ui/fast_scroller.dart';
+import 'ui/palette.dart';
 import 'l10n/app_localizations.dart';
 import 'l10n/languages.dart';
 import 'router.dart';
@@ -12,17 +13,20 @@ import 'vault/vault_actions.dart';
 
 const _seed = Color(0xFF1F8A70);
 
-ThemeData _theme(Brightness b, {bool compact = false}) {
-  final scheme = ColorScheme.fromSeed(seedColor: _seed, brightness: b);
-  final dark = b == Brightness.dark;
+ThemeData _theme(Brightness b, ThemeColors colors, {bool compact = false}) {
+  // The default look is the app's own; anything chosen comes from the palette shared with the web.
+  final own = colors.isDefault ? null : Palette.of(colors, dark: b == Brightness.dark);
+  final scheme = own?.scheme ?? ColorScheme.fromSeed(seedColor: _seed, brightness: b);
+  final dark = scheme.brightness == Brightness.dark;
+  final page = own?.bg ?? (dark ? const Color(0xFF0E1110) : scheme.surface);
   return ThemeData(
     useMaterial3: true,
     pageTransitionsTheme: appPageTransitions,
     visualDensity: compact ? VisualDensity.compact : VisualDensity.standard,
     colorScheme: scheme,
-    scaffoldBackgroundColor: dark ? const Color(0xFF0E1110) : scheme.surface,
+    scaffoldBackgroundColor: page,
     appBarTheme: AppBarTheme(
-      backgroundColor: dark ? const Color(0xFF0E1110) : scheme.surface,
+      backgroundColor: page,
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
       centerTitle: false,
@@ -30,7 +34,7 @@ ThemeData _theme(Brightness b, {bool compact = false}) {
     ),
     navigationBarTheme: NavigationBarThemeData(
       height: compact ? 56 : 68,
-      backgroundColor: dark ? const Color(0xFF151A18) : scheme.surfaceContainer,
+      backgroundColor: own?.surface ?? (dark ? const Color(0xFF151A18) : scheme.surfaceContainer),
       indicatorColor: scheme.primaryContainer,
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
     ),
@@ -53,14 +57,15 @@ class PhotoRackApp extends ConsumerWidget {
     final router = ref.watch(routerProvider);
     final lang = ref.watch(languageProvider);
     final compact = ref.watch(compactProvider);
+    final colors = ref.watch(colorsProvider);
     return MaterialApp.router(
       title: 'PhotoRack',
       debugShowCheckedModeBanner: false,
       routerConfig: router,
       // A fast scroll thumb on every long list and grid.
       scrollBehavior: const FastScrollBehavior(),
-      theme: _theme(Brightness.light, compact: compact),
-      darkTheme: _theme(Brightness.dark, compact: compact),
+      theme: _theme(Brightness.light, colors, compact: compact),
+      darkTheme: _theme(Brightness.dark, colors, compact: compact),
       themeMode: ref.watch(themeProvider),
       locale: localeOfTag(lang),
       supportedLocales: AppLocalizations.supportedLocales,

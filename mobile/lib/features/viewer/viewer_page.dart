@@ -475,6 +475,17 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
   }
 
   /// Lets the user pick the folder on the photo's branch whose cover the photo becomes.
+  Future<void> _loginPicture() async {
+    final m = _cur;
+    if (!await confirm(context, context.l.loginPicMenu, body: context.l.loginPicConfirm)) return;
+    try {
+      await ref.read(apiProvider)!.setLoginPicture(m.id);
+      if (mounted) showSnack(context, context.l.loginPicSet);
+    } catch (e) {
+      if (mounted) showError(context, e);
+    }
+  }
+
   Future<void> _folderCover() async {
     final m = _cur;
     final api = ref.read(apiProvider)!;
@@ -814,6 +825,8 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
                                   _transfer(copy: true);
                                 case 'cover':
                                   _folderCover();
+                                case 'login':
+                                  _loginPicture();
                               }
                             },
                             itemBuilder: (_) => [
@@ -824,6 +837,9 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
                               if (!m.isVault) PopupMenuItem(value: 'album', child: Text(l.addToAlbum)),
                               PopupMenuItem(value: 'save', child: Text(m.isVault ? l.vaultExportToDevice : l.saveToDevice)),
                               if (!m.isVault && m.hasPath) PopupMenuItem(value: 'cover', child: Text(l.folderCoverMenu)),
+                              // The server's picture for everybody: administrators, from 1.16.0.
+                              if (!m.isVault && !m.isVideo && m.hasPath && m.rights.share && ref.read(authProvider).user?.isAdmin == true && ref.read(authProvider).settings.theme != null)
+                                PopupMenuItem(value: 'login', child: Text(l.loginPicMenu)),
                               if (!m.isVault && m.hasPath) PopupMenuItem(value: 'folder', child: Text(l.showInFolder)),
                             ],
                           ),

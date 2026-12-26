@@ -1,9 +1,12 @@
 import { useCallback, useSyncExternalStore } from 'react'
+import { cleanColors, cssVars, isDefault, NO_COLORS, paletteFor, type ThemeColors } from '../lib/palette'
 
 export type ThemeMode = 'system' | 'light' | 'dark'
 export type Appearance = 'light' | 'dark'
 
 const KEY = 'photorack_theme'
+// The colors belong to the account; this copy is for the first paint and for the sign-in page.
+const COLORS_KEY = 'photorack_colors'
 
 export function parseMode(v: string | null | undefined): ThemeMode {
   return v === 'light' || v === 'dark' ? v : 'system'
@@ -33,8 +36,17 @@ function readMode(): ThemeMode {
   }
 }
 
+function readColors(): ThemeColors {
+  try {
+    return cleanColors(JSON.parse(localStorage.getItem(COLORS_KEY) ?? 'null'))
+  } catch {
+    return NO_COLORS
+  }
+}
+
 const darkQuery = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null
 let mode: ThemeMode = typeof window !== 'undefined' ? readMode() : 'system'
+let colors: ThemeColors = typeof window !== 'undefined' ? readColors() : NO_COLORS
 let systemDark = darkQuery?.matches ?? false
 const listeners = new Set<() => void>()
 
@@ -42,6 +54,13 @@ function apply() {
   const root = document.documentElement
   if (mode === 'system') root.removeAttribute('data-theme')
   else root.setAttribute('data-theme', mode)
+  // The default look comes from the style sheet alone.
+  const p = isDefault(colors) ? null : paletteFor(colors, resolveAppearance(mode, systemDark) === 'dark')
+  for (const [k, v] of Object.entries(cssVars(p ?? paletteFor(colors, false)))) {
+    if (p) root.style.setProperty(k, v)
+    else root.style.removeProperty(k)
+  }
+  root.style.colorScheme = p ? (p.dark ? 'dark' : 'light') : ''
 }
 
 function emit() {
@@ -60,6 +79,21 @@ function setStoredMode(m: ThemeMode) {
   emit()
 }
 
+/** Shows these colors now and keeps them in this browser; saving them to the account is up to the caller. */
+export function setColors(c: ThemeColors) {
+  const next = cleanColors(c)
+  if (JSON.stringify(next) === JSON.stringify(colors)) return
+  colors = next
+  try {
+    if (isDefault(next)) localStorage.removeItem(COLORS_KEY)
+    else localStorage.setItem(COLORS_KEY, JSON.stringify(next))
+  } catch {
+    // as above
+  }
+  apply()
+  emit()
+}
+
 let started = false
 export function initTheme() {
   if (started) return
@@ -69,12 +103,14 @@ export function initTheme() {
   apply()
   darkQuery?.addEventListener('change', (e) => {
     systemDark = e.matches
+    apply()
     emit()
   })
   // Keep other tabs in step.
   window.addEventListener('storage', (e) => {
-    if (e.key !== KEY && e.key !== null) return
+    if (e.key !== KEY && e.key !== COLORS_KEY && e.key !== null) return
     mode = readMode()
+    colors = readColors()
     apply()
     emit()
   })
@@ -88,8 +124,9 @@ function subscribe(l: () => void) {
 export function useTheme() {
   const m = useSyncExternalStore(subscribe, () => mode)
   const dark = useSyncExternalStore(subscribe, () => systemDark)
+  const c = useSyncExternalStore(subscribe, () => colors)
   const setMode = useCallback((v: ThemeMode) => setStoredMode(v), [])
   /** Switches between light and dark relative to what is on screen. */
   const toggle = useCallback(() => setStoredMode(nextToggleMode(mode, systemDark)), [])
-  return { mode: m, appearance: resolveAppearance(m, dark), setMode, toggle }
+  return { colors: c, mode: m, appearance: resolveAppearance(m, dark), setMode, toggle }
 }

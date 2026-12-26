@@ -2694,4 +2694,60 @@ class AppLocalizationsBg extends AppLocalizations {
   String inboxBackupFailed(String name) {
     return 'Резервното копие $name не успя';
   }
+
+  @override
+  String get themeColors => 'Цветове';
+
+  @override
+  String get themeHint =>
+      'Цветовете са към профила ви: еднакви са във всеки браузър и в приложението. Останалото се нагласява спрямо тях, за да се чете всичко. Прегледът на снимка остава тъмен.';
+
+  @override
+  String get loginPicMenu => 'Сложи на страницата за вход';
+
+  @override
+  String get loginPicConfirm =>
+      'Всеки, който отвори страницата за вход, ще вижда тази снимка, и без профил.';
+
+  @override
+  String get loginPicSet => 'Снимката е на страницата за вход';
+
+  @override
+  String get themeOwnAccent => 'Собствен основен цвят';
+
+  @override
+  String get themeOwnBgLight => 'Фон в светъл режим';
+
+  @override
+  String get themeOwnBgDark => 'Фон в тъмен режим';
+
+  @override
+  String get themeNameGreen => 'Зелена';
+
+  @override
+  String get themeNameOcean => 'Океан';
+
+  @override
+  String get themeNameViolet => 'Виолетова';
+
+  @override
+  String get themeNameRose => 'Роза';
+
+  @override
+  String get themeNameTerracotta => 'Теракота';
+
+  @override
+  String get themeNameGold => 'Злато';
+
+  @override
+  String get themeNameGraphite => 'Графит';
+
+  @override
+  String get colorHue => 'Нюанс';
+
+  @override
+  String get colorSaturation => 'Наситеност';
+
+  @override
+  String get colorLightness => 'Светлота';
 }

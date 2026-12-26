@@ -515,6 +515,7 @@ func (s *Server) routes(r chi.Router) {
 	r.Get("/meta/health", s.metaHealth)
 	r.Get("/meta/formats", s.h(s.metaFormats))
 	r.Get("/meta/app", s.h(s.metaApp))
+	r.Get("/meta/login-picture", s.h(s.loginPictureGet))
 	r.Get("/meta/privacy", s.authed(s.metaPrivacy))
 	// auth
 	r.Post("/auth/login", s.h(s.login))
@@ -685,6 +686,8 @@ func (s *Server) routes(r chi.Router) {
 	// admin
 	r.Get("/admin/settings", s.adminOnly(s.adminSettingsGet))
 	r.Patch("/admin/settings", s.adminOnly(s.adminSettingsPatch))
+	r.Put("/admin/login-picture", s.adminOnly(s.loginPictureSet))
+	r.Delete("/admin/login-picture", s.adminOnly(s.loginPictureClear))
 	r.Get("/admin/security", s.adminOnly(s.adminSecurityGet))
 	r.Patch("/admin/security", s.adminOnly(s.adminSecurityPatch))
 	r.Post("/admin/security/unlock", s.adminOnly(s.adminSecurityUnlock))
@@ -791,7 +794,7 @@ func (s *Server) metaInfo(w http.ResponseWriter, r *http.Request) error {
 	v, commit, built := config.BuildInfo()
 	writeJSON(w, 200, map[string]any{"name": "PhotoRack", "version": v, "commit": commit, "buildDate": built, "apiMajor": config.APIMajor,
 		"storageOk": s.Storage == nil || !s.Storage.Blocked(), "require2fa": s.Cfg.Require2FA, "features": s.featureFlags(), "geodataAttribution": geo.Attribution,
-		"serverId": s.serverID(r.Context())})
+		"serverId": s.serverID(r.Context()), "loginPicture": s.loginPicture(r.Context())})
 	return nil
 }
 

@@ -1,3 +1,5 @@
+import type { ThemeColors } from '../lib/palette'
+
 export type Right = 'read' | 'create' | 'edit' | 'move' | 'delete' | 'share'
 
 /** Effective rights of the caller on a folder or media item. */
@@ -231,6 +233,8 @@ export interface Settings {
   language: string // a code from LANGS; empty until the account first signs in
   backupFolder: string
   defaultView: 'timeline' | 'folders'
+  /** Colors of the interface (lib/palette.ts); missing on servers before 1.16.0. */
+  theme?: ThemeColors
 }
 
 export interface MeResponse {
@@ -518,6 +522,8 @@ export interface MetaInfo {
   apiMajor?: number
   storageOk?: boolean
   require2fa: boolean
+  /** Version of the picture on the sign-in page, "" = none. */
+  loginPicture?: string
   /** passkeys: the host name passkeys belong to; "" when they are off (the address is not https). */
   features?: { faces?: boolean; rawEditor?: boolean; emailCodes?: boolean; passkeys?: string }
 }

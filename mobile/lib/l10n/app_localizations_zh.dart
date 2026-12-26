@@ -2601,4 +2601,59 @@ class AppLocalizationsZh extends AppLocalizations {
   String inboxBackupFailed(String name) {
     return '备份 $name 失败';
   }
+
+  @override
+  String get themeColors => '颜色';
+
+  @override
+  String get themeHint =>
+      '颜色属于您的账户：在每个浏览器和应用中都相同。其余颜色会随之调整，确保一切清晰可读。查看照片时仍为深色。';
+
+  @override
+  String get loginPicMenu => '用于登录页面';
+
+  @override
+  String get loginPicConfirm => '任何打开登录页面的人都会看到这张照片，即使没有账户。';
+
+  @override
+  String get loginPicSet => '图片已用于登录页面';
+
+  @override
+  String get themeOwnAccent => '自定义主色';
+
+  @override
+  String get themeOwnBgLight => '浅色模式背景';
+
+  @override
+  String get themeOwnBgDark => '深色模式背景';
+
+  @override
+  String get themeNameGreen => '绿色';
+
+  @override
+  String get themeNameOcean => '海洋';
+
+  @override
+  String get themeNameViolet => '紫罗兰';
+
+  @override
+  String get themeNameRose => '玫瑰';
+
+  @override
+  String get themeNameTerracotta => '赤陶';
+
+  @override
+  String get themeNameGold => '金色';
+
+  @override
+  String get themeNameGraphite => '石墨';
+
+  @override
+  String get colorHue => '色相';
+
+  @override
+  String get colorSaturation => '饱和度';
+
+  @override
+  String get colorLightness => '亮度';
 }

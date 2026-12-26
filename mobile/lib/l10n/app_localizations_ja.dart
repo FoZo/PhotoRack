@@ -2626,4 +2626,59 @@ class AppLocalizationsJa extends AppLocalizations {
   String inboxBackupFailed(String name) {
     return 'バックアップ $name に失敗しました';
   }
+
+  @override
+  String get themeColors => '色';
+
+  @override
+  String get themeHint =>
+      '色はアカウントに保存され、どのブラウザーでもアプリでも同じになります。ほかの色は読みやすさが保たれるように自動で調整されます。写真の表示は暗いままです。';
+
+  @override
+  String get loginPicMenu => 'ログインページに使う';
+
+  @override
+  String get loginPicConfirm => 'アカウントがなくても、ログインページを開いたすべての人にこの写真が表示されます。';
+
+  @override
+  String get loginPicSet => '画像をログインページに設定しました';
+
+  @override
+  String get themeOwnAccent => '独自のメインカラー';
+
+  @override
+  String get themeOwnBgLight => 'ライトモードの背景';
+
+  @override
+  String get themeOwnBgDark => 'ダークモードの背景';
+
+  @override
+  String get themeNameGreen => 'グリーン';
+
+  @override
+  String get themeNameOcean => 'オーシャン';
+
+  @override
+  String get themeNameViolet => 'バイオレット';
+
+  @override
+  String get themeNameRose => 'ローズ';
+
+  @override
+  String get themeNameTerracotta => 'テラコッタ';
+
+  @override
+  String get themeNameGold => 'ゴールド';
+
+  @override
+  String get themeNameGraphite => 'グラファイト';
+
+  @override
+  String get colorHue => '色相';
+
+  @override
+  String get colorSaturation => '彩度';
+
+  @override
+  String get colorLightness => '明度';
 }

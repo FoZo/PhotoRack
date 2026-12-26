@@ -93,3 +93,46 @@ func TestAlbumsImportSynology(t *testing.T) {
 	}
 	post(alice, "?albums=x", export, 400)
 }
+
+func TestAlbumsImportForAnotherUser(t *testing.T) {
+	e := newEnv(t)
+	alice, bob := e.login("alice"), e.login("bob")
+	id := e.uploadID(bob, "/personal", "forbob.jpg")
+	e.uploadID(alice, "/personal", "notbobs.jpg")
+	bobID := int64(bob.mustJSON("GET", "/auth/me", nil, 200)["user"].(map[string]any)["id"].(float64))
+	export := synoLine(3, "Bobs", 1, true, "/", "forbob.jpg", len(jpegBytes())+len("forbob.jpg")) + "\n" +
+		synoLine(3, "Bobs", 2, true, "/", "notbobs.jpg", len(jpegBytes())+len("notbobs.jpg"))
+	q := fmt.Sprintf("?albums=3&user=%d", bobID)
+
+	// The flag alone is not enough, it has to be effective.
+	for _, on := range []bool{false, true} {
+		e.setFull("alice", on, false)
+		if code, b := alice.do("POST", "/albums/import"+q, []byte(export), nil); code != 403 {
+			t.Fatalf("flag %v: %d %s", on, code, b)
+		}
+	}
+	e.setFull("alice", true, true)
+	if code, _ := alice.do("POST", "/albums/import?user=99999", []byte(export), nil); code != 404 {
+		t.Fatalf("unknown user: %d", code)
+	}
+	code, b := alice.do("POST", "/albums/import"+q, []byte(export), nil)
+	if code != 200 {
+		t.Fatalf("import: %d %s", code, b)
+	}
+	r := jm(b)["albums"].([]any)[0].(map[string]any)
+	// Only what bob can open goes in, although alice can open both.
+	if r["found"] != 1.0 || r["added"] != 1.0 {
+		t.Fatalf("result %v", r)
+	}
+	alb := bob.mustJSON("GET", fmt.Sprintf("/albums/%d", int64(r["albumId"].(float64))), nil, 200)
+	if m := alb["media"].([]any); len(m) != 1 || int64(m[0].(map[string]any)["id"].(float64)) != id {
+		t.Fatalf("bob's album: %v", alb)
+	}
+	if _, b := alice.do("GET", "/albums", nil, nil); strings.Contains(string(b), "Bobs") {
+		t.Fatalf("the album is alice's: %s", b)
+	}
+	var detail string
+	if err := e.srv.DB.R.QueryRow(`SELECT details FROM audit WHERE action='album_create' ORDER BY id DESC LIMIT 1`).Scan(&detail); err != nil || detail != "Bobs (for bob)" {
+		t.Fatalf("audit %q %v", detail, err)
+	}
+}

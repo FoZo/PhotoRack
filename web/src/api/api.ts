@@ -181,7 +181,9 @@ export const api = {
   albums: (scope: 'mine' | 'shared' | 'all' = 'all') => request<Album[]>('/albums', { query: { scope } }),
   createAlbum: (b: { name: string; description?: string; mediaIds?: number[] }) => request<Album>('/albums', { method: 'POST', body: b }),
   /** Without `albums` only reports what would be found. */
-  importAlbums: (file: Blob, albums?: number[]) => request<{ albums: AlbumImport[] }>('/albums/import', { method: 'POST', raw: file, query: { albums: albums?.join(',') } }),
+  /** Without albums a preview. user: another user to import for (needs full access). */
+  importAlbums: (file: Blob, albums?: number[], user?: number) =>
+    request<{ albums: AlbumImport[] }>('/albums/import', { method: 'POST', raw: file, query: { albums: albums?.join(','), user } }),
   album: (id: number | string, p: { offset?: number; limit?: number; order?: Order } = {}) =>
     request<{ album: Album; media: Media[]; total: number }>(`/albums/${id}`, { query: p }),
   updateAlbum: (id: number, b: { name?: string; description?: string; coverId?: number }) =>
@@ -311,6 +313,9 @@ export const api = {
   serverBackupSnapshots: (id: number) => request<{ snapshots: BackupSnapshot[] }>(`/admin/server-backup/tasks/${id}/snapshots`),
   serverBackupRestore: (id: number, b: BackupRestore) => request<BackupRun>(`/admin/server-backup/tasks/${id}/restore`, { method: 'POST', body: b }),
   adminSettings: () => request<AdminSettings>('/admin/settings'),
+  setLoginPicture: (from: File | { mediaId: number }) =>
+    request<{ loginPicture: string }>('/admin/login-picture', from instanceof File ? { method: 'PUT', raw: from, query: { name: from.name } } : { method: 'PUT', body: from }),
+  clearLoginPicture: () => request<void>('/admin/login-picture', { method: 'DELETE' }),
   adminSaveSettings: (b: Partial<AdminSettings>) => request<AdminSettings>('/admin/settings', { method: 'PATCH', body: b }),
   adminSecurity: () => request<SecurityStatus>('/admin/security'),
   adminSaveSecurity: (b: Partial<SecuritySettings>) => request<SecurityStatus>('/admin/security', { method: 'PATCH', body: b }),
@@ -361,3 +366,6 @@ export function publicUrls(token: string): MediaUrls {
     playback: (id) => api.publicPlayback(token, id),
   }
 }
+
+/** Public address of the picture on the sign-in page. */
+export const loginPictureUrl = (version: string) => `${API}/meta/login-picture?v=${encodeURIComponent(version)}`

@@ -1516,5 +1516,18 @@
   "sb.progress": "{done} of {total}",
   "sb.left": "{time} left",
   "sb.limit": "Speed limit in MB/s (0 = no limit)",
-  "sb.limitHint": "Leaves the disks and the network free for other things. Applies from the next run on, also to restoring."
+  "sb.limitHint": "Leaves the disks and the network free for other things. Applies from the next run on, also to restoring.",
+  "albumImport.button": "Import from Synology",
+  "albumImport.title": "Import albums from Synology Photos",
+  "albumImport.intro": "Albums in Synology Photos are lists of photos, so only the lists are taken over. The photos themselves must already be in PhotoRack. They are found by name and size, even when they are in another folder now.",
+  "albumImport.step1": "1. Log in to the Synology over SSH as an administrator and run this command. It only reads. Then copy /tmp/photorack-albums.txt to this computer.",
+  "albumImport.step2": "2. Choose the file",
+  "albumImport.badFile": "This is not a file made with the command above.",
+  "albumImport.pick": "Choose the albums to import. Nothing has been changed yet.",
+  "albumImport.nothing": "None of the photos in these albums were found among yours.",
+  "albumImport.found": "{found} of {total} found",
+  "albumImport.exists": "already exists, the photos are added to it",
+  "albumImport.missing": "Not found",
+  "albumImport.run": "Import ({n})",
+  "albumImport.done": "Imported albums: {n}"
 }

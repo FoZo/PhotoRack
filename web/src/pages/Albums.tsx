@@ -5,6 +5,7 @@ import { api, appUrls, type Order } from '../api/api'
 import { ApiError, errorMessage } from '../api/client'
 import type { Album, AlbumFolder } from '../api/types'
 import { AlbumEditDialog, AlbumShareDialog } from '../components/AlbumDialogs'
+import { AlbumImportDialog } from '../components/AlbumImportDialog'
 import { EmptyState, ErrorState, PageBar, Segmented, Spinner } from '../components/common'
 import { FolderCard } from '../components/FolderCard'
 import { Icon } from '../components/Icon'
@@ -66,6 +67,7 @@ export function AlbumsPage() {
   const navigate = useNavigate()
   const [scope, setScope] = useStored<'mine' | 'shared'>('albums_scope', 'mine')
   const [creating, setCreating] = useState(false)
+  const [importing, setImporting] = useState(false)
   const q = useQuery({ queryKey: ['albums', scope], queryFn: () => api.albums(scope) })
   return (
     <div className="page scroll">
@@ -79,6 +81,9 @@ export function AlbumsPage() {
             { value: 'shared', label: t('albums.sharedWithMe') },
           ]}
         />
+        <button className="btn small" onClick={() => setImporting(true)}>
+          <Icon name="upload" size={16} /> {t('albumImport.button')}
+        </button>
         <button className="btn small primary" onClick={() => setCreating(true)}>
           <Icon name="plus" size={16} /> {t('albums.new')}
         </button>
@@ -99,6 +104,7 @@ export function AlbumsPage() {
             (scope === 'mine' ? <EmptyState icon="timeline" title={t('albums.emptyTitle')} text={t('albums.emptyText')} /> : <EmptyState icon="users" title={t('albums.emptySharedTitle')} text={t('albums.emptySharedText')} />)}
         </>
       )}
+      {importing && <AlbumImportDialog onClose={() => setImporting(false)} />}
       {creating && <AlbumEditDialog album={null} onClose={(saved) => { setCreating(false); if (saved) navigate(`/albums/${saved.id}`) }} />}
     </div>
   )

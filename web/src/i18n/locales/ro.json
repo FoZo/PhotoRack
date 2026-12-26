@@ -1530,5 +1530,18 @@
   "sb.progress": "{done} din {total}",
   "sb.left": "au rămas {time}",
   "sb.limit": "Limită de viteză în MB/s (0 = fără limită)",
-  "sb.limitHint": "Lasă discurile și rețeaua libere pentru altele. Se aplică de la următoarea rulare, și la restaurare."
+  "sb.limitHint": "Lasă discurile și rețeaua libere pentru altele. Se aplică de la următoarea rulare, și la restaurare.",
+  "albumImport.button": "Import din Synology",
+  "albumImport.title": "Importă albume din Synology Photos",
+  "albumImport.intro": "Albumele din Synology Photos sunt liste de fotografii, așa că se preiau doar listele. Fotografiile trebuie să fie deja în PhotoRack. Sunt găsite după nume și dimensiune, chiar dacă acum sunt în alt dosar.",
+  "albumImport.step1": "1. Conectează-te la Synology prin SSH ca administrator și rulează această comandă. Doar citește. Apoi copiază /tmp/photorack-albums.txt pe acest calculator.",
+  "albumImport.step2": "2. Alege fișierul",
+  "albumImport.badFile": "Acest fișier nu a fost creat cu comanda de mai sus.",
+  "albumImport.pick": "Alege albumele de importat. Încă nu s-a schimbat nimic.",
+  "albumImport.nothing": "Niciuna dintre fotografiile din aceste albume nu a fost găsită printre ale tale.",
+  "albumImport.found": "{found} din {total} găsite",
+  "albumImport.exists": "există deja, fotografiile se adaugă la el",
+  "albumImport.missing": "Negăsite",
+  "albumImport.run": "Importă ({n})",
+  "albumImport.done": "Albume importate: {n}"
 }

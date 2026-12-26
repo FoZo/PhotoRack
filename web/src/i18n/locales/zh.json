@@ -1502,5 +1502,18 @@
   "sb.progress": "{done} / {total}",
   "sb.left": "剩余 {time}",
   "sb.limit": "速度限制（MB/s，0 = 不限制）",
-  "sb.limitHint": "为其他任务留出磁盘和网络资源。从下次运行起生效，恢复时同样适用。"
+  "sb.limitHint": "为其他任务留出磁盘和网络资源。从下次运行起生效，恢复时同样适用。",
+  "albumImport.button": "从 Synology 导入",
+  "albumImport.title": "从 Synology Photos 导入相册",
+  "albumImport.intro": "Synology Photos 的相册只是照片列表，因此只导入列表。照片本身必须已在 PhotoRack 中。系统按名称和大小查找照片，即使它们现在位于其他文件夹。",
+  "albumImport.step1": "1. 以管理员身份通过 SSH 登录 Synology 并运行此命令。它只读取数据。然后将 /tmp/photorack-albums.txt 复制到此电脑。",
+  "albumImport.step2": "2. 选择文件",
+  "albumImport.badFile": "此文件不是用上面的命令创建的。",
+  "albumImport.pick": "选择要导入的相册。目前尚未更改任何内容。",
+  "albumImport.nothing": "在您的照片中未找到这些相册里的任何照片。",
+  "albumImport.found": "找到 {found} / {total}",
+  "albumImport.exists": "已存在，照片将添加到其中",
+  "albumImport.missing": "未找到",
+  "albumImport.run": "导入（{n}）",
+  "albumImport.done": "已导入相册：{n}"
 }

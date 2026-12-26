@@ -51,6 +51,8 @@ export interface RequestOptions {
   method?: string
   query?: Record<string, string | number | boolean | undefined | null>
   body?: unknown
+  /** Sent as it is instead of a JSON body. */
+  raw?: Blob
   signal?: AbortSignal
   /** Do not trigger the global 401/403 redirects (login form, public pages). */
   quiet?: boolean
@@ -98,6 +100,9 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
   if (opts.body !== undefined) {
     headers['Content-Type'] = 'application/json'
     body = JSON.stringify(opts.body)
+  } else if (opts.raw) {
+    headers['Content-Type'] = 'text/plain'
+    body = opts.raw
   }
   const res = await fetch(`${API}${path}${qs(opts.query)}`, {
     method: opts.method ?? 'GET',

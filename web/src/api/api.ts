@@ -1,7 +1,7 @@
 import { API, handleStatus, parseError, request } from './client'
 import type { Scope } from '../lib/scope'
 import type {
-  AclEntry, AclRuleInput, AdminSettings, ProcessingSettings, ProcessingStatus, DedupeSettings, DedupeStatus, DedupeJob, BackupDevice, BackupRestore, BackupRun, BackupSnapshot, BackupTask, BackupTaskNew, BackupTaskSettings, ServerBackup, CoverFolder, AdminStatus, StorageStatus, Album, AlbumFolder, AlbumShare, Folder, AllowedIps, AppInfo, AuditEntry, NotifyChannelInput, NotifyEvent, PowAnswer, SecuritySettings, SecurityStatus, Bucket, BrowseResult, ConflictPolicy,
+  AclEntry, AclRuleInput, AdminSettings, ProcessingSettings, ProcessingStatus, DedupeSettings, DedupeStatus, DedupeJob, BackupDevice, BackupRestore, BackupRun, BackupSnapshot, BackupTask, BackupTaskNew, BackupTaskSettings, ServerBackup, CoverFolder, AdminStatus, StorageStatus, Album, AlbumFolder, AlbumImport, AlbumShare, Folder, AllowedIps, AppInfo, AuditEntry, NotifyChannelInput, NotifyEvent, PowAnswer, SecuritySettings, SecurityStatus, Bucket, BrowseResult, ConflictPolicy,
   DevelopSettings, DevelopState, EditOp, EffectiveAccess, Face, FormatsResponse, Group, GroupRef, LoginResponse, MapPoint, Media, MediaDetail, MetaInfo,
   MeResponse, Memory, MoveResult, Person, PlaceCountry, CastLinkInfo, PlaybackInfo, PublicInfo, PublicLink, ReceivedShare, Right,
   PrivacyInfo, SessionInfo, Settings, Share, TrashItem, User, UserRef, Vault, VaultBrowse, VaultItem, ExifDetail, NameSuggestion, InboxItem, PasskeyInfo,
@@ -180,6 +180,8 @@ export const api = {
   // albums
   albums: (scope: 'mine' | 'shared' | 'all' = 'all') => request<Album[]>('/albums', { query: { scope } }),
   createAlbum: (b: { name: string; description?: string; mediaIds?: number[] }) => request<Album>('/albums', { method: 'POST', body: b }),
+  /** Without `albums` only reports what would be found. */
+  importAlbums: (file: Blob, albums?: number[]) => request<{ albums: AlbumImport[] }>('/albums/import', { method: 'POST', raw: file, query: { albums: albums?.join(',') } }),
   album: (id: number | string, p: { offset?: number; limit?: number; order?: Order } = {}) =>
     request<{ album: Album; media: Media[]; total: number }>(`/albums/${id}`, { query: p }),
   updateAlbum: (id: number, b: { name?: string; description?: string; coverId?: number }) =>

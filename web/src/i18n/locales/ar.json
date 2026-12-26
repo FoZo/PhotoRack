@@ -1572,5 +1572,18 @@
   "sb.progress": "{done} من {total}",
   "sb.left": "المتبقي {time}",
   "sb.limit": "حد السرعة بالميغابايت/ث (0 = بلا حد)",
-  "sb.limitHint": "يترك الأقراص والشبكة متاحة لأمور أخرى. يسري من التشغيل التالي، وعند الاستعادة أيضًا."
+  "sb.limitHint": "يترك الأقراص والشبكة متاحة لأمور أخرى. يسري من التشغيل التالي، وعند الاستعادة أيضًا.",
+  "albumImport.button": "استيراد من Synology",
+  "albumImport.title": "استيراد الألبومات من Synology Photos",
+  "albumImport.intro": "الألبومات في Synology Photos قوائم صور، لذلك تُنقل القوائم فقط. يجب أن تكون الصور نفسها موجودة في PhotoRack. يُعثر عليها بالاسم والحجم حتى لو كانت الآن في مجلد آخر.",
+  "albumImport.step1": "1. سجّل الدخول إلى Synology عبر SSH كمسؤول ونفّذ هذا الأمر. إنه يقرأ فقط. ثم انسخ /tmp/photorack-albums.txt إلى هذا الحاسوب.",
+  "albumImport.step2": "2. اختر الملف",
+  "albumImport.badFile": "هذا الملف لم يُنشأ بالأمر أعلاه.",
+  "albumImport.pick": "اختر الألبومات المراد استيرادها. لم يتغير شيء بعد.",
+  "albumImport.nothing": "لم يُعثر بين صورك على أي صورة من هذه الألبومات.",
+  "albumImport.found": "عُثر على {found} من {total}",
+  "albumImport.exists": "موجود بالفعل، ستُضاف الصور إليه",
+  "albumImport.missing": "لم يُعثر عليها",
+  "albumImport.run": "استيراد ({n})",
+  "albumImport.done": "الألبومات المستوردة: {n}"
 }

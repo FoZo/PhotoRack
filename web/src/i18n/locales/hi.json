@@ -1516,5 +1516,18 @@
   "sb.progress": "{total} में से {done}",
   "sb.left": "{time} बाकी",
   "sb.limit": "गति सीमा MB/s में (0 = कोई सीमा नहीं)",
-  "sb.limitHint": "डिस्क और नेटवर्क को दूसरे कामों के लिए खाली रखता है। अगली बार चलने से लागू होता है, पुनर्स्थापना पर भी।"
+  "sb.limitHint": "डिस्क और नेटवर्क को दूसरे कामों के लिए खाली रखता है। अगली बार चलने से लागू होता है, पुनर्स्थापना पर भी।",
+  "albumImport.button": "Synology से आयात",
+  "albumImport.title": "Synology Photos से एल्बम आयात करें",
+  "albumImport.intro": "Synology Photos के एल्बम फ़ोटो की सूचियाँ हैं, इसलिए केवल सूचियाँ लाई जाती हैं। फ़ोटो पहले से PhotoRack में होनी चाहिए। वे नाम और आकार से खोजी जाती हैं, भले ही अब किसी दूसरे फ़ोल्डर में हों।",
+  "albumImport.step1": "1. व्यवस्थापक के रूप में SSH से Synology में लॉग इन करें और यह कमांड चलाएँ। यह केवल पढ़ता है। फिर /tmp/photorack-albums.txt को इस कंप्यूटर पर कॉपी करें।",
+  "albumImport.step2": "2. फ़ाइल चुनें",
+  "albumImport.badFile": "यह फ़ाइल ऊपर के कमांड से नहीं बनी है।",
+  "albumImport.pick": "आयात करने के लिए एल्बम चुनें। अभी कुछ भी नहीं बदला है।",
+  "albumImport.nothing": "इन एल्बमों की कोई भी फ़ोटो आपकी फ़ोटो में नहीं मिली।",
+  "albumImport.found": "{total} में से {found} मिलीं",
+  "albumImport.exists": "पहले से मौजूद है, फ़ोटो इसमें जोड़ी जाएँगी",
+  "albumImport.missing": "नहीं मिलीं",
+  "albumImport.run": "आयात करें ({n})",
+  "albumImport.done": "आयात किए गए एल्बम: {n}"
 }

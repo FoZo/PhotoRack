@@ -1516,5 +1516,18 @@
   "sb.progress": "{done} / {total}",
   "sb.left": "{time} kaldı",
   "sb.limit": "MB/sn cinsinden hız sınırı (0 = sınırsız)",
-  "sb.limitHint": "Diskleri ve ağı başka işler için boş bırakır. Bir sonraki çalıştırmadan itibaren, geri yüklemede de geçerlidir."
+  "sb.limitHint": "Diskleri ve ağı başka işler için boş bırakır. Bir sonraki çalıştırmadan itibaren, geri yüklemede de geçerlidir.",
+  "albumImport.button": "Synology'den içe aktar",
+  "albumImport.title": "Synology Photos albümlerini içe aktar",
+  "albumImport.intro": "Synology Photos albümleri fotoğraf listeleridir, bu yüzden yalnızca listeler alınır. Fotoğrafların kendisi zaten PhotoRack'te olmalıdır. Şimdi başka bir klasörde olsalar bile ad ve boyutla bulunurlar.",
+  "albumImport.step1": "1. Synology'ye SSH ile yönetici olarak giriş yapın ve bu komutu çalıştırın. Yalnızca okur. Sonra /tmp/photorack-albums.txt dosyasını bu bilgisayara kopyalayın.",
+  "albumImport.step2": "2. Dosyayı seçin",
+  "albumImport.badFile": "Bu dosya yukarıdaki komutla oluşturulmamış.",
+  "albumImport.pick": "İçe aktarılacak albümleri seçin. Henüz hiçbir şey değişmedi.",
+  "albumImport.nothing": "Bu albümlerdeki fotoğrafların hiçbiri sizinkiler arasında bulunamadı.",
+  "albumImport.found": "{total} fotoğraftan {found} tanesi bulundu",
+  "albumImport.exists": "zaten var, fotoğraflar ona eklenir",
+  "albumImport.missing": "Bulunamayanlar",
+  "albumImport.run": "İçe aktar ({n})",
+  "albumImport.done": "İçe aktarılan albümler: {n}"
 }

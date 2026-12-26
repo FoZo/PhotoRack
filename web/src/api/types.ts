@@ -440,6 +440,20 @@ export interface Album {
 }
 
 /** A folder linked to an album: its media are part of the album while the link exists. */
+/** Album of a Synology Photos export: what was found of it here. */
+export interface AlbumImport {
+  id: number
+  name: string
+  owner: string
+  items: number
+  found: number
+  /** A few files that were not found. */
+  missing: string[]
+  exists: boolean
+  albumId?: number
+  added: number
+}
+
 export interface AlbumFolder {
   id: number
   name: string

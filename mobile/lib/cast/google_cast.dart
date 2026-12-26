@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_chrome_cast/flutter_chrome_cast.dart';
 
 import '../api/models.dart';
@@ -78,6 +79,9 @@ class GoogleCastBackend implements CastBackend {
 
   @override
   Future<void> stopDiscovery() => GoogleCastDiscoveryManager.instance.stopDiscovery();
+
+  @override
+  Future<String?> probe() => const MethodChannel('photorack/cast').invokeMethod<String>('probe');
 
   @override
   Future<bool> connect(CastTarget t) async {

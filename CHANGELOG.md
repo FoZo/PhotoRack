@@ -11,7 +11,8 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ### Changed
 - App: the cast button of the viewer is always there, also when no TV has been found. The list of TVs it opens
-  searches harder and says what to check when none is found or casting cannot start.
+  searches harder and says what to check when none is found or casting cannot start, with a technical line that shows
+  what the phone sees.
 - App: on narrow screens the filmstrip switch of the viewer is in the menu, so that all buttons fit.
 - The app keeps its version when a release changes nothing in it, so phones are no longer offered an update with
   nothing new in it. The app's version is the release in which it last changed: server 1.17.1 can come with app 1.17.0.

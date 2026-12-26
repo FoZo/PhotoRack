@@ -68,6 +68,8 @@ kotlin {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+    // Already part of the app through the Cast SDK; CastProbe.kt reads its list of routes.
+    implementation("androidx.mediarouter:mediarouter:1.4.0")
 }
 
 flutter {

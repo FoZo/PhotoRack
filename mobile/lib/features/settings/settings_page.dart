@@ -19,6 +19,7 @@ import '../auth/totp_flow.dart';
 import '../update/update_logic.dart';
 import '../update/update_service.dart';
 import 'session_names.dart';
+import 'theme_page.dart';
 import 'visibility_page.dart';
 
 class SettingsPage extends ConsumerStatefulWidget {
@@ -387,6 +388,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               if (v != null) ref.read(themeProvider.notifier).set(v);
             },
           ),
+        ),
+        ListTile(
+          leading: const Icon(Icons.palette_outlined),
+          title: Text(l.themeColors),
+          subtitle: Text(themeName(l, ref.watch(colorsProvider).name)),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ThemePage())),
         ),
         SwitchListTile(
           secondary: const Icon(Icons.density_small),

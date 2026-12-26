@@ -1479,5 +1479,23 @@
         "type": "String"
       }
     }
-  }
+  },
+  "themeColors": "Colors",
+  "themeHint": "The colors belong to your account: they are the same in every browser and in the app. The rest is adjusted to them so that everything stays readable. Viewing a photo stays dark.",
+  "loginPicMenu": "Use on the sign-in page",
+  "loginPicConfirm": "Everybody who opens the sign-in page will see this photo, also without an account.",
+  "loginPicSet": "The picture is on the sign-in page",
+  "themeOwnAccent": "Own accent color",
+  "themeOwnBgLight": "Background in light mode",
+  "themeOwnBgDark": "Background in dark mode",
+  "themeNameGreen": "Green",
+  "themeNameOcean": "Ocean",
+  "themeNameViolet": "Violet",
+  "themeNameRose": "Rose",
+  "themeNameTerracotta": "Terracotta",
+  "themeNameGold": "Gold",
+  "themeNameGraphite": "Graphite",
+  "colorHue": "Hue",
+  "colorSaturation": "Saturation",
+  "colorLightness": "Lightness"
 }

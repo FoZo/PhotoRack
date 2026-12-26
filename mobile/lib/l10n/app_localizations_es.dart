@@ -2744,4 +2744,60 @@ class AppLocalizationsEs extends AppLocalizations {
   String inboxBackupFailed(String name) {
     return 'La copia de seguridad $name ha fallado';
   }
+
+  @override
+  String get themeColors => 'Colores';
+
+  @override
+  String get themeHint =>
+      'Los colores pertenecen a tu cuenta: son los mismos en todos los navegadores y en la aplicación. El resto se ajusta a ellos para que todo se lea bien. La vista de una foto sigue siendo oscura.';
+
+  @override
+  String get loginPicMenu => 'Usar en la página de acceso';
+
+  @override
+  String get loginPicConfirm =>
+      'Cualquiera que abra la página de acceso verá esta foto, incluso sin cuenta.';
+
+  @override
+  String get loginPicSet => 'La imagen está en la página de acceso';
+
+  @override
+  String get themeOwnAccent => 'Color principal propio';
+
+  @override
+  String get themeOwnBgLight => 'Fondo en modo claro';
+
+  @override
+  String get themeOwnBgDark => 'Fondo en modo oscuro';
+
+  @override
+  String get themeNameGreen => 'Verde';
+
+  @override
+  String get themeNameOcean => 'Océano';
+
+  @override
+  String get themeNameViolet => 'Violeta';
+
+  @override
+  String get themeNameRose => 'Rosa';
+
+  @override
+  String get themeNameTerracotta => 'Terracota';
+
+  @override
+  String get themeNameGold => 'Oro';
+
+  @override
+  String get themeNameGraphite => 'Grafito';
+
+  @override
+  String get colorHue => 'Tono';
+
+  @override
+  String get colorSaturation => 'Saturación';
+
+  @override
+  String get colorLightness => 'Luminosidad';
 }

@@ -2694,4 +2694,60 @@ class AppLocalizationsTr extends AppLocalizations {
   String inboxBackupFailed(String name) {
     return '$name yedeği başarısız oldu';
   }
+
+  @override
+  String get themeColors => 'Renkler';
+
+  @override
+  String get themeHint =>
+      'Renkler hesabınıza bağlıdır: her tarayıcıda ve uygulamada aynıdır. Geri kalanlar her şey okunabilsin diye bunlara göre ayarlanır. Fotoğraf görünümü koyu kalır.';
+
+  @override
+  String get loginPicMenu => 'Giriş sayfasında kullan';
+
+  @override
+  String get loginPicConfirm =>
+      'Giriş sayfasını açan herkes, hesabı olmasa da bu fotoğrafı görecek.';
+
+  @override
+  String get loginPicSet => 'Resim giriş sayfasında';
+
+  @override
+  String get themeOwnAccent => 'Kendi ana rengin';
+
+  @override
+  String get themeOwnBgLight => 'Açık modda arka plan';
+
+  @override
+  String get themeOwnBgDark => 'Koyu modda arka plan';
+
+  @override
+  String get themeNameGreen => 'Yeşil';
+
+  @override
+  String get themeNameOcean => 'Okyanus';
+
+  @override
+  String get themeNameViolet => 'Mor';
+
+  @override
+  String get themeNameRose => 'Gül';
+
+  @override
+  String get themeNameTerracotta => 'Terakota';
+
+  @override
+  String get themeNameGold => 'Altın';
+
+  @override
+  String get themeNameGraphite => 'Grafit';
+
+  @override
+  String get colorHue => 'Renk tonu';
+
+  @override
+  String get colorSaturation => 'Doygunluk';
+
+  @override
+  String get colorLightness => 'Açıklık';
 }

@@ -2758,4 +2758,60 @@ class AppLocalizationsUk extends AppLocalizations {
   String inboxBackupFailed(String name) {
     return 'Не вдалося створити резервну копію $name';
   }
+
+  @override
+  String get themeColors => 'Кольори';
+
+  @override
+  String get themeHint =>
+      'Кольори належать вашому обліковому запису: вони однакові в кожному браузері та в застосунку. Решта підлаштовується під них, щоб усе було читабельним. Перегляд фотографії лишається темним.';
+
+  @override
+  String get loginPicMenu => 'Помістити на сторінку входу';
+
+  @override
+  String get loginPicConfirm =>
+      'Кожен, хто відкриє сторінку входу, побачить цю фотографію, навіть без облікового запису.';
+
+  @override
+  String get loginPicSet => 'Зображення тепер на сторінці входу';
+
+  @override
+  String get themeOwnAccent => 'Власний основний колір';
+
+  @override
+  String get themeOwnBgLight => 'Тло у світлому режимі';
+
+  @override
+  String get themeOwnBgDark => 'Тло в темному режимі';
+
+  @override
+  String get themeNameGreen => 'Зелена';
+
+  @override
+  String get themeNameOcean => 'Океан';
+
+  @override
+  String get themeNameViolet => 'Фіолетова';
+
+  @override
+  String get themeNameRose => 'Троянда';
+
+  @override
+  String get themeNameTerracotta => 'Теракота';
+
+  @override
+  String get themeNameGold => 'Золото';
+
+  @override
+  String get themeNameGraphite => 'Графіт';
+
+  @override
+  String get colorHue => 'Відтінок';
+
+  @override
+  String get colorSaturation => 'Насиченість';
+
+  @override
+  String get colorLightness => 'Світлість';
 }

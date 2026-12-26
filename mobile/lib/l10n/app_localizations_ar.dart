@@ -2801,4 +2801,60 @@ class AppLocalizationsAr extends AppLocalizations {
   String inboxBackupFailed(String name) {
     return 'فشلت النسخة الاحتياطية $name';
   }
+
+  @override
+  String get themeColors => 'الألوان';
+
+  @override
+  String get themeHint =>
+      'الألوان مرتبطة بحسابك: هي نفسها في كل متصفح وفي التطبيق. ويُضبط الباقي وفقها ليبقى كل شيء مقروءًا. يبقى عرض الصورة داكنًا.';
+
+  @override
+  String get loginPicMenu => 'استخدام في صفحة الدخول';
+
+  @override
+  String get loginPicConfirm =>
+      'سيرى هذه الصورة كل من يفتح صفحة الدخول، حتى دون حساب.';
+
+  @override
+  String get loginPicSet => 'الصورة الآن في صفحة الدخول';
+
+  @override
+  String get themeOwnAccent => 'لون رئيسي خاص';
+
+  @override
+  String get themeOwnBgLight => 'الخلفية في الوضع الفاتح';
+
+  @override
+  String get themeOwnBgDark => 'الخلفية في الوضع الداكن';
+
+  @override
+  String get themeNameGreen => 'أخضر';
+
+  @override
+  String get themeNameOcean => 'محيط';
+
+  @override
+  String get themeNameViolet => 'بنفسجي';
+
+  @override
+  String get themeNameRose => 'وردي';
+
+  @override
+  String get themeNameTerracotta => 'طيني';
+
+  @override
+  String get themeNameGold => 'ذهبي';
+
+  @override
+  String get themeNameGraphite => 'غرافيت';
+
+  @override
+  String get colorHue => 'تدرج اللون';
+
+  @override
+  String get colorSaturation => 'التشبع';
+
+  @override
+  String get colorLightness => 'الإضاءة';
 }

@@ -100,7 +100,8 @@ export const api = {
   // media
   media: (id: number) => request<MediaDetail>(`/media/${id}`),
   setFavorite: (id: number, fav: boolean) => j<void>(fav ? 'PUT' : 'DELETE', `/media/${id}/favorite`),
-  playback: (id: number) => request<PlaybackInfo>(`/media/${id}/playback`),
+  /** direct: codecs this browser decodes itself, see lib/codecs.ts */
+  playback: (id: number, direct?: string) => request<PlaybackInfo>(`/media/${id}/playback`, { query: { direct } }),
   // convert: the converted copy of a video, after the TV could not play its original
   castLink: (id: number, convert = false) => request<CastLinkInfo>(`/media/${id}/cast`, { method: 'POST', quiet: true, query: { convert: convert ? '1' : undefined } }),
   edit: (id: number, saveMode: 'overwrite' | 'copy', ops: EditOp[]) =>
@@ -181,7 +182,9 @@ export const api = {
   albums: (scope: 'mine' | 'shared' | 'all' = 'all') => request<Album[]>('/albums', { query: { scope } }),
   createAlbum: (b: { name: string; description?: string; mediaIds?: number[] }) => request<Album>('/albums', { method: 'POST', body: b }),
   /** Without `albums` only reports what would be found. */
-  importAlbums: (file: Blob, albums?: number[]) => request<{ albums: AlbumImport[] }>('/albums/import', { method: 'POST', raw: file, query: { albums: albums?.join(',') } }),
+  /** Without albums a preview. user: another user to import for (needs full access). */
+  importAlbums: (file: Blob, albums?: number[], user?: number) =>
+    request<{ albums: AlbumImport[] }>('/albums/import', { method: 'POST', raw: file, query: { albums: albums?.join(','), user } }),
   album: (id: number | string, p: { offset?: number; limit?: number; order?: Order } = {}) =>
     request<{ album: Album; media: Media[]; total: number }>(`/albums/${id}`, { query: p }),
   updateAlbum: (id: number, b: { name?: string; description?: string; coverId?: number }) =>
@@ -233,8 +236,8 @@ export const api = {
     request<void>(`/public/${encodeURIComponent(token)}/unlock`, { method: 'POST', body: { password }, quiet: true }),
   publicBrowse: (token: string, path: string, offset = 0, limit = 200, sort?: Sort, order?: Order) =>
     request<BrowseResult>(`/public/${encodeURIComponent(token)}/browse`, { query: { path, offset, limit, sort, order }, quiet: true }),
-  publicPlayback: (token: string, id: number) =>
-    request<PlaybackInfo>(`/public/${encodeURIComponent(token)}/media/${id}/playback`, { quiet: true }),
+  publicPlayback: (token: string, id: number, direct?: string) =>
+    request<PlaybackInfo>(`/public/${encodeURIComponent(token)}/media/${id}/playback`, { quiet: true, query: { direct } }),
   publicDownload: (token: string, paths: string[]) =>
     request<{ url: string }>(`/public/${encodeURIComponent(token)}/download`, { method: 'POST', body: { paths }, quiet: true }),
 
@@ -261,7 +264,8 @@ export const api = {
   vaultBrowse: (id: number, p: { path: string; sort?: Sort; order?: Order; offset?: number; limit?: number; type?: TypeFilter }) =>
     request<VaultBrowse>(`/vaults/${id}/browse`, { query: p }),
   vaultItem: (id: number, itemId: string) => request<VaultItem & { exif?: ExifDetail; place?: null }>(`/vaults/${id}/items/${encodeURIComponent(itemId)}`),
-  vaultPlayback: (id: number, itemId: string) => request<PlaybackInfo>(`/vaults/${id}/items/${encodeURIComponent(itemId)}/playback`),
+  vaultPlayback: (id: number, itemId: string, direct?: string) =>
+    request<PlaybackInfo>(`/vaults/${id}/items/${encodeURIComponent(itemId)}/playback`, { query: { direct } }),
   vaultEdit: (id: number, itemId: string, saveMode: 'overwrite' | 'copy', ops: EditOp[]) =>
     request<VaultItem>(`/vaults/${id}/items/${encodeURIComponent(itemId)}/edit`, { method: 'POST', body: { saveMode, ops } }),
   vaultMkdir: (id: number, path: string) => j<unknown>('POST', `/vaults/${id}/fs/mkdir`, { path }),
@@ -311,6 +315,9 @@ export const api = {
   serverBackupSnapshots: (id: number) => request<{ snapshots: BackupSnapshot[] }>(`/admin/server-backup/tasks/${id}/snapshots`),
   serverBackupRestore: (id: number, b: BackupRestore) => request<BackupRun>(`/admin/server-backup/tasks/${id}/restore`, { method: 'POST', body: b }),
   adminSettings: () => request<AdminSettings>('/admin/settings'),
+  setLoginPicture: (from: File | { mediaId: number }) =>
+    request<{ loginPicture: string }>('/admin/login-picture', from instanceof File ? { method: 'PUT', raw: from, query: { name: from.name } } : { method: 'PUT', body: from }),
+  clearLoginPicture: () => request<void>('/admin/login-picture', { method: 'DELETE' }),
   adminSaveSettings: (b: Partial<AdminSettings>) => request<AdminSettings>('/admin/settings', { method: 'PATCH', body: b }),
   adminSecurity: () => request<SecurityStatus>('/admin/security'),
   adminSaveSecurity: (b: Partial<SecuritySettings>) => request<SecurityStatus>('/admin/security', { method: 'PATCH', body: b }),
@@ -333,7 +340,7 @@ export interface MediaUrls {
   thumb(m: Pick<Media, 'id' | 'thumbVersion'>, size: 'sm' | 'md' | 'lg'): string
   /** The version (thumbVersion) makes an edited file a new URL, so no cache serves the old bytes. */
   original(m: Pick<Media, 'id'> & { thumbVersion?: string }, download?: boolean): string
-  playback(id: number): Promise<PlaybackInfo>
+  playback(id: number, direct?: string): Promise<PlaybackInfo>
 }
 
 export function originalQuery(m: { thumbVersion?: string }, download?: boolean): string {
@@ -347,7 +354,7 @@ export function originalQuery(m: { thumbVersion?: string }, download?: boolean):
 export const appUrls: MediaUrls = {
   thumb: (m, size) => `/api/v1/media/${m.id}/thumb/${size}?v=${encodeURIComponent(m.thumbVersion)}`,
   original: (m, download) => `/api/v1/media/${m.id}/original${originalQuery(m, download)}`,
-  playback: (id) => api.playback(id),
+  playback: (id, direct) => api.playback(id, direct),
 }
 
 export const personThumbUrl = (p: Pick<{ id: number; thumbVersion: string }, 'id' | 'thumbVersion'>) =>
@@ -358,6 +365,9 @@ export function publicUrls(token: string): MediaUrls {
   return {
     thumb: (m, size) => `${base}/media/${m.id}/thumb/${size}?v=${encodeURIComponent(m.thumbVersion)}`,
     original: (m, download) => `${base}/media/${m.id}/original${originalQuery(m, download)}`,
-    playback: (id) => api.publicPlayback(token, id),
+    playback: (id, direct) => api.publicPlayback(token, id, direct),
   }
 }
+
+/** Public address of the picture on the sign-in page. */
+export const loginPictureUrl = (version: string) => `${API}/meta/login-picture?v=${encodeURIComponent(version)}`

@@ -194,7 +194,8 @@ whole container is Docker's `cpus:` (`PHOTORACK_CPU_LIMIT`, `PHOTORACK_ML_CPU_LI
 - **Video playback**: if container/codec is browser friendly (mp4/m4v/mov with h264/aac, webm with
   vp8/vp9/av1) the original is streamed with HTTP Range. Otherwise (HEVC, AVI, MKV, MTS, WMV, ...) a
   cached H.264/AAC MP4 (max 1080p, faststart) is produced on demand by ffmpeg; the client polls the
-  playback endpoint. `PHOTORACK_TRANSCODE_ON_SCAN=true` pre-transcodes. With
+  playback endpoint. A client that can decode HEVC, VP9 or AV1 itself says so (`?direct=`) and gets the
+  original at once; it asks for the converted copy only when the original does not play. `PHOTORACK_TRANSCODE_ON_SCAN=true` pre-transcodes. With
   `PHOTORACK_HWACCEL=vaapi` (after a one-second test encode at start) the transcode tries, in order:
   GPU decode+scale+encode (`-hwaccel vaapi`, `scale_vaapi`, `h264_vaapi`), CPU decode with GPU
   encode (`hwupload`), and plain libx264; the next pipeline runs only if the previous one failed.

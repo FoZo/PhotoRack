@@ -115,7 +115,7 @@ export function vaultUrls(vaultId: number): MediaUrls {
   return {
     thumb: (m, size) => `${base}/${iid(m.id)}/thumb/${size}?v=${encodeURIComponent(m.thumbVersion)}`,
     original: (m, download) => `${base}/${iid(m.id)}/original${originalQuery(m, download)}`,
-    playback: (id) => api.vaultPlayback(vaultId, vaultItemId(id) ?? ''),
+    playback: (id, direct) => api.vaultPlayback(vaultId, vaultItemId(id) ?? '', direct),
   }
 }
 

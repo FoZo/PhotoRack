@@ -7,6 +7,7 @@ import '../api/api_client.dart';
 import '../api/models.dart';
 import '../backup/backup_db.dart';
 import '../l10n/languages.dart';
+import '../ui/palette.dart';
 import '../vault/vault_session.dart';
 import 'storage.dart';
 
@@ -119,6 +120,7 @@ class AuthController extends Notifier<AuthState> {
       account: updated,
       accounts: await _store.accounts(),
     );
+    if (me.settings.theme != null) ref.read(colorsProvider.notifier).show(me.settings.theme!);
     // A new account has no language yet: it keeps the one the app shows (the server names places in it).
     ref.read(languageProvider.notifier).set(ref.read(localPrefsProvider).language, persistToServer: me.settings.language.isEmpty);
   }
@@ -389,6 +391,29 @@ class ThemeNotifier extends Notifier<ThemeMode> {
 }
 
 final themeProvider = NotifierProvider<ThemeNotifier, ThemeMode>(ThemeNotifier.new);
+
+/// Colors of the interface. They belong to the account; the phone keeps a copy.
+class ColorsNotifier extends Notifier<ThemeColors> {
+  @override
+  ThemeColors build() => ThemeColors.decode(ref.read(localPrefsProvider).colors);
+
+  /// Shows these colors without saving them to the account.
+  void show(ThemeColors c) {
+    if (c == state) return;
+    ref.read(localPrefsProvider).colors = c.encode();
+    state = c;
+  }
+
+  /// Shows and saves them. An older server cannot keep them: then they stay on this phone.
+  Future<void> set(ThemeColors c) async {
+    show(c);
+    final auth = ref.read(authProvider);
+    if (auth.status != AuthStatus.ready || auth.settings.theme == null) return;
+    await ref.read(authProvider.notifier).updateSettings(auth.settings.copyWith(theme: c));
+  }
+}
+
+final colorsProvider = NotifierProvider<ColorsNotifier, ThemeColors>(ColorsNotifier.new);
 
 class LanguageNotifier extends Notifier<String> {
   @override

@@ -2740,4 +2740,60 @@ class AppLocalizationsRo extends AppLocalizations {
   String inboxBackupFailed(String name) {
     return 'Copia de rezervă $name a eșuat';
   }
+
+  @override
+  String get themeColors => 'Culori';
+
+  @override
+  String get themeHint =>
+      'Culorile țin de contul tău: sunt aceleași în orice browser și în aplicație. Restul se adaptează la ele, ca totul să rămână lizibil. Vizualizarea unei fotografii rămâne întunecată.';
+
+  @override
+  String get loginPicMenu => 'Folosește pe pagina de autentificare';
+
+  @override
+  String get loginPicConfirm =>
+      'Oricine deschide pagina de autentificare va vedea această fotografie, chiar și fără cont.';
+
+  @override
+  String get loginPicSet => 'Imaginea este pe pagina de autentificare';
+
+  @override
+  String get themeOwnAccent => 'Culoare principală proprie';
+
+  @override
+  String get themeOwnBgLight => 'Fundal în modul luminos';
+
+  @override
+  String get themeOwnBgDark => 'Fundal în modul întunecat';
+
+  @override
+  String get themeNameGreen => 'Verde';
+
+  @override
+  String get themeNameOcean => 'Ocean';
+
+  @override
+  String get themeNameViolet => 'Violet';
+
+  @override
+  String get themeNameRose => 'Roz';
+
+  @override
+  String get themeNameTerracotta => 'Teracotă';
+
+  @override
+  String get themeNameGold => 'Auriu';
+
+  @override
+  String get themeNameGraphite => 'Grafit';
+
+  @override
+  String get colorHue => 'Nuanță';
+
+  @override
+  String get colorSaturation => 'Saturație';
+
+  @override
+  String get colorLightness => 'Luminozitate';
 }

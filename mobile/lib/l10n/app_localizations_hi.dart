@@ -2681,4 +2681,60 @@ class AppLocalizationsHi extends AppLocalizations {
   String inboxBackupFailed(String name) {
     return 'बैकअप $name विफल रहा';
   }
+
+  @override
+  String get themeColors => 'रंग';
+
+  @override
+  String get themeHint =>
+      'रंग आपके खाते से जुड़े हैं: हर ब्राउज़र और ऐप में एक जैसे रहते हैं। बाकी सब इनके अनुसार बदलता है ताकि सब कुछ पढ़ा जा सके। फ़ोटो देखने का दृश्य गहरा ही रहता है।';
+
+  @override
+  String get loginPicMenu => 'साइन-इन पृष्ठ पर लगाएँ';
+
+  @override
+  String get loginPicConfirm =>
+      'साइन-इन पृष्ठ खोलने वाला हर व्यक्ति यह फ़ोटो देखेगा, बिना खाते के भी।';
+
+  @override
+  String get loginPicSet => 'तस्वीर साइन-इन पृष्ठ पर है';
+
+  @override
+  String get themeOwnAccent => 'अपना मुख्य रंग';
+
+  @override
+  String get themeOwnBgLight => 'लाइट मोड में पृष्ठभूमि';
+
+  @override
+  String get themeOwnBgDark => 'डार्क मोड में पृष्ठभूमि';
+
+  @override
+  String get themeNameGreen => 'हरा';
+
+  @override
+  String get themeNameOcean => 'महासागर';
+
+  @override
+  String get themeNameViolet => 'बैंगनी';
+
+  @override
+  String get themeNameRose => 'गुलाबी';
+
+  @override
+  String get themeNameTerracotta => 'टेराकोटा';
+
+  @override
+  String get themeNameGold => 'सुनहरा';
+
+  @override
+  String get themeNameGraphite => 'ग्रेफ़ाइट';
+
+  @override
+  String get colorHue => 'रंगत';
+
+  @override
+  String get colorSaturation => 'संतृप्ति';
+
+  @override
+  String get colorLightness => 'चमक';
 }

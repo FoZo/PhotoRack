@@ -51,6 +51,16 @@ type Settings struct {
 	Language          string   `json:"language"`
 	BackupFolder      string   `json:"backupFolder"`
 	DefaultView       string   `json:"defaultView"`
+	Theme             Theme    `json:"theme"`
+}
+
+// Theme is the look the user chose, the same in every browser and in the app. Empty values are the
+// defaults. Colors are #rrggbb in lower case. Light or dark is a choice of each device, not kept here.
+type Theme struct {
+	Name    string `json:"name"`
+	Accent  string `json:"accent"`  // own color instead of the one of the theme
+	BgLight string `json:"bgLight"` // own page background in light mode
+	BgDark  string `json:"bgDark"`  // and in dark mode
 }
 
 // RAW+JPEG pairs (same name in the same folder): which file is shown.

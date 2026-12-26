@@ -4488,6 +4488,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The backup {name} failed'**
   String inboxBackupFailed(String name);
+
+  /// No description provided for @themeColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Colors'**
+  String get themeColors;
+
+  /// No description provided for @themeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The colors belong to your account: they are the same in every browser and in the app. The rest is adjusted to them so that everything stays readable. Viewing a photo stays dark.'**
+  String get themeHint;
+
+  /// No description provided for @loginPicMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Use on the sign-in page'**
+  String get loginPicMenu;
+
+  /// No description provided for @loginPicConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Everybody who opens the sign-in page will see this photo, also without an account.'**
+  String get loginPicConfirm;
+
+  /// No description provided for @loginPicSet.
+  ///
+  /// In en, this message translates to:
+  /// **'The picture is on the sign-in page'**
+  String get loginPicSet;
+
+  /// No description provided for @themeOwnAccent.
+  ///
+  /// In en, this message translates to:
+  /// **'Own accent color'**
+  String get themeOwnAccent;
+
+  /// No description provided for @themeOwnBgLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Background in light mode'**
+  String get themeOwnBgLight;
+
+  /// No description provided for @themeOwnBgDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Background in dark mode'**
+  String get themeOwnBgDark;
+
+  /// No description provided for @themeNameGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get themeNameGreen;
+
+  /// No description provided for @themeNameOcean.
+  ///
+  /// In en, this message translates to:
+  /// **'Ocean'**
+  String get themeNameOcean;
+
+  /// No description provided for @themeNameViolet.
+  ///
+  /// In en, this message translates to:
+  /// **'Violet'**
+  String get themeNameViolet;
+
+  /// No description provided for @themeNameRose.
+  ///
+  /// In en, this message translates to:
+  /// **'Rose'**
+  String get themeNameRose;
+
+  /// No description provided for @themeNameTerracotta.
+  ///
+  /// In en, this message translates to:
+  /// **'Terracotta'**
+  String get themeNameTerracotta;
+
+  /// No description provided for @themeNameGold.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold'**
+  String get themeNameGold;
+
+  /// No description provided for @themeNameGraphite.
+  ///
+  /// In en, this message translates to:
+  /// **'Graphite'**
+  String get themeNameGraphite;
+
+  /// No description provided for @colorHue.
+  ///
+  /// In en, this message translates to:
+  /// **'Hue'**
+  String get colorHue;
+
+  /// No description provided for @colorSaturation.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturation'**
+  String get colorSaturation;
+
+  /// No description provided for @colorLightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Lightness'**
+  String get colorLightness;
 }
 
 class _AppLocalizationsDelegate

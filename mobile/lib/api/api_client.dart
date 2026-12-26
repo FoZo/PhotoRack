@@ -244,6 +244,13 @@ class ApiClient {
 
   // ---- settings -------------------------------------------------------------
   Future<Settings> settings() async => Settings.fromJson(_map(await _send('GET', '/me/settings')));
+  /// Public address of the server's sign-in picture ([version] from [ServerInfo.loginPicture]).
+  static String loginPictureUrl(String serverUrl, String version) =>
+      '${normalizeServerUrl(serverUrl)}/api/v1/meta/login-picture?v=${Uri.encodeQueryComponent(version)}';
+
+  /// Administrators: shows a photo of the library on the sign-in page.
+  Future<void> setLoginPicture(int mediaId) async => _send('PUT', '/admin/login-picture', data: {'mediaId': mediaId});
+
   Future<Settings> updateSettings(Settings s) async =>
       Settings.fromJson(_map(await _send('PUT', '/me/settings', data: s.toJson())));
 
@@ -330,7 +337,11 @@ class ApiClient {
   // ---- media ----------------------------------------------------------------
   Future<MediaDetail> mediaDetail(int id) async => MediaDetail.fromJson(_map(await _send('GET', '/media/$id')));
 
-  Future<PlaybackInfo> playback(int id) async => PlaybackInfo.fromJson(_map(await _send('GET', '/media/$id/playback')));
+  /// Codecs phones decode themselves: such a video is not converted first (servers from 1.16.0).
+  static const _directCodecs = 'hevc,vp9,av1';
+
+  Future<PlaybackInfo> playback(int id, {bool direct = false}) async =>
+      PlaybackInfo.fromJson(_map(await _send('GET', '/media/$id/playback', query: {if (direct) 'direct': _directCodecs})));
 
   /// A link the TV can open for one item (Chromecast, Google TV); see docs/API.md.
   Future<CastLink> castLink(int id, {bool convert = false}) async =>
@@ -691,8 +702,8 @@ class ApiClient {
     return MediaDetail(Media.fromVaultItem(j, vaultId: m.vaultId), j['exif'] is Map ? (j['exif'] as Map).cast<String, dynamic>() : const {}, null);
   }
 
-  Future<PlaybackInfo> vaultPlayback(Media m) async =>
-      PlaybackInfo.fromJson(_map(await _send('GET', '/vaults/${m.vaultId}/items/${Uri.encodeComponent(m.itemId ?? '')}/playback')));
+  Future<PlaybackInfo> vaultPlayback(Media m, {bool direct = false}) async => PlaybackInfo.fromJson(_map(
+      await _send('GET', '/vaults/${m.vaultId}/items/${Uri.encodeComponent(m.itemId ?? '')}/playback', query: {if (direct) 'direct': _directCodecs})));
 
   Future<Media> editVaultItem(Media m, List<Map<String, dynamic>> ops, {required String saveMode}) async => Media.fromVaultItem(
       _map(await _send('POST', '/vaults/${m.vaultId}/items/${Uri.encodeComponent(m.itemId ?? '')}/edit',
@@ -740,7 +751,8 @@ class ApiClient {
   String originalUrlFor(Media m, {bool download = false}) =>
       m.isVault ? '${vaultItemUrl(m, 'original')}${download ? '?download=1' : ''}' : originalUrl(m.id, download: download);
 
-  Future<PlaybackInfo> playbackFor(Media m) => m.isVault ? vaultPlayback(m) : playback(m.id);
+  /// [direct]: the original is fine too when phones usually play it, see [PlaybackInfo.direct].
+  Future<PlaybackInfo> playbackFor(Media m, {bool direct = false}) => m.isVault ? vaultPlayback(m, direct: direct) : playback(m.id, direct: direct);
 
   Future<MediaDetail> detailFor(Media m) => m.isVault ? vaultItemDetail(m) : mediaDetail(m.id);
 

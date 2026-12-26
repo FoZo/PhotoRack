@@ -26,6 +26,7 @@ import '../albums/album_actions.dart';
 import '../editor/editor_page.dart';
 import '../people/people_page.dart';
 import '../places/map_page.dart';
+import 'video_open.dart';
 import 'viewer_logic.dart';
 
 /// Opens the full-screen viewer above the bottom navigation. [total] is the
@@ -475,6 +476,17 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
   }
 
   /// Lets the user pick the folder on the photo's branch whose cover the photo becomes.
+  Future<void> _loginPicture() async {
+    final m = _cur;
+    if (!await confirm(context, context.l.loginPicMenu, body: context.l.loginPicConfirm)) return;
+    try {
+      await ref.read(apiProvider)!.setLoginPicture(m.id);
+      if (mounted) showSnack(context, context.l.loginPicSet);
+    } catch (e) {
+      if (mounted) showError(context, e);
+    }
+  }
+
   Future<void> _folderCover() async {
     final m = _cur;
     final api = ref.read(apiProvider)!;
@@ -814,6 +826,8 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
                                   _transfer(copy: true);
                                 case 'cover':
                                   _folderCover();
+                                case 'login':
+                                  _loginPicture();
                               }
                             },
                             itemBuilder: (_) => [
@@ -824,6 +838,9 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
                               if (!m.isVault) PopupMenuItem(value: 'album', child: Text(l.addToAlbum)),
                               PopupMenuItem(value: 'save', child: Text(m.isVault ? l.vaultExportToDevice : l.saveToDevice)),
                               if (!m.isVault && m.hasPath) PopupMenuItem(value: 'cover', child: Text(l.folderCoverMenu)),
+                              // The server's picture for everybody: administrators, from 1.16.0.
+                              if (!m.isVault && !m.isVideo && m.hasPath && m.rights.share && ref.read(authProvider).user?.isAdmin == true && ref.read(authProvider).settings.theme != null)
+                                PopupMenuItem(value: 'login', child: Text(l.loginPicMenu)),
                               if (!m.isVault && m.hasPath) PopupMenuItem(value: 'folder', child: Text(l.showInFolder)),
                             ],
                           ),
@@ -935,6 +952,7 @@ class _VideoPageState extends State<_VideoPage> {
   String? _error;
   bool _disposed = false;
   bool _endedFired = false;
+  bool _converted = false;
 
   bool get ready => _vc != null;
 
@@ -954,6 +972,10 @@ class _VideoPageState extends State<_VideoPage> {
     final vc = _vc;
     if (vc == null || _disposed) return;
     final v = vc.value;
+    if (v.hasError) {
+      _retryConverted();
+      return;
+    }
     final dur = v.duration.inMilliseconds;
     if (dur > 0 && v.position.inMilliseconds >= dur - 250 && !v.isPlaying) {
       if (!_endedFired && widget.active) {
@@ -965,42 +987,51 @@ class _VideoPageState extends State<_VideoPage> {
     }
   }
 
+  /// The player gave up while playing (some phones notice only then that they cannot decode the
+  /// original): once more, with the converted copy.
+  Future<void> _retryConverted() async {
+    if (_converted) return;
+    _converted = true;
+    final vc = _vc, cc = _cc;
+    vc?.removeListener(_onValue);
+    setState(() {
+      _vc = null;
+      _cc = null;
+    });
+    // The widget that shows it goes first.
+    await Future<void>.delayed(Duration.zero);
+    cc?.dispose();
+    await vc?.dispose();
+    if (!_disposed) await _prepare();
+  }
+
   Future<void> _prepare() async {
     try {
-      while (!_disposed) {
-        final info = await widget.api.playbackFor(widget.media);
-        if (_disposed) return;
-        if (info.ready) {
-          final vc = VideoPlayerController.networkUrl(Uri.parse(widget.api.absoluteUrl(info.url!)), httpHeaders: widget.api.authHeaders);
-          await vc.initialize();
-          if (_disposed) {
-            await vc.dispose();
-            return;
-          }
-          vc.addListener(_onValue);
-          final cc = ChewieController(
-            videoPlayerController: vc,
-            autoPlay: widget.active,
-            looping: false,
-            aspectRatio: vc.value.aspectRatio == 0 ? 16 / 9 : vc.value.aspectRatio,
-            allowFullScreen: false,
-            // one bar: play, jumps, time and the progress bar on a single line (the material
-            // controls put the time and the progress bar on two lines)
-            customControls: const CupertinoControls(backgroundColor: Color(0xAA000000), iconColor: Colors.white),
-          );
-          setState(() {
-            _vc = vc;
-            _cc = cc;
-          });
-          return;
-        }
-        if (info.status == 'failed') {
-          setState(() => _error = 'failed');
-          return;
-        }
-        setState(() => _progress = info.progress);
-        await Future<void>.delayed(const Duration(seconds: 2));
-      }
+      final vc = await openVideo(
+        widget.api,
+        widget.media,
+        convert: _converted,
+        cancelled: () => _disposed,
+        onProgress: (p) => setState(() => _progress = p),
+      );
+      if (vc == null) return;
+      vc.addListener(_onValue);
+      final cc = ChewieController(
+        videoPlayerController: vc,
+        autoPlay: widget.active,
+        looping: false,
+        aspectRatio: vc.value.aspectRatio == 0 ? 16 / 9 : vc.value.aspectRatio,
+        allowFullScreen: false,
+        // one bar: play, jumps, time and the progress bar on a single line (the material
+        // controls put the time and the progress bar on two lines)
+        customControls: const CupertinoControls(backgroundColor: Color(0xAA000000), iconColor: Colors.white),
+      );
+      setState(() {
+        _vc = vc;
+        _cc = cc;
+      });
+    } on VideoFailed {
+      if (mounted && !_disposed) setState(() => _error = 'failed');
     } catch (e) {
       if (mounted && !_disposed) setState(() => _error = errorText(context, e));
     }

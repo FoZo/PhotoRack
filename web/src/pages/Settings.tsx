@@ -17,6 +17,7 @@ import { setDensity, useCompactNav, useDensity } from '../state/layout'
 import { splitIps } from '../lib/ipList'
 import { createPasskey, passkeyCancelled, passkeysUsable } from '../lib/webauthn'
 import { useTheme } from '../state/theme'
+import { ThemePicker } from '../components/ThemePicker'
 import { useToast } from '../state/toast'
 import type { AllowedIps, Settings } from '../api/types'
 
@@ -122,6 +123,7 @@ function AppearanceSection() {
           <option value="dark">{t('theme.dark')}</option>
         </select>
       </label>
+      <ThemePicker />
       <label className="check">
         <input type="checkbox" checked={density === 'compact'} onChange={(e) => setDensity(e.target.checked ? 'compact' : 'comfortable')} /> {t('settings.compactDensity')}
       </label>

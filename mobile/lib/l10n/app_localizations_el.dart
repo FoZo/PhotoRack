@@ -2720,4 +2720,60 @@ class AppLocalizationsEl extends AppLocalizations {
   String inboxBackupFailed(String name) {
     return 'Το αντίγραφο ασφαλείας $name απέτυχε';
   }
+
+  @override
+  String get themeColors => 'Χρώματα';
+
+  @override
+  String get themeHint =>
+      'Τα χρώματα ανήκουν στον λογαριασμό σας: είναι ίδια σε κάθε πρόγραμμα περιήγησης και στην εφαρμογή. Τα υπόλοιπα προσαρμόζονται ώστε όλα να διαβάζονται. Η προβολή φωτογραφίας μένει σκούρα.';
+
+  @override
+  String get loginPicMenu => 'Χρήση στη σελίδα σύνδεσης';
+
+  @override
+  String get loginPicConfirm =>
+      'Όποιος ανοίξει τη σελίδα σύνδεσης θα βλέπει αυτή τη φωτογραφία, ακόμη και χωρίς λογαριασμό.';
+
+  @override
+  String get loginPicSet => 'Η εικόνα είναι στη σελίδα σύνδεσης';
+
+  @override
+  String get themeOwnAccent => 'Δικό σας κύριο χρώμα';
+
+  @override
+  String get themeOwnBgLight => 'Φόντο στη φωτεινή λειτουργία';
+
+  @override
+  String get themeOwnBgDark => 'Φόντο στη σκούρα λειτουργία';
+
+  @override
+  String get themeNameGreen => 'Πράσινο';
+
+  @override
+  String get themeNameOcean => 'Ωκεανός';
+
+  @override
+  String get themeNameViolet => 'Βιολετί';
+
+  @override
+  String get themeNameRose => 'Ροζ';
+
+  @override
+  String get themeNameTerracotta => 'Τερακότα';
+
+  @override
+  String get themeNameGold => 'Χρυσό';
+
+  @override
+  String get themeNameGraphite => 'Γραφίτης';
+
+  @override
+  String get colorHue => 'Απόχρωση';
+
+  @override
+  String get colorSaturation => 'Κορεσμός';
+
+  @override
+  String get colorLightness => 'Φωτεινότητα';
 }

@@ -2703,4 +2703,60 @@ class AppLocalizationsNl extends AppLocalizations {
   String inboxBackupFailed(String name) {
     return 'De back-up $name is mislukt';
   }
+
+  @override
+  String get themeColors => 'Kleuren';
+
+  @override
+  String get themeHint =>
+      'De kleuren horen bij je account: ze zijn hetzelfde in elke browser en in de app. De rest past zich aan zodat alles leesbaar blijft. Een foto bekijken blijft donker.';
+
+  @override
+  String get loginPicMenu => 'Op de aanmeldpagina gebruiken';
+
+  @override
+  String get loginPicConfirm =>
+      'Iedereen die de aanmeldpagina opent ziet deze foto, ook zonder account.';
+
+  @override
+  String get loginPicSet => 'De afbeelding staat op de aanmeldpagina';
+
+  @override
+  String get themeOwnAccent => 'Eigen hoofdkleur';
+
+  @override
+  String get themeOwnBgLight => 'Achtergrond in lichte modus';
+
+  @override
+  String get themeOwnBgDark => 'Achtergrond in donkere modus';
+
+  @override
+  String get themeNameGreen => 'Groen';
+
+  @override
+  String get themeNameOcean => 'Oceaan';
+
+  @override
+  String get themeNameViolet => 'Violet';
+
+  @override
+  String get themeNameRose => 'Roze';
+
+  @override
+  String get themeNameTerracotta => 'Terracotta';
+
+  @override
+  String get themeNameGold => 'Goud';
+
+  @override
+  String get themeNameGraphite => 'Grafiet';
+
+  @override
+  String get colorHue => 'Tint';
+
+  @override
+  String get colorSaturation => 'Verzadiging';
+
+  @override
+  String get colorLightness => 'Lichtheid';
 }

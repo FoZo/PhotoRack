@@ -383,7 +383,7 @@ func (s *Server) publicPlayback(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	base := "/api/v1/public/" + pc.token + "/media/" + strconv.FormatInt(it.ID, 10)
-	return s.playback(r.Context(), w, it, abs, base+"/original", base+"/video")
+	return s.playback(w, r, it, abs, base+"/original", base+"/video")
 }
 
 func (s *Server) publicVideo(w http.ResponseWriter, r *http.Request) error {

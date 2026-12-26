@@ -2763,4 +2763,60 @@ class AppLocalizationsRu extends AppLocalizations {
   String inboxBackupFailed(String name) {
     return 'Не удалось создать резервную копию $name';
   }
+
+  @override
+  String get themeColors => 'Цвета';
+
+  @override
+  String get themeHint =>
+      'Цвета привязаны к вашей учётной записи: они одинаковы во всех браузерах и в приложении. Остальное подстраивается под них, чтобы всё читалось. Просмотр фотографии остаётся тёмным.';
+
+  @override
+  String get loginPicMenu => 'Поместить на страницу входа';
+
+  @override
+  String get loginPicConfirm =>
+      'Каждый, кто откроет страницу входа, увидит эту фотографию, даже без учётной записи.';
+
+  @override
+  String get loginPicSet => 'Изображение теперь на странице входа';
+
+  @override
+  String get themeOwnAccent => 'Свой основной цвет';
+
+  @override
+  String get themeOwnBgLight => 'Фон в светлом режиме';
+
+  @override
+  String get themeOwnBgDark => 'Фон в тёмном режиме';
+
+  @override
+  String get themeNameGreen => 'Зелёная';
+
+  @override
+  String get themeNameOcean => 'Океан';
+
+  @override
+  String get themeNameViolet => 'Фиолетовая';
+
+  @override
+  String get themeNameRose => 'Роза';
+
+  @override
+  String get themeNameTerracotta => 'Терракота';
+
+  @override
+  String get themeNameGold => 'Золото';
+
+  @override
+  String get themeNameGraphite => 'Графит';
+
+  @override
+  String get colorHue => 'Оттенок';
+
+  @override
+  String get colorSaturation => 'Насыщенность';
+
+  @override
+  String get colorLightness => 'Светлота';
 }

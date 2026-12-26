@@ -1,13 +1,14 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { api } from '../api/api'
+import { api, loginPictureUrl } from '../api/api'
 import { ApiError, errorMessage } from '../api/client'
 import type { LoginResponse, PowChallenge } from '../api/types'
 import { Icon } from '../components/Icon'
 import { LanguageSelect } from '../components/LanguageSelect'
 import { TwoStepSetup } from '../components/TotpSetup'
 import { useI18n } from '../i18n'
+import { artVars } from '../lib/palette'
 import { solvePow } from '../lib/pow'
 import { getPasskey, passkeyCancelled, passkeysUsable } from '../lib/webauthn'
 import { ME_KEY, useMe } from '../state/auth'
@@ -16,7 +17,8 @@ import { useTheme } from '../state/theme'
 
 type Print = { x: number; w: number; h: number; tone?: 'mist' | 'paper' | 'photo'; o?: number; lean?: number }
 
-// Two shelves of prints, drawn in the language of the logo (docs/brand/mark.svg).
+// Two shelves of prints, drawn in the language of the logo (docs/brand/mark.svg). They run along the
+// whole page; what does not fit on the right is cut off.
 const SHELVES: { y: number; prints: Print[] }[] = [
   {
     y: 190,
@@ -28,6 +30,16 @@ const SHELVES: { y: number; prints: Print[] }[] = [
       { x: 316, w: 44, h: 134, o: 0.14 },
       { x: 376, w: 46, h: 128, tone: 'mist', o: 0.35, lean: 9 },
       { x: 452, w: 124, h: 92, tone: 'photo' },
+      { x: 604, w: 44, h: 140, o: 0.2 },
+      { x: 656, w: 44, h: 112, tone: 'mist', o: 0.45 },
+      { x: 712, w: 104, h: 148, tone: 'photo' },
+      { x: 832, w: 48, h: 120, o: 0.14 },
+      { x: 892, w: 46, h: 136, tone: 'mist', o: 0.3, lean: 8 },
+      { x: 968, w: 130, h: 98, tone: 'photo' },
+      { x: 1116, w: 44, h: 146, o: 0.22 },
+      { x: 1170, w: 44, h: 110, tone: 'mist', o: 0.5 },
+      { x: 1228, w: 112, h: 152, tone: 'photo' },
+      { x: 1354, w: 48, h: 128, o: 0.16 },
     ],
   },
   {
@@ -38,26 +50,37 @@ const SHELVES: { y: number; prints: Print[] }[] = [
       { x: 234, w: 46, h: 140, tone: 'mist', o: 0.5 },
       { x: 288, w: 46, h: 176, o: 0.12 },
       { x: 346, w: 96, h: 124, o: 0.3 },
-      { x: 456, w: 70, h: 160, tone: 'photo' },
-      { x: 536, w: 40, h: 112, o: 0.18 },
+      { x: 456, w: 104, h: 160, tone: 'photo' },
+      { x: 576, w: 40, h: 112, o: 0.18 },
+      { x: 624, w: 46, h: 150, tone: 'mist', o: 0.4 },
+      { x: 684, w: 142, h: 106, tone: 'photo' },
+      { x: 842, w: 46, h: 170, o: 0.16 },
+      { x: 896, w: 46, h: 132, o: 0.28 },
+      { x: 954, w: 46, h: 156, tone: 'mist', o: 0.45 },
+      { x: 1014, w: 108, h: 162, tone: 'photo' },
+      { x: 1138, w: 46, h: 118, o: 0.2 },
+      { x: 1192, w: 46, h: 168, o: 0.12 },
+      { x: 1252, w: 148, h: 110, tone: 'photo' },
     ],
   },
 ]
+
+const PAPER = '#f6f4f0'
 
 function PrintShape({ p, base }: { p: Print; base: number }) {
   const y = base - p.h
   const lean = p.lean ? `rotate(${p.lean} ${p.x} ${base})` : undefined
   if (p.tone !== 'photo') {
-    return <rect x={p.x} y={y} width={p.w} height={p.h} rx={8} fill={p.tone === 'mist' ? '#a8cdc3' : '#f6f4f0'} fillOpacity={p.o ?? 1} transform={lean} />
+    return <rect x={p.x} y={y} width={p.w} height={p.h} rx={8} style={{ fill: p.tone === 'mist' ? 'var(--art-mist)' : PAPER }} fillOpacity={p.o ?? 1} transform={lean} />
   }
   const m = 8
   const ix = p.x + m, iy = y + m, iw = p.w - 2 * m, ih = p.h - 2 * m
   const peak1 = ix + iw * 0.38, peak2 = ix + iw * 0.8
   return (
     <g transform={lean}>
-      <rect x={p.x} y={y} width={p.w} height={p.h} rx={9} fill="#f6f4f0" />
-      <rect x={ix} y={iy} width={iw} height={ih} rx={5} fill="#3f6e66" />
-      <path d={`M${ix} ${iy + ih * 0.86} L${peak1} ${iy + ih * 0.5} L${ix + iw * 0.6} ${iy + ih * 0.7} L${peak2} ${iy + ih * 0.42} L${ix + iw} ${iy + ih * 0.62} V${iy + ih - 5} a5 5 0 0 1 -5 5 H${ix + 5} a5 5 0 0 1 -5 -5 Z`} fill="#a8cdc3" />
+      <rect x={p.x} y={y} width={p.w} height={p.h} rx={9} fill={PAPER} />
+      <rect x={ix} y={iy} width={iw} height={ih} rx={5} style={{ fill: 'var(--art-photo)' }} />
+      <path d={`M${ix} ${iy + ih * 0.86} L${peak1} ${iy + ih * 0.5} L${ix + iw * 0.6} ${iy + ih * 0.7} L${peak2} ${iy + ih * 0.42} L${ix + iw} ${iy + ih * 0.62} V${iy + ih - 5} a5 5 0 0 1 -5 5 H${ix + 5} a5 5 0 0 1 -5 -5 Z`} style={{ fill: 'var(--art-mist)' }} />
       <circle cx={ix + iw * 0.74} cy={iy + ih * 0.24} r={Math.min(iw, ih) * 0.1} fill="#f2c46d" />
     </g>
   )
@@ -65,40 +88,50 @@ function PrintShape({ p, base }: { p: Print; base: number }) {
 
 function RackArt() {
   return (
-    <svg className="auth-rack" viewBox="0 0 600 430" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
+    <svg className="auth-rack" viewBox="0 0 1400 430" preserveAspectRatio="xMinYMax slice" aria-hidden="true" focusable="false">
       {SHELVES.map((s) => (
         <g key={s.y}>
           {s.prints.map((p) => <PrintShape key={p.x} p={p} base={s.y} />)}
-          <rect x={-40} y={s.y} width={680} height={14} rx={7} fill="#f6f4f0" fillOpacity={0.9} />
+          <rect x={-40} y={s.y} width={1480} height={14} rx={7} fill={PAPER} fillOpacity={0.9} />
         </g>
       ))}
     </svg>
   )
 }
 
+/** Background of the sign-in page: the picture an administrator chose, or the drawn shelves. */
+export function LoginScene({ picture }: { picture: string | undefined }) {
+  const theme = useTheme()
+  return (
+    <div className="auth-scene" style={artVars(theme.colors, theme.appearance === 'dark') as React.CSSProperties}>
+      {picture ? <img key={picture} src={loginPictureUrl(picture)} alt="" /> : picture === '' && <RackArt />}
+    </div>
+  )
+}
+
 function AuthFrame({ children, title }: { children: React.ReactNode; title: string }) {
   const { t } = useI18n()
   const theme = useTheme()
+  const info = useMetaInfo()
+  // Nothing is drawn until it is known whether there is a picture.
+  const picture = info.data ? (info.data.loginPicture ?? '') : info.isError ? '' : undefined
   return (
     <div className="auth-page">
-      <aside className="auth-art">
-        <div className="auth-brand"><img className="brand-logo" src="/logo.svg" alt="" width={48} height={48} /> {t('app.name')}</div>
-        <p className="auth-tagline">{t('auth.tagline')}</p>
-        <RackArt />
-      </aside>
-      <div className="auth-side">
+      <LoginScene picture={picture} />
+      <header className="auth-top">
+        <div className="auth-brand"><img className="brand-logo" src="/logo.svg" alt="" width={40} height={40} /> {t('app.name')}</div>
         <div className="auth-tools">
           <LanguageSelect variant="name" />
           <button className="icon-btn" onClick={theme.toggle} aria-label={t('theme.toggle')} title={t(`theme.${theme.mode}`)}>
             <Icon name={theme.appearance === 'dark' ? 'moon' : 'sun'} />
           </button>
         </div>
-        <main className="auth-card">
-          <div className="auth-brand-compact" aria-hidden="true"><img className="brand-logo" src="/logo.svg" alt="" width={36} height={36} /> {t('app.name')}</div>
-          <h1>{title}</h1>
-          {children}
-        </main>
-      </div>
+      </header>
+      {picture === '' && <p className="auth-tagline">{t('auth.tagline')}</p>}
+      <main className="auth-card">
+        <h1>{title}</h1>
+        {children}
+      </main>
     </div>
   )
 }

@@ -6,7 +6,7 @@ import type { VaultLightbox } from '../state/lightbox'
 import { vaultItemId } from '../state/vaultSession'
 import { useVaultsOptional } from '../state/vaults'
 import { errorMessage } from '../api/client'
-import type { Face, Media, MediaDetail } from '../api/types'
+import type { Face, Media, MediaDetail, MeResponse, MetaInfo } from '../api/types'
 import { useI18n } from '../i18n'
 import { parentPath, toLocalInput } from '../lib/format'
 import { actionsFor, rightsOf } from '../lib/rights'
@@ -18,6 +18,7 @@ import { useTransfer } from '../state/transfer'
 import { useDialogs } from '../state/confirm'
 import { useFeatures } from '../state/features'
 import { useStored } from '../state/prefs'
+import { ME_KEY } from '../state/auth'
 import { useToast } from '../state/toast'
 import { AddToAlbumDialog } from './AddToAlbumDialog'
 import { Dialog } from './Dialog'
@@ -256,6 +257,16 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
     }
   }
 
+  const putOnLogin = async () => {
+    if (!(await confirm({ title: t('loginPic.menu'), message: t('loginPic.confirm'), confirmLabel: t('loginPic.menu') }))) return
+    try {
+      const r = await api.setLoginPicture({ mediaId: media.id })
+      qc.setQueryData<MetaInfo>(['meta-info'], (old) => (old ? { ...old, loginPicture: r.loginPicture } : old))
+      toast.success(t('loginPic.set'))
+    } catch (e) {
+      toast.error(errorMessage(e))
+    }
+  }
   const setCover = async () => {
     if (!media || !opts.album) return
     try {
@@ -626,6 +637,7 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
               { label: t('albums.addTo'), icon: 'plus', onClick: () => setAlbumDlg(true), hidden: readOnly || !!vault },
               { label: t('albums.setCover'), icon: 'timeline', onClick: () => void setCover(), hidden: readOnly || !opts.album?.canWrite },
               { label: t('cover.menu'), icon: 'folder', onClick: () => setCoverDlg(true), hidden: readOnly || !!vault || !hasPath },
+              { label: t('loginPic.menu'), icon: 'key', onClick: () => void putOnLogin(), hidden: readOnly || !!vault || !isImage || !act.share || !qc.getQueryData<MeResponse>(ME_KEY)?.user.isAdmin },
               { label: t('albums.removeFrom'), icon: 'close', onClick: () => void removeFromAlbum(), hidden: readOnly || !opts.album?.canWrite },
               { label: vault ? t('vault.moveOut') : t('lb.move'), icon: 'move', onClick: () => setPicker('move'), hidden: readOnly || !act.move || !hasPath || !vaultWritable },
               { label: vault ? t('vault.copyOut') : t('lb.copyTo'), icon: 'copy', onClick: () => setPicker('copy'), hidden: readOnly || !act.copy || !hasPath || !vaultWritable },

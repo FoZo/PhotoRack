@@ -3,6 +3,7 @@
 package media
 
 import (
+	"slices"
 	"sort"
 	"strings"
 )
@@ -124,6 +125,16 @@ func BrowserVideo(ext, vcodec, acodec string) bool {
 		return okv && oka
 	}
 	return false
+}
+
+// DirectVideo reports whether a video that not every browser plays can be given to a client as it
+// is, because the client says it decodes the codec itself (names as in ffprobe: hevc, vp9, av1).
+func DirectVideo(ext, vcodec, acodec string, decodes []string) bool {
+	vcodec = strings.ToLower(vcodec)
+	if vcodec == "h265" {
+		vcodec = "hevc"
+	}
+	return slices.Contains(decodes, vcodec) && CastVideo(ext, vcodec, acodec)
 }
 
 // CastVideo reports whether a video that browsers may not play is still worth sending to a TV

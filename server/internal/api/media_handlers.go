@@ -141,6 +141,7 @@ func (s *Server) mediaOriginal(w http.ResponseWriter, r *http.Request) error {
 type videoPlay struct {
 	status   string // ready, processing, failed
 	original bool   // ready: the original file plays as it is
+	direct   bool   // original: only because the client says it can play it
 	mime     string
 	progress float64
 }
@@ -166,8 +167,15 @@ func (s *Server) videoCodecs(ctx context.Context, it *library.Item, abs string) 
 	return vc, ac, dur
 }
 
+// playerCodecs reads ?direct=hevc,av1,...: what the client can decode without a conversion.
+func playerCodecs(r *http.Request) []string {
+	return strings.Split(strings.ToLower(r.URL.Query().Get("direct")), ",")
+}
+
 // videoPlayback decides how a video can be played (and starts the conversion when needed).
-func (s *Server) videoPlayback(ctx context.Context, it *library.Item, abs string) (videoPlay, error) {
+// decodes names the codecs the client can play beyond those every browser can. A copy that was
+// converted before is still preferred: it is ready and lighter.
+func (s *Server) videoPlayback(ctx context.Context, it *library.Item, abs string, decodes []string) (videoPlay, error) {
 	if it.Category != media.CatVideo {
 		return videoPlay{}, errBad("not a video")
 	}
@@ -178,6 +186,11 @@ func (s *Server) videoPlayback(ctx context.Context, it *library.Item, abs string
 			mime = "video/mp4"
 		}
 		return videoPlay{status: "ready", original: true, mime: mime}, nil
+	}
+	if media.DirectVideo(it.Ext, vc, ac, decodes) {
+		if _, err := os.Stat(s.Trans.Path(it.FP)); err != nil {
+			return videoPlay{status: "ready", original: true, direct: true, mime: "video/mp4"}, nil
+		}
 	}
 	st, prog := s.Trans.Status(it.FP, abs, dur)
 	switch st {
@@ -190,12 +203,14 @@ func (s *Server) videoPlayback(ctx context.Context, it *library.Item, abs string
 }
 
 // playback answers how a video can be played, with the URLs of the original and the converted copy.
-func (s *Server) playback(ctx context.Context, w http.ResponseWriter, it *library.Item, abs, origURL, videoURL string) error {
-	pb, err := s.videoPlayback(ctx, it, abs)
+func (s *Server) playback(w http.ResponseWriter, r *http.Request, it *library.Item, abs, origURL, videoURL string) error {
+	pb, err := s.videoPlayback(r.Context(), it, abs, playerCodecs(r))
 	if err != nil {
 		return err
 	}
 	switch {
+	case pb.direct:
+		writeJSON(w, 200, map[string]any{"status": "ready", "url": origURL, "mime": pb.mime, "direct": true})
 	case pb.status == "ready" && pb.original:
 		writeJSON(w, 200, map[string]any{"status": "ready", "url": origURL, "mime": pb.mime})
 	case pb.status == "ready":
@@ -214,7 +229,7 @@ func (s *Server) mediaPlayback(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	id := strconv.FormatInt(it.ID, 10)
-	return s.playback(r.Context(), w, it, abs, "/api/v1/media/"+id+"/original", "/api/v1/media/"+id+"/video")
+	return s.playback(w, r, it, abs, "/api/v1/media/"+id+"/original", "/api/v1/media/"+id+"/video")
 }
 
 func (s *Server) serveTranscoded(w http.ResponseWriter, r *http.Request, it *library.Item) error {

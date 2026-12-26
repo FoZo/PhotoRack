@@ -7,6 +7,23 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-12-26
+
+### Added
+- Themes in seven colors for light and dark mode, and own colors: the main color and the page background in light
+  and in dark mode. The other colors follow, so that text stays readable. They are saved in the account and are the
+  same on the web and in the app. Web: Settings > Display. App: Settings > Colors. Viewing a photo stays dark.
+- Administrators can put a picture on the sign-in page, also shown in the app: Administration > Sign-in page, or "Use
+  on the sign-in page" in the menu of a photo. Everybody who opens the page sees it. The copy that is used has no
+  place, date or camera in it.
+
+### Changed
+- Videos in HEVC, such as those recorded by newer phones, start at once: the app and browsers that can play them get
+  the original in full quality. The server makes a converted copy only when the device cannot play it.
+- New sign-in page on the web and in the app.
+- Import from Synology: the albums are listed by owner, and only your own are ticked. An administrator with active
+  full access can import for another user.
+
 ## [1.15.0] - 2026-12-26
 
 ### Added
@@ -610,7 +627,8 @@ All notable changes to PhotoRack are documented here. The format follows
 - Android app with background backup of the camera roll.
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
-[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.15.0...HEAD
+[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.16.0...HEAD
+[1.16.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.16.0
 [1.15.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.15.0
 [1.14.2]: https://github.com/FoZo/PhotoRack/releases/tag/v1.14.2
 [1.14.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.14.1

@@ -107,7 +107,7 @@ func (s *Server) mediaCast(w http.ResponseWriter, r *http.Request) error {
 				}
 			}
 		}
-		pb, err := s.videoPlayback(r.Context(), it, abs)
+		pb, err := s.videoPlayback(r.Context(), it, abs, nil)
 		if err != nil {
 			return err
 		}

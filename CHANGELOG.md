@@ -7,6 +7,13 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-12-26
+
+### Added
+- Albums > Import from Synology takes over the albums of Synology Photos. A command shown there writes them to a
+  file; PhotoRack finds the photos by name, size and folder, shows how many it found, and creates the chosen albums.
+  Guide: `docs/SYNOLOGY.md`.
+
 ## [1.14.2] - 2026-12-24
 
 ### Fixed
@@ -603,7 +610,8 @@ All notable changes to PhotoRack are documented here. The format follows
 - Android app with background backup of the camera roll.
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
-[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.14.2...HEAD
+[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.15.0...HEAD
+[1.15.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.15.0
 [1.14.2]: https://github.com/FoZo/PhotoRack/releases/tag/v1.14.2
 [1.14.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.14.1
 [1.14.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.14.0

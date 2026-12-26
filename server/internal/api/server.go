@@ -648,6 +648,7 @@ func (s *Server) routes(r chi.Router) {
 	// albums
 	r.Get("/albums", s.authed(s.albumsList))
 	r.Post("/albums", s.authed(s.albumsCreate))
+	r.Post("/albums/import", s.authed(s.albumsImport))
 	r.Get("/albums/{id}", s.authed(s.albumGet))
 	r.Patch("/albums/{id}", s.authed(s.albumPatch))
 	r.Delete("/albums/{id}", s.authed(s.albumDelete))

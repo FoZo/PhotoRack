@@ -1516,5 +1516,18 @@
   "sb.progress": "{done} van {total}",
   "sb.left": "nog {time}",
   "sb.limit": "Snelheidslimiet in MB/s (0 = geen limiet)",
-  "sb.limitHint": "Houdt schijven en netwerk vrij voor andere dingen. Geldt vanaf de volgende keer, ook bij terugzetten."
+  "sb.limitHint": "Houdt schijven en netwerk vrij voor andere dingen. Geldt vanaf de volgende keer, ook bij terugzetten.",
+  "albumImport.button": "Importeren uit Synology",
+  "albumImport.title": "Albums uit Synology Photos importeren",
+  "albumImport.intro": "Albums in Synology Photos zijn lijsten met foto's, dus alleen de lijsten worden overgenomen. De foto's zelf moeten al in PhotoRack staan. Ze worden gevonden op naam en grootte, ook als ze nu in een andere map staan.",
+  "albumImport.step1": "1. Log via SSH als beheerder in op de Synology en voer deze opdracht uit. Die leest alleen. Kopieer daarna /tmp/photorack-albums.txt naar deze computer.",
+  "albumImport.step2": "2. Kies het bestand",
+  "albumImport.badFile": "Dit bestand is niet met de opdracht hierboven gemaakt.",
+  "albumImport.pick": "Kies de albums om te importeren. Er is nog niets gewijzigd.",
+  "albumImport.nothing": "Geen van de foto's in deze albums is bij die van jou gevonden.",
+  "albumImport.found": "{found} van {total} gevonden",
+  "albumImport.exists": "bestaat al, de foto's worden eraan toegevoegd",
+  "albumImport.missing": "Niet gevonden",
+  "albumImport.run": "Importeren ({n})",
+  "albumImport.done": "Geïmporteerde albums: {n}"
 }

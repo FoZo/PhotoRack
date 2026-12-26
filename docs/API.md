@@ -429,6 +429,7 @@ items, rename the album). Album owners only can share albums.
 |---|---|---|---|
 | GET | `/albums` | `?scope=mine\|shared\|all` (default all) | `[Album]` newest updated first |
 | POST | `/albums` | `{"name","description"?,"mediaIds"?:[...]}` | Album (201) |
+| POST | `/albums/import` | `?albums=7,9`; body: export of Synology Photos, plain text, one JSON object per line and file (`album`,`name`,`owner`,`created`,`item`,`major`,`folder`,`file`,`size`; the query is in `web/src/lib/synology.ts`), max 48 MB | `{"albums":[{"id","name","owner","items","found","missing":[up to 5 paths],"exists","albumId"?,"added"}]}`. Without `albums` only a preview; with it these albums are created for the caller, or added to when they have one of that name. Only files the caller can read are found (from 1.15.0) |
 | GET | `/albums/{id}` | `?offset&limit&order=asc\|desc` (by takenAt, default asc) | `{"album":Album,"media":[Media],"total":N}` (visibility filter applied) |
 | PATCH | `/albums/{id}` | `{"name"?,"description"?,"coverId"?}` | Album (owner or write) |
 | POST | `/albums/{id}/folders` | `{"path","recursive"?:bool}` | AlbumFolder `{"id","name","path","recursive","missing","folder":null}` (201; 200 and the flag updated when the folder is already linked). owner/write; the caller and the owner need `read` on the folder; vault folders -> 403; max 200 sources per album (409 `conflict`) |

@@ -1502,5 +1502,18 @@
   "sb.progress": "{done} / {total}",
   "sb.left": "残り {time}",
   "sb.limit": "速度制限（MB/s、0 = 制限なし）",
-  "sb.limitHint": "ディスクとネットワークをほかの用途のために空けておきます。次回の実行から、復元時にも適用されます。"
+  "sb.limitHint": "ディスクとネットワークをほかの用途のために空けておきます。次回の実行から、復元時にも適用されます。",
+  "albumImport.button": "Synology からインポート",
+  "albumImport.title": "Synology Photos のアルバムをインポート",
+  "albumImport.intro": "Synology Photos のアルバムは写真のリストなので、リストだけを取り込みます。写真そのものはすでに PhotoRack にある必要があります。別のフォルダーに移っていても、名前とサイズで見つけます。",
+  "albumImport.step1": "1. 管理者として SSH で Synology にログインし、このコマンドを実行します。読み取りのみ行います。その後 /tmp/photorack-albums.txt をこのパソコンにコピーします。",
+  "albumImport.step2": "2. ファイルを選択",
+  "albumImport.badFile": "上のコマンドで作成したファイルではありません。",
+  "albumImport.pick": "インポートするアルバムを選んでください。まだ何も変更されていません。",
+  "albumImport.nothing": "これらのアルバムの写真は、あなたの写真の中に見つかりませんでした。",
+  "albumImport.found": "{total} 件中 {found} 件が見つかりました",
+  "albumImport.exists": "すでにあります。写真はそこに追加されます",
+  "albumImport.missing": "見つからないもの",
+  "albumImport.run": "インポート（{n}）",
+  "albumImport.done": "インポートしたアルバム: {n}"
 }

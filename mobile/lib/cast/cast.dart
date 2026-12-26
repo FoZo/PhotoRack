@@ -41,6 +41,9 @@ abstract class CastBackend {
   /// search misses but uses more battery: only while the list of TVs is open.
   Future<void> startDiscovery({bool active = false});
   Future<void> stopDiscovery();
+
+  /// A technical line that helps to find out why there is no TV; null when there is none.
+  Future<String?> probe();
   Future<bool> connect(CastTarget t);
   Future<void> disconnect();
   Future<void> load(CastLink link);
@@ -172,6 +175,8 @@ class CastController extends Notifier<CastState> {
   void endScan() {
     if (ref.mounted && !state.connecting) _quiet();
   }
+
+  Future<String?> probe() => _b.probe().catchError((Object _) => null);
 
   void _quiet() {
     if (!_scanning) return;

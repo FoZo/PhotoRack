@@ -27,7 +27,9 @@ void main() {
     expect(find.text('Looking for TVs…'), findsOneWidget);
     expect(find.textContaining('No TV found yet'), findsNothing);
     await t.pump(const Duration(seconds: 8));
+    await t.pump();
     expect(find.textContaining('No TV found yet'), findsOneWidget);
+    expect(find.text('Android 17 (37) · mDNS 0'), findsOneWidget);
 
     tv.devicesC.add([const CastTarget('tv1', 'Living room')]);
     await t.pump();

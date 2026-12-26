@@ -50,6 +50,8 @@ class FakeTv implements CastBackend {
   @override
   Future<void> stopDiscovery() async => discovering = false;
   @override
+  Future<String?> probe() async => 'Android 17 (37) · mDNS 0';
+  @override
   Future<bool> connect(CastTarget t) async {
     connectedC.add(t.name);
     return true;

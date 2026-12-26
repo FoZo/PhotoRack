@@ -28,6 +28,13 @@ class MainActivity : FlutterFragmentActivity() {
                 else -> result.notImplemented()
             }
         }
+        // Why no TV is found (shown under the empty list of TVs).
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "photorack/cast").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "probe" -> CastProbe.run(applicationContext) { result.success(it) }
+                else -> result.notImplemented()
+            }
+        }
         // Battery optimization: Android (and Samsung's sleeping apps on top) stops or delays
         // apps in the background; the backup asks to be exempted. The system shows its own
         // dialog; on Samsung the app then counts as "Unrestricted".

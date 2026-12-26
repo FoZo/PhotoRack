@@ -47,6 +47,7 @@ class _CastSheetState extends ConsumerState<_CastSheet> {
   late final CastController _ctl = ref.read(castProvider.notifier);
   Timer? _timer;
   bool _hint = false;
+  String? _probe;
 
   @override
   void initState() {
@@ -56,7 +57,12 @@ class _CastSheetState extends ConsumerState<_CastSheet> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _ctl.scan();
     });
-    _timer = Timer(_hintAfter, () => setState(() => _hint = true));
+    _timer = Timer(_hintAfter, () async {
+      setState(() => _hint = true);
+      if (ref.read(castProvider).devices.isNotEmpty) return;
+      final p = await _ctl.probe();
+      if (mounted) setState(() => _probe = p);
+    });
   }
 
   @override
@@ -107,7 +113,12 @@ class _CastSheetState extends ConsumerState<_CastSheet> {
             ListTile(
               leading: const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2)),
               title: Text(l.castSearching),
-              subtitle: _hint ? Text(l.castNoneFound) : null,
+              subtitle: !_hint
+                  ? null
+                  : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(l.castNoneFound),
+                      if (_probe != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_probe!, style: Theme.of(context).textTheme.bodySmall)),
+                    ]),
             ),
         ],
         const SizedBox(height: 8),

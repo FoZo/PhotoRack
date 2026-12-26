@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api, appUrls, type MediaUrls } from '../api/api'
 import { errorMessage } from '../api/client'
@@ -10,6 +9,7 @@ import {
 } from '../lib/crop'
 import { formatDuration } from '../lib/format'
 import { useToast } from '../state/toast'
+import { usePlayback } from '../state/playback'
 import { Icon } from './Icon'
 
 interface Props {
@@ -118,15 +118,7 @@ export function Editor({ media, canOverwrite, canCopy, onClose, onSaved, urls = 
     return () => v.removeEventListener('timeupdate', onTime)
   }, [isVideo, trim])
 
-  const playback = useQuery({
-    queryKey: ['playback', media.id, media.thumbVersion],
-    queryFn: () => urls.playback(media.id),
-    enabled: isVideo,
-    refetchInterval: (q) => (q.state.data?.status === 'processing' ? 1500 : false),
-    staleTime: 0,
-    refetchOnMount: 'always',
-    gcTime: 10_000,
-  })
+  const { query: playback, notPlayable } = usePlayback(media, urls, isVideo)
 
   const buildOps = (): EditOp[] => {
     const ops: EditOp[] = [...norm]
@@ -212,9 +204,11 @@ export function Editor({ media, canOverwrite, canCopy, onClose, onSaved, urls = 
                   playsInline
                   controls={false}
                   preload="metadata"
+                  onError={notPlayable}
                   onLoadedMetadata={(e) => {
                     const v = e.currentTarget
                     if (v.videoWidth) setNatural({ w: v.videoWidth, h: v.videoHeight })
+                    else notPlayable()
                     if (!media.durationMs && isFinite(v.duration)) setTrim([0, Math.round(v.duration * 1000)])
                   }}
                 />

@@ -100,7 +100,8 @@ export const api = {
   // media
   media: (id: number) => request<MediaDetail>(`/media/${id}`),
   setFavorite: (id: number, fav: boolean) => j<void>(fav ? 'PUT' : 'DELETE', `/media/${id}/favorite`),
-  playback: (id: number) => request<PlaybackInfo>(`/media/${id}/playback`),
+  /** direct: codecs this browser decodes itself, see lib/codecs.ts */
+  playback: (id: number, direct?: string) => request<PlaybackInfo>(`/media/${id}/playback`, { query: { direct } }),
   // convert: the converted copy of a video, after the TV could not play its original
   castLink: (id: number, convert = false) => request<CastLinkInfo>(`/media/${id}/cast`, { method: 'POST', quiet: true, query: { convert: convert ? '1' : undefined } }),
   edit: (id: number, saveMode: 'overwrite' | 'copy', ops: EditOp[]) =>
@@ -235,8 +236,8 @@ export const api = {
     request<void>(`/public/${encodeURIComponent(token)}/unlock`, { method: 'POST', body: { password }, quiet: true }),
   publicBrowse: (token: string, path: string, offset = 0, limit = 200, sort?: Sort, order?: Order) =>
     request<BrowseResult>(`/public/${encodeURIComponent(token)}/browse`, { query: { path, offset, limit, sort, order }, quiet: true }),
-  publicPlayback: (token: string, id: number) =>
-    request<PlaybackInfo>(`/public/${encodeURIComponent(token)}/media/${id}/playback`, { quiet: true }),
+  publicPlayback: (token: string, id: number, direct?: string) =>
+    request<PlaybackInfo>(`/public/${encodeURIComponent(token)}/media/${id}/playback`, { quiet: true, query: { direct } }),
   publicDownload: (token: string, paths: string[]) =>
     request<{ url: string }>(`/public/${encodeURIComponent(token)}/download`, { method: 'POST', body: { paths }, quiet: true }),
 
@@ -263,7 +264,8 @@ export const api = {
   vaultBrowse: (id: number, p: { path: string; sort?: Sort; order?: Order; offset?: number; limit?: number; type?: TypeFilter }) =>
     request<VaultBrowse>(`/vaults/${id}/browse`, { query: p }),
   vaultItem: (id: number, itemId: string) => request<VaultItem & { exif?: ExifDetail; place?: null }>(`/vaults/${id}/items/${encodeURIComponent(itemId)}`),
-  vaultPlayback: (id: number, itemId: string) => request<PlaybackInfo>(`/vaults/${id}/items/${encodeURIComponent(itemId)}/playback`),
+  vaultPlayback: (id: number, itemId: string, direct?: string) =>
+    request<PlaybackInfo>(`/vaults/${id}/items/${encodeURIComponent(itemId)}/playback`, { query: { direct } }),
   vaultEdit: (id: number, itemId: string, saveMode: 'overwrite' | 'copy', ops: EditOp[]) =>
     request<VaultItem>(`/vaults/${id}/items/${encodeURIComponent(itemId)}/edit`, { method: 'POST', body: { saveMode, ops } }),
   vaultMkdir: (id: number, path: string) => j<unknown>('POST', `/vaults/${id}/fs/mkdir`, { path }),
@@ -338,7 +340,7 @@ export interface MediaUrls {
   thumb(m: Pick<Media, 'id' | 'thumbVersion'>, size: 'sm' | 'md' | 'lg'): string
   /** The version (thumbVersion) makes an edited file a new URL, so no cache serves the old bytes. */
   original(m: Pick<Media, 'id'> & { thumbVersion?: string }, download?: boolean): string
-  playback(id: number): Promise<PlaybackInfo>
+  playback(id: number, direct?: string): Promise<PlaybackInfo>
 }
 
 export function originalQuery(m: { thumbVersion?: string }, download?: boolean): string {
@@ -352,7 +354,7 @@ export function originalQuery(m: { thumbVersion?: string }, download?: boolean):
 export const appUrls: MediaUrls = {
   thumb: (m, size) => `/api/v1/media/${m.id}/thumb/${size}?v=${encodeURIComponent(m.thumbVersion)}`,
   original: (m, download) => `/api/v1/media/${m.id}/original${originalQuery(m, download)}`,
-  playback: (id) => api.playback(id),
+  playback: (id, direct) => api.playback(id, direct),
 }
 
 export const personThumbUrl = (p: Pick<{ id: number; thumbVersion: string }, 'id' | 'thumbVersion'>) =>
@@ -363,7 +365,7 @@ export function publicUrls(token: string): MediaUrls {
   return {
     thumb: (m, size) => `${base}/media/${m.id}/thumb/${size}?v=${encodeURIComponent(m.thumbVersion)}`,
     original: (m, download) => `${base}/media/${m.id}/original${originalQuery(m, download)}`,
-    playback: (id) => api.publicPlayback(token, id),
+    playback: (id, direct) => api.publicPlayback(token, id, direct),
   }
 }
 

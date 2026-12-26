@@ -18,6 +18,8 @@ All notable changes to PhotoRack are documented here. The format follows
   place, date or camera in it.
 
 ### Changed
+- Videos in HEVC, such as those recorded by newer phones, start at once: the app and browsers that can play them get
+  the original in full quality. The server makes a converted copy only when the device cannot play it.
 - New sign-in page on the web and in the app.
 - Import from Synology: the albums are listed by owner, and only your own are ticked. An administrator with active
   full access can import for another user.

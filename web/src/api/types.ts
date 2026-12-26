@@ -375,6 +375,8 @@ export interface PlaybackInfo {
   url?: string
   mime?: string
   progress?: number
+  /** The original, not playable everywhere: ask again without codecs when it does not play. */
+  direct?: boolean
 }
 
 export interface MoveResult {

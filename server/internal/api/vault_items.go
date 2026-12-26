@@ -444,6 +444,10 @@ func (s *Server) vaultPlayback(w http.ResponseWriter, r *http.Request) error {
 		writeJSON(w, 200, map[string]any{"status": "ready", "url": base + "/video", "mime": "video/mp4"})
 		return nil
 	}
+	if media.DirectVideo(ext, it.Meta.VCodec, it.Meta.ACodec, playerCodecs(r)) {
+		writeJSON(w, 200, map[string]any{"status": "ready", "url": base + "/original", "mime": "video/mp4", "direct": true})
+		return nil
+	}
 	m := s.vaults
 	key := fmt.Sprintf("%d/%s/%s", rec.ID, it.ID, it.Ver)
 	m.mu.Lock()

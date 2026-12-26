@@ -9,6 +9,7 @@ import '../../vault/secure_scope.dart';
 import '../../core/providers.dart';
 import '../../ui/actions.dart';
 import '../../ui/common.dart';
+import '../viewer/video_open.dart';
 import 'crop_math.dart';
 
 /// Server-side editor. Pops with the resulting [Media] when saved.
@@ -59,19 +60,8 @@ class _EditorPageState extends ConsumerState<EditorPage> {
   Future<void> _initVideo() async {
     try {
       final api = ref.read(apiProvider)!;
-      PlaybackInfo info;
-      do {
-        info = await api.playbackFor(m);
-        if (info.processing) await Future<void>.delayed(const Duration(seconds: 2));
-        if (!mounted) return;
-      } while (info.processing);
-      if (!info.ready) throw 'failed';
-      final vc = VideoPlayerController.networkUrl(Uri.parse(api.absoluteUrl(info.url!)), httpHeaders: api.authHeaders);
-      await vc.initialize();
-      if (!mounted) {
-        await vc.dispose();
-        return;
-      }
+      final vc = await openVideo(api, m, cancelled: () => !mounted);
+      if (vc == null) return;
       vc.addListener(_videoTick);
       setState(() {
         _vc = vc;
@@ -79,7 +69,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
         _trim = RangeValues(0, _durationMs.toDouble());
       });
     } catch (e) {
-      if (mounted) setState(() => _videoError = e == 'failed' ? context.l.videoFailed : errorText(context, e));
+      if (mounted) setState(() => _videoError = e is VideoFailed ? context.l.videoFailed : errorText(context, e));
     }
   }
 

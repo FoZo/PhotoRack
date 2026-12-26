@@ -1,8 +1,11 @@
 package api
 
 import (
+	"fmt"
 	"io"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -124,5 +127,53 @@ func TestCastVideoOriginalFirst(t *testing.T) {
 	set("mpeg2video")
 	if code, b := bob.do("POST", "/media/"+idS+"/cast", nil, nil); code != 415 || strings.Contains(string(b), `"direct"`) {
 		t.Fatalf("mpeg2 cast: %d %s", code, b)
+	}
+}
+
+// A client that can decode a video itself gets the original at once instead of waiting for a
+// converted copy, and the copy when it asks without ?direct= after that failed.
+func TestPlaybackDirect(t *testing.T) {
+	e := newEnv(t)
+	bob := e.login("bob")
+	id := e.uploadID(bob, "/personal", "clip.jpg")
+	var fp string
+	if err := e.srv.DB.R.QueryRow(`SELECT fp FROM media WHERE id=?`, id).Scan(&fp); err != nil {
+		t.Fatal(err)
+	}
+	play := func(ext, vc, ac, q string) map[string]any {
+		t.Helper()
+		if _, err := e.srv.DB.W.Exec(`UPDATE media SET category='video', ext=?, vcodec=?, acodec=? WHERE id=?`, ext, vc, ac, id); err != nil {
+			t.Fatal(err)
+		}
+		return bob.mustJSON("GET", fmt.Sprintf("/media/%d/playback%s", id, q), nil, 200)
+	}
+	orig, conv := fmt.Sprintf("/api/v1/media/%d/original", id), fmt.Sprintf("/api/v1/media/%d/video", id)
+	if r := play("mp4", "hevc", "aac", "?direct=hevc,av1"); r["status"] != "ready" || r["url"] != orig || r["direct"] != true {
+		t.Fatalf("hevc: %v", r)
+	}
+	// No ffmpeg in the test: "failed" means a conversion was tried.
+	for _, x := range [][4]string{
+		{"mp4", "hevc", "aac", ""},             // older clients, and after the original did not play
+		{"mp4", "hevc", "aac", "?direct=av1"},  // another codec
+		{"mkv", "hevc", "aac", "?direct=hevc"}, // a container browsers do not open
+		{"mp4", "hevc", "ac3", "?direct=hevc"}, // would play without sound
+	} {
+		if r := play(x[0], x[1], x[2], x[3]); r["status"] != "failed" || r["direct"] != nil {
+			t.Errorf("%v: %v", x, r)
+		}
+	}
+	if r := play("mp4", "h264", "aac", "?direct=hevc"); r["url"] != orig || r["direct"] != nil {
+		t.Fatalf("h264: %v", r)
+	}
+	// A converted copy that is there is used.
+	p := e.srv.Trans.Path(fp)
+	if err := os.MkdirAll(filepath.Dir(p), 0o750); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(p, []byte("x"), 0o640); err != nil {
+		t.Fatal(err)
+	}
+	if r := play("mp4", "hevc", "aac", "?direct=hevc"); r["url"] != conv || r["direct"] != nil {
+		t.Fatalf("with a copy: %v", r)
 	}
 }

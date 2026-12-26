@@ -6,14 +6,15 @@ import 'package:material_ui/material_ui.dart';
 import '../ui/common.dart';
 import 'cast.dart';
 
-/// The cast button of the viewer: shown only when a TV is on the network.
+/// The cast button of the viewer. It is there also before a TV is found: the list it opens
+/// searches harder and says what to check.
 class TvCastButton extends ConsumerWidget {
   const TvCastButton({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(castProvider);
-    if (!s.visible) return const SizedBox.shrink();
+    if (!s.supported) return const SizedBox.shrink();
     final l = context.l;
     return IconButton(
       icon: s.connecting
@@ -33,14 +34,44 @@ Future<void> showCastSheet(BuildContext context) => showModalBottomSheet<void>(
       builder: (_) => const _CastSheet(),
     );
 
-class _CastSheet extends ConsumerWidget {
+class _CastSheet extends ConsumerStatefulWidget {
   const _CastSheet();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_CastSheet> createState() => _CastSheetState();
+}
+
+class _CastSheetState extends ConsumerState<_CastSheet> {
+  /// Longer than a TV on the network needs to answer.
+  static const _hintAfter = Duration(seconds: 8);
+  late final CastController _ctl = ref.read(castProvider.notifier);
+  Timer? _timer;
+  bool _hint = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (ref.read(castProvider).active) return;
+    // after the first frame: providers must not change while the sheet is being built
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _ctl.scan();
+    });
+    _timer = Timer(_hintAfter, () => setState(() => _hint = true));
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    final ctl = _ctl;
+    Future.microtask(ctl.endScan);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l = context.l;
     final s = ref.watch(castProvider);
-    final ctl = ref.read(castProvider.notifier);
+    final ctl = _ctl;
     return SafeArea(
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(
@@ -63,13 +94,21 @@ class _CastSheet extends ConsumerWidget {
               title: Text(d.name),
               subtitle: d.model == null || d.model!.isEmpty ? null : Text(d.model!),
               onTap: () async {
-                Navigator.pop(context);
+                // The sheet is gone by the time the TV answers: the message goes to the page below.
+                final nav = Navigator.of(context);
+                nav.pop();
                 final ok = await ctl.connect(d);
-                if (!ok && context.mounted) showSnack(context, l.castConnectFailed, error: true);
+                if (!ok && nav.mounted) showSnack(nav.context, l.castConnectFailed, error: true);
               },
             ),
-          if (s.devices.isEmpty)
-            ListTile(leading: const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2)), title: Text(l.castSearching)),
+          if (s.devices.isEmpty && s.startFailed)
+            ListTile(leading: const Icon(Icons.error_outline), title: Text(l.castUnavailable))
+          else if (s.devices.isEmpty)
+            ListTile(
+              leading: const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2)),
+              title: Text(l.castSearching),
+              subtitle: _hint ? Text(l.castNoneFound) : null,
+            ),
         ],
         const SizedBox(height: 8),
       ]),

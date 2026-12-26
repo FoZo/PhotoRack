@@ -164,7 +164,7 @@ See the section "Upgrading from PhotoFolder (before the rename)" in the [README]
 ## 7. The mobile app
 
 The server image contains the Android app that belongs to it. The app's version is the release in which the app last
-changed, so it can be lower than the server's (server 1.16.1 with app 1.16.0): that app is up to date. After the server is updated, the app asks
+changed, so it can be lower than the server's (server 1.17.1 with app 1.17.0): that app is up to date. After the server is updated, the app asks
 `/api/v1/meta/app` on start and offers the update when the bundled `versionCode` is higher than the installed one
 (Settings > Check for updates does the same on demand). The APK is verified against its sha256 before Android's
 installer opens. The app warns when it talks to a server older than the app's minimum (1.3.0), when the server uses

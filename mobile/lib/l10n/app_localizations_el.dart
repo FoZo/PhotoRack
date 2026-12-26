@@ -2684,6 +2684,14 @@ class AppLocalizationsEl extends AppLocalizations {
   String get castSearching => 'Αναζήτηση τηλεοράσεων…';
 
   @override
+  String get castNoneFound =>
+      'Δεν βρέθηκε ακόμη τηλεόραση. Ελέγξτε ότι είναι ανοιχτή, στο ίδιο δίκτυο Wi-Fi με το τηλέφωνο και ότι δεν είναι ενεργό VPN.';
+
+  @override
+  String get castUnavailable =>
+      'Δεν ήταν δυνατή η έναρξη της μετάδοσης. Ελέγξτε ότι οι Υπηρεσίες Google Play είναι εγκατεστημένες και ενημερωμένες.';
+
+  @override
   String castShowingOn(String name) {
     return 'Προβάλλεται στο $name';
   }

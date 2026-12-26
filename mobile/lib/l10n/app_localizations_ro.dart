@@ -2705,6 +2705,14 @@ class AppLocalizationsRo extends AppLocalizations {
   String get castSearching => 'Se caută televizoare…';
 
   @override
+  String get castNoneFound =>
+      'Niciun televizor găsit încă. Verificați că este pornit, în aceeași rețea Wi-Fi cu telefonul și că nu este activ niciun VPN.';
+
+  @override
+  String get castUnavailable =>
+      'Transmiterea nu a putut porni. Verificați că Serviciile Google Play sunt instalate și actualizate.';
+
+  @override
   String castShowingOn(String name) {
     return 'Se afișează pe $name';
   }

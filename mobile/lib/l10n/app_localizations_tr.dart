@@ -2659,6 +2659,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get castSearching => 'TV aranıyor…';
 
   @override
+  String get castNoneFound =>
+      'Henüz TV bulunamadı. TV\'nin açık olduğunu, telefonla aynı Wi-Fi ağında olduğunu ve VPN\'in kapalı olduğunu kontrol edin.';
+
+  @override
+  String get castUnavailable =>
+      'Yayınlama başlatılamadı. Google Play Hizmetleri\'nin yüklü ve güncel olduğunu kontrol edin.';
+
+  @override
   String castShowingOn(String name) {
     return '$name üzerinde gösteriliyor';
   }

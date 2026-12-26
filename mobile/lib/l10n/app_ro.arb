@@ -716,6 +716,8 @@
   "castToTv": "Proiectează pe TV",
   "castChooseTv": "Alegeți un televizor",
   "castSearching": "Se caută televizoare…",
+  "castNoneFound": "Niciun televizor găsit încă. Verificați că este pornit, în aceeași rețea Wi-Fi cu telefonul și că nu este activ niciun VPN.",
+  "castUnavailable": "Transmiterea nu a putut porni. Verificați că Serviciile Google Play sunt instalate și actualizate.",
   "castShowingOn": "Se afișează pe {name}",
   "castStop": "Oprește proiectarea",
   "castPreparing": "Se pregătește videoclipul pentru TV…",

@@ -716,6 +716,8 @@
   "castToTv": "Przesyłaj na telewizor",
   "castChooseTv": "Wybierz telewizor",
   "castSearching": "Szukanie telewizorów…",
+  "castNoneFound": "Nie znaleziono jeszcze telewizora. Sprawdź, czy jest włączony, w tej samej sieci Wi-Fi co telefon i czy VPN jest wyłączony.",
+  "castUnavailable": "Nie udało się uruchomić przesyłania. Sprawdź, czy Usługi Google Play są zainstalowane i aktualne.",
   "castShowingOn": "Wyświetlane na {name}",
   "castStop": "Zatrzymaj przesyłanie",
   "castPreparing": "Przygotowywanie filmu dla telewizora…",

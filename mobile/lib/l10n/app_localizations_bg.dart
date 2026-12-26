@@ -2659,6 +2659,14 @@ class AppLocalizationsBg extends AppLocalizations {
   String get castSearching => 'Търсене на телевизори…';
 
   @override
+  String get castNoneFound =>
+      'Още не е намерен телевизор. Проверете дали е включен, дали е в същата Wi-Fi мрежа като телефона и дали няма пуснат VPN.';
+
+  @override
+  String get castUnavailable =>
+      'Кастването не можа да се стартира. Проверете дали услугите за Google Play са инсталирани и обновени.';
+
+  @override
   String castShowingOn(String name) {
     return 'Показва се на $name';
   }

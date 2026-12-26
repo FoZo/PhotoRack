@@ -2566,6 +2566,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get castSearching => '正在查找电视…';
 
   @override
+  String get castNoneFound => '尚未找到电视。请确认电视已开机、与手机连接同一 Wi-Fi 网络，并且没有开启 VPN。';
+
+  @override
+  String get castUnavailable => '无法启动投放。请确认已安装 Google Play 服务并更新到最新版本。';
+
+  @override
   String castShowingOn(String name) {
     return '正在 $name 上显示';
   }

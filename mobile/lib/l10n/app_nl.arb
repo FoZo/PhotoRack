@@ -716,6 +716,8 @@
   "castToTv": "Casten naar tv",
   "castChooseTv": "Kies een tv",
   "castSearching": "Zoeken naar tv's…",
+  "castNoneFound": "Nog geen tv gevonden. Controleer of de tv aanstaat, op hetzelfde wifi-netwerk zit als de telefoon en of er geen VPN actief is.",
+  "castUnavailable": "Casten kon niet worden gestart. Controleer of Google Play-services geïnstalleerd en up-to-date is.",
   "castShowingOn": "Wordt getoond op {name}",
   "castStop": "Casten stoppen",
   "castPreparing": "Video wordt voorbereid voor de tv…",

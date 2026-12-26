@@ -7,9 +7,13 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.16.1] - 2026-12-26
+
 ### Changed
+- App: the cast button of the viewer is always there, also when no TV has been found. The list of TVs it opens
+  searches harder and says what to check when none is found or casting cannot start.
 - The app keeps its version when a release changes nothing in it, so phones are no longer offered an update with
-  nothing new in it. The app's version is the release in which it last changed: server 1.16.1 can come with app 1.16.0.
+  nothing new in it. The app's version is the release in which it last changed: server 1.17.1 can come with app 1.17.0.
 
 ## [1.16.0] - 2026-12-26
 
@@ -631,7 +635,8 @@ All notable changes to PhotoRack are documented here. The format follows
 - Android app with background backup of the camera roll.
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
-[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.16.0...HEAD
+[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.16.1...HEAD
+[1.16.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.16.1
 [1.16.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.16.0
 [1.15.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.15.0
 [1.14.2]: https://github.com/FoZo/PhotoRack/releases/tag/v1.14.2

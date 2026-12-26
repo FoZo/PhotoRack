@@ -2723,6 +2723,14 @@ class AppLocalizationsUk extends AppLocalizations {
   String get castSearching => 'Пошук телевізорів…';
 
   @override
+  String get castNoneFound =>
+      'Телевізор ще не знайдено. Перевірте, чи він увімкнений, чи в тій самій мережі Wi-Fi, що й телефон, і чи вимкнено VPN.';
+
+  @override
+  String get castUnavailable =>
+      'Не вдалося запустити трансляцію. Перевірте, чи сервіси Google Play встановлено й оновлено.';
+
+  @override
   String castShowingOn(String name) {
     return 'Показується на $name';
   }

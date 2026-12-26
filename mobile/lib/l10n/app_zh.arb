@@ -716,6 +716,8 @@
   "castToTv": "投放到电视",
   "castChooseTv": "选择电视",
   "castSearching": "正在查找电视…",
+  "castNoneFound": "尚未找到电视。请确认电视已开机、与手机连接同一 Wi-Fi 网络，并且没有开启 VPN。",
+  "castUnavailable": "无法启动投放。请确认已安装 Google Play 服务并更新到最新版本。",
   "castShowingOn": "正在 {name} 上显示",
   "castStop": "停止投放",
   "castPreparing": "正在为电视准备视频…",

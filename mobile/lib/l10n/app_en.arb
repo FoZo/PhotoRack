@@ -1455,6 +1455,8 @@
   "castToTv": "Cast to TV",
   "castChooseTv": "Choose a TV",
   "castSearching": "Looking for TVs…",
+  "castNoneFound": "No TV found yet. Check that the TV is on, that it is on the same Wi-Fi network as the phone, and that no VPN is running.",
+  "castUnavailable": "Casting could not start. Check that Google Play services is installed and up to date.",
   "castShowingOn": "Showing on {name}",
   "@castShowingOn": {
     "placeholders": {

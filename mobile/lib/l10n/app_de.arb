@@ -716,6 +716,8 @@
   "castToTv": "Auf den Fernseher streamen",
   "castChooseTv": "Fernseher auswählen",
   "castSearching": "Suche nach Fernsehern…",
+  "castNoneFound": "Noch kein Fernseher gefunden. Prüfen Sie, ob er eingeschaltet und im selben WLAN wie das Telefon ist und ob kein VPN aktiv ist.",
+  "castUnavailable": "Das Streamen konnte nicht gestartet werden. Prüfen Sie, ob die Google Play-Dienste installiert und aktuell sind.",
   "castShowingOn": "Wird auf {name} gezeigt",
   "castStop": "Streamen beenden",
   "castPreparing": "Video wird für den Fernseher vorbereitet…",

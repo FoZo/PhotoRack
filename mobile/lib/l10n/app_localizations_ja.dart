@@ -2591,6 +2591,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get castSearching => 'テレビを検索中…';
 
   @override
+  String get castNoneFound =>
+      'テレビがまだ見つかりません。テレビの電源が入っていること、スマートフォンと同じ Wi-Fi に接続されていること、VPN がオフであることを確認してください。';
+
+  @override
+  String get castUnavailable =>
+      'キャストを開始できませんでした。Google Play 開発者サービスがインストールされ、最新であることを確認してください。';
+
+  @override
   String castShowingOn(String name) {
     return '$name に表示中';
   }

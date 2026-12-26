@@ -716,6 +716,8 @@
   "castToTv": "Caster sur la TV",
   "castChooseTv": "Choisir une TV",
   "castSearching": "Recherche de téléviseurs…",
+  "castNoneFound": "Aucune TV trouvée pour l’instant. Vérifiez qu’elle est allumée, sur le même réseau Wi-Fi que le téléphone et qu’aucun VPN n’est actif.",
+  "castUnavailable": "La diffusion n’a pas pu démarrer. Vérifiez que les services Google Play sont installés et à jour.",
   "castShowingOn": "Affiché sur {name}",
   "castStop": "Arrêter la diffusion",
   "castPreparing": "Préparation de la vidéo pour la TV…",

@@ -17,7 +17,11 @@ class CastTarget {
 
 /// What the app needs from the cast SDK; replaced by a fake in tests.
 abstract class CastBackend {
-  /// False when casting cannot work on this phone (no Google Play services, not Android).
+  /// Whether this kind of device can cast at all (Android).
+  bool get supported;
+
+  /// False when casting could not start (no Google Play services, or they are being updated).
+  /// May be called again after that.
   Future<bool> init();
   Stream<List<CastTarget>> get devices;
 
@@ -32,7 +36,10 @@ abstract class CastBackend {
 
   /// Where the video on the TV is, while one plays or is paused.
   Stream<CastPlayback> get playback;
-  Future<void> startDiscovery();
+
+  /// Looks for TVs. [active] asks the network again and again, which finds TVs that the quiet
+  /// search misses but uses more battery: only while the list of TVs is open.
+  Future<void> startDiscovery({bool active = false});
   Future<void> stopDiscovery();
   Future<bool> connect(CastTarget t);
   Future<void> disconnect();
@@ -53,8 +60,17 @@ class CastPlayback {
 final castBackendProvider = Provider<CastBackend>((ref) => GoogleCastBackend());
 
 class CastState {
-  const CastState({this.available = false, this.devices = const [], this.connectedTo, this.connecting = false, this.preparing = false});
+  const CastState({this.supported = false, this.available = false, this.startFailed = false, this.devices = const [], this.connectedTo, this.connecting = false, this.preparing = false});
+
+  /// This kind of device can cast: the cast button is shown, also before a TV is found, so that
+  /// the list of TVs can say what is wrong.
+  final bool supported;
+
+  /// Casting has started and TVs are looked for.
   final bool available;
+
+  /// Casting could not start.
+  final bool startFailed;
   final List<CastTarget> devices;
   final String? connectedTo;
   final bool connecting;
@@ -64,12 +80,11 @@ class CastState {
 
   bool get active => connectedTo != null;
 
-  /// The cast button is shown only when there is a TV to cast to.
-  bool get visible => available && (devices.isNotEmpty || active || connecting);
-
-  CastState copyWith({bool? available, List<CastTarget>? devices, String? connectedTo, bool clearConnected = false, bool? connecting, bool? preparing}) =>
+  CastState copyWith({bool? available, bool? startFailed, List<CastTarget>? devices, String? connectedTo, bool clearConnected = false, bool? connecting, bool? preparing}) =>
       CastState(
+        supported: supported,
         available: available ?? this.available,
+        startFailed: startFailed ?? this.startFailed,
         devices: devices ?? this.devices,
         connectedTo: clearConnected ? null : (connectedTo ?? this.connectedTo),
         connecting: connecting ?? this.connecting,
@@ -86,6 +101,7 @@ class CastController extends Notifier<CastState> {
   final _finished = StreamController<void>.broadcast();
   Future<bool>? _init;
   int _users = 0;
+  bool _scanning = false;
   int _seq = 0;
 
   /// The video sent as its original (see CastLink.direct) and the call that sent it: when the
@@ -104,7 +120,7 @@ class CastController extends Notifier<CastState> {
       }
       _finished.close();
     });
-    return const CastState();
+    return CastState(supported: ref.read(castBackendProvider).supported);
   }
 
   /// Fires when the video on the TV has played to its end.
@@ -112,19 +128,24 @@ class CastController extends Notifier<CastState> {
 
   Future<bool> _ready() => _init ??= () async {
         final ok = await _b.init().catchError((Object _) => false);
-        if (!ok) return false;
+        if (!ok) {
+          _init = null; // tried again the next time
+          state = state.copyWith(startFailed: true);
+          return false;
+        }
         _subs
           ..add(_b.devices.listen((d) => state = state.copyWith(devices: d)))
           ..add(_b.connected.listen((name) {
             state = name == null ? state.copyWith(clearConnected: true, connecting: false, preparing: false) : state.copyWith(connectedTo: name, connecting: false);
             if (name == null && _users == 0) _b.stopDiscovery().ignore();
+            if (name != null) _quiet();
           }))
           ..add(_b.finished.listen((_) => _finished.add(null)))
           ..add(_b.failed.listen((_) {
             final d = _direct;
             if (d != null && d.$2 == _seq) show(d.$1, convert: true).ignore();
           }));
-        state = state.copyWith(available: true);
+        state = state.copyWith(available: true, startFailed: false);
         return true;
       }();
 
@@ -140,10 +161,31 @@ class CastController extends Notifier<CastState> {
     if (_users == 0 && !state.active && state.available) _b.stopDiscovery().ignore();
   }
 
+  /// The list of TVs opened: search harder until [endScan].
+  Future<void> scan() async {
+    _scanning = true;
+    if (await _ready() && _scanning) await _b.startDiscovery(active: true).catchError((Object _) {});
+  }
+
+  /// The list of TVs closed. While a TV is being connected the search is left alone; it calms
+  /// down once the TV answers.
+  void endScan() {
+    if (ref.mounted && !state.connecting) _quiet();
+  }
+
+  void _quiet() {
+    if (!_scanning) return;
+    _scanning = false;
+    if (state.available && _users > 0) _b.startDiscovery().ignore();
+  }
+
   Future<bool> connect(CastTarget t) async {
     state = state.copyWith(connecting: true);
     final ok = await _b.connect(t).catchError((Object _) => false);
-    if (!ok) state = state.copyWith(connecting: false);
+    if (!ok) {
+      state = state.copyWith(connecting: false);
+      _quiet();
+    }
     return ok;
   }
 

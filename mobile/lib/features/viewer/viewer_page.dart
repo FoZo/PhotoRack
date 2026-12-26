@@ -696,6 +696,8 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
     final compact = VisualDensity.compact;
     final canEditImage = !m.isVideo && (m.rights.edit || m.rights.create) && m.hasPath;
     final casting = ref.watch(castProvider.select((s) => s.active));
+    // Not enough room for every button beside the name: the filmstrip switch goes to the menu.
+    final narrow = MediaQuery.sizeOf(context).width < 400;
     return SecureScope(
       enabled: m.isVault,
       child: Theme(
@@ -800,7 +802,7 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
                             onSelected: _setInterval,
                             itemBuilder: (_) => [for (final s in slideshowIntervals) CheckedPopupMenuItem(value: s, checked: s == _interval, child: Text(l.secondsN(s)))],
                           ),
-                          IconButton(icon: Icon(_showStrip ? Icons.view_carousel : Icons.view_carousel_outlined), tooltip: l.filmstrip, onPressed: _toggleStrip),
+                          if (!narrow) IconButton(icon: Icon(_showStrip ? Icons.view_carousel : Icons.view_carousel_outlined), tooltip: l.filmstrip, onPressed: _toggleStrip),
                           PopupMenuButton<String>(
                             iconColor: Colors.white,
                             tooltip: l.more,
@@ -828,6 +830,8 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
                                   _folderCover();
                                 case 'login':
                                   _loginPicture();
+                                case 'strip':
+                                  _toggleStrip();
                               }
                             },
                             itemBuilder: (_) => [
@@ -842,6 +846,7 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
                               if (!m.isVault && !m.isVideo && m.hasPath && m.rights.share && ref.read(authProvider).user?.isAdmin == true && ref.read(authProvider).settings.theme != null)
                                 PopupMenuItem(value: 'login', child: Text(l.loginPicMenu)),
                               if (!m.isVault && m.hasPath) PopupMenuItem(value: 'folder', child: Text(l.showInFolder)),
+                              if (narrow) CheckedPopupMenuItem(value: 'strip', checked: _showStrip, child: Text(l.filmstrip)),
                             ],
                           ),
                         ],

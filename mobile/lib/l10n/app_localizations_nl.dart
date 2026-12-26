@@ -2668,6 +2668,14 @@ class AppLocalizationsNl extends AppLocalizations {
   String get castSearching => 'Zoeken naar tv\'s…';
 
   @override
+  String get castNoneFound =>
+      'Nog geen tv gevonden. Controleer of de tv aanstaat, op hetzelfde wifi-netwerk zit als de telefoon en of er geen VPN actief is.';
+
+  @override
+  String get castUnavailable =>
+      'Casten kon niet worden gestart. Controleer of Google Play-services geïnstalleerd en up-to-date is.';
+
+  @override
   String castShowingOn(String name) {
     return 'Wordt getoond op $name';
   }

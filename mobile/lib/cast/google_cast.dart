@@ -9,19 +9,22 @@ import 'cast.dart';
 /// [CastBackend] on the Google Cast SDK (Android): the TV runs Google's default media receiver,
 /// which shows a photo or plays a video from a URL.
 class GoogleCastBackend implements CastBackend {
-  bool? _ok;
+  bool _ok = false;
+
+  @override
+  bool get supported => Platform.isAndroid;
 
   @override
   Future<bool> init() async {
-    if (_ok != null) return _ok!;
-    if (!Platform.isAndroid) return _ok = false;
+    if (_ok) return true;
+    if (!supported) return false;
     try {
       _ok = await GoogleCastContext.instance.setSharedInstanceWithOptions(
           GoogleCastOptionsAndroid(appId: GoogleCastDiscoveryCriteria.kDefaultApplicationId));
     } catch (_) {
-      _ok = false; // no Google Play services
+      _ok = false; // no Google Play services, or they are not ready yet
     }
-    return _ok!;
+    return _ok;
   }
 
   @override
@@ -71,7 +74,7 @@ class GoogleCastBackend implements CastBackend {
   }
 
   @override
-  Future<void> startDiscovery() => GoogleCastDiscoveryManager.instance.startDiscovery();
+  Future<void> startDiscovery({bool active = false}) => GoogleCastDiscoveryManager.instance.startDiscovery(activeScan: active);
 
   @override
   Future<void> stopDiscovery() => GoogleCastDiscoveryManager.instance.stopDiscovery();

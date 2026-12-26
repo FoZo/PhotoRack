@@ -2703,6 +2703,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get castSearching => 'Ricerca dei televisori…';
 
   @override
+  String get castNoneFound =>
+      'Nessuna TV trovata per ora. Controlla che sia accesa, sulla stessa rete Wi-Fi del telefono e che non ci sia una VPN attiva.';
+
+  @override
+  String get castUnavailable =>
+      'Impossibile avviare la trasmissione. Controlla che Google Play Services sia installato e aggiornato.';
+
+  @override
   String castShowingOn(String name) {
     return 'In riproduzione su $name';
   }

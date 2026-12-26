@@ -21,6 +21,10 @@ class FakeTv implements CastBackend {
   final loaded = <CastLink>[];
   final seeks = <Duration>[];
   bool discovering = false;
+  bool active = false;
+
+  @override
+  bool supported = true;
 
   /// The TV refuses originals at once (an error from load) instead of reporting it later.
   bool refuseOriginals = false;
@@ -38,7 +42,11 @@ class FakeTv implements CastBackend {
   @override
   Stream<CastPlayback> get playback => playbackC.stream;
   @override
-  Future<void> startDiscovery() async => discovering = true;
+  Future<void> startDiscovery({bool active = false}) async {
+    discovering = true;
+    this.active = active;
+  }
+
   @override
   Future<void> stopDiscovery() async => discovering = false;
   @override
@@ -117,16 +125,54 @@ void main() {
 
   Future<void> settle() => Future<void>.delayed(Duration.zero);
 
-  test('the button shows only when a TV is found', () async {
+  test('the button is there before a TV is found', () async {
     final ctl = c.read(castProvider.notifier);
+    expect(c.read(castProvider).supported, isTrue);
     await ctl.open();
     expect(tv.discovering, isTrue);
-    expect(c.read(castProvider).visible, isFalse);
     tv.devicesC.add([const CastTarget('tv1', 'Living room')]);
     await settle();
-    expect(c.read(castProvider).visible, isTrue);
+    expect(c.read(castProvider).devices.single.name, 'Living room');
     ctl.close();
     expect(tv.discovering, isFalse);
+  });
+
+  test('no button on a device that cannot cast', () {
+    tv.supported = false;
+    expect(c.read(castProvider).supported, isFalse);
+  });
+
+  test('searches harder only while the list of TVs is open', () async {
+    final ctl = c.read(castProvider.notifier);
+    await ctl.open();
+    expect(tv.active, isFalse);
+    await ctl.scan();
+    expect(tv.active, isTrue);
+    ctl.endScan();
+    expect(tv.active, isFalse);
+    expect(tv.discovering, isTrue);
+
+    // a TV was chosen: the search calms down when it answers, not while it connects
+    await ctl.scan();
+    final connecting = ctl.connect(const CastTarget('tv1', 'Living room'));
+    ctl.endScan();
+    expect(tv.active, isTrue);
+    await connecting;
+    await settle();
+    expect(c.read(castProvider).connectedTo, 'Living room');
+    expect(tv.active, isFalse);
+  });
+
+  test('tries again when casting could not start', () async {
+    tv.ok = false;
+    final ctl = c.read(castProvider.notifier);
+    await ctl.open();
+    expect(c.read(castProvider).startFailed, isTrue);
+    tv.ok = true;
+    await ctl.scan();
+    expect(c.read(castProvider).startFailed, isFalse);
+    expect(c.read(castProvider).available, isTrue);
+    expect(tv.active, isTrue);
   });
 
   test('no casting without Google Play services', () async {

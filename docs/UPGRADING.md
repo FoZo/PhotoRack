@@ -163,7 +163,8 @@ See the section "Upgrading from PhotoFolder (before the rename)" in the [README]
 
 ## 7. The mobile app
 
-The server image contains the Android app of the same version. After the server is updated, the app asks
+The server image contains the Android app that belongs to it. The app's version is the release in which the app last
+changed, so it can be lower than the server's (server 1.17.1 with app 1.17.0): that app is up to date. After the server is updated, the app asks
 `/api/v1/meta/app` on start and offers the update when the bundled `versionCode` is higher than the installed one
 (Settings > Check for updates does the same on demand). The APK is verified against its sha256 before Android's
 installer opens. The app warns when it talks to a server older than the app's minimum (1.3.0), when the server uses
@@ -185,8 +186,9 @@ Which number to increase (`MAJOR.MINOR.PATCH`), the highest row that applies win
 Not every merged change needs a release: collect them under `[Unreleased]` in `CHANGELOG.md`. A security fix is
 released right away, as a PATCH.
 
-1. Set the new version in `VERSION` and in `mobile/pubspec.yaml` (`X.Y.Z+build`, increase the build number);
-   `deploy/check-version.sh` must pass. Move the `[Unreleased]` notes of `CHANGELOG.md` under `## [X.Y.Z]`.
+1. Set the new version in `VERSION`. Only when the app changed since the previous release, set it in
+   `mobile/pubspec.yaml` too (`X.Y.Z+build`, increase the build number); otherwise leave that file alone.
+   `deploy/check-version.sh` tells you which one applies and must pass. Move the `[Unreleased]` notes of `CHANGELOG.md` under `## [X.Y.Z]`.
 2. One time: add the repository secrets `ANDROID_KEYSTORE_BASE64` (`base64 -w0 release.jks`),
    `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD` (the key alias is not secret: set it as the repository
    variable `ANDROID_KEY_ALIAS` under Settings > Secrets and variables > Actions > Variables; it defaults to `photorack`). The release fails (instead of shipping a

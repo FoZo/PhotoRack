@@ -4423,6 +4423,18 @@ abstract class AppLocalizations {
   /// **'Looking for TVs…'**
   String get castSearching;
 
+  /// No description provided for @castNoneFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No TV found yet. Check that the TV is on, that it is on the same Wi-Fi network as the phone, and that no VPN is running.'**
+  String get castNoneFound;
+
+  /// No description provided for @castUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Casting could not start. Check that Google Play services is installed and up to date.'**
+  String get castUnavailable;
+
   /// No description provided for @castShowingOn.
   ///
   /// In en, this message translates to:

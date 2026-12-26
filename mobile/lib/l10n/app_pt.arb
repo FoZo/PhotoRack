@@ -716,6 +716,8 @@
   "castToTv": "Transmitir para a TV",
   "castChooseTv": "Escolha uma TV",
   "castSearching": "Procurando TVs…",
+  "castNoneFound": "Nenhuma TV encontrada ainda. Verifique se ela está ligada, na mesma rede Wi-Fi do telefone e se não há VPN ativa.",
+  "castUnavailable": "Não foi possível iniciar a transmissão. Verifique se o Google Play Services está instalado e atualizado.",
   "castShowingOn": "Exibindo em {name}",
   "castStop": "Parar transmissão",
   "castPreparing": "Preparando o vídeo para a TV…",

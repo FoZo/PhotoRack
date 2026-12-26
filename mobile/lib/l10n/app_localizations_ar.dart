@@ -2766,6 +2766,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get castSearching => 'جارٍ البحث عن أجهزة تلفزيون…';
 
   @override
+  String get castNoneFound =>
+      'لم يُعثر على تلفزيون بعد. تأكد من أنه قيد التشغيل وعلى شبكة Wi-Fi نفسها التي يتصل بها الهاتف، ومن عدم تشغيل VPN.';
+
+  @override
+  String get castUnavailable =>
+      'تعذّر بدء البث. تأكد من تثبيت خدمات Google Play وتحديثها.';
+
+  @override
   String castShowingOn(String name) {
     return 'يُعرض على $name';
   }

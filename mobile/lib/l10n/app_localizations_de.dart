@@ -2673,6 +2673,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get castSearching => 'Suche nach Fernsehern…';
 
   @override
+  String get castNoneFound =>
+      'Noch kein Fernseher gefunden. Prüfen Sie, ob er eingeschaltet und im selben WLAN wie das Telefon ist und ob kein VPN aktiv ist.';
+
+  @override
+  String get castUnavailable =>
+      'Das Streamen konnte nicht gestartet werden. Prüfen Sie, ob die Google Play-Dienste installiert und aktuell sind.';
+
+  @override
   String castShowingOn(String name) {
     return 'Wird auf $name gezeigt';
   }

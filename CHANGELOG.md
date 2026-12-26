@@ -12,6 +12,7 @@ All notable changes to PhotoRack are documented here. The format follows
 ### Added
 - Albums > Import from Synology takes over the albums of Synology Photos. A command shown there writes them to a
   file; PhotoRack finds the photos by name, size and folder, shows how many it found, and creates the chosen albums.
+  Guide: `docs/SYNOLOGY.md`.
 
 ## [1.14.2] - 2026-12-24
 

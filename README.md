@@ -211,6 +211,8 @@ starts the stack (systemd `RequiresMountsFor=docker.service` or `x-systemd.autom
 - network latency makes the first scan and thumbnail generation slow, and a mount that
   disappears is handled safely (the scanner will not wipe the index when it sees no files).
 
+Coming from Synology Photos? Its albums can be taken over too: [docs/SYNOLOGY.md](docs/SYNOLOGY.md).
+
 ### Updating
 
 Back up first, then pull the new images (details, rollback and the safety checks are in

@@ -4668,6 +4668,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open album'**
   String get shareOpenAlbum;
+
+  /// No description provided for @backupPhasePlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring the location of photos {done} / {total}'**
+  String backupPhasePlaces(int done, int total);
+
+  /// No description provided for @backupPlacesDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos on the server with their location restored: {count}'**
+  String backupPlacesDone(int count);
 }
 
 class _AppLocalizationsDelegate

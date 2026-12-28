@@ -7,6 +7,14 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.17.1] - 2026-12-28
+
+### Fixed
+- Photos and videos that the app uploaded before 1.17.0 get back the place they were taken at. After a backup started
+  in the app, it compares the photos on the phone with those on the server and sends only the few missing bytes, not
+  the whole files. Albums, faces, favorites and folders stay as they are, and no second copies appear. It works for
+  photos that are still on the phone and needs both the server and the app at 1.17.1.
+
 ## [1.17.0] - 2026-12-28
 
 ### Added
@@ -654,7 +662,8 @@ All notable changes to PhotoRack are documented here. The format follows
 - Android app with background backup of the camera roll.
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
-[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.17.0...HEAD
+[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.17.1...HEAD
+[1.17.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.17.1
 [1.17.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.17.0
 [1.16.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.16.1
 [1.16.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.16.0

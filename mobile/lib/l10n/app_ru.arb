@@ -784,5 +784,7 @@
     }
   },
   "sharePickFolder": "Выбрать папку",
-  "shareOpenAlbum": "Открыть альбом"
+  "shareOpenAlbum": "Открыть альбом",
+  "backupPhasePlaces": "Восстановление мест съёмки {done} / {total}",
+  "backupPlacesDone": "Фото на сервере с восстановленным местом съёмки: {count}"
 }

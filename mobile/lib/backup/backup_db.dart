@@ -10,12 +10,18 @@ class BackupDb {
 
   static final Map<String, BackupDb> _open = {};
 
+  /// Photos that were compared with the server for their place (see PlaceRestorer).
+  static const _places = 'CREATE TABLE places(id TEXT PRIMARY KEY, modified INTEGER NOT NULL)';
+
   /// The backup state of one account ([name] is its Account.backupDb).
   static Future<BackupDb> open([String name = 'backup_state.db']) async {
     final have = _open[name];
     if (have != null) return have;
     final path = p.join(await getDatabasesPath(), name);
-    final db = await openDatabase(path, version: 1, onCreate: (db, v) async {
+    final db = await openDatabase(path, version: 2, onUpgrade: (db, from, to) async {
+      if (from < 2) await db.execute(_places);
+    }, onCreate: (db, v) async {
+      await db.execute(_places);
       await db.execute('''CREATE TABLE assets(
         id TEXT PRIMARY KEY,
         modified INTEGER NOT NULL,
@@ -110,7 +116,20 @@ class BackupDb {
   Future<void> forgetUnsentHashes() => _db.update('assets', {'sha1': null, 'upload_id': null}, where: 'uploaded = 0');
 
   /// Forgets everything (used when the user changes server/account).
-  Future<void> clear() => _db.delete('assets');
+  Future<void> clear() async {
+    await _db.delete('assets');
+    await _db.delete('places');
+  }
+
+  /// The photos whose place needs no further look: id and modification time.
+  Future<Map<String, int>> placesChecked() async =>
+      {for (final r in await _db.query('places')) r['id'] as String: (r['modified'] as num).toInt()};
+
+  Future<void> markPlaces(Map<String, int> checked) async {
+    final b = _db.batch();
+    checked.forEach((id, modified) => b.insert('places', {'id': id, 'modified': modified}, conflictAlgorithm: ConflictAlgorithm.replace));
+    await b.commit(noResult: true);
+  }
 
   /// Whether anything was ever backed up from this phone.
   Future<bool> anyUploaded() async => (await _db.query('assets', columns: ['id'], where: 'uploaded = 1', limit: 1)).isNotEmpty;

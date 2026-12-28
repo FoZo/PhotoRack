@@ -784,5 +784,7 @@
     }
   },
   "sharePickFolder": "फ़ोल्डर चुनें",
-  "shareOpenAlbum": "एल्बम खोलें"
+  "shareOpenAlbum": "एल्बम खोलें",
+  "backupPhasePlaces": "फ़ोटो का स्थान बहाल हो रहा है {done} / {total}",
+  "backupPlacesDone": "सर्वर पर जिन फ़ोटो का स्थान बहाल हुआ: {count}"
 }

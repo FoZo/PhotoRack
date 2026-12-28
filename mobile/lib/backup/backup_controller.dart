@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:battery_plus/battery_plus.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:photo_manager/photo_manager.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api/api_client.dart';
 import '../core/gallery_access.dart';
@@ -13,7 +15,9 @@ import '../core/storage.dart';
 import 'background.dart';
 import 'backup_db.dart';
 import 'backup_engine.dart';
+import 'backup_logic.dart';
 import 'backup_notifications.dart';
+import 'place_restore.dart';
 
 class BackupConfigNotifier extends Notifier<BackupConfig> {
   @override
@@ -146,16 +150,47 @@ class BackupController extends Notifier<BackupProgress> {
           notes.progress(p, lang);
         },
       );
-      final result = await engine.run();
+      var result = await engine.run();
+      if (result.phase == BackupPhase.finished) result = await _restorePlaces(api, db, result, prefs, notes, lang);
       state = result;
       await notes.finished(result, lang);
-      if (result.uploadedThisRun > 0 && active) ref.read(libraryRevisionProvider.notifier).bump();
+      if ((result.uploadedThisRun > 0 || result.placesThisRun > 0) && active) ref.read(libraryRevisionProvider.notifier).bump();
     } catch (e) {
       state = state.copyWith(phase: BackupPhase.failed, message: e is ApiException ? e.code : 'network');
       await notes.clear();
     } finally {
       await notes.stopForeground();
       await BackupLock.release(prefs);
+    }
+  }
+
+  /// Photos sent by older versions lost their place: puts it back from the originals on the phone.
+  Future<BackupProgress> _restorePlaces(ApiClient api, BackupDb db, BackupProgress done, SharedPreferences prefs, BackupNotifications notes, String lang) async {
+    if (!Platform.isAndroid || _cancel || !await requestMediaLocation()) return done;
+    try {
+      final photos = await gatherForPlaces(db);
+      if (photos.isEmpty) return done;
+      final n = await PlaceRestorer(
+        api: api,
+        photos: photos,
+        isCancelled: () => _cancel,
+        onChecked: (list) => db.markPlaces({for (final p in list) p.id: p.modified}),
+        onRestored: (p, sha1, size) async {
+          if (p.sentAs != null) await db.put(AssetRecord(id: p.id, modified: p.modified, size: size, sha1: sha1, uploaded: true));
+        },
+        onProgress: (step, total) {
+          state = done.copyWith(phase: BackupPhase.restoring, step: step, stepTotal: total);
+          BackupLock.heartbeat(prefs);
+          notes.progress(state, lang);
+        },
+      ).run();
+      return done.copyWith(placesThisRun: n);
+    } catch (_) {
+      return done; // the backup itself is fine; the next one tries again
+    } finally {
+      try {
+        await PhotoManager.clearFileCache();
+      } catch (_) {}
     }
   }
 

@@ -784,5 +784,7 @@
     }
   },
   "sharePickFolder": "フォルダーを選択",
-  "shareOpenAlbum": "アルバムを開く"
+  "shareOpenAlbum": "アルバムを開く",
+  "backupPhasePlaces": "写真の位置情報を復元しています {done} / {total}",
+  "backupPlacesDone": "位置情報を復元したサーバー上の写真: {count}"
 }

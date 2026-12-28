@@ -784,5 +784,7 @@
     }
   },
   "sharePickFolder": "Map kiezen",
-  "shareOpenAlbum": "Album openen"
+  "shareOpenAlbum": "Album openen",
+  "backupPhasePlaces": "Locatie van foto's herstellen {done} / {total}",
+  "backupPlacesDone": "Foto's op de server met herstelde locatie: {count}"
 }

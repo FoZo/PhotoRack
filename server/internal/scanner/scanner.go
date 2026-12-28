@@ -341,6 +341,25 @@ func (s *Scanner) IndexFile(ctx context.Context, rel string) (int64, error) {
 	return id, err
 }
 
+// ContentRestored records that a file got its original bytes back (its place, blanked out on the
+// phone): the same picture with another fingerprint. The row keeps its id and the faces found in
+// it; only the metadata is read again.
+func (s *Scanner) ContentRestored(ctx context.Context, id int64, oldFP, fp, sum string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.DB.Tx(ctx, func(tx *sql.Tx) error {
+		if _, err := tx.ExecContext(ctx, `UPDATE media SET fp=?, sha1=?, meta_state=0 WHERE id=?`, fp, sum, id); err != nil {
+			return err
+		}
+		for _, t := range []string{"faces", "face_scans"} {
+			if _, err := tx.ExecContext(ctx, `UPDATE `+t+` SET fp=? WHERE media_id=? AND fp=?`, fp, id, oldFP); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
 func (s *Scanner) purge(ctx context.Context, rel string) error {
 	return s.removePrefix(ctx, rel)
 }

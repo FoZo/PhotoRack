@@ -14,6 +14,8 @@ All notable changes to PhotoRack are documented here. The format follows
   in the app, it compares the photos on the phone with those on the server and sends only the few missing bytes, not
   the whole files. Albums, faces, favorites and folders stay as they are, and no second copies appear. It works for
   photos that are still on the phone and needs both the server and the app at 1.17.1.
+- The place of videos from phones is found: it was never read when the camera writes it at the end of the file, as
+  most do. Videos already in the library are looked through once in the background.
 
 ## [1.17.0] - 2026-12-28
 

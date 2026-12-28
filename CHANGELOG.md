@@ -20,6 +20,9 @@ All notable changes to PhotoRack are documented here. The format follows
   that do not ask for a separate permission, and the app did not, so backed up photos were missing from the map.
   The app now asks; when it may already read the photos, Android usually grants it without a question. Photos that
   were backed up before stay as they are on the server.
+- App: closing a photo no longer throws a long album, folder or other list back towards its start. When the library
+  was refreshed meanwhile (a finished backup, a favorite), only the first 200 photos were loaded again. The list also
+  shows the photo that was open last, and keeps its place when the phone is turned.
 
 ## [1.16.1] - 2026-12-26
 

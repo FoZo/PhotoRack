@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
@@ -64,8 +65,20 @@ class _FastScrollerState extends State<FastScroller> {
 
   bool _onScroll(ScrollNotification n) {
     if (n.depth != 0 || n.metrics.axis != Axis.vertical) return false;
-    final m = n.metrics;
-    if (!m.hasContentDimensions) return false;
+    // Content that got shorter (a turned phone) moves the list during the layout: too late to build.
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      final m = n.metrics.copyWith();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _update(n, m);
+      });
+      return false;
+    }
+    _update(n, n.metrics);
+    return false;
+  }
+
+  void _update(ScrollNotification n, ScrollMetrics m) {
+    if (!m.hasContentDimensions) return;
     final long = m.maxScrollExtent > m.viewportDimension * _minScreens;
     final show = long && (n is ScrollUpdateNotification || _drag);
     setState(() {
@@ -80,7 +93,6 @@ class _FastScrollerState extends State<FastScroller> {
         if (mounted && !_drag) setState(() => _visible = false);
       });
     }
-    return false;
   }
 
   ScrollPosition? get _position => widget.controller.hasClients && widget.controller.positions.length == 1 ? widget.controller.position : null;

@@ -7,6 +7,7 @@ import '../../api/api_client.dart';
 import '../../api/models.dart';
 import '../../core/providers.dart';
 import '../../ui/common.dart';
+import '../../ui/keep_place.dart';
 import '../../ui/scope_menu.dart';
 import '../library/paged_media.dart';
 import 'person_groups.dart';
@@ -195,8 +196,8 @@ class _PeoplePageState extends ConsumerState<PeoplePage> {
       if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 800) _more();
     });
     ref.listenManual(libraryRevisionProvider, (_, _) => _reload());
-    ref.listenManual(effectiveScopeProvider, (_, _) => _reload());
-    ref.listenManual(apiProvider, (_, _) => _reload());
+    ref.listenManual(effectiveScopeProvider, (_, _) => _reload(fresh: true));
+    ref.listenManual(apiProvider, (_, _) => _reload(fresh: true));
     _reload();
   }
 
@@ -206,20 +207,24 @@ class _PeoplePageState extends ConsumerState<PeoplePage> {
     super.dispose();
   }
 
-  Future<PeopleList> _fetch(int offset) =>
-      ref.read(apiProvider)!.peoplePage(includeHidden: _hidden, named: !_unnamed, scope: ref.read(effectiveScopeProvider), offset: offset, limit: _pageSize);
+  Future<PeopleList> _fetch(int offset, [int limit = _pageSize]) =>
+      ref.read(apiProvider)!.peoplePage(includeHidden: _hidden, named: !_unnamed, scope: ref.read(effectiveScopeProvider), offset: offset, limit: limit);
 
-  Future<void> _reload() async {
+  /// As long as the list was, so that the place in it stays; [fresh]: the first page only.
+  Future<void> _reload({bool fresh = false}) async {
     if (ref.read(apiProvider) == null) return;
     final gen = ++_gen;
     setState(() => _loading = _items.isEmpty);
     try {
+      final want = fresh ? 0 : _items.length;
       final p = await _fetch(0);
+      if (!mounted || gen != _gen) return;
+      final all = await fillUp(p.people, want: want, total: p.total, fetch: (o, n) async => (await _fetch(o, n)).people);
       if (!mounted || gen != _gen) return;
       setState(() {
         _items
           ..clear()
-          ..addAll(p.people);
+          ..addAll(all);
         _total = p.total;
         _unnamedCount = p.unnamed;
         _error = null;
@@ -239,9 +244,10 @@ class _PeoplePageState extends ConsumerState<PeoplePage> {
     if (_busy || _loading || _items.length >= _total) return;
     _busy = true;
     final gen = _gen;
+    final from = _items.length;
     try {
-      final p = await _fetch(_items.length);
-      if (!mounted || gen != _gen) return;
+      final p = await _fetch(from);
+      if (!mounted || gen != _gen || from != _items.length) return;
       setState(() {
         _items.addAll(p.people);
         _total = p.people.isEmpty ? _items.length : p.total;
@@ -415,7 +421,7 @@ class _PeoplePageState extends ConsumerState<PeoplePage> {
                   : _items.isEmpty
                       ? EmptyView(icon: Icons.face_outlined, title: l.peopleEmpty, subtitle: l.peopleEmptyHint)
                       : RefreshIndicator(
-                          onRefresh: _reload,
+                          onRefresh: () => _reload(fresh: true),
                           child: CustomScrollView(
                             controller: _scroll,
                             physics: const AlwaysScrollableScrollPhysics(),

@@ -8,6 +8,7 @@ import '../../core/providers.dart';
 import '../../ui/actions.dart';
 import '../../ui/fast_scroller.dart';
 import '../../ui/common.dart';
+import '../../ui/keep_place.dart';
 import '../../ui/scope_menu.dart';
 import '../../ui/type_filter.dart';
 import '../viewer/viewer_page.dart';
@@ -30,6 +31,8 @@ class _TimelinePageState extends ConsumerState<TimelinePage> with AutomaticKeepA
   late TimelineZoom _zoom = TimelineZoom.parse(ref.read(localPrefsProvider).timelineZoom);
   RowLayout? _layout;
   int _layoutKey = -1;
+  double _rowHeight = 0;
+  int _shapeKey = -1;
 
   @override
   bool get wantKeepAlive => true;
@@ -84,7 +87,7 @@ class _TimelinePageState extends ConsumerState<TimelinePage> with AutomaticKeepA
     final loaded = {for (final b in st.buckets) if (st.months.containsKey(b.month)) b.month};
     final pending = [for (final b in st.buckets) if (!loaded.contains(b.month)) b.month];
     var next = 0;
-    await openViewer(
+    final last = await openViewer(
       context,
       items: flat,
       index: idx < 0 ? 0 : idx,
@@ -99,6 +102,26 @@ class _TimelinePageState extends ConsumerState<TimelinePage> with AutomaticKeepA
         return const [];
       },
     );
+    if (last == null || !mounted) return;
+    await WidgetsBinding.instance.endOfFrame; // laid out again, maybe for a turned phone
+    if (!mounted || !_scroll.hasClients) return;
+    final top = _layout?.offsetOf(int.tryParse(last) ?? -1);
+    if (top == null) return;
+    final to = revealOffset(_scroll.position, top, _rowHeight);
+    if (to != null) _jumpTo(to);
+  }
+
+  void _jumpTo(double offset) => _scroll.jumpTo(offset.clamp(0.0, _scroll.position.maxScrollExtent));
+
+  /// Other rows for the same photos (turned phone, other zoom): the photo at the top stays there.
+  void _keepTop(RowLayout old, RowLayout now) {
+    if (!_scroll.hasClients || _scroll.offset <= 0) return;
+    final id = old.mediaAt(_scroll.offset);
+    if (id == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final to = now.offsetOf(id);
+      if (mounted && _scroll.hasClients && to != null) _jumpTo(to);
+    });
   }
 
   @override
@@ -148,8 +171,13 @@ class _TimelinePageState extends ConsumerState<TimelinePage> with AutomaticKeepA
           final cell = (box.maxWidth - (cols - 1) * 2) / cols;
           final key = Object.hash(st.version, cols, box.maxWidth, memories.length, _zoom);
           if (_layout == null || _layoutKey != key) {
+            final old = _layout;
             _layout = buildLayout(buckets: st.buckets, months: st.months, columns: cols, cell: cell, memories: memories.isNotEmpty, zoom: _zoom);
             _layoutKey = key;
+            _rowHeight = cell + 2;
+            final shape = Object.hash(cols, box.maxWidth, _zoom);
+            if (old != null && _shapeKey != shape) _keepTop(old, _layout!);
+            _shapeKey = shape;
           }
           final layout = _layout!;
           final cw = (cell * MediaQuery.devicePixelRatioOf(context)).round().clamp(120, 600);

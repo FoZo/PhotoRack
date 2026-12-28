@@ -12,6 +12,7 @@ import '../features/viewer/viewer_page.dart';
 import '../ui/actions.dart';
 import '../ui/common.dart';
 import '../ui/folder_picker.dart';
+import '../ui/keep_place.dart';
 import '../ui/type_filter.dart';
 import 'secure_scope.dart';
 import 'vault_actions.dart';
@@ -135,13 +136,22 @@ class _VaultPageState extends ConsumerState<VaultPage> {
       }
       _vault = v;
       if (v.locked) return; // the lock listener handles the prompt
-      final r = await api.vaultBrowse(widget.vaultId, widget.path, sort: _sort, order: _order, type: _type, limit: _pageSize);
+      // Refreshed in the background: as long as it was, so that the place in the list stays.
+      final want = silent ? _media.length : 0;
+      final r = await api.vaultBrowse(widget.vaultId, widget.path, sort: _sort, order: _order, type: _type, limit: firstPageLimit(want, _pageSize));
       if (!mounted) return;
+      final media = await fillUp(
+        r.media,
+        want: want,
+        total: r.total,
+        fetch: (o, n) async => (await api.vaultBrowse(widget.vaultId, widget.path, sort: _sort, order: _order, type: _type, offset: o, limit: n)).media,
+      );
+      if (!mounted || !_unlocked) return;
       setState(() {
         _result = r;
         _media
           ..clear()
-          ..addAll(r.media);
+          ..addAll(media);
         _error = null;
         _loading = false;
       });
@@ -183,15 +193,23 @@ class _VaultPageState extends ConsumerState<VaultPage> {
     });
   }
 
+  Future<void> _open(int index, int total) async {
+    final last = await openViewer(context, items: List.of(_media), index: index, loadMore: _loadMore, total: total);
+    if (mounted) await afterViewer(_scroll, last);
+  }
+
   Future<List<Media>> _loadMore() async {
     final r = _result;
     if (r == null || _loadingMore || _media.length >= r.total) return const [];
     _loadingMore = true;
+    final from = _media.length;
     try {
       final next = await ref
           .read(apiProvider)!
-          .vaultBrowse(widget.vaultId, widget.path, sort: _sort, order: _order, type: _type, offset: _media.length, limit: _pageSize);
-      if (mounted) setState(() => _media.addAll(next.media));
+          .vaultBrowse(widget.vaultId, widget.path, sort: _sort, order: _order, type: _type, offset: from, limit: _pageSize);
+      // The list was loaded again (or locked) meanwhile: this page may no longer follow it.
+      if (!mounted || from != _media.length) return const [];
+      setState(() => _media.addAll(next.media));
       return next.media;
     } catch (_) {
       return const [];
@@ -480,7 +498,7 @@ class _VaultPageState extends ConsumerState<VaultPage> {
     final vault = _vault;
     return RefreshIndicator(
       onRefresh: () => _load(silent: true),
-      child: CustomScrollView(
+      child: KeepPlace(controller: _scroll, child: CustomScrollView(
         controller: _scroll,
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
@@ -568,7 +586,7 @@ class _VaultPageState extends ConsumerState<VaultPage> {
               columns: cols,
               gap: compact ? 1 : 2,
               selection: _selection,
-              onOpen: (i) => openViewer(context, items: List.of(_media), index: i, loadMore: _loadMore, total: r.total),
+              onOpen: (i) => _open(i, r.total),
             )
           else if (_media.isNotEmpty)
             MediaSliverGrid(
@@ -577,14 +595,14 @@ class _VaultPageState extends ConsumerState<VaultPage> {
               columns: cols,
               gap: compact ? 1 : 2,
               selection: _selection,
-              onOpen: (i) => openViewer(context, items: List.of(_media), index: i, loadMore: _loadMore, total: r.total),
+              onOpen: (i) => _open(i, r.total),
             ),
           if (_media.isEmpty && r.folders.isEmpty)
             SliverFillRemaining(hasScrollBody: false, child: EmptyView(icon: Icons.lock_open_outlined, title: l.vaultEmpty, subtitle: l.vaultEmptyHint)),
           if (_media.length < r.total) const SliverToBoxAdapter(child: Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator()))),
           const SliverToBoxAdapter(child: SizedBox(height: 88)),
         ],
-      ),
+      )),
     );
   }
 }

@@ -99,6 +99,27 @@ class RowLayout {
     return lo;
   }
 
+  /// The start of the row that shows the media [id]; null when it is not loaded.
+  double? offsetOf(int id) {
+    for (var i = 0; i < rows.length; i++) {
+      final r = rows[i];
+      if (r is MediaRowData && r.items.any((m) => m.id == id)) return offsets[i];
+    }
+    return null;
+  }
+
+  /// The first media at or below [offset], within the same month; null when it is not loaded yet.
+  int? mediaAt(double offset) {
+    if (rows.isEmpty) return null;
+    final first = rowAt(offset);
+    for (var i = first; i < rows.length; i++) {
+      final r = rows[i];
+      if (r is MediaRowData) return r.items.first.id;
+      if (r is PlaceholderRow) return null;
+    }
+    return null;
+  }
+
   String monthAt(double offset) {
     if (rows.isEmpty) return '';
     for (var i = rowAt(offset); i < rows.length; i++) {

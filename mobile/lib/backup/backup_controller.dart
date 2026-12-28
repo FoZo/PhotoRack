@@ -7,6 +7,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:photo_manager/photo_manager.dart';
 
 import '../api/api_client.dart';
+import '../core/gallery_access.dart';
 import '../core/providers.dart';
 import '../core/storage.dart';
 import 'background.dart';
@@ -118,6 +119,12 @@ class BackupController extends Notifier<BackupProgress> {
     await notes.startForeground(lang);
     try {
       final db = await BackupDb.open(acc.backupDb);
+      // Hashes from before the app could read the place of photos (1.17.0) no longer fit.
+      final originals = 'backup_originals_${acc.backupDb}';
+      if (prefs.getBool(originals) != true && (await requestGalleryAccess()).hasAccess && await requestMediaLocation()) {
+        await db.forgetUnsentHashes();
+        await prefs.setBool(originals, true);
+      }
       final device = await _deviceName(cfg, db);
       final backupFolder = active ? ref.read(authProvider).settings.backupFolder : (await api.settings()).backupFolder;
       var version = '';

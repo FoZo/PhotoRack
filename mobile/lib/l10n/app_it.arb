@@ -746,5 +746,43 @@
   "themeNameGraphite": "Grafite",
   "colorHue": "Tonalità",
   "colorSaturation": "Saturazione",
-  "colorLightness": "Luminosità"
+  "colorLightness": "Luminosità",
+  "shareSaveIn": "Le nuove foto vengono salvate in",
+  "shareSaveHere": "Salva qui",
+  "shareSaveHint": "Ciò che è già sul server non viene caricato di nuovo.",
+  "shareNoAlbum": "Solo salvare, senza album",
+  "shareSaved": "{count, plural, =1{1 elemento è sul server} other{{count} elementi sono sul server}}",
+  "@shareSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareAlreadyIn": "{count, plural, =1{1 elemento era già nell’album} other{{count} elementi erano già nell’album}}",
+  "@shareAlreadyIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareNotAdded": "{count, plural, =1{1 elemento non è stato aggiunto} other{{count} elementi non sono stati aggiunti}}: già nell’album, oppure il proprietario non vede la cartella in cui sono salvati.",
+  "@shareNotAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareOtherAlbum": "Questo album appartiene a {name}. Mostra solo le foto che {name} può vedere: salvale in una cartella a cui avete accesso entrambi.",
+  "@shareOtherAlbum": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharePickFolder": "Scegli cartella",
+  "shareOpenAlbum": "Apri album"
 }

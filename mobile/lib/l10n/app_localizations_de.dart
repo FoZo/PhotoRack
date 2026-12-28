@@ -2773,4 +2773,61 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get colorLightness => 'Helligkeit';
+
+  @override
+  String get shareSaveIn => 'Neue Fotos werden gespeichert in';
+
+  @override
+  String get shareSaveHere => 'Hier speichern';
+
+  @override
+  String get shareSaveHint =>
+      'Was schon auf dem Server ist, wird nicht noch einmal hochgeladen.';
+
+  @override
+  String get shareNoAlbum => 'Nur speichern, ohne Album';
+
+  @override
+  String shareSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Elemente sind auf dem Server',
+      one: '1 Element ist auf dem Server',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareAlreadyIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Elemente waren schon im Album',
+      one: '1 Element war schon im Album',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareNotAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Elemente wurden nicht hinzugefügt',
+      one: '1 Element wurde nicht hinzugefügt',
+    );
+    return '$_temp0: schon im Album, oder der Besitzer sieht den Ordner nicht, in dem sie gespeichert sind.';
+  }
+
+  @override
+  String shareOtherAlbum(String name) {
+    return 'Dieses Album gehört $name. Es zeigt nur Fotos, die $name sehen kann. Speichere sie deshalb in einem Ordner, auf den ihr beide Zugriff habt.';
+  }
+
+  @override
+  String get sharePickFolder => 'Ordner wählen';
+
+  @override
+  String get shareOpenAlbum => 'Album öffnen';
 }

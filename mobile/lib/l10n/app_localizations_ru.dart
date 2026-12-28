@@ -2827,4 +2827,64 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get colorLightness => 'Светлота';
+
+  @override
+  String get shareSaveIn => 'Новые фото сохраняются в';
+
+  @override
+  String get shareSaveHere => 'Сохранить здесь';
+
+  @override
+  String get shareSaveHint =>
+      'То, что уже есть на сервере, повторно не загружается.';
+
+  @override
+  String get shareNoAlbum => 'Только сохранить, без альбома';
+
+  @override
+  String shareSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count объектов на сервере',
+      few: '$count объекта на сервере',
+      one: '$count объект на сервере',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareAlreadyIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count объектов уже были в альбоме',
+      few: '$count объекта уже были в альбоме',
+      one: '$count объект уже был в альбоме',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareNotAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count объектов не добавлены',
+      few: '$count объекта не добавлены',
+      one: '$count объект не добавлен',
+    );
+    return '$_temp0: они уже в альбоме, или его владелец не видит папку, в которой они сохранены.';
+  }
+
+  @override
+  String shareOtherAlbum(String name) {
+    return 'Владелец этого альбома: $name. В нём видны только фото, доступные владельцу, поэтому сохраните их в папке, к которой есть доступ у вас обоих.';
+  }
+
+  @override
+  String get sharePickFolder => 'Выбрать папку';
+
+  @override
+  String get shareOpenAlbum => 'Открыть альбом';
 }

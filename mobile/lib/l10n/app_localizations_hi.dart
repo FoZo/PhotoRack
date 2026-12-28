@@ -2745,4 +2745,61 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get colorLightness => 'चमक';
+
+  @override
+  String get shareSaveIn => 'नई फ़ोटो यहाँ सहेजी जाती हैं';
+
+  @override
+  String get shareSaveHere => 'यहाँ सहेजें';
+
+  @override
+  String get shareSaveHint =>
+      'जो पहले से सर्वर पर है वह दोबारा अपलोड नहीं होता।';
+
+  @override
+  String get shareNoAlbum => 'केवल सहेजें, एल्बम के बिना';
+
+  @override
+  String shareSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count आइटम सर्वर पर हैं',
+      one: '1 आइटम सर्वर पर है',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareAlreadyIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count आइटम पहले से एल्बम में थे',
+      one: '1 आइटम पहले से एल्बम में था',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareNotAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count आइटम नहीं जोड़े गए',
+      one: '1 आइटम नहीं जोड़ा गया',
+    );
+    return '$_temp0: वे पहले से एल्बम में हैं, या एल्बम का स्वामी वह फ़ोल्डर नहीं देख सकता जिसमें वे सहेजे गए हैं।';
+  }
+
+  @override
+  String shareOtherAlbum(String name) {
+    return 'यह एल्बम $name का है। इसमें केवल वही फ़ोटो दिखती हैं जिन्हें $name देख सकते हैं, इसलिए उन्हें ऐसे फ़ोल्डर में सहेजें जिस तक आप दोनों की पहुँच हो।';
+  }
+
+  @override
+  String get sharePickFolder => 'फ़ोल्डर चुनें';
+
+  @override
+  String get shareOpenAlbum => 'एल्बम खोलें';
 }

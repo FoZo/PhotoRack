@@ -96,6 +96,9 @@ type uploadIn struct {
 	ModifiedAt   string `json:"modifiedAt"`
 	Conflict     string `json:"conflict"`
 	Dedupe       bool   `json:"dedupe"`
+	// Reuse answers with a copy the caller can already see, wherever it is, and places nothing:
+	// for adding a photo to an album, where only the item matters (see reuseExisting).
+	Reuse bool `json:"reuse"`
 }
 
 func (s *Server) uploadCreate(w http.ResponseWriter, r *http.Request) error {
@@ -213,6 +216,11 @@ func (s *Server) uploadCreate(w http.ResponseWriter, r *http.Request) error {
 			if err := s.checkOverwrite(a, rel, rel+"/"+name); err != nil {
 				return err
 			}
+		}
+	}
+	if in.Reuse && in.SHA1 != "" {
+		if done, err := s.reuseExisting(w, r, a, in.SHA1); done || err != nil {
+			return err
 		}
 	}
 	// Quota is checked against the personal space of the target owner; the sizes of the

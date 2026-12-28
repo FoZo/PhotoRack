@@ -8,6 +8,7 @@ import '../../core/providers.dart';
 import '../../ui/actions.dart';
 import '../../ui/common.dart';
 import '../../ui/folder_tile.dart';
+import '../../ui/keep_place.dart';
 import '../../ui/type_filter.dart';
 import '../albums/album_actions.dart';
 import '../../vault/vault_actions.dart';
@@ -84,13 +85,22 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
   Future<void> _load({bool silent = false}) async {
     if (!silent) setState(() => _loading = true);
     try {
-      final r = await ref.read(apiProvider)!.browse(widget.path, sort: _sort, order: _order, type: _type, recursive: _recursive, limit: _pageSize);
+      // Refreshed in the background: as long as it was, so that the place in the list stays.
+      final want = silent ? _media.length : 0;
+      final r = await ref.read(apiProvider)!.browse(widget.path, sort: _sort, order: _order, type: _type, recursive: _recursive, limit: firstPageLimit(want, _pageSize));
+      if (!mounted) return;
+      final media = await fillUp(
+        r.media,
+        want: want,
+        total: r.total,
+        fetch: (o, n) async => (await ref.read(apiProvider)!.browse(widget.path, sort: _sort, order: _order, type: _type, recursive: _recursive, offset: o, limit: n)).media,
+      );
       if (!mounted) return;
       setState(() {
         _result = r;
         _media
           ..clear()
-          ..addAll(r.media);
+          ..addAll(media);
         _error = null;
         _loading = false;
       });
@@ -105,13 +115,20 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
     }
   }
 
+  Future<void> _open(int index, int total) async {
+    final last = await openViewer(context, items: List.of(_media), index: index, loadMore: _loadMore, total: total);
+    if (mounted) await afterViewer(_scroll, last);
+  }
+
   Future<List<Media>> _loadMore() async {
     final r = _result;
     if (r == null || _loadingMore || _media.length >= r.total) return const [];
     _loadingMore = true;
+    final from = _media.length;
     try {
-      final next = await ref.read(apiProvider)!.browse(widget.path, sort: _sort, order: _order, type: _type, recursive: _recursive, offset: _media.length, limit: _pageSize);
-      if (!mounted) return const [];
+      final next = await ref.read(apiProvider)!.browse(widget.path, sort: _sort, order: _order, type: _type, recursive: _recursive, offset: from, limit: _pageSize);
+      // The list was loaded again meanwhile: this page may no longer follow it.
+      if (!mounted || from != _media.length) return const [];
       setState(() => _media.addAll(next.media));
       return next.media;
     } catch (_) {
@@ -321,7 +338,7 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
     final crumbs = r.breadcrumbs;
     return RefreshIndicator(
       onRefresh: () => _load(silent: true),
-      child: CustomScrollView(
+      child: KeepPlace(controller: _scroll, child: CustomScrollView(
         controller: _scroll,
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
@@ -410,7 +427,7 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
               columns: cols,
               gap: compact ? 1 : 2,
               selection: _selection,
-              onOpen: (i) => openViewer(context, items: List.of(_media), index: i, loadMore: _loadMore, total: r.total),
+              onOpen: (i) => _open(i, r.total),
             )
           else if (_media.isNotEmpty)
             MediaSliverGrid(
@@ -419,7 +436,7 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
               columns: cols,
               gap: compact ? 1 : 2,
               selection: _selection,
-              onOpen: (i) => openViewer(context, items: List.of(_media), index: i, loadMore: _loadMore, total: r.total),
+              onOpen: (i) => _open(i, r.total),
             ),
           if (_media.isEmpty && r.folders.isEmpty)
             SliverFillRemaining(
@@ -431,7 +448,7 @@ class _FoldersPageState extends ConsumerState<FoldersPage> {
           if (_media.length < r.total) const SliverToBoxAdapter(child: Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator()))),
           const SliverToBoxAdapter(child: SizedBox(height: 88)),
         ],
-      ),
+      )),
     );
   }
 }

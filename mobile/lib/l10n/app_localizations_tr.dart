@@ -2758,4 +2758,60 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get colorLightness => 'Açıklık';
+
+  @override
+  String get shareSaveIn => 'Yeni fotoğraflar şuraya kaydedilir';
+
+  @override
+  String get shareSaveHere => 'Buraya kaydet';
+
+  @override
+  String get shareSaveHint => 'Sunucuda zaten bulunanlar yeniden yüklenmez.';
+
+  @override
+  String get shareNoAlbum => 'Yalnızca kaydet, albüm olmadan';
+
+  @override
+  String shareSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count öğe sunucuda',
+      one: '1 öğe sunucuda',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareAlreadyIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count öğe zaten albümdeydi',
+      one: '1 öğe zaten albümdeydi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareNotAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count öğe eklenmedi',
+      one: '1 öğe eklenmedi',
+    );
+    return '$_temp0: zaten albümde veya albümün sahibi kaydedildikleri klasörü göremiyor.';
+  }
+
+  @override
+  String shareOtherAlbum(String name) {
+    return 'Bu albümün sahibi: $name. Albüm yalnızca sahibinin görebildiği fotoğrafları gösterir; bu yüzden ikinizin de erişebildiği bir klasöre kaydedin.';
+  }
+
+  @override
+  String get sharePickFolder => 'Klasör seç';
+
+  @override
+  String get shareOpenAlbum => 'Albümü aç';
 }

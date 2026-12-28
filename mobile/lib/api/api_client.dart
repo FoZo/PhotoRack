@@ -449,6 +449,7 @@ class ApiClient {
     DateTime? modifiedAt,
     String conflict = 'rename',
     bool dedupe = false,
+    bool reuse = false,
   }) async =>
       UploadInit.fromJson(_map(await _send('POST', '/uploads', data: {
         'directory': directory,
@@ -459,6 +460,7 @@ class ApiClient {
         'modifiedAt': ?modifiedAt?.toUtc().toIso8601String(),
         'conflict': conflict,
         'dedupe': dedupe,
+        if (reuse) 'reuse': true,
       })));
 
   /// Sends one chunk; returns the new offset reported by the server.

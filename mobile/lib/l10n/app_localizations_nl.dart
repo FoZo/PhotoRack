@@ -2767,4 +2767,61 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get colorLightness => 'Lichtheid';
+
+  @override
+  String get shareSaveIn => 'Nieuwe foto\'s worden opgeslagen in';
+
+  @override
+  String get shareSaveHere => 'Hier opslaan';
+
+  @override
+  String get shareSaveHint =>
+      'Wat al op de server staat, wordt niet opnieuw geüpload.';
+
+  @override
+  String get shareNoAlbum => 'Alleen opslaan, zonder album';
+
+  @override
+  String shareSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items staan op de server',
+      one: '1 item staat op de server',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareAlreadyIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items stonden al in het album',
+      one: '1 item stond al in het album',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareNotAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items zijn niet toegevoegd',
+      one: '1 item is niet toegevoegd',
+    );
+    return '$_temp0: al in het album, of de eigenaar kan de map waarin ze staan niet zien.';
+  }
+
+  @override
+  String shareOtherAlbum(String name) {
+    return 'Dit album is van $name. Het toont alleen foto\'s die $name kan zien. Sla ze daarom op in een map waar jullie allebei toegang toe hebben.';
+  }
+
+  @override
+  String get sharePickFolder => 'Map kiezen';
+
+  @override
+  String get shareOpenAlbum => 'Album openen';
 }

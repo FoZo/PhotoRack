@@ -31,29 +31,35 @@ import 'viewer_logic.dart';
 
 /// Opens the full-screen viewer above the bottom navigation. [total] is the
 /// real number of items when only part of the list is loaded (for the counter).
-Future<void> openViewer(
+/// Returns the [Media.key] of the item open last, so that the list can show it.
+Future<String?> openViewer(
   BuildContext context, {
   required List<Media> items,
   required int index,
   Future<List<Media>> Function()? loadMore,
   int? total,
-}) {
-  return Navigator.of(context, rootNavigator: true).push(
+}) async {
+  String? last;
+  await Navigator.of(context, rootNavigator: true).push(
     PageRouteBuilder<void>(
       opaque: true,
       transitionDuration: const Duration(milliseconds: 180),
-      pageBuilder: (_, _, _) => ViewerPage(items: items, index: index, loadMore: loadMore, total: total),
+      pageBuilder: (_, _, _) => ViewerPage(items: items, index: index, loadMore: loadMore, total: total, onShown: (m) => last = m.key),
       transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
     ),
   );
+  return last;
 }
 
 class ViewerPage extends ConsumerStatefulWidget {
-  const ViewerPage({super.key, required this.items, required this.index, this.loadMore, this.total});
+  const ViewerPage({super.key, required this.items, required this.index, this.loadMore, this.total, this.onShown});
   final List<Media> items;
   final int index;
   final Future<List<Media>> Function()? loadMore;
   final int? total;
+
+  /// Called with every item that becomes the open one.
+  final void Function(Media media)? onShown;
 
   @override
   ConsumerState<ViewerPage> createState() => _ViewerPageState();
@@ -99,6 +105,7 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
   @override
   void initState() {
     super.initState();
+    if (_items.isNotEmpty) widget.onShown?.call(_cur);
     if (widget.items.isNotEmpty && widget.items.first.isVault) {
       final vid = widget.items.first.vaultId!;
       // Close the viewer as soon as its vault locks (content must disappear).
@@ -241,6 +248,7 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
       _index = i;
       _resetZoomControllers();
     });
+    widget.onShown?.call(_cur);
     _precache(i + 1);
     _precache(i - 1);
     _maybeLoadMore();
@@ -441,6 +449,7 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
     } else {
       _resetZoomControllers();
       _page.jumpToPage(_index);
+      widget.onShown?.call(_cur);
     }
   }
 

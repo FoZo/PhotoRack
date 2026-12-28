@@ -72,6 +72,7 @@ class ChunkedUploader {
     String? sha1,
     DateTime? modifiedAt,
     bool dedupe = false,
+    bool reuse = false,
     String conflict = 'rename',
     String? existingUploadId,
     void Function(int sent, int total)? onProgress,
@@ -101,6 +102,7 @@ class ChunkedUploader {
         modifiedAt: modifiedAt,
         conflict: conflict,
         dedupe: dedupe,
+        reuse: reuse,
       );
       if (init.status == 'exists') return UploadOutcome('exists', media: init.media, placed: init.placed);
       if (init.status == 'skipped') return const UploadOutcome('skipped');

@@ -311,6 +311,10 @@ cannot be restored or purged by them.
      differs from `directory`/`filename`. Inside a vault it is refused with 415 `unsupported_type`.
    - `dedupe:true` + `sha1`: if a file with this sha1 already exists anywhere in the caller's
      personal space -> `{"status":"exists","media":Media}`.
+   - `reuse:true` + `sha1` (1.17.0+): if the caller can read a file with this sha1 anywhere in the
+     library -> `{"status":"exists","media":Media}` with that file (the caller's own copy first) and
+     nothing is put into `directory`. Used by the app when a phone photo is shared to an album. Older
+     servers ignore it, so send `dedupe:true` as well.
    - `conflict:"skip"` and the target exists -> `{"status":"skipped"}`.
    - otherwise `{"status":"created","uploadId":"u_...","chunkSize":8388608,"offset":0}`.
 2. `PUT /uploads/{uploadId}` with header `Content-Range: bytes <start>-<end>/<total>` and raw
@@ -341,7 +345,10 @@ one user's personal space or inside the shared space); deleting either never del
 
 The mobile app uploads to `/personal/<settings.backupFolder>/<deviceName>/<YYYY>/<MM>/` (or
 `<YYYY>/` or nothing below the device folder, as chosen on the phone) using `dedupe:true`,
-`conflict:"rename"`, and the asset's sha1 and original creation time as `modifiedAt`.
+`conflict:"rename"`, and the asset's sha1 and original creation time as `modifiedAt`. Photos shared to
+the app from the phone's gallery go to the same folder with `reuse:true` when they are added to an own
+album (1.17.0+). Until 1.17.0 the app read photos without the place Android blanks out, so the sha1 of
+older uploads can differ from that of the photo on the phone.
 
 ## Shares between users and groups
 

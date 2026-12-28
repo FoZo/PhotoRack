@@ -7,6 +7,23 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.17.0] - 2026-12-28
+
+### Added
+- App: PhotoRack is in the "Share" menu of the phone's gallery and other apps. Select photos and videos, share them
+  to PhotoRack and choose an album, make a new one, or only save them on the server. New photos are saved next to
+  the backup of the phone or in a folder you choose; a photo that is already in the library is added to the album
+  without a second copy.
+
+### Fixed
+- App: photos and videos uploaded from the phone keep the place they were taken at. Android blanks it out for apps
+  that do not ask for a separate permission, and the app did not, so backed up photos were missing from the map.
+  The app now asks; when it may already read the photos, Android usually grants it without a question. Photos that
+  were backed up before stay as they are on the server.
+- App: closing a photo no longer throws a long album, folder or other list back towards its start. When the library
+  was refreshed meanwhile (a finished backup, a favorite), only the first 200 photos were loaded again. The list also
+  shows the photo that was open last, and keeps its place when the phone is turned.
+
 ## [1.16.1] - 2026-12-26
 
 ### Changed
@@ -637,7 +654,8 @@ All notable changes to PhotoRack are documented here. The format follows
 - Android app with background backup of the camera roll.
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
-[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.16.1...HEAD
+[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.17.0...HEAD
+[1.17.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.17.0
 [1.16.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.16.1
 [1.16.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.16.0
 [1.15.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.15.0

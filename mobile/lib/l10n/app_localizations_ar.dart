@@ -2865,4 +2865,60 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get colorLightness => 'الإضاءة';
+
+  @override
+  String get shareSaveIn => 'تُحفظ الصور الجديدة في';
+
+  @override
+  String get shareSaveHere => 'احفظ هنا';
+
+  @override
+  String get shareSaveHint => 'ما هو موجود على الخادم لا يُرفع مرة أخرى.';
+
+  @override
+  String get shareNoAlbum => 'حفظ فقط، بدون ألبوم';
+
+  @override
+  String shareSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count من العناصر على الخادم',
+      one: 'عنصر واحد على الخادم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareAlreadyIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count من العناصر كانت في الألبوم من قبل',
+      one: 'عنصر واحد كان في الألبوم من قبل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareNotAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لم يُضف $count من العناصر',
+      one: 'لم يُضف عنصر واحد',
+    );
+    return '$_temp0: موجودة في الألبوم من قبل، أو أن مالكه لا يرى المجلد المحفوظة فيه.';
+  }
+
+  @override
+  String shareOtherAlbum(String name) {
+    return 'مالك هذا الألبوم هو $name. لا يعرض الألبوم إلا الصور التي يمكن للمالك رؤيتها، لذا احفظها في مجلد يمكن لكليكما الوصول إليه.';
+  }
+
+  @override
+  String get sharePickFolder => 'اختيار مجلد';
+
+  @override
+  String get shareOpenAlbum => 'فتح الألبوم';
 }

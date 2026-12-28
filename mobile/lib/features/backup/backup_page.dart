@@ -7,6 +7,7 @@ import '../../backup/backup_db.dart';
 import '../../backup/backup_engine.dart';
 import '../../backup/backup_logic.dart';
 import '../../core/power.dart';
+import '../../core/gallery_access.dart';
 import '../../core/providers.dart';
 import '../accounts/accounts.dart';
 import '../../core/storage.dart';
@@ -39,7 +40,7 @@ class _BackupPageState extends ConsumerState<BackupPage> with AutomaticKeepAlive
   }
 
   Future<void> _pickAlbums() async {
-    final perm = await PhotoManager.requestPermissionExtend();
+    final perm = await requestGalleryAccess();
     if (!perm.hasAccess) {
       if (mounted) showSnack(context, context.l.errGalleryPermission, error: true);
       return;

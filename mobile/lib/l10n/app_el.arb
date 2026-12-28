@@ -746,5 +746,43 @@
   "themeNameGraphite": "Γραφίτης",
   "colorHue": "Απόχρωση",
   "colorSaturation": "Κορεσμός",
-  "colorLightness": "Φωτεινότητα"
+  "colorLightness": "Φωτεινότητα",
+  "shareSaveIn": "Οι νέες φωτογραφίες αποθηκεύονται σε",
+  "shareSaveHere": "Αποθήκευση εδώ",
+  "shareSaveHint": "Ό,τι υπάρχει ήδη στον διακομιστή δεν ανεβαίνει ξανά.",
+  "shareNoAlbum": "Μόνο αποθήκευση, χωρίς άλμπουμ",
+  "shareSaved": "{count, plural, =1{1 στοιχείο είναι στον διακομιστή} other{{count} στοιχεία είναι στον διακομιστή}}",
+  "@shareSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareAlreadyIn": "{count, plural, =1{1 στοιχείο ήταν ήδη στο άλμπουμ} other{{count} στοιχεία ήταν ήδη στο άλμπουμ}}",
+  "@shareAlreadyIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareNotAdded": "{count, plural, =1{1 στοιχείο δεν προστέθηκε} other{{count} στοιχεία δεν προστέθηκαν}}: είναι ήδη στο άλμπουμ ή ο κάτοχός του δεν βλέπει τον φάκελο όπου αποθηκεύτηκαν.",
+  "@shareNotAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareOtherAlbum": "Κάτοχος του άλμπουμ: {name}. Εμφανίζει μόνο φωτογραφίες που βλέπει ο κάτοχος, γι’ αυτό αποθηκεύστε τις σε φάκελο στον οποίο έχετε πρόσβαση και οι δύο.",
+  "@shareOtherAlbum": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharePickFolder": "Επιλογή φακέλου",
+  "shareOpenAlbum": "Άνοιγμα άλμπουμ"
 }

@@ -746,5 +746,43 @@
   "themeNameGraphite": "石墨",
   "colorHue": "色相",
   "colorSaturation": "饱和度",
-  "colorLightness": "亮度"
+  "colorLightness": "亮度",
+  "shareSaveIn": "新照片保存到",
+  "shareSaveHere": "保存在此处",
+  "shareSaveHint": "服务器上已有的内容不会再次上传。",
+  "shareNoAlbum": "仅保存，不加入相册",
+  "shareSaved": "{count, plural, other{{count} 个项目已在服务器上}}",
+  "@shareSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareAlreadyIn": "{count, plural, other{{count} 个项目之前已在相册中}}",
+  "@shareAlreadyIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareNotAdded": "{count, plural, other{{count} 个项目未添加}}：已在相册中，或者相册所有者看不到保存它们的文件夹。",
+  "@shareNotAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareOtherAlbum": "此相册属于 {name}。相册只显示 {name} 能看到的照片，请将照片保存到你们双方都能访问的文件夹。",
+  "@shareOtherAlbum": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharePickFolder": "选择文件夹",
+  "shareOpenAlbum": "打开相册"
 }

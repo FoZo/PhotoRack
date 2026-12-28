@@ -7,6 +7,7 @@ import '../../core/providers.dart';
 import '../../ui/actions.dart';
 import '../../ui/common.dart';
 import '../../ui/fast_scroller.dart';
+import '../../ui/keep_place.dart';
 import '../viewer/viewer_page.dart';
 
 typedef MediaFetcher = Future<MediaPage> Function(int offset, int limit);
@@ -92,7 +93,7 @@ class _PagedMediaScaffoldState extends ConsumerState<PagedMediaScaffold> {
   @override
   void didUpdateWidget(covariant PagedMediaScaffold old) {
     super.didUpdateWidget(old);
-    if (old.fetchKey != widget.fetchKey) _reload();
+    if (old.fetchKey != widget.fetchKey) _reload(fresh: true);
   }
 
   @override
@@ -102,7 +103,9 @@ class _PagedMediaScaffoldState extends ConsumerState<PagedMediaScaffold> {
     super.dispose();
   }
 
-  Future<void> _reload() async {
+  /// Loads the list again, as long as it was, so that the place in it stays; [fresh] (other
+  /// content, pulled down at the top) starts with the first page only.
+  Future<void> _reload({bool fresh = false}) async {
     final gen = ++_gen;
     if (widget.waiting) {
       setState(() {
@@ -114,9 +117,11 @@ class _PagedMediaScaffoldState extends ConsumerState<PagedMediaScaffold> {
     }
     setState(() => _loading = _items.isEmpty);
     try {
-      final p = await widget.fetch(0, 200);
+      final want = fresh ? 0 : _items.length;
+      final p = await widget.fetch(0, firstPageLimit(want, 200));
       if (!mounted || gen != _gen) return;
-      final all = [...p.media];
+      final all = await fillUp(p.media, want: want, total: p.total, fetch: (o, n) async => (await widget.fetch(o, n)).media);
+      if (!mounted || gen != _gen) return;
       final loadAll = widget.groups != null && widget.groupsLoadAll;
       if (loadAll) {
         // Groups need every photo: a later page may add one to the first group.
@@ -149,9 +154,10 @@ class _PagedMediaScaffoldState extends ConsumerState<PagedMediaScaffold> {
     if (_busy || _items.length >= _total) return const [];
     _busy = true;
     final gen = _gen;
+    final from = _items.length;
     try {
-      final p = await widget.fetch(_items.length, 200);
-      if (!mounted || gen != _gen) return const [];
+      final p = await widget.fetch(from, 200);
+      if (!mounted || gen != _gen || from != _items.length) return const [];
       setState(() => _items.addAll(p.media));
       return p.media;
     } catch (_) {
@@ -187,8 +193,8 @@ class _PagedMediaScaffoldState extends ConsumerState<PagedMediaScaffold> {
                           : FastScrollLabel(
                               labelAt: _labelAt,
                               child: RefreshIndicator(
-                              onRefresh: _reload,
-                              child: CustomScrollView(controller: _scroll, physics: const AlwaysScrollableScrollPhysics(), slivers: [
+                              onRefresh: () => _reload(fresh: true),
+                              child: KeepPlace(controller: _scroll, child: CustomScrollView(controller: _scroll, physics: const AlwaysScrollableScrollPhysics(), slivers: [
                                 if (widget.sliverHeader != null) SliverToBoxAdapter(child: widget.sliverHeader),
                                 if (_items.isEmpty && !widget.hideEmpty)
                                   SliverFillRemaining(hasScrollBody: false, child: EmptyView(icon: widget.emptyIcon, title: widget.emptyTitle, subtitle: widget.emptySubtitle))
@@ -201,10 +207,10 @@ class _PagedMediaScaffoldState extends ConsumerState<PagedMediaScaffold> {
                                   columns: cols,
                                   gap: ref.watch(compactProvider) ? 1 : 2,
                                   selection: _selection,
-                                  onOpen: (i) => openViewer(context, items: List.of(_items), index: i, loadMore: _more, total: _total),
+                                  onOpen: (i) => _open(List.of(_items), i, paging: true),
                                 ),
                                 const SliverToBoxAdapter(child: SizedBox(height: 24)),
-                              ]),
+                              ])),
                             ),
                             ),
             ),
@@ -251,9 +257,12 @@ class _PagedMediaScaffoldState extends ConsumerState<PagedMediaScaffold> {
       columns: cols,
       gap: ref.watch(compactProvider) ? 1 : 2,
       selection: _selection,
-      onOpen: (i) => paging
-          ? openViewer(context, items: all, index: i, loadMore: _more, total: _total)
-          : openViewer(context, items: all, index: i, total: all.length),
+      onOpen: (i) => _open(all, i, paging: paging),
     );
+  }
+
+  Future<void> _open(List<Media> items, int index, {required bool paging}) async {
+    final last = await openViewer(context, items: items, index: index, loadMore: paging ? _more : null, total: paging ? _total : items.length);
+    if (mounted) await afterViewer(_scroll, last);
   }
 }

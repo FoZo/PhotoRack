@@ -2689,4 +2689,57 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get colorLightness => '明度';
+
+  @override
+  String get shareSaveIn => '新しい写真の保存先';
+
+  @override
+  String get shareSaveHere => 'ここに保存';
+
+  @override
+  String get shareSaveHint => 'すでにサーバーにあるものは再アップロードされません。';
+
+  @override
+  String get shareNoAlbum => 'アルバムに入れずに保存のみ';
+
+  @override
+  String shareSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件がサーバーにあります',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareAlreadyIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件はすでにアルバムにありました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareNotAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件は追加されませんでした',
+    );
+    return '$_temp0：すでにアルバムにあるか、保存先のフォルダーをアルバムの所有者が見られません。';
+  }
+
+  @override
+  String shareOtherAlbum(String name) {
+    return 'このアルバムの所有者は $name さんです。$name さんが見られる写真だけが表示されるため、両方がアクセスできるフォルダーに保存してください。';
+  }
+
+  @override
+  String get sharePickFolder => 'フォルダーを選択';
+
+  @override
+  String get shareOpenAlbum => 'アルバムを開く';
 }

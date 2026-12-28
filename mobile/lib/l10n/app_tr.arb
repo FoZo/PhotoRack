@@ -746,5 +746,43 @@
   "themeNameGraphite": "Grafit",
   "colorHue": "Renk tonu",
   "colorSaturation": "Doygunluk",
-  "colorLightness": "Açıklık"
+  "colorLightness": "Açıklık",
+  "shareSaveIn": "Yeni fotoğraflar şuraya kaydedilir",
+  "shareSaveHere": "Buraya kaydet",
+  "shareSaveHint": "Sunucuda zaten bulunanlar yeniden yüklenmez.",
+  "shareNoAlbum": "Yalnızca kaydet, albüm olmadan",
+  "shareSaved": "{count, plural, =1{1 öğe sunucuda} other{{count} öğe sunucuda}}",
+  "@shareSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareAlreadyIn": "{count, plural, =1{1 öğe zaten albümdeydi} other{{count} öğe zaten albümdeydi}}",
+  "@shareAlreadyIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareNotAdded": "{count, plural, =1{1 öğe eklenmedi} other{{count} öğe eklenmedi}}: zaten albümde veya albümün sahibi kaydedildikleri klasörü göremiyor.",
+  "@shareNotAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareOtherAlbum": "Bu albümün sahibi: {name}. Albüm yalnızca sahibinin görebildiği fotoğrafları gösterir; bu yüzden ikinizin de erişebildiği bir klasöre kaydedin.",
+  "@shareOtherAlbum": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharePickFolder": "Klasör seç",
+  "shareOpenAlbum": "Albümü aç"
 }

@@ -746,5 +746,43 @@
   "themeNameGraphite": "グラファイト",
   "colorHue": "色相",
   "colorSaturation": "彩度",
-  "colorLightness": "明度"
+  "colorLightness": "明度",
+  "shareSaveIn": "新しい写真の保存先",
+  "shareSaveHere": "ここに保存",
+  "shareSaveHint": "すでにサーバーにあるものは再アップロードされません。",
+  "shareNoAlbum": "アルバムに入れずに保存のみ",
+  "shareSaved": "{count, plural, other{{count} 件がサーバーにあります}}",
+  "@shareSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareAlreadyIn": "{count, plural, other{{count} 件はすでにアルバムにありました}}",
+  "@shareAlreadyIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareNotAdded": "{count, plural, other{{count} 件は追加されませんでした}}：すでにアルバムにあるか、保存先のフォルダーをアルバムの所有者が見られません。",
+  "@shareNotAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareOtherAlbum": "このアルバムの所有者は {name} さんです。{name} さんが見られる写真だけが表示されるため、両方がアクセスできるフォルダーに保存してください。",
+  "@shareOtherAlbum": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharePickFolder": "フォルダーを選択",
+  "shareOpenAlbum": "アルバムを開く"
 }

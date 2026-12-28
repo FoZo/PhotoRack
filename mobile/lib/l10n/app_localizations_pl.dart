@@ -2833,4 +2833,63 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get colorLightness => 'Jasność';
+
+  @override
+  String get shareSaveIn => 'Nowe zdjęcia są zapisywane w';
+
+  @override
+  String get shareSaveHere => 'Zapisz tutaj';
+
+  @override
+  String get shareSaveHint =>
+      'To, co już jest na serwerze, nie jest wysyłane ponownie.';
+
+  @override
+  String get shareNoAlbum => 'Tylko zapisz, bez albumu';
+
+  @override
+  String shareSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementów jest na serwerze',
+      few: '$count elementy są na serwerze',
+      one: '1 element jest na serwerze',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareAlreadyIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementów było już w albumie',
+      few: '$count elementy były już w albumie',
+      one: '1 element był już w albumie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareNotAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nie dodano $count elementów',
+      one: 'Nie dodano 1 elementu',
+    );
+    return '$_temp0: są już w albumie albo jego właściciel nie widzi folderu, w którym je zapisano.';
+  }
+
+  @override
+  String shareOtherAlbum(String name) {
+    return 'Właściciel tego albumu: $name. Album pokazuje tylko zdjęcia, które widzi właściciel, więc zapisz je w folderze, do którego oboje macie dostęp.';
+  }
+
+  @override
+  String get sharePickFolder => 'Wybierz folder';
+
+  @override
+  String get shareOpenAlbum => 'Otwórz album';
 }

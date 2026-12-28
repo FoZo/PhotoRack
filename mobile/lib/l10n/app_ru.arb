@@ -746,5 +746,43 @@
   "themeNameGraphite": "Графит",
   "colorHue": "Оттенок",
   "colorSaturation": "Насыщенность",
-  "colorLightness": "Светлота"
+  "colorLightness": "Светлота",
+  "shareSaveIn": "Новые фото сохраняются в",
+  "shareSaveHere": "Сохранить здесь",
+  "shareSaveHint": "То, что уже есть на сервере, повторно не загружается.",
+  "shareNoAlbum": "Только сохранить, без альбома",
+  "shareSaved": "{count, plural, one{{count} объект на сервере} few{{count} объекта на сервере} other{{count} объектов на сервере}}",
+  "@shareSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareAlreadyIn": "{count, plural, one{{count} объект уже был в альбоме} few{{count} объекта уже были в альбоме} other{{count} объектов уже были в альбоме}}",
+  "@shareAlreadyIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareNotAdded": "{count, plural, one{{count} объект не добавлен} few{{count} объекта не добавлены} other{{count} объектов не добавлены}}: они уже в альбоме, или его владелец не видит папку, в которой они сохранены.",
+  "@shareNotAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareOtherAlbum": "Владелец этого альбома: {name}. В нём видны только фото, доступные владельцу, поэтому сохраните их в папке, к которой есть доступ у вас обоих.",
+  "@shareOtherAlbum": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharePickFolder": "Выбрать папку",
+  "shareOpenAlbum": "Открыть альбом"
 }

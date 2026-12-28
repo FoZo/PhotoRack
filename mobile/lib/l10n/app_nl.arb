@@ -746,5 +746,43 @@
   "themeNameGraphite": "Grafiet",
   "colorHue": "Tint",
   "colorSaturation": "Verzadiging",
-  "colorLightness": "Lichtheid"
+  "colorLightness": "Lichtheid",
+  "shareSaveIn": "Nieuwe foto's worden opgeslagen in",
+  "shareSaveHere": "Hier opslaan",
+  "shareSaveHint": "Wat al op de server staat, wordt niet opnieuw geüpload.",
+  "shareNoAlbum": "Alleen opslaan, zonder album",
+  "shareSaved": "{count, plural, =1{1 item staat op de server} other{{count} items staan op de server}}",
+  "@shareSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareAlreadyIn": "{count, plural, =1{1 item stond al in het album} other{{count} items stonden al in het album}}",
+  "@shareAlreadyIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareNotAdded": "{count, plural, =1{1 item is niet toegevoegd} other{{count} items zijn niet toegevoegd}}: al in het album, of de eigenaar kan de map waarin ze staan niet zien.",
+  "@shareNotAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareOtherAlbum": "Dit album is van {name}. Het toont alleen foto's die {name} kan zien. Sla ze daarom op in een map waar jullie allebei toegang toe hebben.",
+  "@shareOtherAlbum": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharePickFolder": "Map kiezen",
+  "shareOpenAlbum": "Album openen"
 }

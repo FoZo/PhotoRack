@@ -746,5 +746,43 @@
   "themeNameGraphite": "Grafit",
   "colorHue": "Odcień",
   "colorSaturation": "Nasycenie",
-  "colorLightness": "Jasność"
+  "colorLightness": "Jasność",
+  "shareSaveIn": "Nowe zdjęcia są zapisywane w",
+  "shareSaveHere": "Zapisz tutaj",
+  "shareSaveHint": "To, co już jest na serwerze, nie jest wysyłane ponownie.",
+  "shareNoAlbum": "Tylko zapisz, bez albumu",
+  "shareSaved": "{count, plural, =1{1 element jest na serwerze} few{{count} elementy są na serwerze} other{{count} elementów jest na serwerze}}",
+  "@shareSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareAlreadyIn": "{count, plural, =1{1 element był już w albumie} few{{count} elementy były już w albumie} other{{count} elementów było już w albumie}}",
+  "@shareAlreadyIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareNotAdded": "{count, plural, =1{Nie dodano 1 elementu} other{Nie dodano {count} elementów}}: są już w albumie albo jego właściciel nie widzi folderu, w którym je zapisano.",
+  "@shareNotAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareOtherAlbum": "Właściciel tego albumu: {name}. Album pokazuje tylko zdjęcia, które widzi właściciel, więc zapisz je w folderze, do którego oboje macie dostęp.",
+  "@shareOtherAlbum": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharePickFolder": "Wybierz folder",
+  "shareOpenAlbum": "Otwórz album"
 }

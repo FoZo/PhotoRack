@@ -8,12 +8,13 @@ import 'package:photo_manager_image_provider/photo_manager_image_provider.dart';
 import '../../api/api_client.dart';
 import '../../api/upload.dart';
 import '../../backup/backup_logic.dart';
+import '../../core/gallery_access.dart';
 import '../../core/providers.dart';
 import '../../ui/common.dart';
 
 /// Lets the user pick device media and uploads it into [directory].
 Future<void> startUploadFlow(BuildContext context, WidgetRef ref, String directory) async {
-  final perm = await PhotoManager.requestPermissionExtend();
+  final perm = await requestGalleryAccess();
   if (!perm.hasAccess) {
     if (context.mounted) showSnack(context, context.l.errGalleryPermission, error: true);
     return;

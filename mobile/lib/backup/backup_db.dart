@@ -105,6 +105,10 @@ class BackupDb {
   Future<void> setUploadId(String id, String? uploadId) =>
       _db.update('assets', {'upload_id': uploadId}, where: 'id = ?', whereArgs: [id]);
 
+  /// Forgets the hashes of what is not on the server yet: they may be of photos read without
+  /// their place (see requestMediaLocation).
+  Future<void> forgetUnsentHashes() => _db.update('assets', {'sha1': null, 'upload_id': null}, where: 'uploaded = 0');
+
   /// Forgets everything (used when the user changes server/account).
   Future<void> clear() => _db.delete('assets');
 

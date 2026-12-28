@@ -1499,5 +1499,43 @@
   "themeNameGraphite": "Graphite",
   "colorHue": "Hue",
   "colorSaturation": "Saturation",
-  "colorLightness": "Lightness"
+  "colorLightness": "Lightness",
+  "shareSaveIn": "New photos are saved in",
+  "shareSaveHere": "Save here",
+  "shareSaveHint": "What is already on the server is not uploaded again.",
+  "shareNoAlbum": "Only save, without an album",
+  "shareSaved": "{count, plural, =1{1 item is on the server} other{{count} items are on the server}}",
+  "@shareSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareAlreadyIn": "{count, plural, =1{1 item was already in the album} other{{count} items were already in the album}}",
+  "@shareAlreadyIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareNotAdded": "{count, plural, =1{1 item was not added} other{{count} items were not added}}: already in the album, or its owner cannot see the folder they are saved in.",
+  "@shareNotAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareOtherAlbum": "This album belongs to {name}. It shows only photos that {name} can see, so save them in a folder you both have access to.",
+  "@shareOtherAlbum": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharePickFolder": "Choose a folder",
+  "shareOpenAlbum": "Open album"
 }

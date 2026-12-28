@@ -1345,5 +1345,43 @@
   "themeNameGraphite": "Графит",
   "colorHue": "Нюанс",
   "colorSaturation": "Наситеност",
-  "colorLightness": "Светлота"
+  "colorLightness": "Светлота",
+  "shareSaveIn": "Новите снимки се записват в",
+  "shareSaveHere": "Запиши тук",
+  "shareSaveHint": "Каквото вече е на сървъра, не се качва отново.",
+  "shareNoAlbum": "Само запиши, без албум",
+  "shareSaved": "{count, plural, =1{1 елемент е на сървъра} other{{count} елемента са на сървъра}}",
+  "@shareSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareAlreadyIn": "{count, plural, =1{1 елемент вече беше в албума} other{{count} елемента вече бяха в албума}}",
+  "@shareAlreadyIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareNotAdded": "{count, plural, =1{1 елемент не е добавен} other{{count} елемента не са добавени}}: вече са в албума или собственикът му не вижда папката, в която са записани.",
+  "@shareNotAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareOtherAlbum": "Албумът е на {name}. В него се показват само снимки, които {name} вижда, затова ги запишете в папка, до която и двамата имате достъп.",
+  "@shareOtherAlbum": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharePickFolder": "Избор на папка",
+  "shareOpenAlbum": "Отвори албума"
 }

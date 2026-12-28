@@ -2662,4 +2662,57 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get colorLightness => '亮度';
+
+  @override
+  String get shareSaveIn => '新照片保存到';
+
+  @override
+  String get shareSaveHere => '保存在此处';
+
+  @override
+  String get shareSaveHint => '服务器上已有的内容不会再次上传。';
+
+  @override
+  String get shareNoAlbum => '仅保存，不加入相册';
+
+  @override
+  String shareSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个项目已在服务器上',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareAlreadyIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个项目之前已在相册中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareNotAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个项目未添加',
+    );
+    return '$_temp0：已在相册中，或者相册所有者看不到保存它们的文件夹。';
+  }
+
+  @override
+  String shareOtherAlbum(String name) {
+    return '此相册属于 $name。相册只显示 $name 能看到的照片，请将照片保存到你们双方都能访问的文件夹。';
+  }
+
+  @override
+  String get sharePickFolder => '选择文件夹';
+
+  @override
+  String get shareOpenAlbum => '打开相册';
 }

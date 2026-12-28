@@ -51,21 +51,46 @@ func spaceOf(rel string) string {
 
 func (s *Server) libAbs(rel string) (string, error) { return s.Res.Abs(rel, spaceOf(rel)) }
 
+// sameContent lists the files with this content that the caller can read, their own first.
+func (s *Server) sameContent(r *http.Request, a *vfs.Access, sum string) ([]library.Item, error) {
+	sc := a.Scope("all")
+	cands, err := s.Lib.List(r.Context(), filterFor(getReq(r).User), library.Query{Scope: &sc, Where: "m.sha1 = ?", Args: []any{sum}, NoFilter: true, Limit: 50, Order: "m.id"})
+	if err != nil {
+		return nil, err
+	}
+	pr := a.PersonalRoot()
+	sort.SliceStable(cands, func(i, j int) bool {
+		return strings.HasPrefix(cands[i].Path, pr+"/") && !strings.HasPrefix(cands[j].Path, pr+"/")
+	})
+	return cands, nil
+}
+
+// reuseExisting answers an upload with a file the caller already has or sees, without putting
+// another copy into the destination folder. done is false when there is none.
+func (s *Server) reuseExisting(w http.ResponseWriter, r *http.Request, a *vfs.Access, sum string) (bool, error) {
+	cands, err := s.sameContent(r, a, sum)
+	if err != nil {
+		return false, err
+	}
+	for i := range cands {
+		if m, ok := toMedia(a, &cands[i]); ok {
+			writeJSON(w, 200, map[string]any{"status": "exists", "media": m})
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
 // placeExisting puts a file the caller can read that has the same content as an upload into
 // the upload's destination instead of receiving it again. done is false when nothing was
 // placed and the upload must go on.
 func (s *Server) placeExisting(w http.ResponseWriter, r *http.Request, a *vfs.Access, dirRel, dirAbs, name, sum string, modified *int64) (bool, error) {
 	rq := getReq(r)
-	sc := a.Scope("all")
-	cands, err := s.Lib.List(r.Context(), filterFor(rq.User), library.Query{Scope: &sc, Where: "m.sha1 = ?", Args: []any{sum}, NoFilter: true, Limit: 50, Order: "m.id"})
+	cands, err := s.sameContent(r, a, sum)
 	if err != nil || len(cands) == 0 {
 		return false, err
 	}
 	pr := a.PersonalRoot()
-	// The caller's own copies first.
-	sort.SliceStable(cands, func(i, j int) bool {
-		return strings.HasPrefix(cands[i].Path, pr+"/") && !strings.HasPrefix(cands[j].Path, pr+"/")
-	})
 	// Already in the destination folder (an earlier upload or placement).
 	for i := range cands {
 		if cands[i].Dir == dirRel {

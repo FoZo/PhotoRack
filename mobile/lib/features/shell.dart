@@ -10,6 +10,8 @@ import '../core/providers.dart';
 import '../api/models.dart';
 import '../ui/common.dart';
 import 'inbox/inbox_page.dart';
+import 'share_in/share_inbox.dart';
+import 'share_in/share_page.dart';
 import 'update/update_logic.dart';
 import 'update/update_service.dart';
 
@@ -32,8 +34,20 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
     });
     Future.delayed(const Duration(seconds: 4), _startupUpdateCheck);
     unawaited(_refreshServerInfo());
+    // Photos shared from the gallery, also those that waited for the sign-in.
+    ref.listenManual(incomingShareProvider, fireImmediately: true, (_, files) {
+      if (files.isNotEmpty) WidgetsBinding.instance.addPostFrameCallback((_) => _openShared());
+    });
     // The notification count, now and then while the app is open.
     _inboxTimer = Timer.periodic(const Duration(minutes: 2), (_) => ref.invalidate(inboxUnreadProvider));
+  }
+
+  void _openShared() {
+    if (!mounted) return;
+    final files = ref.read(incomingShareProvider);
+    if (files.isEmpty) return;
+    ref.read(incomingShareProvider.notifier).clear();
+    unawaited(Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => SharePage(files: files))));
   }
 
   Timer? _inboxTimer;

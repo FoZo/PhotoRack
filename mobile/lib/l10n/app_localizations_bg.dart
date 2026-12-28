@@ -2758,4 +2758,60 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get colorLightness => 'Светлота';
+
+  @override
+  String get shareSaveIn => 'Новите снимки се записват в';
+
+  @override
+  String get shareSaveHere => 'Запиши тук';
+
+  @override
+  String get shareSaveHint => 'Каквото вече е на сървъра, не се качва отново.';
+
+  @override
+  String get shareNoAlbum => 'Само запиши, без албум';
+
+  @override
+  String shareSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count елемента са на сървъра',
+      one: '1 елемент е на сървъра',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareAlreadyIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count елемента вече бяха в албума',
+      one: '1 елемент вече беше в албума',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareNotAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count елемента не са добавени',
+      one: '1 елемент не е добавен',
+    );
+    return '$_temp0: вече са в албума или собственикът му не вижда папката, в която са записани.';
+  }
+
+  @override
+  String shareOtherAlbum(String name) {
+    return 'Албумът е на $name. В него се показват само снимки, които $name вижда, затова ги запишете в папка, до която и двамата имате достъп.';
+  }
+
+  @override
+  String get sharePickFolder => 'Избор на папка';
+
+  @override
+  String get shareOpenAlbum => 'Отвори албума';
 }

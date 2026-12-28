@@ -2784,4 +2784,61 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get colorLightness => 'Φωτεινότητα';
+
+  @override
+  String get shareSaveIn => 'Οι νέες φωτογραφίες αποθηκεύονται σε';
+
+  @override
+  String get shareSaveHere => 'Αποθήκευση εδώ';
+
+  @override
+  String get shareSaveHint =>
+      'Ό,τι υπάρχει ήδη στον διακομιστή δεν ανεβαίνει ξανά.';
+
+  @override
+  String get shareNoAlbum => 'Μόνο αποθήκευση, χωρίς άλμπουμ';
+
+  @override
+  String shareSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count στοιχεία είναι στον διακομιστή',
+      one: '1 στοιχείο είναι στον διακομιστή',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareAlreadyIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count στοιχεία ήταν ήδη στο άλμπουμ',
+      one: '1 στοιχείο ήταν ήδη στο άλμπουμ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareNotAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count στοιχεία δεν προστέθηκαν',
+      one: '1 στοιχείο δεν προστέθηκε',
+    );
+    return '$_temp0: είναι ήδη στο άλμπουμ ή ο κάτοχός του δεν βλέπει τον φάκελο όπου αποθηκεύτηκαν.';
+  }
+
+  @override
+  String shareOtherAlbum(String name) {
+    return 'Κάτοχος του άλμπουμ: $name. Εμφανίζει μόνο φωτογραφίες που βλέπει ο κάτοχος, γι’ αυτό αποθηκεύστε τις σε φάκελο στον οποίο έχετε πρόσβαση και οι δύο.';
+  }
+
+  @override
+  String get sharePickFolder => 'Επιλογή φακέλου';
+
+  @override
+  String get shareOpenAlbum => 'Άνοιγμα άλμπουμ';
 }

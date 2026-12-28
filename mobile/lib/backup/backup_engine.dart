@@ -6,6 +6,7 @@ import 'package:photo_manager/photo_manager.dart';
 import '../api/api_client.dart';
 import '../vault/vault_logic.dart';
 import '../api/upload.dart';
+import '../core/gallery_access.dart';
 import '../core/storage.dart';
 import 'backup_db.dart';
 import 'backup_logic.dart';
@@ -224,7 +225,7 @@ class BackupEngine {
         // was given access, and reading the gallery without it simply fails below.
         await PhotoManager.setIgnorePermissionCheck(true);
       } else {
-        final perm = await PhotoManager.requestPermissionExtend();
+        final perm = await requestGalleryAccess();
         if (!perm.hasAccess) {
           _emit(_p.copyWith(phase: BackupPhase.failed, message: 'permission'));
           return _p;
@@ -358,7 +359,10 @@ class BackupEngine {
           }
         } on ApiException catch (e) {
           if (e.code == 'cancelled') return _cancel();
-          await db.put(rec.copyWith(error: e.code));
+          // The content is not what was hashed: the photo was read without its place then and with
+          // it now, or the other way round. Forgetting the hash makes the next run take it again.
+          final stale = e.code == 'bad_request' && e.message.contains('sha1 mismatch');
+          await db.put(stale ? AssetRecord(id: a.id, modified: rec.modified, size: rec.size, error: e.code) : rec.copyWith(error: e.code));
           _errors.add(BackupError(a.id, name, e.code));
           // Connection / auth / quota problems affect every remaining asset.
           if (e.isNetwork || e.isUnauthorized || e.isAddressRefused || e.code == 'quota_exceeded' || e.code == 'too_many_requests' || e.isInsufficientStorage) {

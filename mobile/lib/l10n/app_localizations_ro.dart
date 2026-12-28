@@ -2804,4 +2804,63 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get colorLightness => 'Luminozitate';
+
+  @override
+  String get shareSaveIn => 'Fotografiile noi se salvează în';
+
+  @override
+  String get shareSaveHere => 'Salvează aici';
+
+  @override
+  String get shareSaveHint => 'Ce există deja pe server nu se încarcă din nou.';
+
+  @override
+  String get shareNoAlbum => 'Doar salvează, fără album';
+
+  @override
+  String shareSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de elemente sunt pe server',
+      few: '$count elemente sunt pe server',
+      one: '1 element este pe server',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareAlreadyIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de elemente erau deja în album',
+      few: '$count elemente erau deja în album',
+      one: '1 element era deja în album',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareNotAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de elemente nu au fost adăugate',
+      few: '$count elemente nu au fost adăugate',
+      one: '1 element nu a fost adăugat',
+    );
+    return '$_temp0: sunt deja în album sau proprietarul lui nu vede dosarul în care sunt salvate.';
+  }
+
+  @override
+  String shareOtherAlbum(String name) {
+    return 'Albumul îi aparține lui $name. Arată doar fotografiile pe care $name le poate vedea, așa că salvați-le într-un dosar la care aveți acces amândoi.';
+  }
+
+  @override
+  String get sharePickFolder => 'Alege dosarul';
+
+  @override
+  String get shareOpenAlbum => 'Deschide albumul';
 }

@@ -4608,6 +4608,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lightness'**
   String get colorLightness;
+
+  /// No description provided for @shareSaveIn.
+  ///
+  /// In en, this message translates to:
+  /// **'New photos are saved in'**
+  String get shareSaveIn;
+
+  /// No description provided for @shareSaveHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Save here'**
+  String get shareSaveHere;
+
+  /// No description provided for @shareSaveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What is already on the server is not uploaded again.'**
+  String get shareSaveHint;
+
+  /// No description provided for @shareNoAlbum.
+  ///
+  /// In en, this message translates to:
+  /// **'Only save, without an album'**
+  String get shareNoAlbum;
+
+  /// No description provided for @shareSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item is on the server} other{{count} items are on the server}}'**
+  String shareSaved(int count);
+
+  /// No description provided for @shareAlreadyIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item was already in the album} other{{count} items were already in the album}}'**
+  String shareAlreadyIn(int count);
+
+  /// No description provided for @shareNotAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item was not added} other{{count} items were not added}}: already in the album, or its owner cannot see the folder they are saved in.'**
+  String shareNotAdded(int count);
+
+  /// No description provided for @shareOtherAlbum.
+  ///
+  /// In en, this message translates to:
+  /// **'This album belongs to {name}. It shows only photos that {name} can see, so save them in a folder you both have access to.'**
+  String shareOtherAlbum(String name);
+
+  /// No description provided for @sharePickFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a folder'**
+  String get sharePickFolder;
+
+  /// No description provided for @shareOpenAlbum.
+  ///
+  /// In en, this message translates to:
+  /// **'Open album'**
+  String get shareOpenAlbum;
 }
 
 class _AppLocalizationsDelegate

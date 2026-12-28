@@ -746,5 +746,43 @@
   "themeNameGraphite": "ग्रेफ़ाइट",
   "colorHue": "रंगत",
   "colorSaturation": "संतृप्ति",
-  "colorLightness": "चमक"
+  "colorLightness": "चमक",
+  "shareSaveIn": "नई फ़ोटो यहाँ सहेजी जाती हैं",
+  "shareSaveHere": "यहाँ सहेजें",
+  "shareSaveHint": "जो पहले से सर्वर पर है वह दोबारा अपलोड नहीं होता।",
+  "shareNoAlbum": "केवल सहेजें, एल्बम के बिना",
+  "shareSaved": "{count, plural, =1{1 आइटम सर्वर पर है} other{{count} आइटम सर्वर पर हैं}}",
+  "@shareSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareAlreadyIn": "{count, plural, =1{1 आइटम पहले से एल्बम में था} other{{count} आइटम पहले से एल्बम में थे}}",
+  "@shareAlreadyIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareNotAdded": "{count, plural, =1{1 आइटम नहीं जोड़ा गया} other{{count} आइटम नहीं जोड़े गए}}: वे पहले से एल्बम में हैं, या एल्बम का स्वामी वह फ़ोल्डर नहीं देख सकता जिसमें वे सहेजे गए हैं।",
+  "@shareNotAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareOtherAlbum": "यह एल्बम {name} का है। इसमें केवल वही फ़ोटो दिखती हैं जिन्हें {name} देख सकते हैं, इसलिए उन्हें ऐसे फ़ोल्डर में सहेजें जिस तक आप दोनों की पहुँच हो।",
+  "@shareOtherAlbum": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharePickFolder": "फ़ोल्डर चुनें",
+  "shareOpenAlbum": "एल्बम खोलें"
 }

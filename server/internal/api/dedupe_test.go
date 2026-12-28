@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -87,6 +88,33 @@ func TestBackupPlacesExistingFiles(t *testing.T) {
 	alice.upload("/shared/Family", "f.jpg", fam, nil)
 	if _, out := alice.upload("/personal/MobileBackup", "f.jpg", fam, map[string]any{"dedupe": true}); out["placed"] == nil {
 		t.Fatalf("shared copy not placed: %v", out)
+	}
+
+	// Reuse (sharing a phone photo to an album): any readable copy is the answer, the own one
+	// first, and nothing is placed.
+	reuse := map[string]any{"dedupe": true, "reuse": true, "relativePath": "New/f.jpg"}
+	alice.upload("/shared/Family", "both.jpg", old, nil)
+	if _, out := alice.upload("/personal/MobileBackup", "f.jpg", old, reuse); out["status"] != "exists" || out["placed"] != nil ||
+		!strings.HasPrefix(out["media"].(map[string]any)["path"].(string), "/personal/") {
+		t.Fatalf("reuse of an own copy: %v", out)
+	}
+	seen := photo("only shared")
+	alice.upload("/shared/Family", "seen.jpg", seen, nil)
+	if _, out := alice.upload("/personal/MobileBackup", "f.jpg", seen, reuse); out["status"] != "exists" || out["placed"] != nil ||
+		out["media"].(map[string]any)["path"] != "/shared/Family/seen.jpg" {
+		t.Fatalf("reuse of a shared copy: %v", out)
+	}
+	if ents, _ := os.ReadDir(filepath.Join(e.root, "users/alice/MobileBackup/New")); len(ents) != 0 {
+		t.Fatalf("reuse placed %d files", len(ents))
+	}
+	if _, out := alice.upload("/personal/MobileBackup", "new.jpg", photo("never seen"), map[string]any{"dedupe": true, "reuse": true}); out["status"] != "done" {
+		t.Fatalf("reuse without a copy must upload: %v", out)
+	}
+	// Bob does not learn about files he cannot read.
+	secret := photo("private to alice")
+	alice.upload("/personal", "secret.jpg", secret, nil)
+	if _, out := e.login("bob").upload("/personal", "s.jpg", secret, map[string]any{"dedupe": true, "reuse": true}); out["status"] != "done" {
+		t.Fatalf("reuse of a foreign private file: %v", out)
 	}
 
 	// The timeline shows identical files once.

@@ -746,5 +746,43 @@
   "themeNameGraphite": "Grafit",
   "colorHue": "Nuanță",
   "colorSaturation": "Saturație",
-  "colorLightness": "Luminozitate"
+  "colorLightness": "Luminozitate",
+  "shareSaveIn": "Fotografiile noi se salvează în",
+  "shareSaveHere": "Salvează aici",
+  "shareSaveHint": "Ce există deja pe server nu se încarcă din nou.",
+  "shareNoAlbum": "Doar salvează, fără album",
+  "shareSaved": "{count, plural, =1{1 element este pe server} few{{count} elemente sunt pe server} other{{count} de elemente sunt pe server}}",
+  "@shareSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareAlreadyIn": "{count, plural, =1{1 element era deja în album} few{{count} elemente erau deja în album} other{{count} de elemente erau deja în album}}",
+  "@shareAlreadyIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareNotAdded": "{count, plural, =1{1 element nu a fost adăugat} few{{count} elemente nu au fost adăugate} other{{count} de elemente nu au fost adăugate}}: sunt deja în album sau proprietarul lui nu vede dosarul în care sunt salvate.",
+  "@shareNotAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shareOtherAlbum": "Albumul îi aparține lui {name}. Arată doar fotografiile pe care {name} le poate vedea, așa că salvați-le într-un dosar la care aveți acces amândoi.",
+  "@shareOtherAlbum": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharePickFolder": "Alege dosarul",
+  "shareOpenAlbum": "Deschide albumul"
 }

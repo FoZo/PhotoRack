@@ -937,6 +937,12 @@ abstract class AppLocalizations {
   /// **'The video could not be prepared for playback.'**
   String get videoFailed;
 
+  /// No description provided for @videoWatch1080.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch in 1080p'**
+  String get videoWatch1080;
+
   /// No description provided for @videoProcessing.
   ///
   /// In en, this message translates to:

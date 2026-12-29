@@ -546,6 +546,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get videoFailed => 'تعذّر تجهيز الفيديو للتشغيل.';
 
   @override
+  String get videoWatch1080 => 'المشاهدة بدقة 1080p';
+
+  @override
   String videoProcessing(int percent) {
     return 'جارٍ تجهيز الفيديو... $percent%';
   }

@@ -432,20 +432,23 @@ func (s *Server) vaultPlayback(w http.ResponseWriter, r *http.Request) error {
 	}
 	base := fmt.Sprintf("/api/v1/vaults/%d/items/%s", rec.ID, it.ID)
 	ext := media.ExtOf(it.Meta.Name)
-	if it.Meta.VCodec != "" && media.BrowserVideo(ext, it.Meta.VCodec, it.Meta.ACodec) {
-		mime := media.MimeOf(ext)
-		if ext == "mov" || ext == "m4v" {
-			mime = "video/mp4"
+	quality := r.URL.Query().Get("quality")
+	orig, plays := originalPlay(ext, it.Meta.VCodec, it.Meta.ACodec, playerCodecs(r))
+	if plays {
+		if media.LargeVideo(it.Meta.Width, it.Meta.Height) {
+			orig.quality = qualityOriginal
 		}
-		writeJSON(w, 200, map[string]any{"status": "ready", "url": base + "/original", "mime": mime})
-		return nil
+		if orig.quality == "" || !wantsCopy(quality) {
+			writePlay(w, orig, base+"/original")
+			return nil
+		}
 	}
 	if st.HasCache(it.ID, "video") {
-		writeJSON(w, 200, map[string]any{"status": "ready", "url": base + "/video", "mime": "video/mp4"})
-		return nil
-	}
-	if media.DirectVideo(ext, it.Meta.VCodec, it.Meta.ACodec, playerCodecs(r)) {
-		writeJSON(w, 200, map[string]any{"status": "ready", "url": base + "/original", "mime": "video/mp4", "direct": true})
+		pb := videoPlay{status: "ready", mime: "video/mp4"}
+		if plays {
+			pb.quality = qualityCopy
+		}
+		writePlay(w, pb, base+"/video")
 		return nil
 	}
 	m := s.vaults
@@ -477,6 +480,13 @@ func (s *Server) vaultPlayback(w http.ResponseWriter, r *http.Request) error {
 	}
 	failed, prog := tr.failed, tr.progress
 	m.mu.Unlock()
+	if plays && (failed || quality == qualityAuto) {
+		if failed {
+			orig.quality = ""
+		}
+		writePlay(w, orig, base+"/original")
+		return nil
+	}
 	if failed {
 		writeJSON(w, 200, map[string]any{"status": "failed"})
 		return nil

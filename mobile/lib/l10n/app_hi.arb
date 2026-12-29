@@ -135,6 +135,7 @@
   "showInFolder": "फ़ोल्डर में दिखाएँ",
   "editDate": "तारीख बदलें",
   "videoFailed": "वीडियो को चलाने के लिए तैयार नहीं किया जा सका।",
+  "videoWatch1080": "1080p में देखें",
   "videoProcessing": "वीडियो तैयार हो रहा है... {percent}%",
   "saveChanges": "बदलाव सेव करें",
   "saveOverwrite": "ओरिजिनल को बदलें",

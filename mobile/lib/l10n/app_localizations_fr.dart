@@ -522,6 +522,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'La vidéo n\'a pas pu être préparée pour la lecture.';
 
   @override
+  String get videoWatch1080 => 'Regarder en 1080p';
+
+  @override
   String videoProcessing(int percent) {
     return 'Préparation de la vidéo… $percent %';
   }

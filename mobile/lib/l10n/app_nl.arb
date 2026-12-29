@@ -135,6 +135,7 @@
   "showInFolder": "Tonen in map",
   "editDate": "Datum bewerken",
   "videoFailed": "De video kon niet worden voorbereid om af te spelen.",
+  "videoWatch1080": "In 1080p bekijken",
   "videoProcessing": "Video voorbereiden... {percent}%",
   "saveChanges": "Wijzigingen opslaan",
   "saveOverwrite": "Origineel vervangen",

@@ -521,6 +521,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get videoFailed => 'Videoclipul nu a putut fi pregătit pentru redare.';
 
   @override
+  String get videoWatch1080 => 'Vizionare în 1080p';
+
+  @override
   String videoProcessing(int percent) {
     return 'Se pregătește videoclipul... $percent%';
   }

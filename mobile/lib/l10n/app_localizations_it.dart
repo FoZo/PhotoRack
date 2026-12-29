@@ -522,6 +522,9 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile preparare il video per la riproduzione.';
 
   @override
+  String get videoWatch1080 => 'Guarda in 1080p';
+
+  @override
   String videoProcessing(int percent) {
     return 'Preparazione del video... $percent%';
   }

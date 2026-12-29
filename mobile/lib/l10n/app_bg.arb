@@ -226,6 +226,7 @@
   "showInFolder": "Покажи в папката",
   "editDate": "Промени датата",
   "videoFailed": "Видеото не може да бъде подготвено за възпроизвеждане.",
+  "videoWatch1080": "Гледане в 1080p",
   "videoProcessing": "Подготовка на видеото... {percent}%",
   "@videoProcessing": {
     "placeholders": {

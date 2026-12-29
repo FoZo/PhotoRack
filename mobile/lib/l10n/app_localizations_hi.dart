@@ -510,6 +510,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get videoFailed => 'वीडियो को चलाने के लिए तैयार नहीं किया जा सका।';
 
   @override
+  String get videoWatch1080 => '1080p में देखें';
+
+  @override
   String videoProcessing(int percent) {
     return 'वीडियो तैयार हो रहा है... $percent%';
   }

@@ -135,6 +135,7 @@
   "showInFolder": "إظهار في المجلد",
   "editDate": "تعديل التاريخ",
   "videoFailed": "تعذّر تجهيز الفيديو للتشغيل.",
+  "videoWatch1080": "المشاهدة بدقة 1080p",
   "videoProcessing": "جارٍ تجهيز الفيديو... {percent}%",
   "saveChanges": "حفظ التغييرات",
   "saveOverwrite": "استبدال الأصل",

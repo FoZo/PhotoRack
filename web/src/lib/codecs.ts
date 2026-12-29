@@ -16,3 +16,14 @@ export function browserCodecs(): string | undefined {
   }
   return known
 }
+
+/** Whether this device says it is on mobile data (only Chrome on Android tells). */
+export function onMobileData(nav: { connection?: { type?: string } } = navigator as never): boolean {
+  return nav.connection?.type === 'cellular'
+}
+
+/** The common name of a video size: 4K, 1440p, ... */
+export function videoSize(w?: number | null, h?: number | null): string {
+  const s = Math.min(w ?? 0, h ?? 0)
+  return s >= 4320 ? '8K' : s >= 2160 ? '4K' : `${s}p`
+}

@@ -302,6 +302,8 @@
   "lb.deleted": "تم النقل إلى سلة المهملات",
   "video.processing": "جارٍ تجهيز الفيديو للتشغيل...",
   "video.failed": "لا يمكن تشغيل هذا الفيديو في المتصفح.",
+  "video.quality": "الجودة",
+  "video.original": "الأصلي ({size})",
   "info.name": "الاسم",
   "info.location": "المجلد",
   "info.taken": "تاريخ الالتقاط",

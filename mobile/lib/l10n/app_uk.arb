@@ -135,6 +135,7 @@
   "showInFolder": "Показати в папці",
   "editDate": "Змінити дату",
   "videoFailed": "Не вдалося підготувати відео до відтворення.",
+  "videoWatch1080": "Дивитися в 1080p",
   "videoProcessing": "Підготовка відео... {percent}%",
   "saveChanges": "Зберегти зміни",
   "saveOverwrite": "Замінити оригінал",

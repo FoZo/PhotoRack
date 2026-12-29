@@ -290,6 +290,8 @@
   "lb.deleted": "Spostato nel cestino",
   "video.processing": "Preparazione del video per la riproduzione...",
   "video.failed": "Questo video non può essere riprodotto nel browser.",
+  "video.quality": "Qualità",
+  "video.original": "Originale ({size})",
   "info.name": "Nome",
   "info.location": "Cartella",
   "info.taken": "Scattata",

@@ -498,6 +498,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get videoFailed => '无法准备视频播放。';
 
   @override
+  String get videoWatch1080 => '以 1080p 观看';
+
+  @override
   String videoProcessing(int percent) {
     return '正在准备视频… $percent%';
   }

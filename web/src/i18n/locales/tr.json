@@ -286,6 +286,8 @@
   "lb.deleted": "Çöp kutusuna taşındı",
   "video.processing": "Video oynatma için hazırlanıyor...",
   "video.failed": "Bu video tarayıcıda oynatılamıyor.",
+  "video.quality": "Kalite",
+  "video.original": "Orijinal ({size})",
   "info.name": "Ad",
   "info.location": "Klasör",
   "info.taken": "Çekim tarihi",

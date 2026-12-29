@@ -286,6 +286,8 @@
   "lb.deleted": "Преместено в кошчето",
   "video.processing": "Видеото се подготвя за възпроизвеждане...",
   "video.failed": "Това видео не може да бъде възпроизведено в браузъра.",
+  "video.quality": "Качество",
+  "video.original": "Оригинал ({size})",
   "info.name": "Име",
   "info.location": "Папка",
   "info.taken": "Заснето",

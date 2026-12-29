@@ -513,6 +513,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get videoFailed => 'Video oynatma için hazırlanamadı.';
 
   @override
+  String get videoWatch1080 => '1080p olarak izle';
+
+  @override
   String videoProcessing(int percent) {
     return 'Video hazırlanıyor... %$percent';
   }

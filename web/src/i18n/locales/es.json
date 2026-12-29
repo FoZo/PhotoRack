@@ -290,6 +290,8 @@
   "lb.deleted": "Movido a la papelera",
   "video.processing": "Preparando el vídeo para su reproducción...",
   "video.failed": "Este vídeo no se puede reproducir en el navegador.",
+  "video.quality": "Calidad",
+  "video.original": "Original ({size})",
   "info.name": "Nombre",
   "info.location": "Carpeta",
   "info.taken": "Tomada",

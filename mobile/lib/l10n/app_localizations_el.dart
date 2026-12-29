@@ -514,6 +514,9 @@ class AppLocalizationsEl extends AppLocalizations {
       'Δεν ήταν δυνατή η προετοιμασία του βίντεο για αναπαραγωγή.';
 
   @override
+  String get videoWatch1080 => 'Προβολή σε 1080p';
+
+  @override
   String videoProcessing(int percent) {
     return 'Προετοιμασία βίντεο... $percent%';
   }

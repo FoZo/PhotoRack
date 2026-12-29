@@ -294,6 +294,8 @@
   "lb.deleted": "Переміщено в кошик",
   "video.processing": "Підготовка відео до відтворення...",
   "video.failed": "Це відео не можна відтворити в браузері.",
+  "video.quality": "Якість",
+  "video.original": "Оригінал ({size})",
   "info.name": "Назва",
   "info.location": "Папка",
   "info.taken": "Знято",

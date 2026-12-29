@@ -6,7 +6,7 @@ import type { VaultLightbox } from '../state/lightbox'
 import { vaultItemId } from '../state/vaultSession'
 import { useVaultsOptional } from '../state/vaults'
 import { errorMessage } from '../api/client'
-import type { Face, Media, MediaDetail, MeResponse, MetaInfo } from '../api/types'
+import type { Face, Media, MediaDetail, MeResponse, MetaInfo, PlaybackInfo } from '../api/types'
 import { useI18n } from '../i18n'
 import { parentPath, toLocalInput } from '../lib/format'
 import { actionsFor, rightsOf } from '../lib/rights'
@@ -31,6 +31,7 @@ import { ShortcutsHelp } from './ShortcutsHelp'
 import { InfoPanel } from './InfoPanel'
 import { ShareDialog } from './ShareDialog'
 import { VideoPlayer } from './VideoPlayer'
+import { onMobileData, videoSize } from '../lib/codecs'
 import { ZoomImage, type ZoomHandle } from './ZoomImage'
 
 const Editor = lazy(() => import('./Editor').then((m) => ({ default: m.Editor })))
@@ -66,6 +67,7 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
   const zoomRef = useRef<ZoomHandle>(null)
   const [scale, setScale] = useState(1)
   const [playing, setPlaying] = useState(false)
+  const [vq, setVq] = useState<{ id: number; playing: PlaybackInfo['quality']; want?: '1080' | 'original' } | null>(null)
   const [interval, setIntervalSec] = useStored<number>('lb_interval', 5)
   const [transition, setTransition] = useStored<SlideTransition>('lb_transition', 'kenburns')
   // The outgoing slide, drawn over the incoming one while it fades out.
@@ -506,6 +508,10 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
     else if (act.editCopy) setDeveloping(media.id)
     else toast.error(t('develop.noCreateRight'))
   }
+  // The quality of the video on screen: chosen by hand for this one, and the one that plays.
+  const wantQ = vq?.id === media?.id ? vq?.want : undefined
+  const playsQ = vq?.id === media?.id ? vq?.playing : undefined
+  const onQuality = useCallback((id: number, playing: PlaybackInfo['quality']) => setVq((v) => ({ id, playing, want: v?.id === id ? v.want : undefined })), [])
   const mediaView = useMemo(() => {
     if (!media) return null
     if (media.type === 'video' && cast.device !== null)
@@ -518,7 +524,7 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
           </div>
         </div>
       )
-    if (media.type === 'video') return <VideoPlayer key={media.id} media={media} urls={urls} onEnded={onVideoEnded} />
+    if (media.type === 'video') return <VideoPlayer key={media.id} media={media} urls={urls} onEnded={onVideoEnded} quality={wantQ ?? (onMobileData() ? 'auto' : undefined)} onQuality={onQuality} />
     const useOriginal = media.ext === 'gif'
     return (
       <ZoomImage
@@ -537,7 +543,7 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
         faces={showFaces && !playing && features.faces && detail.data?.faces?.length ? { faces: detail.data.faces, active: hoverFace, onPick: setAssign, label: (f) => f.personName || t('people.faceUnknown') } : undefined}
       />
     )
-  }, [media, urls, go, onClose, toggleChrome, onVideoEnded, showFaces, playing, features.faces, detail.data, hoverFace, t, cast.device, cast.preparing])
+  }, [media, urls, go, onClose, toggleChrome, onVideoEnded, showFaces, playing, features.faces, detail.data, hoverFace, t, cast.device, cast.preparing, wantQ, onQuality])
 
   if (!media) return null
 
@@ -611,6 +617,12 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
               {[3, 5, 10].map((n) => (
                 <option key={n} value={n}>{t('lb.seconds', { n })}</option>
               ))}
+            </select>
+          )}
+          {media.type === 'video' && cast.device === null && (playsQ || wantQ) && (
+            <select className="lb-interval" value={wantQ ?? playsQ} onChange={(e) => setVq({ id: media.id, playing: playsQ, want: e.target.value as '1080' | 'original' })} aria-label={t('video.quality')} title={t('video.quality')}>
+              <option value="original">{t('video.original', { size: videoSize(media.width, media.height) })}</option>
+              <option value="1080">1080p</option>
             </select>
           )}
           {cast.available && btn(cast.device !== null ? t('cast.showingOn', { name: cast.device }) : t('cast.toTv'), 'cast', cast.start, { on: cast.device !== null })}

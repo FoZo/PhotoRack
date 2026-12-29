@@ -290,6 +290,8 @@
   "lb.deleted": "Placé dans la corbeille",
   "video.processing": "Préparation de la vidéo pour la lecture…",
   "video.failed": "Cette vidéo ne peut pas être lue dans le navigateur.",
+  "video.quality": "Qualité",
+  "video.original": "Original ({size})",
   "info.name": "Nom",
   "info.location": "Dossier",
   "info.taken": "Prise le",

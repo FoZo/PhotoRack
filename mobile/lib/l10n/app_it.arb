@@ -135,6 +135,7 @@
   "showInFolder": "Mostra nella cartella",
   "editDate": "Modifica data",
   "videoFailed": "Impossibile preparare il video per la riproduzione.",
+  "videoWatch1080": "Guarda in 1080p",
   "videoProcessing": "Preparazione del video... {percent}%",
   "saveChanges": "Salva modifiche",
   "saveOverwrite": "Sostituisci l'originale",

@@ -502,6 +502,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get videoFailed => '再生用に動画を準備できませんでした。';
 
   @override
+  String get videoWatch1080 => '1080p で見る';
+
+  @override
   String videoProcessing(int percent) {
     return '動画を準備しています... $percent%';
   }

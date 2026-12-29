@@ -513,6 +513,9 @@ class AppLocalizationsNl extends AppLocalizations {
       'De video kon niet worden voorbereid om af te spelen.';
 
   @override
+  String get videoWatch1080 => 'In 1080p bekijken';
+
+  @override
   String videoProcessing(int percent) {
     return 'Video voorbereiden... $percent%';
   }

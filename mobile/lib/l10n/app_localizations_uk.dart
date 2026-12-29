@@ -529,6 +529,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get videoFailed => 'Не вдалося підготувати відео до відтворення.';
 
   @override
+  String get videoWatch1080 => 'Дивитися в 1080p';
+
+  @override
   String videoProcessing(int percent) {
     return 'Підготовка відео... $percent%';
   }

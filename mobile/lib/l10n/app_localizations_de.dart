@@ -514,6 +514,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das Video konnte nicht für die Wiedergabe vorbereitet werden.';
 
   @override
+  String get videoWatch1080 => 'In 1080p ansehen';
+
+  @override
   String videoProcessing(int percent) {
     return 'Video wird vorbereitet... $percent %';
   }

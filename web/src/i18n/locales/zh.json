@@ -282,6 +282,8 @@
   "lb.deleted": "已移到回收站",
   "video.processing": "正在准备视频播放…",
   "video.failed": "此视频无法在浏览器中播放。",
+  "video.quality": "画质",
+  "video.original": "原始画质（{size}）",
   "info.name": "名称",
   "info.location": "文件夹",
   "info.taken": "拍摄时间",

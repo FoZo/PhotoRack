@@ -839,11 +839,16 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
                                   _folderCover();
                                 case 'login':
                                   _loginPicture();
+                                case 'quality':
+                                  final v = _videoKey.currentState;
+                                  v?.setSmall(!v.small);
                                 case 'strip':
                                   _toggleStrip();
                               }
                             },
                             itemBuilder: (_) => [
+                              if (m.isVideo && _videoKey.currentState?.hasQualities == true)
+                                CheckedPopupMenuItem(value: 'quality', checked: _videoKey.currentState!.small, child: Text(l.videoWatch1080)),
                               if (!m.isVault && m.hasPath && m.rights.move) PopupMenuItem(value: 'move', child: Text(l.moveTo)),
                               if (!m.isVault && m.hasPath && m.rights.read) PopupMenuItem(value: 'copy', child: Text(l.copyTo)),
                               if (m.hasPath && m.rights.move) PopupMenuItem(value: 'rename', child: Text(l.rename)),
@@ -968,6 +973,26 @@ class _VideoPageState extends State<_VideoPage> {
   bool _endedFired = false;
   bool _converted = false;
 
+  /// Chosen by hand for this video; null = the original, on mobile data the smaller copy when ready.
+  bool? _small;
+
+  /// What plays, when the video can be had in more than one quality.
+  String? _quality;
+
+  /// Counts the openings, so that an older one still waiting gives up.
+  int _opening = 0;
+  Duration _resumeAt = Duration.zero;
+
+  bool get hasQualities => _quality != null || _small != null;
+  bool get small => _small ?? _quality == '1080';
+
+  /// Goes on from the same place in the other quality.
+  Future<void> setSmall(bool v) async {
+    if (v == small) return;
+    _small = v;
+    await _reopen();
+  }
+
   bool get ready => _vc != null;
 
   void togglePlay() {
@@ -1006,29 +1031,49 @@ class _VideoPageState extends State<_VideoPage> {
   Future<void> _retryConverted() async {
     if (_converted) return;
     _converted = true;
+    await _reopen();
+  }
+
+  Future<void> _reopen() async {
+    final n = ++_opening;
     final vc = _vc, cc = _cc;
     vc?.removeListener(_onValue);
+    if (vc != null) _resumeAt = vc.value.position;
     setState(() {
       _vc = null;
       _cc = null;
+      _progress = 0;
+      _error = null;
     });
     // The widget that shows it goes first.
     await Future<void>.delayed(Duration.zero);
     cc?.dispose();
     await vc?.dispose();
-    if (!_disposed) await _prepare();
+    if (!_disposed && n == _opening) await _prepare();
   }
 
   Future<void> _prepare() async {
+    final n = _opening;
+    bool gone() => _disposed || n != _opening;
     try {
+      final quality = _small == null ? (await onMobileData() ? 'auto' : null) : (_small! ? '1080' : null);
+      if (gone()) return;
+      String? opened;
       final vc = await openVideo(
         widget.api,
         widget.media,
         convert: _converted,
-        cancelled: () => _disposed,
+        quality: quality,
+        cancelled: gone,
         onProgress: (p) => setState(() => _progress = p),
+        onReady: (info) => opened = info.quality,
       );
       if (vc == null) return;
+      if (_resumeAt > Duration.zero) await vc.seekTo(_resumeAt);
+      if (gone()) {
+        await vc.dispose();
+        return;
+      }
       vc.addListener(_onValue);
       final cc = ChewieController(
         videoPlayerController: vc,
@@ -1043,11 +1088,12 @@ class _VideoPageState extends State<_VideoPage> {
       setState(() {
         _vc = vc;
         _cc = cc;
+        _quality = opened;
       });
     } on VideoFailed {
-      if (mounted && !_disposed) setState(() => _error = 'failed');
+      if (mounted && !gone()) setState(() => _error = 'failed');
     } catch (e) {
-      if (mounted && !_disposed) setState(() => _error = errorText(context, e));
+      if (mounted && !gone()) setState(() => _error = errorText(context, e));
     }
   }
 

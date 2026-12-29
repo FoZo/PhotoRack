@@ -691,7 +691,7 @@ class TrashItem {
 }
 
 class PlaybackInfo {
-  const PlaybackInfo(this.status, this.url, this.mime, this.progress, {this.direct = false});
+  const PlaybackInfo(this.status, this.url, this.mime, this.progress, {this.direct = false, this.quality});
   final String status; // ready | processing | failed
   final String? url;
   final String? mime;
@@ -700,11 +700,16 @@ class PlaybackInfo {
   /// The original of a video that not every device plays: when it does not, ask for the converted copy.
   final bool direct;
 
+  /// Which one this is (original | 1080) of a large video that can be had both as its original
+  /// and as a smaller copy; null otherwise and from servers before 1.18.0.
+  final String? quality;
+
   bool get ready => status == 'ready' && url != null;
   bool get processing => status == 'processing';
 
   factory PlaybackInfo.fromJson(Map<String, dynamic> j) =>
-      PlaybackInfo(_str(j['status'], 'failed'), j['url'] as String?, j['mime'] as String?, _dbl(j['progress']) ?? 0, direct: j['direct'] == true);
+      PlaybackInfo(_str(j['status'], 'failed'), j['url'] as String?, j['mime'] as String?, _dbl(j['progress']) ?? 0,
+          direct: j['direct'] == true, quality: j['quality'] as String?);
 }
 
 /// What the TV is sent for one item: a photo preview or a video, or a video still converting.

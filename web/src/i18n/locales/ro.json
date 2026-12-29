@@ -290,6 +290,8 @@
   "lb.deleted": "Mutat în coșul de gunoi",
   "video.processing": "Se pregătește videoclipul pentru redare...",
   "video.failed": "Acest videoclip nu poate fi redat în browser.",
+  "video.quality": "Calitate",
+  "video.original": "Original ({size})",
   "info.name": "Nume",
   "info.location": "Dosar",
   "info.taken": "Realizată",

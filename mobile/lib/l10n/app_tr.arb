@@ -135,6 +135,7 @@
   "showInFolder": "Klasörde göster",
   "editDate": "Tarihi düzenle",
   "videoFailed": "Video oynatma için hazırlanamadı.",
+  "videoWatch1080": "1080p olarak izle",
   "videoProcessing": "Video hazırlanıyor... %{percent}",
   "saveChanges": "Değişiklikleri kaydet",
   "saveOverwrite": "Orijinalin yerine koy",

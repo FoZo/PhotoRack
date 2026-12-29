@@ -135,6 +135,7 @@
   "showInFolder": "在文件夹中显示",
   "editDate": "编辑日期",
   "videoFailed": "无法准备视频播放。",
+  "videoWatch1080": "以 1080p 观看",
   "videoProcessing": "正在准备视频… {percent}%",
   "saveChanges": "保存更改",
   "saveOverwrite": "替换原图",

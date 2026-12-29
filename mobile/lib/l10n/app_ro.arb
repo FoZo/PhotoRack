@@ -135,6 +135,7 @@
   "showInFolder": "Afișează în dosar",
   "editDate": "Editează data",
   "videoFailed": "Videoclipul nu a putut fi pregătit pentru redare.",
+  "videoWatch1080": "Vizionare în 1080p",
   "videoProcessing": "Se pregătește videoclipul... {percent}%",
   "saveChanges": "Salvează modificările",
   "saveOverwrite": "Înlocuiește originalul",

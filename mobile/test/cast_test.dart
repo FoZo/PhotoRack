@@ -165,6 +165,31 @@ void main() {
     expect(tv.active, isFalse);
   });
 
+  test('does not search while the app is not on screen, and keeps a connected TV', () async {
+    final ctl = c.read(castProvider.notifier);
+    await ctl.open();
+    expect(tv.discovering, isTrue);
+    ctl.hidden();
+    expect(tv.discovering, isFalse);
+    ctl.shown();
+    expect(tv.discovering, isTrue);
+    // The viewer closed meanwhile: nothing to search for.
+    ctl.hidden();
+    ctl.close();
+    ctl.shown();
+    expect(tv.discovering, isFalse);
+
+    await ctl.open();
+    await ctl.connect(const CastTarget('1', 'TV'));
+    await settle();
+    ctl.hidden();
+    expect(tv.discovering, isTrue);
+    // The TV went away while the app was hidden.
+    tv.connectedC.add(null);
+    await settle();
+    expect(tv.discovering, isFalse);
+  });
+
   test('tries again when casting could not start', () async {
     tv.ok = false;
     final ctl = c.read(castProvider.notifier);

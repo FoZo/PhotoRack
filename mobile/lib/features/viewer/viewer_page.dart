@@ -89,6 +89,7 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
   bool _playing = false;
   Timer? _slideTimer;
   late final CastController _cast = ref.read(castProvider.notifier);
+  AppLifecycleListener? _life;
   StreamSubscription<void>? _castEnded;
 
   /// Pictures that failed to load, by media id: retried twice (a busy server answers later), then
@@ -116,6 +117,7 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
     _pvc.outputStateStream.listen(_onPvState);
     if (widget.items.isNotEmpty && !widget.items.first.isVault) {
       _cast.open();
+      _life = AppLifecycleListener(onHide: _cast.hidden, onShow: _cast.shown);
       // A TV was chosen: show what is open now; afterwards every page change follows.
       ref.listenManual(castProvider.select((s) => s.connectedTo), (prev, now) {
         if (prev == null && now != null) _castCurrent();
@@ -137,6 +139,7 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
     _slideTimer?.cancel();
     if (_playing) WakelockPlus.disable();
     _castEnded?.cancel();
+    _life?.dispose();
     if (widget.items.isNotEmpty && !widget.items.first.isVault) _cast.close();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     _page.dispose();

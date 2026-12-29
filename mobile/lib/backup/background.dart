@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:photo_manager/photo_manager.dart' show PhotoManager;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
 
@@ -11,6 +12,7 @@ import '../l10n/languages.dart';
 import 'backup_db.dart';
 import 'backup_engine.dart';
 import 'backup_notifications.dart';
+import 'quick_check.dart';
 
 /// Must match the identifiers in ios/Runner/Info.plist and AppDelegate.swift.
 const kBackupUniqueName = 'com.photorack.backup.periodic';
@@ -87,7 +89,16 @@ class BackupLock {
     return true;
   }
 
-  static Future<void> heartbeat(SharedPreferences p) => p.setInt(_key, DateTime.now().millisecondsSinceEpoch);
+  static int _beat = 0;
+
+  /// Called with every progress; written now and then only, each write goes to the storage.
+  static Future<void> heartbeat(SharedPreferences p) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if ((now - _beat).abs() < 20000) return;
+    _beat = now;
+    await p.setInt(_key, now);
+  }
+
   static Future<void> release(SharedPreferences p) => p.setInt(_key, 0);
 }
 
@@ -101,6 +112,17 @@ Future<bool> runBackgroundBackup() async {
   final acc = await SecureStore().backupAccount();
   if (acc == null || !acc.signedIn) return true;
   if (!await BackupLock.tryAcquire(prefs)) return true;
+
+  final quick = QuickCheck(prefs, acc.backupDb);
+  try {
+    // No screen here to ask for the permission with, see BackupEngine.
+    await PhotoManager.setIgnorePermissionCheck(true);
+  } catch (_) {}
+  final look = await quick.look(cfg);
+  if (quick.isCurrent(look)) {
+    await BackupLock.release(prefs);
+    return true;
+  }
 
   final lang = matchLanguage(prefs.getString('language')) ?? deviceLanguage();
   final notes = BackupNotifications.instance;
@@ -130,6 +152,7 @@ Future<bool> runBackgroundBackup() async {
     );
     final result = await engine.run();
     await notes.finished(result, lang, background: true);
+    if (result.complete) await quick.done(look, result.total);
     if (result.phase == BackupPhase.failed) {
       // network errors are worth retrying, permission/auth errors are not
       return result.message != 'permission' && result.message != 'vault_backup' && result.message != 'insufficient_storage';

@@ -18,6 +18,7 @@ import 'backup_engine.dart';
 import 'backup_logic.dart';
 import 'backup_notifications.dart';
 import 'place_restore.dart';
+import 'quick_check.dart';
 
 class BackupConfigNotifier extends Notifier<BackupConfig> {
   @override
@@ -91,9 +92,19 @@ class BackupController extends Notifier<BackupProgress> {
   /// Forgets what was uploaded to the backup account (everything is checked again next time).
   Future<void> resetState() async {
     await (await _db()).clear();
+    final prefs = ref.read(localPrefsProvider).p;
+    final acc = await ref.read(secureStoreProvider).backupAccount();
+    if (acc != null) {
+      await QuickCheck(prefs, acc.backupDb).clear();
+      await prefs.remove(_placesKey(acc.backupDb));
+    }
     state = const BackupProgress();
     unawaited(refreshCounts());
   }
+
+  /// Set once all photos were compared with the server for their place: until then an automatic
+  /// backup is not skipped.
+  static String _placesKey(String db) => 'bk_places_$db';
 
   /// The device folder name; stored the first time so it stays the same (see backupDeviceName).
   Future<String> _deviceName(BackupConfig cfg, BackupDb db) async {
@@ -130,6 +141,8 @@ class BackupController extends Notifier<BackupProgress> {
         await prefs.setBool(originals, true);
       }
       final device = await _deviceName(cfg, db);
+      final quick = QuickCheck(prefs, acc.backupDb);
+      final look = await quick.look(cfg);
       final backupFolder = active ? ref.read(authProvider).settings.backupFolder : (await api.settings()).backupFolder;
       var version = '';
       try {
@@ -151,7 +164,8 @@ class BackupController extends Notifier<BackupProgress> {
         },
       );
       var result = await engine.run();
-      if (result.phase == BackupPhase.finished) result = await _restorePlaces(api, db, result, prefs, notes, lang);
+      if (result.phase == BackupPhase.finished) result = await _restorePlaces(api, db, result, prefs, notes, lang, _placesKey(acc.backupDb));
+      if (result.complete) await quick.done(look, result.total);
       state = result;
       await notes.finished(result, lang);
       if ((result.uploadedThisRun > 0 || result.placesThisRun > 0) && active) ref.read(libraryRevisionProvider.notifier).bump();
@@ -165,12 +179,19 @@ class BackupController extends Notifier<BackupProgress> {
   }
 
   /// Photos sent by older versions lost their place: puts it back from the originals on the phone.
-  Future<BackupProgress> _restorePlaces(ApiClient api, BackupDb db, BackupProgress done, SharedPreferences prefs, BackupNotifications notes, String lang) async {
-    if (!Platform.isAndroid || _cancel || !await requestMediaLocation()) return done;
+  Future<BackupProgress> _restorePlaces(ApiClient api, BackupDb db, BackupProgress done, SharedPreferences prefs, BackupNotifications notes, String lang, String placesKey) async {
+    if (_cancel) return done;
+    if (!Platform.isAndroid || !await requestMediaLocation()) {
+      await prefs.setBool(placesKey, true); // nothing can be done about them
+      return done;
+    }
     try {
       final photos = await gatherForPlaces(db);
-      if (photos.isEmpty) return done;
-      final n = await PlaceRestorer(
+      if (photos.isEmpty) {
+        await prefs.setBool(placesKey, true);
+        return done;
+      }
+      final restorer = PlaceRestorer(
         api: api,
         photos: photos,
         isCancelled: () => _cancel,
@@ -183,7 +204,9 @@ class BackupController extends Notifier<BackupProgress> {
           BackupLock.heartbeat(prefs);
           notes.progress(state, lang);
         },
-      ).run();
+      );
+      final n = await restorer.run();
+      if (restorer.finished) await prefs.setBool(placesKey, true);
       return done.copyWith(placesThisRun: n);
     } catch (_) {
       return done; // the backup itself is fine; the next one tries again
@@ -194,12 +217,24 @@ class BackupController extends Notifier<BackupProgress> {
     }
   }
 
-  /// Called when the app opens or resumes: runs automatically if enabled and the constraints hold.
+  /// Called when the app opens or resumes: runs automatically if enabled, the constraints hold and
+  /// something changed since the last complete backup.
   Future<void> autoStart() async {
     final cfg = ref.read(backupConfigProvider);
     if (!cfg.enabled || cfg.albumIds.isEmpty || running) return;
     final c = await checkConstraints(cfg);
-    if (c.ok) await start();
+    if (!c.ok || running) return;
+    final acc = await ref.read(secureStoreProvider).backupAccount();
+    final prefs = ref.read(localPrefsProvider).p;
+    if (acc != null && prefs.getBool(_placesKey(acc.backupDb)) == true) {
+      await prefs.reload(); // the background backup writes there too
+      final quick = QuickCheck(prefs, acc.backupDb);
+      if (quick.isCurrent(await quick.look(cfg))) {
+        if (!running) state = state.copyWith(total: quick.total, backedUp: quick.total);
+        return;
+      }
+    }
+    await start();
   }
 }
 

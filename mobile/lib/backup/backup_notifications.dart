@@ -24,6 +24,7 @@ class BackupNotifications {
   static const _channel = channel;
   bool _foreground = false;
   DateTime? _last;
+  (BackupPhase, int, int)? _shown;
   static final instance = BackupNotifications._();
 
   Future<void> init() async {
@@ -82,6 +83,9 @@ class BackupNotifications {
       default:
         return;
     }
+    // Nothing new to show: every update wakes the system's notification service.
+    if (_shown == (p.phase, value, max)) return;
+    _shown = (p.phase, value, max);
     final android = _running(l, max: max, value: value, indeterminate: indeterminate);
     if (_foreground) {
       // Updating the foreground service's notification.
@@ -125,6 +129,7 @@ class BackupNotifications {
   /// Runs a backup started in the app as an Android foreground service, so that it keeps going
   /// with the screen off or another app in front (Android freezes apps it does not see).
   Future<void> startForeground(String lang) async {
+    _shown = null;
     if (!Platform.isAndroid || _foreground) return;
     if (!_ready) await init();
     final l = _l(lang);
@@ -158,6 +163,7 @@ class BackupNotifications {
     if (!_ready) await init();
     final l = _l(lang);
     final failed = p.phase == BackupPhase.failed;
+    _shown = null;
     await stopForeground();
     await _plugin.cancel(id: runId);
     if (failed && background && isTemporaryFailure(p.message)) return;

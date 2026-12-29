@@ -88,6 +88,9 @@ class PlaceRestorer {
   final void Function(int done, int total)? onProgress;
   final bool Function()? isCancelled;
 
+  /// Whether the last [run] got through all photos.
+  bool finished = false;
+
   static const _batch = 200;
   bool get _cancelled => isCancelled?.call() ?? false;
 
@@ -127,6 +130,7 @@ class PlaceRestorer {
     } on ApiException {
       return restored;
     }
+    finished = true;
     return restored;
   }
 

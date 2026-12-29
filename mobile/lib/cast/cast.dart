@@ -105,6 +105,9 @@ class CastController extends Notifier<CastState> {
   Future<bool>? _init;
   int _users = 0;
   bool _scanning = false;
+
+  /// The app is not on screen, and whether the search was stopped for that.
+  bool _hidden = false, _asleep = false;
   int _seq = 0;
 
   /// The video sent as its original (see CastLink.direct) and the call that sent it: when the
@@ -141,6 +144,7 @@ class CastController extends Notifier<CastState> {
           ..add(_b.connected.listen((name) {
             state = name == null ? state.copyWith(clearConnected: true, connecting: false, preparing: false) : state.copyWith(connectedTo: name, connecting: false);
             if (name == null && _users == 0) _b.stopDiscovery().ignore();
+            if (name == null && _hidden) _sleep();
             if (name != null) _quiet();
           }))
           ..add(_b.finished.listen((_) => _finished.add(null)))
@@ -162,6 +166,26 @@ class CastController extends Notifier<CastState> {
   void close() {
     if (_users > 0) _users--;
     if (_users == 0 && !state.active && state.available) _b.stopDiscovery().ignore();
+  }
+
+  /// The app left the screen: no search for TVs there, it keeps the Wi-Fi radio busy. A TV that is
+  /// playing stays connected.
+  void hidden() {
+    _hidden = true;
+    if (!state.active && !state.connecting) _sleep();
+  }
+
+  void shown() {
+    _hidden = false;
+    if (!_asleep) return;
+    _asleep = false;
+    if (state.available && _users > 0) _b.startDiscovery(active: _scanning).ignore();
+  }
+
+  void _sleep() {
+    if (_asleep || _users == 0 || !state.available) return;
+    _asleep = true;
+    _b.stopDiscovery().ignore();
   }
 
   /// The list of TVs opened: search harder until [endScan].

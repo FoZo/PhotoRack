@@ -142,6 +142,7 @@ type videoPlay struct {
 	status   string // ready, processing, failed
 	original bool   // ready: the original file plays as it is
 	direct   bool   // original: only because the client says it can play it
+	quality  string // which one of the original and its smaller copy this is, when both can be had
 	mime     string
 	progress float64
 }
@@ -172,55 +173,103 @@ func playerCodecs(r *http.Request) []string {
 	return strings.Split(strings.ToLower(r.URL.Query().Get("direct")), ",")
 }
 
+// The values of ?quality= and of "quality" in the answer.
+const (
+	qualityOriginal = "original"
+	// qualityCopy is the smaller copy of a large video, also when it has to be converted first.
+	qualityCopy = "1080"
+	// qualityAuto is for clients on mobile data: the smaller copy when it is ready; otherwise the
+	// original at once, while the copy is made for the next time.
+	qualityAuto = "auto"
+)
+
+// wantsCopy reports whether ?quality= asks for the smaller copy.
+func wantsCopy(quality string) bool { return quality == qualityCopy || quality == qualityAuto }
+
+// originalPlay tells how the original of a video plays, if it does: everywhere, or because the
+// client decodes it (decodes, see playerCodecs).
+func originalPlay(ext, vc, ac string, decodes []string) (videoPlay, bool) {
+	if vc != "" && media.BrowserVideo(ext, vc, ac) {
+		mime := media.MimeOf(ext)
+		if ext == "mov" || ext == "m4v" {
+			mime = "video/mp4"
+		}
+		return videoPlay{status: "ready", original: true, mime: mime}, true
+	}
+	if media.DirectVideo(ext, vc, ac, decodes) {
+		return videoPlay{status: "ready", original: true, direct: true, mime: "video/mp4"}, true
+	}
+	return videoPlay{}, false
+}
+
 // videoPlayback decides how a video can be played (and starts the conversion when needed).
-// decodes names the codecs the client can play beyond those every browser can. A copy that was
-// converted before is still preferred: it is ready and lighter.
-func (s *Server) videoPlayback(ctx context.Context, it *library.Item, abs string, decodes []string) (videoPlay, error) {
+// decodes names the codecs the client can play beyond those every browser can. The original is
+// used whenever it plays, for the best quality, also when there is a converted copy; quality can
+// ask for the copy of a large video instead.
+func (s *Server) videoPlayback(ctx context.Context, it *library.Item, abs string, decodes []string, quality string) (videoPlay, error) {
 	if it.Category != media.CatVideo {
 		return videoPlay{}, errBad("not a video")
 	}
 	vc, ac, dur := s.videoCodecs(ctx, it, abs)
-	if vc != "" && media.BrowserVideo(it.Ext, vc, ac) {
-		mime := media.MimeOf(it.Ext)
-		if it.Ext == "mov" || it.Ext == "m4v" {
-			mime = "video/mp4"
+	orig, plays := originalPlay(it.Ext, vc, ac, decodes)
+	if plays {
+		if it.Width != nil && it.Height != nil && media.LargeVideo(*it.Width, *it.Height) {
+			orig.quality = qualityOriginal
 		}
-		return videoPlay{status: "ready", original: true, mime: mime}, nil
-	}
-	if media.DirectVideo(it.Ext, vc, ac, decodes) {
-		if _, err := os.Stat(s.Trans.Path(it.FP)); err != nil {
-			return videoPlay{status: "ready", original: true, direct: true, mime: "video/mp4"}, nil
+		if orig.quality == "" || !wantsCopy(quality) {
+			return orig, nil
 		}
 	}
 	st, prog := s.Trans.Status(it.FP, abs, dur)
 	switch st {
 	case media.TranscodeReady:
-		return videoPlay{status: "ready", mime: "video/mp4"}, nil
+		pb := videoPlay{status: "ready", mime: "video/mp4"}
+		if plays {
+			pb.quality = qualityCopy
+		}
+		return pb, nil
 	case media.TranscodeProcessing:
+		if plays && quality == qualityAuto {
+			return orig, nil
+		}
 		return videoPlay{status: "processing", progress: prog}, nil
+	}
+	if plays {
+		orig.quality = ""
+		return orig, nil
 	}
 	return videoPlay{status: "failed"}, nil
 }
 
 // playback answers how a video can be played, with the URLs of the original and the converted copy.
 func (s *Server) playback(w http.ResponseWriter, r *http.Request, it *library.Item, abs, origURL, videoURL string) error {
-	pb, err := s.videoPlayback(r.Context(), it, abs, playerCodecs(r))
+	pb, err := s.videoPlayback(r.Context(), it, abs, playerCodecs(r), r.URL.Query().Get("quality"))
 	if err != nil {
 		return err
 	}
 	switch {
-	case pb.direct:
-		writeJSON(w, 200, map[string]any{"status": "ready", "url": origURL, "mime": pb.mime, "direct": true})
-	case pb.status == "ready" && pb.original:
-		writeJSON(w, 200, map[string]any{"status": "ready", "url": origURL, "mime": pb.mime})
+	case pb.original:
+		writePlay(w, pb, origURL)
 	case pb.status == "ready":
-		writeJSON(w, 200, map[string]any{"status": "ready", "url": videoURL, "mime": pb.mime})
+		writePlay(w, pb, videoURL)
 	case pb.status == "processing":
 		writeJSON(w, 200, map[string]any{"status": "processing", "progress": pb.progress})
 	default:
 		writeJSON(w, 200, map[string]any{"status": "failed"})
 	}
 	return nil
+}
+
+// writePlay answers a playback request with a video that is ready.
+func writePlay(w http.ResponseWriter, pb videoPlay, url string) {
+	out := map[string]any{"status": "ready", "url": url, "mime": pb.mime}
+	if pb.direct {
+		out["direct"] = true
+	}
+	if pb.quality != "" {
+		out["quality"] = pb.quality
+	}
+	writeJSON(w, 200, out)
 }
 
 func (s *Server) mediaPlayback(w http.ResponseWriter, r *http.Request) error {

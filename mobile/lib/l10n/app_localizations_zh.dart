@@ -191,6 +191,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errGalleryPermission => '访问照片图库的权限被拒绝。请在系统设置中允许访问。';
 
   @override
+  String get galleryLimitedTitle => '应用无法看到所有照片';
+
+  @override
+  String get galleryLimitedText =>
+      'Android 只向它提供您选择的照片，或不提供任何照片。要选择相册并备份全部内容，请允许访问所有照片：权限 > 照片和视频 > 全部允许。';
+
+  @override
   String get connectToServer => '连接到您的服务器';
 
   @override
@@ -496,6 +503,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get videoFailed => '无法准备视频播放。';
+
+  @override
+  String get videoWatch1080 => '以 1080p 观看';
 
   @override
   String videoProcessing(int percent) {

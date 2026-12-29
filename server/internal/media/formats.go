@@ -127,6 +127,10 @@ func BrowserVideo(ext, vcodec, acodec string) bool {
 	return false
 }
 
+// LargeVideo reports whether the converted copy of a video of this size is smaller than the
+// original (the copy has at most 1080 pixels on the short side).
+func LargeVideo(w, h int) bool { return min(w, h) > 1080 }
+
 // DirectVideo reports whether a video that not every browser plays can be given to a client as it
 // is, because the client says it decodes the codec itself (names as in ffprobe: hevc, vp9, av1).
 func DirectVideo(ext, vcodec, acodec string, decodes []string) bool {

@@ -201,6 +201,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'L\'accès à la photothèque a été refusé. Autorisez-le dans les paramètres du système.';
 
   @override
+  String get galleryLimitedTitle =>
+      'L\'application ne voit pas toutes les photos';
+
+  @override
+  String get galleryLimitedText =>
+      'Android ne lui donne que les photos sélectionnées, ou aucune. Pour choisir des albums et tout sauvegarder, autorisez toutes les photos : Autorisations > Photos et vidéos > Tout autoriser.';
+
+  @override
   String get connectToServer => 'Connectez-vous à votre serveur';
 
   @override
@@ -520,6 +528,9 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get videoFailed =>
       'La vidéo n\'a pas pu être préparée pour la lecture.';
+
+  @override
+  String get videoWatch1080 => 'Regarder en 1080p';
 
   @override
   String videoProcessing(int percent) {

@@ -286,6 +286,8 @@
   "lb.deleted": "Naar prullenbak verplaatst",
   "video.processing": "Video wordt voorbereid voor afspelen...",
   "video.failed": "Deze video kan niet in de browser worden afgespeeld.",
+  "video.quality": "Kwaliteit",
+  "video.original": "Origineel ({size})",
   "info.name": "Naam",
   "info.location": "Map",
   "info.taken": "Gemaakt",

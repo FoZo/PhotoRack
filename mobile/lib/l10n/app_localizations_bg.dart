@@ -197,6 +197,13 @@ class AppLocalizationsBg extends AppLocalizations {
       'Достъпът до галерията е отказан. Разрешете го от системните настройки.';
 
   @override
+  String get galleryLimitedTitle => 'Приложението не вижда всички снимки';
+
+  @override
+  String get galleryLimitedText =>
+      'Android му дава само избраните от вас снимки или нито една. За да изберете албуми и да се копира всичко, разрешете достъп до всички снимки: Разрешения > Снимки и видеоклипове > Разрешаване на всички.';
+
+  @override
   String get connectToServer => 'Свържете се със сървъра си';
 
   @override
@@ -510,6 +517,9 @@ class AppLocalizationsBg extends AppLocalizations {
   @override
   String get videoFailed =>
       'Видеото не може да бъде подготвено за възпроизвеждане.';
+
+  @override
+  String get videoWatch1080 => 'Гледане в 1080p';
 
   @override
   String videoProcessing(int percent) {

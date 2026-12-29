@@ -286,6 +286,8 @@
   "lb.deleted": "Moved to trash",
   "video.processing": "Preparing video for playback...",
   "video.failed": "This video cannot be played in the browser.",
+  "video.quality": "Quality",
+  "video.original": "Original ({size})",
   "info.name": "Name",
   "info.location": "Folder",
   "info.taken": "Taken",

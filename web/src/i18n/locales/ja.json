@@ -282,6 +282,8 @@
   "lb.deleted": "ゴミ箱に移動しました",
   "video.processing": "再生用に動画を準備しています...",
   "video.failed": "この動画はブラウザで再生できません。",
+  "video.quality": "画質",
+  "video.original": "オリジナル（{size}）",
   "info.name": "名前",
   "info.location": "フォルダ",
   "info.taken": "撮影日時",

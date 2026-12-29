@@ -290,6 +290,8 @@
   "lb.deleted": "Movido para a lixeira",
   "video.processing": "Preparando o vídeo para reprodução...",
   "video.failed": "Este vídeo não pode ser reproduzido no navegador.",
+  "video.quality": "Qualidade",
+  "video.original": "Original ({size})",
   "info.name": "Nome",
   "info.location": "Pasta",
   "info.taken": "Capturada em",

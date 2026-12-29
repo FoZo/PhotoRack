@@ -198,6 +198,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Zugriff auf die Fotomediathek wurde verweigert. Erlaube ihn in den Systemeinstellungen.';
 
   @override
+  String get galleryLimitedTitle => 'Die App sieht nicht alle Fotos';
+
+  @override
+  String get galleryLimitedText =>
+      'Android gibt ihr nur die ausgewählten Fotos oder gar keine. Um Alben auszuwählen und alles zu sichern, erlauben Sie alle Fotos: Berechtigungen > Fotos und Videos > Alle zulassen.';
+
+  @override
   String get connectToServer => 'Mit deinem Server verbinden';
 
   @override
@@ -512,6 +519,9 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get videoFailed =>
       'Das Video konnte nicht für die Wiedergabe vorbereitet werden.';
+
+  @override
+  String get videoWatch1080 => 'In 1080p ansehen';
 
   @override
   String videoProcessing(int percent) {

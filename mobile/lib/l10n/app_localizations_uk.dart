@@ -203,6 +203,13 @@ class AppLocalizationsUk extends AppLocalizations {
       'Доступ до фотогалереї заборонено. Дозвольте його в налаштуваннях системи.';
 
   @override
+  String get galleryLimitedTitle => 'Застосунок бачить не всі фото';
+
+  @override
+  String get galleryLimitedText =>
+      'Android дає йому лише вибрані вами фото або жодного. Щоб вибрати альбоми й копіювати все, дозвольте доступ до всіх фото: Дозволи > Фото та відео > Дозволити всі.';
+
+  @override
   String get connectToServer => 'Підключіться до свого сервера';
 
   @override
@@ -527,6 +534,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get videoFailed => 'Не вдалося підготувати відео до відтворення.';
+
+  @override
+  String get videoWatch1080 => 'Дивитися в 1080p';
 
   @override
   String videoProcessing(int percent) {

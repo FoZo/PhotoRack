@@ -294,6 +294,8 @@
   "lb.deleted": "Przeniesiono do kosza",
   "video.processing": "Przygotowywanie filmu do odtwarzania...",
   "video.failed": "Tego filmu nie można odtworzyć w przeglądarce.",
+  "video.quality": "Jakość",
+  "video.original": "Oryginał ({size})",
   "info.name": "Nazwa",
   "info.location": "Folder",
   "info.taken": "Data wykonania",

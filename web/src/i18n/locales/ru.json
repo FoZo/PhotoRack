@@ -294,6 +294,8 @@
   "lb.deleted": "Перемещено в корзину",
   "video.processing": "Подготовка видео к воспроизведению...",
   "video.failed": "Это видео нельзя воспроизвести в браузере.",
+  "video.quality": "Качество",
+  "video.original": "Оригинал ({size})",
   "info.name": "Имя",
   "info.location": "Папка",
   "info.taken": "Снято",

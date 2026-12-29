@@ -192,6 +192,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get errGalleryPermission => 'フォトライブラリへのアクセスが拒否されました。システム設定で許可してください。';
 
   @override
+  String get galleryLimitedTitle => 'アプリがすべての写真を表示できません';
+
+  @override
+  String get galleryLimitedText =>
+      'Android は選択した写真のみ、またはまったく写真を渡していません。アルバムを選んですべてバックアップするには、すべての写真を許可してください：権限 > 写真と動画 > すべて許可。';
+
+  @override
   String get connectToServer => 'サーバーに接続';
 
   @override
@@ -500,6 +507,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get videoFailed => '再生用に動画を準備できませんでした。';
+
+  @override
+  String get videoWatch1080 => '1080p で見る';
 
   @override
   String videoProcessing(int percent) {

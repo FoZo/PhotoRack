@@ -204,6 +204,13 @@ class AppLocalizationsPl extends AppLocalizations {
       'Odmówiono dostępu do biblioteki zdjęć. Zezwól na niego w ustawieniach systemu.';
 
   @override
+  String get galleryLimitedTitle => 'Aplikacja nie widzi wszystkich zdjęć';
+
+  @override
+  String get galleryLimitedText =>
+      'Android daje jej tylko wybrane zdjęcia lub żadnych. Aby wybrać albumy i kopiować wszystko, zezwól na wszystkie zdjęcia: Uprawnienia > Zdjęcia i filmy > Zezwól na wszystkie.';
+
+  @override
   String get connectToServer => 'Połącz się ze swoim serwerem';
 
   @override
@@ -530,6 +537,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get videoFailed => 'Nie udało się przygotować filmu do odtwarzania.';
+
+  @override
+  String get videoWatch1080 => 'Oglądaj w 1080p';
 
   @override
   String videoProcessing(int percent) {

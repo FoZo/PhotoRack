@@ -7,6 +7,24 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.18.0] - 2026-12-29
+
+### Added
+- Videos larger than 1080p can be watched in a smaller copy (1080p), for a slow connection: a quality list in the bar of
+  the viewer on the site, "Watch in 1080p" in the menu of the viewer in the app. The video goes on from the same place.
+- On mobile data the app plays the 1080p copy of such a video when it is ready. When it is not, the original starts at
+  once and the copy is made for the next time. On Wi-Fi it is always the original.
+
+### Changed
+- Videos play as their original, in full quality, whenever the device or the TV can play it. Until now a 1080p copy
+  that had been made before was preferred, so videos watched with an older version stayed in 1080p.
+
+### Fixed
+- App: the albums to back up can be chosen after the first question of Android about the photos was skipped, refused or
+  answered with selected photos only. Android does not ask again by itself, so the app saw few albums or none. It now
+  asks once more, says what is missing and opens the settings of the phone.
+- The converted copy of an upright video has 1080 pixels on its short side, as that of a lying one, instead of 608.
+
 ## [1.17.1] - 2026-12-28
 
 ### Fixed
@@ -664,7 +682,8 @@ All notable changes to PhotoRack are documented here. The format follows
 - Android app with background backup of the camera roll.
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
-[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.17.1...HEAD
+[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.18.0...HEAD
+[1.18.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.18.0
 [1.17.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.17.1
 [1.17.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.17.0
 [1.16.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.16.1

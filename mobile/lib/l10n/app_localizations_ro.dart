@@ -201,6 +201,13 @@ class AppLocalizationsRo extends AppLocalizations {
       'Accesul la biblioteca foto a fost refuzat. Permiteți-l în setările sistemului.';
 
   @override
+  String get galleryLimitedTitle => 'Aplicația nu vede toate fotografiile';
+
+  @override
+  String get galleryLimitedText =>
+      'Android îi dă doar fotografiile selectate sau niciuna. Pentru a alege albume și a copia totul, permiteți toate fotografiile: Permisiuni > Fotografii și videoclipuri > Permiteți tot.';
+
+  @override
   String get connectToServer => 'Conectați-vă la serverul dvs.';
 
   @override
@@ -519,6 +526,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get videoFailed => 'Videoclipul nu a putut fi pregătit pentru redare.';
+
+  @override
+  String get videoWatch1080 => 'Vizionare în 1080p';
 
   @override
   String videoProcessing(int percent) {

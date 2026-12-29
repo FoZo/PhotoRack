@@ -198,6 +198,13 @@ class AppLocalizationsTr extends AppLocalizations {
       'Fotoğraf kitaplığına erişim reddedildi. Sistem ayarlarından izin verin.';
 
   @override
+  String get galleryLimitedTitle => 'Uygulama tüm fotoğrafları görmüyor';
+
+  @override
+  String get galleryLimitedText =>
+      'Android ona yalnızca seçtiğiniz fotoğrafları verir ya da hiçbirini vermez. Albüm seçmek ve her şeyi yedeklemek için tüm fotoğraflara izin verin: İzinler > Fotoğraflar ve videolar > Tümüne izin ver.';
+
+  @override
   String get connectToServer => 'Sunucunuza bağlanın';
 
   @override
@@ -511,6 +518,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get videoFailed => 'Video oynatma için hazırlanamadı.';
+
+  @override
+  String get videoWatch1080 => '1080p olarak izle';
 
   @override
   String videoProcessing(int percent) {

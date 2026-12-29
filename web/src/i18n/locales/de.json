@@ -286,6 +286,8 @@
   "lb.deleted": "In den Papierkorb verschoben",
   "video.processing": "Video wird für die Wiedergabe vorbereitet...",
   "video.failed": "Dieses Video kann im Browser nicht abgespielt werden.",
+  "video.quality": "Qualität",
+  "video.original": "Original ({size})",
   "info.name": "Name",
   "info.location": "Ordner",
   "info.taken": "Aufgenommen",

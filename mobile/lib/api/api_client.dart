@@ -340,8 +340,8 @@ class ApiClient {
   /// Codecs phones decode themselves: such a video is not converted first (servers from 1.16.0).
   static const _directCodecs = 'hevc,vp9,av1';
 
-  Future<PlaybackInfo> playback(int id, {bool direct = false}) async =>
-      PlaybackInfo.fromJson(_map(await _send('GET', '/media/$id/playback', query: {if (direct) 'direct': _directCodecs})));
+  Future<PlaybackInfo> playback(int id, {bool direct = false, String? quality}) async =>
+      PlaybackInfo.fromJson(_map(await _send('GET', '/media/$id/playback', query: {if (direct) 'direct': _directCodecs, 'quality': ?quality})));
 
   /// A link the TV can open for one item (Chromecast, Google TV); see docs/API.md.
   Future<CastLink> castLink(int id, {bool convert = false}) async =>
@@ -722,8 +722,9 @@ class ApiClient {
     return MediaDetail(Media.fromVaultItem(j, vaultId: m.vaultId), j['exif'] is Map ? (j['exif'] as Map).cast<String, dynamic>() : const {}, null);
   }
 
-  Future<PlaybackInfo> vaultPlayback(Media m, {bool direct = false}) async => PlaybackInfo.fromJson(_map(
-      await _send('GET', '/vaults/${m.vaultId}/items/${Uri.encodeComponent(m.itemId ?? '')}/playback', query: {if (direct) 'direct': _directCodecs})));
+  Future<PlaybackInfo> vaultPlayback(Media m, {bool direct = false, String? quality}) async => PlaybackInfo.fromJson(_map(
+      await _send('GET', '/vaults/${m.vaultId}/items/${Uri.encodeComponent(m.itemId ?? '')}/playback',
+          query: {if (direct) 'direct': _directCodecs, 'quality': ?quality})));
 
   Future<Media> editVaultItem(Media m, List<Map<String, dynamic>> ops, {required String saveMode}) async => Media.fromVaultItem(
       _map(await _send('POST', '/vaults/${m.vaultId}/items/${Uri.encodeComponent(m.itemId ?? '')}/edit',
@@ -772,7 +773,9 @@ class ApiClient {
       m.isVault ? '${vaultItemUrl(m, 'original')}${download ? '?download=1' : ''}' : originalUrl(m.id, download: download);
 
   /// [direct]: the original is fine too when phones usually play it, see [PlaybackInfo.direct].
-  Future<PlaybackInfo> playbackFor(Media m, {bool direct = false}) => m.isVault ? vaultPlayback(m, direct: direct) : playback(m.id, direct: direct);
+  /// [quality]: `1080` for the smaller copy of a large video, `auto` for it only when it is ready.
+  Future<PlaybackInfo> playbackFor(Media m, {bool direct = false, String? quality}) =>
+      m.isVault ? vaultPlayback(m, direct: direct, quality: quality) : playback(m.id, direct: direct, quality: quality);
 
   Future<MediaDetail> detailFor(Media m) => m.isVault ? vaultItemDetail(m) : mediaDetail(m.id);
 

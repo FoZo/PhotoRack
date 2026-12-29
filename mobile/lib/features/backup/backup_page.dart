@@ -40,12 +40,15 @@ class _BackupPageState extends ConsumerState<BackupPage> with AutomaticKeepAlive
   }
 
   Future<void> _pickAlbums() async {
-    final perm = await requestGalleryAccess();
-    if (!perm.hasAccess) {
-      if (mounted) showSnack(context, context.l.errGalleryPermission, error: true);
+    final perm = ref.read(backupConfigProvider).albumIds.isEmpty ? await requestAllPhotos() : await requestGalleryAccess();
+    final found = perm.hasAccess ? await PhotoManager.getAssetPathList(type: RequestType.common, hasAll: true) : const <AssetPathEntity>[];
+    if (!perm.hasAccess || (found.isEmpty && perm.isLimited)) {
+      // Android does not ask again after a refusal: only its settings are left.
+      if (!mounted) return;
+      final l = context.l;
+      if (await confirm(context, l.galleryLimitedTitle, body: l.galleryLimitedText, action: l.backupBatterySettings)) await Power.openAppSettings();
       return;
     }
-    final found = await PhotoManager.getAssetPathList(type: RequestType.common, hasAll: true);
     final counts = <String, int>{for (final a in found) a.id: await a.assetCountAsync};
     final albums = orderBackupAlbums(found, name: (a) => a.name, isAll: (a) => a.isAll, count: (a) => counts[a.id] ?? 0);
     if (!mounted) return;
@@ -257,6 +260,7 @@ class _BackupPageState extends ConsumerState<BackupPage> with AutomaticKeepAlive
               onChanged: p.running ? null : _toggleEnabled,
             ),
           ),
+          GalleryAccessCard(wanted: cfg.enabled || cfg.albumIds.isNotEmpty, onAllowed: ctrl.refreshCounts),
           if (cfg.enabled) const _BatteryCard(),
           const SizedBox(height: 12),
           Card(
@@ -446,6 +450,85 @@ class _Stat extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// Shown while Android gives the app only some photos of the phone, or none although a backup is
+/// set up ([wanted]). Checked again whenever the app comes back from a system dialog or the settings.
+class GalleryAccessCard extends StatefulWidget {
+  const GalleryAccessCard({super.key, required this.wanted, required this.onAllowed});
+  final bool wanted;
+  final VoidCallback onAllowed;
+
+  @override
+  State<GalleryAccessCard> createState() => _GalleryAccessCardState();
+}
+
+class _GalleryAccessCardState extends State<GalleryAccessCard> {
+  PermissionState? _access;
+  late final AppLifecycleListener _life;
+
+  @override
+  void initState() {
+    super.initState();
+    _life = AppLifecycleListener(onResume: _check);
+    _check();
+  }
+
+  @override
+  void dispose() {
+    _life.dispose();
+    super.dispose();
+  }
+
+  Future<void> _check() async {
+    try {
+      final now = await galleryAccess();
+      if (!mounted || now == _access) return;
+      final before = _access;
+      setState(() => _access = now);
+      if (before != null && now.isAuth) widget.onAllowed();
+    } catch (_) {}
+  }
+
+  Future<void> _allow() async {
+    final perm = await requestAllPhotos();
+    if (!perm.isAuth) await Power.openAppSettings();
+    await _check();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final access = _access;
+    if (access == null || access.isAuth || !(access.isLimited || widget.wanted)) return const SizedBox.shrink();
+    final l = context.l;
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Card(
+        color: context.cs.errorContainer,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.no_photography_outlined, color: context.cs.onErrorContainer),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(l.galleryLimitedTitle, style: context.tt.titleSmall?.copyWith(color: context.cs.onErrorContainer)),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(l.galleryLimitedText, style: context.tt.bodyMedium?.copyWith(color: context.cs.onErrorContainer)),
+              const SizedBox(height: 12),
+              FilledButton(onPressed: _allow, child: Text(l.backupBatteryAllow)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Shown while Android may stop the backup: the app is not exempted from battery optimization.

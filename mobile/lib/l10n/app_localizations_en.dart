@@ -197,6 +197,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Access to the photo library was denied. Allow it in the system settings.';
 
   @override
+  String get galleryLimitedTitle => 'The app does not see all photos';
+
+  @override
+  String get galleryLimitedText =>
+      'Android gives it only the photos you selected, or none. To choose albums and back up everything, allow all photos: Permissions > Photos and videos > Allow all.';
+
+  @override
   String get connectToServer => 'Connect to your server';
 
   @override
@@ -509,6 +516,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get videoFailed => 'The video could not be prepared for playback.';
+
+  @override
+  String get videoWatch1080 => 'Watch in 1080p';
 
   @override
   String videoProcessing(int percent) {

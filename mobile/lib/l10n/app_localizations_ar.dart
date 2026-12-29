@@ -208,6 +208,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'تم رفض الوصول إلى مكتبة الصور. اسمح به في إعدادات النظام.';
 
   @override
+  String get galleryLimitedTitle => 'لا يرى التطبيق كل الصور';
+
+  @override
+  String get galleryLimitedText =>
+      'يمنحه Android الصور التي اخترتها فقط، أو لا شيء. لاختيار الألبومات ونسخ كل شيء احتياطيًا، اسمح بكل الصور: الأذونات > الصور والفيديوهات > السماح بالكل.';
+
+  @override
   String get connectToServer => 'الاتصال بخادمك';
 
   @override
@@ -544,6 +551,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get videoFailed => 'تعذّر تجهيز الفيديو للتشغيل.';
+
+  @override
+  String get videoWatch1080 => 'المشاهدة بدقة 1080p';
 
   @override
   String videoProcessing(int percent) {

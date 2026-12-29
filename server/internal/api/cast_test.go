@@ -165,7 +165,17 @@ func TestPlaybackDirect(t *testing.T) {
 	if r := play("mp4", "h264", "aac", "?direct=hevc"); r["url"] != orig || r["direct"] != nil {
 		t.Fatalf("h264: %v", r)
 	}
-	// A converted copy that is there is used.
+	// A large video can be asked for in a lighter copy; without ffmpeg the original stays.
+	if _, err := e.srv.DB.W.Exec(`UPDATE media SET width=2160, height=3840 WHERE id=?`, id); err != nil {
+		t.Fatal(err)
+	}
+	if r := play("mp4", "h264", "aac", ""); r["url"] != orig || r["quality"] != "original" {
+		t.Fatalf("large: %v", r)
+	}
+	if r := play("mp4", "h264", "aac", "?quality=1080"); r["url"] != orig || r["quality"] != nil {
+		t.Fatalf("large without a copy: %v", r)
+	}
+	// A converted copy that is there is used only when asked for, or when the original does not play.
 	p := e.srv.Trans.Path(fp)
 	if err := os.MkdirAll(filepath.Dir(p), 0o750); err != nil {
 		t.Fatal(err)
@@ -173,7 +183,26 @@ func TestPlaybackDirect(t *testing.T) {
 	if err := os.WriteFile(p, []byte("x"), 0o640); err != nil {
 		t.Fatal(err)
 	}
-	if r := play("mp4", "hevc", "aac", "?direct=hevc"); r["url"] != conv || r["direct"] != nil {
+	if r := play("mp4", "hevc", "aac", "?direct=hevc"); r["url"] != orig || r["direct"] != true || r["quality"] != "original" {
 		t.Fatalf("with a copy: %v", r)
+	}
+	for _, x := range [][3]string{{"hevc", "", ""}, {"hevc", "?direct=hevc&quality=1080", "1080"}, {"h264", "?quality=1080", "1080"}, {"h264", "?quality=auto", "1080"}} {
+		if r := play("mp4", x[0], "aac", x[1]); r["url"] != conv || r["direct"] != nil || (r["quality"] != nil) != (x[2] != "") || (x[2] != "" && r["quality"] != x[2]) {
+			t.Fatalf("copy %v: %v", x, r)
+		}
+	}
+	if r := bob.mustJSON("POST", fmt.Sprintf("/media/%d/cast", id), nil, 200); r["direct"] != nil {
+		t.Fatalf("cast h264: %v", r)
+	}
+	play("mp4", "hevc", "aac", "")
+	if r := bob.mustJSON("POST", fmt.Sprintf("/media/%d/cast", id), nil, 200); r["direct"] != true {
+		t.Fatalf("cast with a copy: %v", r)
+	}
+	// Full HD has no lighter copy.
+	if _, err := e.srv.DB.W.Exec(`UPDATE media SET width=1920, height=1080 WHERE id=?`, id); err != nil {
+		t.Fatal(err)
+	}
+	if r := play("mp4", "h264", "aac", "?quality=1080"); r["url"] != orig || r["quality"] != nil {
+		t.Fatalf("full hd: %v", r)
 	}
 }

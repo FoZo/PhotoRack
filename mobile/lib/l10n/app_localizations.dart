@@ -433,6 +433,18 @@ abstract class AppLocalizations {
   /// **'Access to the photo library was denied. Allow it in the system settings.'**
   String get errGalleryPermission;
 
+  /// No description provided for @galleryLimitedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The app does not see all photos'**
+  String get galleryLimitedTitle;
+
+  /// No description provided for @galleryLimitedText.
+  ///
+  /// In en, this message translates to:
+  /// **'Android gives it only the photos you selected, or none. To choose albums and back up everything, allow all photos: Permissions > Photos and videos > Allow all.'**
+  String get galleryLimitedText;
+
   /// No description provided for @connectToServer.
   ///
   /// In en, this message translates to:
@@ -936,6 +948,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The video could not be prepared for playback.'**
   String get videoFailed;
+
+  /// No description provided for @videoWatch1080.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch in 1080p'**
+  String get videoWatch1080;
 
   /// No description provided for @videoProcessing.
   ///

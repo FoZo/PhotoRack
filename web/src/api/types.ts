@@ -377,7 +377,12 @@ export interface PlaybackInfo {
   progress?: number
   /** The original, not playable everywhere: ask again without codecs when it does not play. */
   direct?: boolean
+  /** Which one this is of a large video that can be had both as its original and as a smaller copy. */
+  quality?: 'original' | '1080'
 }
+
+/** What to ask for: the original (default), the smaller copy, or the smaller copy only when it is ready. */
+export type VideoQuality = 'original' | '1080' | 'auto'
 
 export interface MoveResult {
   results: { path: string; newPath?: string; error?: string; errorCode?: string }[]

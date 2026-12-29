@@ -286,6 +286,8 @@
   "lb.deleted": "ट्रैश में भेजा गया",
   "video.processing": "वीडियो चलाने के लिए तैयार किया जा रहा है...",
   "video.failed": "यह वीडियो ब्राउज़र में नहीं चल सकता।",
+  "video.quality": "गुणवत्ता",
+  "video.original": "मूल ({size})",
   "info.name": "नाम",
   "info.location": "फ़ोल्डर",
   "info.taken": "खींची गई",

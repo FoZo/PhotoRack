@@ -7,6 +7,15 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.18.1] - 2026-12-29
+
+### Changed
+- App: uses less battery. The automatic backup (every hour and whenever the app is opened) first looks whether the
+  chosen albums changed since the last complete backup, and otherwise ends at once: without going through all photos
+  and without the network. A whole run is still made once a day.
+- App: does not search for TVs and does not ask for new notifications while it is not on screen, and updates the
+  progress notification only when it changes.
+
 ## [1.18.0] - 2026-12-29
 
 ### Added
@@ -682,7 +691,8 @@ All notable changes to PhotoRack are documented here. The format follows
 - Android app with background backup of the camera roll.
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
-[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.18.0...HEAD
+[Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.18.1...HEAD
+[1.18.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.18.1
 [1.18.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.18.0
 [1.17.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.17.1
 [1.17.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.17.0

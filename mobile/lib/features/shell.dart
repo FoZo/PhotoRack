@@ -38,7 +38,12 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
     ref.listenManual(incomingShareProvider, fireImmediately: true, (_, files) {
       if (files.isNotEmpty) WidgetsBinding.instance.addPostFrameCallback((_) => _openShared());
     });
-    // The notification count, now and then while the app is open.
+    _watchInbox();
+  }
+
+  /// The notification count, now and then while the app is on screen.
+  void _watchInbox() {
+    _inboxTimer?.cancel();
     _inboxTimer = Timer.periodic(const Duration(minutes: 2), (_) => ref.invalidate(inboxUnreadProvider));
   }
 
@@ -106,13 +111,16 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
       unawaited(ref.read(backupControllerProvider.notifier).autoStart());
       unawaited(_refreshServerInfo());
       ref.invalidate(inboxUnreadProvider);
+      _watchInbox();
+    } else if (state == AppLifecycleState.hidden || state == AppLifecycleState.paused) {
+      _inboxTimer?.cancel();
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l;
-    final backup = ref.watch(backupControllerProvider);
+    final backingUp = ref.watch(backupControllerProvider.select((p) => p.running));
     final unread = ref.watch(inboxUnreadProvider).value ?? 0;
     return TabBackScope(
       shell: widget.shell,
@@ -159,8 +167,8 @@ class _AppShellState extends ConsumerState<AppShell> with WidgetsBindingObserver
               // Backup lives in More; the dot shows while it runs.
               // Unread notifications show their count; otherwise a dot while the backup runs.
               NavigationDestination(
-                icon: Badge(isLabelVisible: unread > 0 || backup.running, smallSize: 8, label: unread > 0 ? Text(unread > 99 ? '99+' : '$unread') : null, child: const Icon(Icons.menu)),
-                selectedIcon: Badge(isLabelVisible: unread > 0 || backup.running, smallSize: 8, label: unread > 0 ? Text(unread > 99 ? '99+' : '$unread') : null, child: const Icon(Icons.menu_open)),
+                icon: Badge(isLabelVisible: unread > 0 || backingUp, smallSize: 8, label: unread > 0 ? Text(unread > 99 ? '99+' : '$unread') : null, child: const Icon(Icons.menu)),
+                selectedIcon: Badge(isLabelVisible: unread > 0 || backingUp, smallSize: 8, label: unread > 0 ? Text(unread > 99 ? '99+' : '$unread') : null, child: const Icon(Icons.menu_open)),
                 label: l.navMore,
               ),
             ],

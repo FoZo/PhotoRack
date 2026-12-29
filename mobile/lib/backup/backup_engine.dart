@@ -60,6 +60,9 @@ class BackupProgress {
   /// Photos on the server that got their place back (see PlaceRestorer).
   final int placesThisRun;
 
+  /// The backup ended and left nothing to do.
+  bool get complete => phase == BackupPhase.finished && errors.isEmpty && remaining == 0;
+
   int get remaining => total - backedUp < 0 ? 0 : total - backedUp;
   bool get running =>
       phase == BackupPhase.scanning || phase == BackupPhase.hashing || phase == BackupPhase.checking || phase == BackupPhase.uploading || phase == BackupPhase.restoring;

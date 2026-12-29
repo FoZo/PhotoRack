@@ -200,6 +200,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'O acesso à galeria de fotos foi negado. Permita-o nas configurações do sistema.';
 
   @override
+  String get galleryLimitedTitle => 'O aplicativo não vê todas as fotos';
+
+  @override
+  String get galleryLimitedText =>
+      'O Android só lhe dá as fotos que você selecionou, ou nenhuma. Para escolher álbuns e copiar tudo, permita todas as fotos: Permissões > Fotos e vídeos > Permitir tudo.';
+
+  @override
   String get connectToServer => 'Conecte-se ao seu servidor';
 
   @override

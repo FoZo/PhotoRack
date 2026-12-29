@@ -51,6 +51,8 @@
   "errInvalidUrl": "请输入有效的服务器地址。",
   "errNoToken": "服务器未返回会话令牌。",
   "errGalleryPermission": "访问照片图库的权限被拒绝。请在系统设置中允许访问。",
+  "galleryLimitedTitle": "应用无法看到所有照片",
+  "galleryLimitedText": "Android 只向它提供您选择的照片，或不提供任何照片。要选择相册并备份全部内容，请允许访问所有照片：权限 > 照片和视频 > 全部允许。",
   "connectToServer": "连接到您的服务器",
   "connectHint": "输入您的 PhotoRack 服务器地址。",
   "serverUrl": "服务器地址",

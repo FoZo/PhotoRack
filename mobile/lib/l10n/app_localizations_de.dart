@@ -198,6 +198,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Zugriff auf die Fotomediathek wurde verweigert. Erlaube ihn in den Systemeinstellungen.';
 
   @override
+  String get galleryLimitedTitle => 'Die App sieht nicht alle Fotos';
+
+  @override
+  String get galleryLimitedText =>
+      'Android gibt ihr nur die ausgewählten Fotos oder gar keine. Um Alben auszuwählen und alles zu sichern, erlauben Sie alle Fotos: Berechtigungen > Fotos und Videos > Alle zulassen.';
+
+  @override
   String get connectToServer => 'Mit deinem Server verbinden';
 
   @override

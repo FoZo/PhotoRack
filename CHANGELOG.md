@@ -20,6 +20,9 @@ All notable changes to PhotoRack are documented here. The format follows
   that had been made before was preferred, so videos watched with an older version stayed in 1080p.
 
 ### Fixed
+- App: the albums to back up can be chosen after the first question of Android about the photos was skipped, refused or
+  answered with selected photos only. Android does not ask again by itself, so the app saw few albums or none. It now
+  asks once more, says what is missing and opens the settings of the phone.
 - The converted copy of an upright video has 1080 pixels on its short side, as that of a lying one, instead of 608.
 
 ## [1.17.1] - 2026-12-28

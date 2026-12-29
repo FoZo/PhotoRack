@@ -51,6 +51,8 @@
   "errInvalidUrl": "Inserisci un indirizzo del server valido.",
   "errNoToken": "Il server non ha restituito un token di sessione.",
   "errGalleryPermission": "L'accesso alla libreria foto è stato negato. Consentilo nelle impostazioni di sistema.",
+  "galleryLimitedTitle": "L'app non vede tutte le foto",
+  "galleryLimitedText": "Android le dà solo le foto selezionate, o nessuna. Per scegliere gli album e salvare tutto, consenti tutte le foto: Autorizzazioni > Foto e video > Consenti tutto.",
   "connectToServer": "Connettiti al tuo server",
   "connectHint": "Inserisci l'indirizzo del tuo server PhotoRack.",
   "serverUrl": "Indirizzo del server",

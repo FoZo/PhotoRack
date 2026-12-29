@@ -51,6 +51,8 @@
   "errInvalidUrl": "Introduce una dirección de servidor válida.",
   "errNoToken": "El servidor no ha devuelto un token de sesión.",
   "errGalleryPermission": "Se ha denegado el acceso a la galería de fotos. Permítelo en los ajustes del sistema.",
+  "galleryLimitedTitle": "La aplicación no ve todas las fotos",
+  "galleryLimitedText": "Android solo le da las fotos que seleccionaste, o ninguna. Para elegir álbumes y copiarlo todo, permite todas las fotos: Permisos > Fotos y vídeos > Permitir todo.",
   "connectToServer": "Conéctate a tu servidor",
   "connectHint": "Introduce la dirección de tu servidor PhotoRack.",
   "serverUrl": "Dirección del servidor",

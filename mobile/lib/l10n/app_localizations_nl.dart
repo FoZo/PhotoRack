@@ -198,6 +198,13 @@ class AppLocalizationsNl extends AppLocalizations {
       'Toegang tot de fotobibliotheek is geweigerd. Sta dit toe in de systeeminstellingen.';
 
   @override
+  String get galleryLimitedTitle => 'De app ziet niet alle foto\'s';
+
+  @override
+  String get galleryLimitedText =>
+      'Android geeft alleen de foto\'s die je hebt geselecteerd, of geen. Sta alle foto\'s toe om albums te kiezen en alles te back-uppen: Rechten > Foto\'s en video\'s > Alles toestaan.';
+
+  @override
   String get connectToServer => 'Verbinden met je server';
 
   @override

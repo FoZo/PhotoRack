@@ -200,6 +200,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'L\'accesso alla libreria foto è stato negato. Consentilo nelle impostazioni di sistema.';
 
   @override
+  String get galleryLimitedTitle => 'L\'app non vede tutte le foto';
+
+  @override
+  String get galleryLimitedText =>
+      'Android le dà solo le foto selezionate, o nessuna. Per scegliere gli album e salvare tutto, consenti tutte le foto: Autorizzazioni > Foto e video > Consenti tutto.';
+
+  @override
   String get connectToServer => 'Connettiti al tuo server';
 
   @override

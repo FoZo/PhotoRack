@@ -197,6 +197,14 @@ class AppLocalizationsEl extends AppLocalizations {
       'Η πρόσβαση στη συλλογή φωτογραφιών απορρίφθηκε. Επιτρέψτε την στις ρυθμίσεις συστήματος.';
 
   @override
+  String get galleryLimitedTitle =>
+      'Η εφαρμογή δεν βλέπει όλες τις φωτογραφίες';
+
+  @override
+  String get galleryLimitedText =>
+      'Το Android της δίνει μόνο όσες φωτογραφίες επιλέξατε ή καμία. Για να επιλέξετε άλμπουμ και να αντιγραφούν όλα, επιτρέψτε όλες τις φωτογραφίες: Άδειες > Φωτογραφίες και βίντεο > Να επιτρέπονται όλες.';
+
+  @override
   String get connectToServer => 'Σύνδεση με τον διακομιστή σας';
 
   @override

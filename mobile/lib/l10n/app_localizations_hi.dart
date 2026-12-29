@@ -196,6 +196,13 @@ class AppLocalizationsHi extends AppLocalizations {
       'फ़ोटो लाइब्रेरी तक पहुँच की अनुमति नहीं मिली। सिस्टम सेटिंग में इसकी अनुमति दें।';
 
   @override
+  String get galleryLimitedTitle => 'ऐप सभी फ़ोटो नहीं देख पा रहा है';
+
+  @override
+  String get galleryLimitedText =>
+      'Android उसे केवल आपकी चुनी हुई फ़ोटो देता है, या कोई नहीं। एल्बम चुनने और सबका बैकअप लेने के लिए सभी फ़ोटो की अनुमति दें: अनुमतियां > फ़ोटो और वीडियो > सभी को अनुमति दें।';
+
+  @override
   String get connectToServer => 'अपने सर्वर से कनेक्ट करें';
 
   @override

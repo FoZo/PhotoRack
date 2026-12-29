@@ -208,6 +208,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'تم رفض الوصول إلى مكتبة الصور. اسمح به في إعدادات النظام.';
 
   @override
+  String get galleryLimitedTitle => 'لا يرى التطبيق كل الصور';
+
+  @override
+  String get galleryLimitedText =>
+      'يمنحه Android الصور التي اخترتها فقط، أو لا شيء. لاختيار الألبومات ونسخ كل شيء احتياطيًا، اسمح بكل الصور: الأذونات > الصور والفيديوهات > السماح بالكل.';
+
+  @override
   String get connectToServer => 'الاتصال بخادمك';
 
   @override

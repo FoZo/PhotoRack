@@ -203,6 +203,13 @@ class AppLocalizationsRu extends AppLocalizations {
       'Доступ к фотографиям запрещён. Разрешите его в настройках системы.';
 
   @override
+  String get galleryLimitedTitle => 'Приложение видит не все фото';
+
+  @override
+  String get galleryLimitedText =>
+      'Android даёт ему только выбранные вами фото или ни одного. Чтобы выбрать альбомы и копировать всё, разрешите доступ ко всем фото: Разрешения > Фото и видео > Разрешить все.';
+
+  @override
   String get connectToServer => 'Подключение к серверу';
 
   @override

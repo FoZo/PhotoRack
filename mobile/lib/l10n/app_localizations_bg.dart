@@ -2814,4 +2814,14 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get shareOpenAlbum => 'Отвори албума';
+
+  @override
+  String backupPhasePlaces(int done, int total) {
+    return 'Връщане на местоположението на снимките $done / $total';
+  }
+
+  @override
+  String backupPlacesDone(int count) {
+    return 'Снимки на сървъра с върнато местоположение: $count';
+  }
 }

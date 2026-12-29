@@ -2887,4 +2887,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shareOpenAlbum => 'Открыть альбом';
+
+  @override
+  String backupPhasePlaces(int done, int total) {
+    return 'Восстановление мест съёмки $done / $total';
+  }
+
+  @override
+  String backupPlacesDone(int count) {
+    return 'Фото на сервере с восстановленным местом съёмки: $count';
+  }
 }

@@ -2802,4 +2802,14 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get shareOpenAlbum => 'एल्बम खोलें';
+
+  @override
+  String backupPhasePlaces(int done, int total) {
+    return 'फ़ोटो का स्थान बहाल हो रहा है $done / $total';
+  }
+
+  @override
+  String backupPlacesDone(int count) {
+    return 'सर्वर पर जिन फ़ोटो का स्थान बहाल हुआ: $count';
+  }
 }

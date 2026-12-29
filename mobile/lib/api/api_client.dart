@@ -496,6 +496,24 @@ class ApiClient {
     return (existing: _arr(d['existing']).map((e) => '$e').toSet(), elsewhere: _arr(d['elsewhere']).map((e) => '$e').toSet());
   }
 
+  /// Which of these file sizes the server has a photo of that has no place (servers 1.17.1+; older
+  /// ones answer 404). See PlaceRestorer.
+  Future<Set<int>> placesCheck(List<int> sizes) async =>
+      _arr(_map(await _send('POST', '/backup/places/check', data: {'sizes': sizes}))['sizes']).whereType<num>().map((e) => e.toInt()).toSet();
+
+  /// Offers the original of a photo by the hashes of its blocks, then with the blocks asked for
+  /// (base64). Status: need ([blocks]), done, none.
+  Future<({String status, List<int> blocks})> placesRestore({
+    required int size,
+    required String sha1,
+    required int blockSize,
+    required List<String> blocks,
+    Map<String, String>? data,
+  }) async {
+    final d = _map(await _send('POST', '/backup/places/restore', data: {'size': size, 'sha1': sha1, 'blockSize': blockSize, 'blocks': blocks, 'data': ?data}));
+    return (status: '${d['status']}', blocks: _arr(d['blocks']).whereType<num>().map((e) => e.toInt()).toList());
+  }
+
   /// Summary of a backup run for the admin (servers 1.5.0+; older ones answer 404).
   Future<void> backupReport(Map<String, Object?> report) => _send('POST', '/backup/report', data: report);
 

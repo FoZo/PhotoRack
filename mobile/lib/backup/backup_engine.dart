@@ -10,8 +10,9 @@ import '../core/gallery_access.dart';
 import '../core/storage.dart';
 import 'backup_db.dart';
 import 'backup_logic.dart';
+import 'place_restore.dart';
 
-enum BackupPhase { idle, scanning, hashing, checking, uploading, finished, failed }
+enum BackupPhase { idle, scanning, hashing, checking, uploading, restoring, finished, failed }
 
 class BackupError {
   const BackupError(this.assetId, this.name, this.message);
@@ -35,6 +36,7 @@ class BackupProgress {
     this.uploadedThisRun = 0,
     this.alreadyThisRun = 0,
     this.placedThisRun = 0,
+    this.placesThisRun = 0,
   });
   final BackupPhase phase;
   final int total;
@@ -55,9 +57,12 @@ class BackupProgress {
   final int alreadyThisRun;
   final int placedThisRun;
 
+  /// Photos on the server that got their place back (see PlaceRestorer).
+  final int placesThisRun;
+
   int get remaining => total - backedUp < 0 ? 0 : total - backedUp;
   bool get running =>
-      phase == BackupPhase.scanning || phase == BackupPhase.hashing || phase == BackupPhase.checking || phase == BackupPhase.uploading;
+      phase == BackupPhase.scanning || phase == BackupPhase.hashing || phase == BackupPhase.checking || phase == BackupPhase.uploading || phase == BackupPhase.restoring;
   double get currentFraction => currentSize == 0 ? 0 : currentSent / currentSize;
 
   BackupProgress copyWith({
@@ -74,6 +79,7 @@ class BackupProgress {
     int? uploadedThisRun,
     int? alreadyThisRun,
     int? placedThisRun,
+    int? placesThisRun,
     bool clearCurrent = false,
   }) =>
       BackupProgress(
@@ -90,6 +96,7 @@ class BackupProgress {
         uploadedThisRun: uploadedThisRun ?? this.uploadedThisRun,
         alreadyThisRun: alreadyThisRun ?? this.alreadyThisRun,
         placedThisRun: placedThisRun ?? this.placedThisRun,
+        placesThisRun: placesThisRun ?? this.placesThisRun,
       );
 }
 
@@ -116,6 +123,33 @@ Future<List<AssetEntity>> gatherAssets(BackupConfig cfg) async {
   // newest first
   final list = byId.values.toList()..sort((a, b) => b.createDateTime.compareTo(a.createDateTime));
   return list;
+}
+
+/// Every photo and video of the phone, for [PlaceRestorer]: also those that are not in the backup,
+/// they may have been uploaded by hand. [checked] ones are left out.
+Future<List<PhonePhoto>> gatherForPlaces(BackupDb db) async {
+  final all = await PhotoManager.getAssetPathList(type: RequestType.common, onlyAll: true);
+  if (all.isEmpty) return const [];
+  final checked = await db.placesChecked();
+  final assets = <AssetInfo, AssetEntity>{};
+  final count = await all.first.assetCountAsync;
+  for (var start = 0; start < count; start += 500) {
+    for (final a in await all.first.getAssetListRange(start: start, end: start + 500)) {
+      final info = infoOf(a);
+      if (checked[a.id] != info.modified) assets[info] = a;
+    }
+  }
+  final recs = await db.getMany(assets.keys.map((e) => e.id));
+  return [
+    for (final MapEntry(key: info, value: a) in assets.entries)
+      PhonePhoto(
+        id: a.id,
+        modified: info.modified,
+        file: () => a.originFile,
+        size: recs[a.id]?.modified == info.modified ? recs[a.id]!.size : null,
+        sentAs: isDone(recs[a.id], info.modified) ? recs[a.id]!.sha1 : null,
+      ),
+  ];
 }
 
 AssetInfo infoOf(AssetEntity a) => AssetInfo(a.id, a.modifiedDateSecond ?? 0, a.type == AssetType.video);

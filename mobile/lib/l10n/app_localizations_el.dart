@@ -2841,4 +2841,14 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get shareOpenAlbum => 'Άνοιγμα άλμπουμ';
+
+  @override
+  String backupPhasePlaces(int done, int total) {
+    return 'Επαναφορά τοποθεσίας φωτογραφιών $done / $total';
+  }
+
+  @override
+  String backupPlacesDone(int count) {
+    return 'Φωτογραφίες στον διακομιστή με επαναφορά τοποθεσίας: $count';
+  }
 }

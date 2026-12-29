@@ -784,5 +784,7 @@
     }
   },
   "sharePickFolder": "Alege dosarul",
-  "shareOpenAlbum": "Deschide albumul"
+  "shareOpenAlbum": "Deschide albumul",
+  "backupPhasePlaces": "Se restaurează locația fotografiilor {done} / {total}",
+  "backupPlacesDone": "Fotografii de pe server cu locația restaurată: {count}"
 }

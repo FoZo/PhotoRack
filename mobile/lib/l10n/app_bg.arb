@@ -1383,5 +1383,24 @@
     }
   },
   "sharePickFolder": "Избор на папка",
-  "shareOpenAlbum": "Отвори албума"
+  "shareOpenAlbum": "Отвори албума",
+  "backupPhasePlaces": "Връщане на местоположението на снимките {done} / {total}",
+  "@backupPhasePlaces": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "backupPlacesDone": "Снимки на сървъра с върнато местоположение: {count}",
+  "@backupPlacesDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

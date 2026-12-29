@@ -2921,4 +2921,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shareOpenAlbum => 'فتح الألبوم';
+
+  @override
+  String backupPhasePlaces(int done, int total) {
+    return 'جارٍ استعادة مواقع الصور $done / $total';
+  }
+
+  @override
+  String backupPlacesDone(int count) {
+    return 'الصور التي استُعيد موقعها على الخادم: $count';
+  }
 }

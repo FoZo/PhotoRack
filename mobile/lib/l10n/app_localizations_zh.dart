@@ -2715,4 +2715,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shareOpenAlbum => '打开相册';
+
+  @override
+  String backupPhasePlaces(int done, int total) {
+    return '正在恢复照片位置 $done / $total';
+  }
+
+  @override
+  String backupPlacesDone(int count) {
+    return '服务器上已恢复位置的照片：$count';
+  }
 }

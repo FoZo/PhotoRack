@@ -2863,4 +2863,14 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get shareOpenAlbum => 'Deschide albumul';
+
+  @override
+  String backupPhasePlaces(int done, int total) {
+    return 'Se restaurează locația fotografiilor $done / $total';
+  }
+
+  @override
+  String backupPlacesDone(int count) {
+    return 'Fotografii de pe server cu locația restaurată: $count';
+  }
 }

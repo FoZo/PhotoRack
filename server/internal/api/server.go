@@ -79,7 +79,8 @@ type Server struct {
 	linkLock    *auth.Lockout
 	downloads   *downloadStore
 	upLocks     sync.Map
-	thumbFailed sync.Map // previews (md, lg) that failed, logged once each
+	placeMu     sync.Mutex // one photo gets its place back at a time
+	thumbFailed sync.Map   // previews (md, lg) that failed, logged once each
 	acl         aclCache
 	app         appCache
 	now         func() time.Time // test hook; nil = time.Now
@@ -612,6 +613,8 @@ func (s *Server) routes(r chi.Router) {
 	r.Post("/uploads/{id}/complete", s.authed(s.uploadComplete))
 	r.Delete("/uploads/{id}", s.authed(s.uploadDelete))
 	r.Post("/backup/check", s.authed(s.backupCheck))
+	r.Post("/backup/places/check", s.authed(s.placesCheck))
+	r.Post("/backup/places/restore", s.authed(s.placesRestore))
 	// vaults
 	r.Get("/vaults", s.authed(s.vaultsList))
 	r.Post("/vaults", s.authed(s.vaultsCreate))

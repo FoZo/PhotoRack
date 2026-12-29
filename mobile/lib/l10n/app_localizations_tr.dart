@@ -2814,4 +2814,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get shareOpenAlbum => 'Albümü aç';
+
+  @override
+  String backupPhasePlaces(int done, int total) {
+    return 'Fotoğrafların konumu geri yükleniyor $done / $total';
+  }
+
+  @override
+  String backupPlacesDone(int count) {
+    return 'Sunucuda konumu geri yüklenen fotoğraflar: $count';
+  }
 }

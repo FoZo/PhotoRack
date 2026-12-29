@@ -784,5 +784,7 @@
     }
   },
   "sharePickFolder": "选择文件夹",
-  "shareOpenAlbum": "打开相册"
+  "shareOpenAlbum": "打开相册",
+  "backupPhasePlaces": "正在恢复照片位置 {done} / {total}",
+  "backupPlacesDone": "服务器上已恢复位置的照片：{count}"
 }

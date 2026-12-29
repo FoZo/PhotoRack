@@ -784,5 +784,7 @@
     }
   },
   "sharePickFolder": "Επιλογή φακέλου",
-  "shareOpenAlbum": "Άνοιγμα άλμπουμ"
+  "shareOpenAlbum": "Άνοιγμα άλμπουμ",
+  "backupPhasePlaces": "Επαναφορά τοποθεσίας φωτογραφιών {done} / {total}",
+  "backupPlacesDone": "Φωτογραφίες στον διακομιστή με επαναφορά τοποθεσίας: {count}"
 }

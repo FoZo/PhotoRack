@@ -2824,4 +2824,14 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get shareOpenAlbum => 'Album openen';
+
+  @override
+  String backupPhasePlaces(int done, int total) {
+    return 'Locatie van foto\'s herstellen $done / $total';
+  }
+
+  @override
+  String backupPlacesDone(int count) {
+    return 'Foto\'s op de server met herstelde locatie: $count';
+  }
 }

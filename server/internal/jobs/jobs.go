@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -80,6 +81,7 @@ func (w *Workers) Run(ctx context.Context) {
 	start(w.thumbLoop)
 	start(w.hashLoop)
 	start(w.maintenanceLoop)
+	start(w.videoPlaces)
 	wg.Wait()
 }
 
@@ -352,6 +354,69 @@ func (w *Workers) hashLoop(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case <-time.After(5 * time.Millisecond):
+		}
+	}
+}
+
+// kvVideoPlaces is the id of the last video looked at by videoPlaces, or "done".
+const kvVideoPlaces = "video_places_read"
+
+// videoPlaces adds the place to videos indexed before 1.17.1, when it was not found in them. Only
+// the place: everything else about them, such as a corrected date, stays.
+func (w *Workers) videoPlaces(ctx context.Context) {
+	var at string
+	w.DB.R.QueryRowContext(ctx, `SELECT value FROM kv WHERE key=?`, kvVideoPlaces).Scan(&at)
+	if at == "done" || w.Tools == nil || w.Tools.FFprobe == "" {
+		return
+	}
+	last, _ := strconv.ParseInt(at, 10, 64)
+	save := func(v string) {
+		w.DB.W.ExecContext(ctx, `INSERT OR REPLACE INTO kv(key,value) VALUES(?,?)`, kvVideoPlaces, v)
+	}
+	found := 0
+	for n := 1; w.Load.Wait(ctx); n++ {
+		var id, mtime int64
+		var path, dir string
+		err := w.DB.R.QueryRowContext(ctx, `SELECT id,path,dir,mtime_ns FROM media WHERE id>? AND category=? AND lat IS NULL AND meta_state<>0 ORDER BY id LIMIT 1`,
+			last, media.CatVideo).Scan(&id, &path, &dir, &mtime)
+		if err == sql.ErrNoRows {
+			save("done")
+			w.Log.Info("places read from videos", "found", found)
+			return
+		}
+		if err != nil {
+			if !w.wait(ctx, time.Minute) {
+				return
+			}
+			continue
+		}
+		last = id
+		m := &media.Meta{}
+		media.ProbeVideo(ctx, w.Tools, w.abs(path), m)
+		if ctx.Err() != nil {
+			return
+		}
+		if m.Lat != nil {
+			if err := w.DB.Tx(ctx, func(tx *sql.Tx) error {
+				res, err := tx.ExecContext(ctx, `UPDATE media SET lat=?, lon=? WHERE id=? AND mtime_ns=? AND lat IS NULL`, *m.Lat, *m.Lon, id, mtime)
+				if err != nil {
+					return err
+				}
+				if c, _ := res.RowsAffected(); c == 0 || w.Geo == nil {
+					return nil
+				}
+				return w.Geo.Apply(ctx, tx, id, m.Lat, m.Lon)
+			}); err != nil {
+				w.Log.Warn("storing the place of a video failed", "id", id, "err", err)
+			} else {
+				found++
+				if w.OnChange != nil {
+					w.OnChange([]string{dir})
+				}
+			}
+		}
+		if n%50 == 0 {
+			save(strconv.FormatInt(last, 10))
 		}
 	}
 }

@@ -1537,5 +1537,24 @@
     }
   },
   "sharePickFolder": "Choose a folder",
-  "shareOpenAlbum": "Open album"
+  "shareOpenAlbum": "Open album",
+  "backupPhasePlaces": "Restoring the location of photos {done} / {total}",
+  "@backupPhasePlaces": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "backupPlacesDone": "Photos on the server with their location restored: {count}",
+  "@backupPlacesDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -2830,4 +2830,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get shareOpenAlbum => 'Album öffnen';
+
+  @override
+  String backupPhasePlaces(int done, int total) {
+    return 'Aufnahmeorte werden wiederhergestellt $done / $total';
+  }
+
+  @override
+  String backupPlacesDone(int count) {
+    return 'Fotos auf dem Server mit wiederhergestelltem Aufnahmeort: $count';
+  }
 }

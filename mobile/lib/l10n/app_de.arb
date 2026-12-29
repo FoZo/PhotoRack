@@ -784,5 +784,7 @@
     }
   },
   "sharePickFolder": "Ordner wählen",
-  "shareOpenAlbum": "Album öffnen"
+  "shareOpenAlbum": "Album öffnen",
+  "backupPhasePlaces": "Aufnahmeorte werden wiederhergestellt {done} / {total}",
+  "backupPlacesDone": "Fotos auf dem Server mit wiederhergestelltem Aufnahmeort: {count}"
 }

@@ -784,5 +784,7 @@
     }
   },
   "sharePickFolder": "Elegir carpeta",
-  "shareOpenAlbum": "Abrir álbum"
+  "shareOpenAlbum": "Abrir álbum",
+  "backupPhasePlaces": "Restaurando la ubicación de las fotos {done} / {total}",
+  "backupPlacesDone": "Fotos del servidor con la ubicación restaurada: {count}"
 }

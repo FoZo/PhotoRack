@@ -784,5 +784,7 @@
     }
   },
   "sharePickFolder": "اختيار مجلد",
-  "shareOpenAlbum": "فتح الألبوم"
+  "shareOpenAlbum": "فتح الألبوم",
+  "backupPhasePlaces": "جارٍ استعادة مواقع الصور {done} / {total}",
+  "backupPlacesDone": "الصور التي استُعيد موقعها على الخادم: {count}"
 }

@@ -213,6 +213,7 @@ class _BackupPageState extends ConsumerState<BackupPage> with AutomaticKeepAlive
       BackupPhase.hashing => l.backupPhaseHashing(p.step, p.stepTotal),
       BackupPhase.checking => l.backupPhaseChecking,
       BackupPhase.uploading => l.backupPhaseUploading(p.step, p.stepTotal),
+      BackupPhase.restoring => l.backupPhasePlaces(p.step, p.stepTotal),
       BackupPhase.finished => p.errors.isEmpty ? l.backupFinished : l.backupFinishedErrors(p.errors.length),
       BackupPhase.failed =>
         p.message == 'permission'
@@ -295,6 +296,10 @@ class _BackupPageState extends ConsumerState<BackupPage> with AutomaticKeepAlive
                   if (p.alreadyThisRun > 0 || (p.phase == BackupPhase.finished && p.uploadedThisRun > 0)) ...[
                     const SizedBox(height: 4),
                     Text(l.backupRunSummary(p.uploadedThisRun, p.alreadyThisRun), style: context.tt.bodySmall?.copyWith(color: context.cs.onSurfaceVariant)),
+                  ],
+                  if (p.placesThisRun > 0) ...[
+                    const SizedBox(height: 4),
+                    Text(l.backupPlacesDone(p.placesThisRun), style: context.tt.bodySmall?.copyWith(color: context.cs.onSurfaceVariant)),
                   ],
                   if (p.phase == BackupPhase.uploading && p.currentName != null) ...[
                     const SizedBox(height: 10),

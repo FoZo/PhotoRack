@@ -52,7 +52,7 @@ class BackupNotifications {
   Future<void> progress(BackupProgress p, String lang) async {
     if (!_ready) await init();
     final now = DateTime.now();
-    if (_last != null && now.difference(_last!).inMilliseconds < 1000 && p.phase == BackupPhase.uploading) return;
+    if (_last != null && now.difference(_last!).inMilliseconds < 1000 && (p.phase == BackupPhase.uploading || p.phase == BackupPhase.restoring)) return;
     _last = now;
     final l = _l(lang);
     final title = l.backupNotifTitle;
@@ -75,6 +75,10 @@ class BackupNotifications {
         body = l.backupNotifUploading(p.backedUp, p.total);
         max = p.total;
         value = p.backedUp;
+      case BackupPhase.restoring:
+        body = l.backupPhasePlaces(p.step, p.stepTotal);
+        max = p.stepTotal;
+        value = p.step;
       default:
         return;
     }
@@ -157,7 +161,7 @@ class BackupNotifications {
     await stopForeground();
     await _plugin.cancel(id: runId);
     if (failed && background && isTemporaryFailure(p.message)) return;
-    if (!failed && p.uploadedThisRun == 0 && p.alreadyThisRun == 0 && p.errors.isEmpty) {
+    if (!failed && p.uploadedThisRun == 0 && p.alreadyThisRun == 0 && p.placesThisRun == 0 && p.errors.isEmpty) {
       await clear();
       return;
     }
@@ -166,6 +170,8 @@ class BackupNotifications {
       title: l.backupNotifTitle,
       body: failed
           ? ((p.message ?? '').isEmpty ? l.backupNotifFailed : l.backupNotifFailedReason(errorCodeText(l, p.message!)))
+          : p.placesThisRun > 0 && p.uploadedThisRun == 0 && p.alreadyThisRun == 0 && p.errors.isEmpty
+          ? l.backupPlacesDone(p.placesThisRun)
           : p.alreadyThisRun > 0
           ? l.backupRunSummary(p.uploadedThisRun, p.alreadyThisRun) + (p.errors.isEmpty ? '' : ' · ${l.backupErrors(p.errors.length)}')
           : (p.errors.isEmpty ? l.backupNotifDone(p.uploadedThisRun) : l.backupNotifDoneErrors(p.uploadedThisRun, p.errors.length)),

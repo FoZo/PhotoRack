@@ -333,7 +333,15 @@ cannot be restored or purged by them.
 | Method | Path | Body | Response |
 |---|---|---|---|
 | POST | `/backup/check` | `{"sha1s":["...", ... up to 5000],"directory"?:"/personal/MobileBackup"}` | `{"existing":["..."],"placing":bool,"elsewhere"?:["..."]}` |
+| POST | `/backup/places/check` | `{"sizes":[4711, ... up to 5000]}` | `{"sizes":[...]}`: those of which the caller may edit a file that has no place (1.17.1+) |
+| POST | `/backup/places/restore` | `{"size","sha1","blockSize","blocks":["<sha1 of block 0>", ... up to 8192],"data"?:{"<block>":"<base64>"}}` | `{"status":"need","blocks":[0]}`, `{"status":"done","restored":n}` or `{"status":"none"}` (1.17.1+) |
 | POST | `/backup/report` | `{"device","folder","appVersion","status":"finished"\|"failed"\|"cancelled","message","onDevice","backedUp","uploaded","already","placed","failed","errors":[{"name","error"}] (at most 20),"startedAt","finishedAt"}` | 204; keeps the last run of each (user, device) for Admin -> Server status |
+
+`/backup/places/*` give photos their place back that the app sent before 1.17.0 with the place blanked
+out by Android. The app offers the original by the sha1 of its blocks (`blockSize` 4 KiB to 4 MiB), gets
+the numbers of the blocks that differ and sends the same request again with them in `data` (at most
+4 MiB). The server writes them only where its file has zeros (or a `free` box in a video) and only when
+the result has the given `sha1`; the item keeps its id, path, time, albums and faces.
 
 Without `directory`, `existing` lists the sha1s present anywhere in the caller's personal space (older
 apps). With `directory` and placing on (`placing:true`, Admin -> Server status -> Identical files), it

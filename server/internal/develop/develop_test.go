@@ -157,6 +157,27 @@ func TestRenderAdjustments(t *testing.T) {
 	}
 }
 
+// A barely tinted white stays white, whatever the color mixer does to its color.
+func TestHSLNearWhite(t *testing.T) {
+	all := func(v int) (a [8]int) {
+		for i := range a {
+			a[i] = v
+		}
+		return a
+	}
+	a := newHSLAdjust(HSL{Saturation: all(100), Luminance: all(-100)})
+	for _, c := range [][3]float32{{0.97, 0.97, 1}, {1, 0.97, 0.97}, {0.97, 1, 0.98}} {
+		r, g, b := a.apply(c[0], c[1], c[2])
+		if min(r, g, b) < 0.88 {
+			t.Errorf("%v became %.2f %.2f %.2f", c, r, g, b)
+		}
+	}
+	// A real color still gets much darker.
+	if r, g, b := a.apply(0.2, 0.4, 0.8); max(r, g, b) > 0.7 {
+		t.Errorf("blue became %.2f %.2f %.2f", r, g, b)
+	}
+}
+
 func TestEngineCachesPreview(t *testing.T) {
 	var calls atomic.Int32
 	e := NewEngine(func(ctx context.Context, src string, o Decode) (*Image, error) {

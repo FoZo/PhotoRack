@@ -1,10 +1,11 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../api/api'
 import { errorMessage } from '../api/client'
-import type { DevelopSettings, Media } from '../api/types'
+import type { DevelopRecipe, DevelopSettings, Media } from '../api/types'
 import { useI18n, type TKey } from '../i18n'
 import { IDENTITY, addPoint, isIdentity, movePoint, removePoint, sampleCurve, type CurvePoint } from '../lib/curve'
+import { BLACK_WHITE, COLOR_FILM, FUJIFILM, NEUTRAL, applyRecipe, lookOf, type Recipe } from '../lib/recipes'
 import { useDialogs } from '../state/confirm'
 import { DevelopView } from './DevelopView'
 import { Icon } from './Icon'
@@ -21,13 +22,6 @@ interface Props {
 
 const BANDS = ['red', 'orange', 'yellow', 'green', 'aqua', 'blue', 'purple', 'magenta'] as const
 const BAND_COLORS = ['#e53935', '#fb8c00', '#fdd835', '#43a047', '#00acc1', '#1e88e5', '#8e24aa', '#d81b60']
-
-export const NEUTRAL: DevelopSettings = {
-  temperature: 0, tint: 0, exposure: 0, contrast: 0, highlights: 0, shadows: 0, whites: 0, blacks: 0,
-  vibrance: 0, saturation: 0, sharpen: 0, denoise: 0,
-  curves: { rgb: [], r: [], g: [], b: [] },
-  hsl: { hue: [0, 0, 0, 0, 0, 0, 0, 0], saturation: [0, 0, 0, 0, 0, 0, 0, 0], luminance: [0, 0, 0, 0, 0, 0, 0, 0] },
-}
 
 type SliderKey = Exclude<keyof DevelopSettings, 'curves' | 'hsl'>
 type Channel = keyof DevelopSettings['curves']
@@ -188,6 +182,7 @@ export function Develop({ rawId, onClose, onSaved }: Props) {
         <div className="editor-side">
           {settings && (
             <>
+              <Recipes settings={settings} onApply={(look) => setSettings((s) => (s ? applyRecipe(s, look) : s))} />
               {GROUPS.map((g) => (
                 <section key={g.title}>
                   <h3>{t(g.title)}</h3>
@@ -257,6 +252,74 @@ export function Develop({ rawId, onClose, onSaved }: Props) {
         </div>
       </div>
     </div>
+  )
+}
+
+/** Ready-made looks and the user's own. Clicking the one in use takes it off again. */
+function Recipes({ settings, onApply }: { settings: DevelopSettings; onApply: (look: DevelopSettings) => void }) {
+  const { t } = useI18n()
+  const { confirm, prompt } = useDialogs()
+  const qc = useQueryClient()
+  const own = useQuery({ queryKey: ['develop-recipes'], queryFn: api.developRecipes })
+  const [error, setError] = useState<string | null>(null)
+  const look = lookOf(settings)
+  const plain = same(look, NEUTRAL)
+  const inUse = (r: Recipe) => !plain && same(look, lookOf(r.settings))
+
+  const change = async (run: () => Promise<unknown>) => {
+    try {
+      await run()
+      setError(null)
+    } catch (e) {
+      setError(errorMessage(e))
+    }
+    await qc.invalidateQueries({ queryKey: ['develop-recipes'] })
+  }
+  const save = async () => {
+    const name = (await prompt({ title: t('develop.recipeSave'), label: t('common.name'), confirmLabel: t('common.save') }))?.trim()
+    if (!name) return
+    if (own.data?.some((r) => r.name === name) && !(await confirm({ title: t('develop.recipeSave'), message: t('develop.recipeReplace', { name }), confirmLabel: t('common.save') }))) return
+    await change(() => api.developRecipeSave(name, forServer(look)))
+  }
+  const remove = async (r: DevelopRecipe) => {
+    if (await confirm({ title: t('common.delete'), message: t('develop.recipeDelete', { name: r.name }), confirmLabel: t('common.delete'), danger: true })) {
+      await change(() => api.developRecipeDelete(r.id))
+    }
+  }
+  const chip = (r: Recipe) => (
+    <button key={r.name} className={`chip${inUse(r) ? ' active' : ''}`} aria-pressed={inUse(r)} onClick={() => onApply(inUse(r) ? NEUTRAL : r.settings)}>
+      {r.name}
+    </button>
+  )
+  const group = (title: string, list: Recipe[]) => (
+    <div className="develop-recipes" role="group" aria-label={title}>
+      <h4>{title}</h4>
+      {list.map(chip)}
+    </div>
+  )
+  return (
+    <section>
+      <h3>{t('develop.recipes')}</h3>
+      {group('Fujifilm', FUJIFILM)}
+      {group(t('develop.recipesFilm'), COLOR_FILM)}
+      {group(t('develop.recipesBw'), BLACK_WHITE)}
+      <div className="develop-recipes" role="group" aria-label={t('develop.recipesOwn')}>
+        <h4>{t('develop.recipesOwn')}</h4>
+        {own.data?.map((r) => (
+          <span key={r.id} className="develop-own">
+            {chip(r)}
+            <button className="icon-btn" onClick={() => void remove(r)} aria-label={`${t('common.delete')}: ${r.name}`} title={t('common.delete')}>
+              <Icon name="close" />
+            </button>
+          </span>
+        ))}
+        <button className="btn small" onClick={() => void save()} disabled={plain}>
+          {t('develop.recipeSave')}
+        </button>
+      </div>
+      {(error || own.isError) && <p className="small-text" role="alert">{error ?? errorMessage(own.error)}</p>}
+      <p className="muted small-text">{t('develop.recipesHint')}</p>
+    </section>
   )
 }
 

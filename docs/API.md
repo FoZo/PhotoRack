@@ -213,6 +213,9 @@ visibility filter.
 | GET | `/media/{id}/develop` | RAW editor state of a RAW file: `{"name","settings":Settings,"saved":bool,"output":Media\|null}`, see "RAW editor" |
 | POST | `/media/{id}/develop/preview` | `{"settings":Settings}` -> `image/jpeg`, the settings rendered at 1600 px |
 | POST | `/media/{id}/develop/detail` | `{"settings":{...},"region":{"x":0.4,"y":0.3,"w":0.1,"h":0.1}}` (fractions of the image, at most 4096 px a side): that part rendered at full size, a JPEG (the editor's zoom). The first call for a file decodes it at full size; it is kept in memory for 3 minutes. Previews carry `X-Full-Size: WxH` |
+| GET | `/develop/recipes` | the caller's own recipes: `{"recipes":[{"id","name","settings":Settings}]}`, from 1.19.0. The built-in ones are part of the web app |
+| POST | `/develop/recipes` | `{"name","settings":Settings}` -> the recipe; one of the same name is replaced. Name of 1 to 60 characters, at most 200 recipes per user (else 400) |
+| DELETE | `/develop/recipes/{id}` | 204; 404 when it is not the caller's |
 | POST | `/media/{id}/develop` | `{"settings":Settings}` -> `{"media":Media,"replaced":bool}`: a full-size JPEG next to the RAW file |
 | PATCH | `/media/{id}` | `{"takenAt":"..."}` writes capture date into the file's metadata (exiftool), returns Media |
 

@@ -412,6 +412,13 @@ func (a *hslAdjust) apply(r, g, b float32) (float32, float32, float32) {
 	dh := a.hue[i]*w + a.hue[j]*(1-w)
 	ds := a.sat[i]*w + a.sat[j]*(1-w)
 	dl := a.lum[i]*w + a.lum[j]*(1-w)
+	// Near white the HSL saturation of a barely tinted pixel is high: without fading out there,
+	// highlights would get dark or colorful patches.
+	fade := min(1, 4*(1-l))
+	dl *= fade
+	if ds > 0 {
+		ds *= fade
+	}
 	h = float32(math.Mod(float64(h+dh)+360, 360))
 	s = clamp01(s * (1 + ds))
 	// Luminance acts in proportion to how colorful the pixel is, so near-greys stay put.

@@ -7,6 +7,18 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.19.0] - 2026-12-30
+
+### Added
+- RAW editor (site): recipes. One click gives the photo a look: Fujifilm's film simulations (Provia, Velvia, Astia,
+  Classic Chrome, Classic Negative, Eterna), color films (Kodachrome 64, Portra 160 and 400, Gold 200, Ektar 100,
+  Superia 400, CineStill 800T) and black and white (Acros, Acros + R, Tri-X 400, HP5 Plus). They are approximations
+  made with the editor's own sliders, which show what a recipe does and can be changed further.
+- Own recipes: "Save as recipe" keeps the current look under a name, for that user only, to use on other photos.
+
+### Fixed
+- RAW editor: the color mixer no longer makes dark or colorful patches in nearly white places.
+
 ## [1.18.1] - 2026-12-29
 
 ### Changed
@@ -692,6 +704,7 @@ All notable changes to PhotoRack are documented here. The format follows
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
 [Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.18.1...HEAD
+[1.19.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.19.0
 [1.18.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.18.1
 [1.18.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.18.0
 [1.17.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.17.1

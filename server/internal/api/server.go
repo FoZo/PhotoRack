@@ -588,6 +588,9 @@ func (s *Server) routes(r chi.Router) {
 	r.Post("/media/{id}/develop/preview", s.authed(s.developPreview))
 	r.Post("/media/{id}/develop/detail", s.authed(s.developDetail))
 	r.Post("/media/{id}/develop", s.authed(s.developSave))
+	r.Get("/develop/recipes", s.authed(s.recipesList))
+	r.Post("/develop/recipes", s.authed(s.recipeSave))
+	r.Delete("/develop/recipes/{id}", s.authed(s.recipeDelete))
 	r.Patch("/media/{id}", s.authed(s.mediaPatch))
 	// filesystem
 	r.Post("/fs/mkdir", s.authed(s.fsMkdir))

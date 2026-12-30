@@ -557,6 +557,13 @@ export interface DevelopSettings {
   hsl: { hue: number[]; saturation: number[]; luminance: number[] }
 }
 
+/** A look the user saved in the RAW editor. */
+export interface DevelopRecipe {
+  id: number
+  name: string
+  settings: DevelopSettings
+}
+
 export interface DevelopState {
   /** The RAW file's name. */
   name: string

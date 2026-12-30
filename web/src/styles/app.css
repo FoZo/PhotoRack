@@ -492,6 +492,10 @@ kbd { font-family: inherit; font-size: 0.8rem; border: 1px solid var(--border); 
 .develop-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
 .develop-tabs { gap: 6px; margin-bottom: 8px; align-items: center; }
 .develop-tabs .btn { margin-left: auto; }
+.develop-recipes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
+.develop-recipes h4 { width: 100%; margin: 0; font-size: 0.8rem; font-weight: 500; color: var(--muted); }
+.develop-recipes .chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.develop-own { display: inline-flex; align-items: center; max-width: 100%; min-width: 0; }
 .develop-curve { display: block; width: 100%; aspect-ratio: 1; background: var(--surface-2); border: 1px solid var(--border); border-radius: 4px; touch-action: none; cursor: crosshair; }
 .develop-grid line, .develop-diag { stroke: var(--border); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .develop-diag { stroke-dasharray: 3 3; }

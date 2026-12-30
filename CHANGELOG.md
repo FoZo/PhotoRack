@@ -7,6 +7,12 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.20.1] - 2026-12-30
+
+### Fixed
+- Administration: the list of users fits on the screen again. Password and two-step resets, switching off and deleting
+  are in the menu at the end of the row, and on wide screens the sections are a list beside the content.
+
 ## [1.20.0] - 2026-12-30
 
 ### Added
@@ -725,6 +731,7 @@ All notable changes to PhotoRack are documented here. The format follows
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
 [Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.18.1...HEAD
+[1.20.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.20.1
 [1.20.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.20.0
 [1.19.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.19.0
 [1.18.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.18.1

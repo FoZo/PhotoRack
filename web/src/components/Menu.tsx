@@ -9,6 +9,8 @@ export interface MenuItem {
   onClick: () => void
   danger?: boolean
   hidden?: boolean
+  /** Why it cannot be used now: shown as a tooltip on the switched-off item. */
+  disabledReason?: string | null
 }
 
 const GAP = 4
@@ -138,8 +140,11 @@ export function Menu({ items, label, trigger }: { items: MenuItem[]; label?: str
                 <button
                   role="menuitem"
                   className={i.danger ? 'danger' : ''}
+                  aria-disabled={i.disabledReason ? true : undefined}
+                  title={i.disabledReason ?? undefined}
                   onClick={(e) => {
                     e.stopPropagation()
+                    if (i.disabledReason) return
                     setOpen(false)
                     i.onClick()
                   }}

@@ -5,6 +5,7 @@ import { api } from '../api/api'
 import { errorMessage } from '../api/client'
 import type { User } from '../api/types'
 import { Dialog } from '../components/Dialog'
+import { Menu } from '../components/Menu'
 import { ErrorState, PageBar, Spinner } from '../components/common'
 import { ApiError } from '../api/client'
 import { auditLabel } from '../lib/audit'
@@ -40,28 +41,30 @@ export function AdminPage() {
   return (
     <div className="page scroll">
       <PageBar title={t('nav.admin')} />
-      <div className="tabs" role="tablist">
-        {tabs.map((k) => (
-          <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>
-            {t(`admin.tab.${k}`)}
-            {k === 'updates' && upd.available && <span className="badge fa" title={t('upd.badge')}>{upd.latest?.version}</span>}
-            {k === 'storage' && stor.data && stor.data.level !== 'ok' && <span className={`dot ${stor.data.level}`} aria-label={t(`stor.level.${stor.data.level}` as TKey)} />}
-          </button>
-        ))}
-      </div>
-      <div className="pad-x">
-        {tab === 'users' && <UsersTab />}
-        {tab === 'groups' && <GroupsTab />}
-        {tab === 'acl' && <AclTab />}
-        {tab === 'status' && <StatusTab />}
-        {tab === 'storage' && <StorageTab />}
-        {tab === 'backups' && <ServerBackupTab />}
-        {tab === 'updates' && <UpdatesTab />}
-        {tab === 'security' && <SecurityTab />}
-        {tab === 'login' && <LoginPageTab />}
-        {tab === 'films' && <FilmsTab />}
-        {tab === 'audit' && <AuditTab />}
-        <footer className="admin-footer muted small-text">{t('admin.footerVersion', { v: info.data?.version ?? '' })}{info.data?.commit ? ` (${info.data.commit})` : ''}</footer>
+      <div className="admin-layout">
+        <div className="tabs" role="tablist">
+          {tabs.map((k) => (
+            <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>
+              {t(`admin.tab.${k}`)}
+              {k === 'updates' && upd.available && <span className="badge fa" title={t('upd.badge')}>{upd.latest?.version}</span>}
+              {k === 'storage' && stor.data && stor.data.level !== 'ok' && <span className={`dot ${stor.data.level}`} aria-label={t(`stor.level.${stor.data.level}` as TKey)} />}
+            </button>
+          ))}
+        </div>
+        <div className="pad-x">
+          {tab === 'users' && <UsersTab />}
+          {tab === 'groups' && <GroupsTab />}
+          {tab === 'acl' && <AclTab />}
+          {tab === 'status' && <StatusTab />}
+          {tab === 'storage' && <StorageTab />}
+          {tab === 'backups' && <ServerBackupTab />}
+          {tab === 'updates' && <UpdatesTab />}
+          {tab === 'security' && <SecurityTab />}
+          {tab === 'login' && <LoginPageTab />}
+          {tab === 'films' && <FilmsTab />}
+          {tab === 'audit' && <AuditTab />}
+          <footer className="admin-footer muted small-text">{t('admin.footerVersion', { v: info.data?.version ?? '' })}{info.data?.commit ? ` (${info.data.commit})` : ''}</footer>
+        </div>
       </div>
     </div>
   )
@@ -119,33 +122,46 @@ function UsersTab() {
     const pw = await prompt({ title: t('admin.resetPassword'), label: t('admin.newPasswordFor', { name: u.username }), secret: true, validate: (v) => (v.length >= 10 ? null : t('settings.pwShort')) })
     if (pw) await patch(u, { password: pw }, t('common.saved'))
   }
+  const reset2fa = async (u: User) => {
+    if (await confirm({ title: t('admin.reset2fa'), message: t('admin.reset2faMsg', { name: u.username }), danger: true, confirmLabel: t('admin.reset2fa') })) await patch(u, { resetTotp: true }, t('common.saved'))
+  }
   if (q.isLoading) return <Spinner />
   if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />
   return (
     <div className="stack">
       <div><button className="btn primary" onClick={() => setEditing('new')}>{t('admin.createUser')}</button></div>
       <div className="table-wrap">
-        <table className="table">
-          <thead><tr><th>{t('common.username')}</th><th>{t('settings.displayName')}</th><th>{t('settings.role')}</th><th>{t('admin.userGroups')}</th><th>2FA</th><th>{t('settings.storage')}</th><th>{t('admin.created')}</th><th /></tr></thead>
+        <table className="table users-table">
+          <thead><tr><th>{t('common.username')}</th><th>{t('settings.role')}</th><th>{t('admin.userGroups')}</th><th>2FA</th><th>{t('settings.storage')}</th><th className="created">{t('admin.created')}</th><th /></tr></thead>
           <tbody>
             {(q.data ?? []).map((u) => (
               <tr key={u.id} className={u.disabled ? 'dim' : ''}>
-                <td data-label={t('common.username')}><strong>{u.username}</strong>{u.disabled && <span className="badge">{t('admin.disabled')}</span>}
-                  {u.fullAccess && u.fullAccessActive && <span className="badge fa" title={t('fa.badgeHint')}>{t('fa.badge')}</span>}
-                  {u.fullAccess && !u.fullAccessActive && <span className="badge fa-off" title={t('fa.how')}>{t('fa.inactiveBadge')}</span>}</td>
-                <td data-label={t('settings.displayName')}>{u.displayName}</td>
+                <td data-label={t('common.username')}>
+                  <div className="user-cell">
+                    <strong>{u.username}</strong>
+                    {u.displayName && u.displayName !== u.username && <span className="muted small-text">{u.displayName}</span>}
+                    {u.disabled && <span className="badge">{t('admin.disabled')}</span>}
+                    {u.fullAccess && u.fullAccessActive && <span className="badge fa" title={t('fa.badgeHint')}>{t('fa.badge')}</span>}
+                    {u.fullAccess && !u.fullAccessActive && <span className="badge fa-off" title={t('fa.how')}>{t('fa.inactiveBadge')}</span>}
+                  </div>
+                </td>
                 <td data-label={t('settings.role')}>{u.isAdmin ? t('settings.admin') : t('settings.user')}</td>
                 <td data-label={t('admin.userGroups')}>{(u.groups ?? []).length ? <span className="row wrap">{(u.groups ?? []).map((g) => <span key={g.id} className="chip static">{g.name}</span>)}</span> : <span className="muted">-</span>}</td>
                 <td data-label="2FA">{u.totpEnabled ? t('common.yes') : u.mfaEmail ? `${t('common.yes')} (${t('twostep.email')})` : t('common.no')}</td>
                 <td data-label={t('settings.storage')}>{formatBytes(u.usedBytes)}{u.quotaBytes ? ` / ${formatBytes(u.quotaBytes)}` : ''}</td>
-                <td data-label={t('admin.created')}>{date(u.createdAt)}</td>
-                <td className="actions wrap">
-                  <button className="btn small" onClick={() => setEditing(u)}>{t('admin.edit')}</button>
+                <td className="created" data-label={t('admin.created')}>{date(u.createdAt)}</td>
+                <td className="actions">
                   {meUser?.fullAccessActive && u.id !== meId && !u.isAdmin && !u.fullAccess && !u.disabled && <button className="btn small" onClick={() => void loginAs(u)}>{t('acting.button')}</button>}
-                  <button className="btn small" onClick={() => void patch(u, { disabled: !u.disabled })}>{u.disabled ? t('admin.enable') : t('admin.disable')}</button>
-                  <button className="btn small" onClick={() => void resetPw(u)}>{t('admin.resetPassword')}</button>
-                  {(u.totpEnabled || !!u.mfaEmail) && <button className="btn small" onClick={async () => { if (await confirm({ title: t('admin.reset2fa'), message: t('admin.reset2faMsg', { name: u.username }), danger: true, confirmLabel: t('admin.reset2fa') })) await patch(u, { resetTotp: true }, t('common.saved')) }}>{t('admin.reset2fa')}</button>}
-                  <button className="btn small danger" onClick={() => setDeleting(u)} disabled={!!whyNotDelete(u)} title={whyNotDelete(u) ?? undefined}>{t('common.delete')}</button>
+                  <button className="btn small" onClick={() => setEditing(u)}>{t('admin.edit')}</button>
+                  <Menu
+                    label={`${t('common.more')}: ${u.username}`}
+                    items={[
+                      { label: t('admin.resetPassword'), icon: 'lock', onClick: () => void resetPw(u) },
+                      { label: t('admin.reset2fa'), icon: 'shield', hidden: !u.totpEnabled && !u.mfaEmail, onClick: () => void reset2fa(u) },
+                      { label: u.disabled ? t('admin.enable') : t('admin.disable'), icon: 'user', onClick: () => void patch(u, { disabled: !u.disabled }) },
+                      { label: t('common.delete'), icon: 'trash', danger: true, disabledReason: whyNotDelete(u), onClick: () => setDeleting(u) },
+                    ]}
+                  />
                 </td>
               </tr>
             ))}

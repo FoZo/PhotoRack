@@ -10,10 +10,11 @@ All notable changes to PhotoRack are documented here. The format follows
 ## [1.19.0] - 2026-12-30
 
 ### Added
-- RAW editor (site): recipes. One click gives the photo a look: Fujifilm's film simulations (Provia, Velvia, Astia,
-  Classic Chrome, Classic Negative, Eterna), color films (Kodachrome 64, Portra 160 and 400, Gold 200, Ektar 100,
-  Superia 400, CineStill 800T) and black and white (Acros, Acros + R, Tri-X 400, HP5 Plus). They are approximations
-  made with the editor's own sliders, which show what a recipe does and can be changed further.
+- RAW editor (site): recipes. One click gives the photo the look of a film: 26 films of Fuji, Kodak, Ilford, Agfa,
+  Polaroid and Rollei from the public RawTherapee Film Simulation Collection (CC BY-SA 4.0), with a slider for the
+  strength, and six looks made with the editor's own sliders (Classic Chrome, Classic Negative, Eterna, Gold 200,
+  CineStill 800T, Acros + R).
+- An administrator can add more film looks from `.cube` or HaldCLUT files (sRGB), for all users of the server.
 - Own recipes: "Save as recipe" keeps the current look under a name, for that user only, to use on other photos.
 
 ### Fixed

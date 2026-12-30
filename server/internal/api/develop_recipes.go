@@ -109,7 +109,7 @@ func (s *Server) recipeDelete(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	if n, _ := res.RowsAffected(); n == 0 {
-		return &apiError{Status: 404, Code: "not_found", Msg: "not found"}
+		return errNotFound()
 	}
 	w.WriteHeader(204)
 	return nil

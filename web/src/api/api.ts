@@ -2,7 +2,7 @@ import { API, handleStatus, parseError, request } from './client'
 import type { Scope } from '../lib/scope'
 import type {
   AclEntry, AclRuleInput, AdminSettings, ProcessingSettings, ProcessingStatus, DedupeSettings, DedupeStatus, DedupeJob, BackupDevice, BackupRestore, BackupRun, BackupSnapshot, BackupTask, BackupTaskNew, BackupTaskSettings, ServerBackup, CoverFolder, AdminStatus, StorageStatus, Album, AlbumFolder, AlbumImport, AlbumShare, Folder, AllowedIps, AppInfo, AuditEntry, NotifyChannelInput, NotifyEvent, PowAnswer, SecuritySettings, SecurityStatus, Bucket, BrowseResult, ConflictPolicy,
-  DevelopRecipe, DevelopSettings, DevelopState, EditOp, EffectiveAccess, Face, FormatsResponse, Group, GroupRef, LoginResponse, MapPoint, Media, MediaDetail, MetaInfo,
+  DevelopRecipe, DevelopSettings, DevelopState, EditOp, EffectiveAccess, Face, FilmLook, FormatsResponse, Group, GroupRef, LoginResponse, MapPoint, Media, MediaDetail, MetaInfo,
   MeResponse, Memory, MoveResult, Person, PlaceCountry, CastLinkInfo, PlaybackInfo,
   VideoQuality, PublicInfo, PublicLink, ReceivedShare, Right,
   PrivacyInfo, SessionInfo, Settings, Share, TrashItem, User, UserRef, Vault, VaultBrowse, VaultItem, ExifDetail, NameSuggestion, InboxItem, PasskeyInfo,
@@ -110,6 +110,9 @@ export const api = {
   develop: (id: number) => request<DevelopState>(`/media/${id}/develop`),
   developSave: (id: number, settings: DevelopSettings) =>
     request<{ media: Media; replaced: boolean }>(`/media/${id}/develop`, { method: 'POST', body: { settings } }),
+  films: async () => (await request<{ films: FilmLook[] }>('/develop/films')).films,
+  filmAdd: (file: File) => request<FilmLook>('/develop/films', { method: 'POST', raw: file, query: { name: file.name } }),
+  filmDelete: (id: string) => j<void>('DELETE', `/develop/films/${id}`),
   developRecipes: async () => (await request<{ recipes: DevelopRecipe[] }>('/develop/recipes')).recipes,
   developRecipeSave: (name: string, settings: DevelopSettings) => j<DevelopRecipe>('POST', '/develop/recipes', { name, settings }),
   developRecipeDelete: (id: number) => j<void>('DELETE', `/develop/recipes/${id}`),

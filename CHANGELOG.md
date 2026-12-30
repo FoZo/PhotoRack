@@ -7,6 +7,24 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.20.0] - 2026-12-30
+
+### Added
+- Administration, Users: "Sign in as…" opens the site as that user sees it, with their folders, albums and people,
+  and changes are made on their behalf. For administrators with active full access, and not for other administrators.
+  A band on top leads back to the own account. It ends after 8 hours at the latest, and everything is in the audit
+  log under both names. Locked vaults, the password and the sign-in settings of the user stay out of reach.
+
+### Changed
+- Full access also works when signed in with a passkey, without an authenticator app. Whoever is signed in with a
+  passkey since before this version has to sign in once more.
+- An account with full access and a passkey, but without two-step verification, can change its sign-in settings only
+  when signed in with the passkey.
+- `photorack user reset-2fa` also removes the passkeys of the account.
+
+### Fixed
+- The built-in folders "All users", "Personal", "Shared" and "Shared with me" are shown in the language of the user.
+
 ## [1.19.0] - 2026-12-30
 
 ### Added
@@ -705,6 +723,7 @@ All notable changes to PhotoRack are documented here. The format follows
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
 [Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.18.1...HEAD
+[1.20.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.20.0
 [1.19.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.19.0
 [1.18.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.18.1
 [1.18.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.18.0

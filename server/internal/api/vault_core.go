@@ -630,7 +630,7 @@ func (s *Server) vaultSecretGate(r *http.Request, rec *vaultRec, kind string) (f
 		if m.lockVault.Fail(vkey) {
 			s.Log.Warn("vault unlock locked out", "vault", rec.ID, "kind", kind)
 		}
-		s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "vault_unlock_failed", "vault:"+strconv.FormatInt(rec.ID, 10), kind)
+		s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "vault_unlock_failed", "vault:"+strconv.FormatInt(rec.ID, 10), kind)
 	}, nil
 }
 
@@ -725,7 +725,7 @@ func (s *Server) unwrapSecret(ctx context.Context, d *vault.Descriptor, in vault
 
 func (s *Server) vaultAudit(r *http.Request, action string, rec *vaultRec) {
 	rq := getReq(r)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, action, "vault:"+strconv.FormatInt(rec.ID, 10), "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, action, "vault:"+strconv.FormatInt(rec.ID, 10), "")
 }
 
 // vaultAbs resolves the verified absolute directory of a vault.

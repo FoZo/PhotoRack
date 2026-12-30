@@ -86,6 +86,11 @@ func (s *Server) browse(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
+	lang := q.Get("lang")
+	if lang == "" {
+		lang = rq.User.Settings.Language
+	}
+	res.localizeRoots(lang)
 	writeJSON(w, 200, res)
 	return nil
 }

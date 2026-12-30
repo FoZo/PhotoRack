@@ -170,7 +170,7 @@ func (s *Server) adminGroupsCreate(w http.ResponseWriter, r *http.Request) error
 	}
 	s.invalidateACL()
 	rq := getReq(r)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "admin_group_create", name, "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "admin_group_create", name, "")
 	gs, err := s.loadGroups(r.Context(), gid)
 	if err != nil || len(gs) == 0 {
 		return err
@@ -247,7 +247,7 @@ func (s *Server) adminGroupsPatch(w http.ResponseWriter, r *http.Request) error 
 	s.invalidateACL()
 	s.Hub.NotifyAll([]string{"/", "/with-me", "/shared"})
 	rq := getReq(r)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "admin_group_update", strconv.FormatInt(id, 10), "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "admin_group_update", strconv.FormatInt(id, 10), "")
 	gs, err := s.loadGroups(r.Context(), id)
 	if err != nil || len(gs) == 0 {
 		return err
@@ -275,7 +275,7 @@ func (s *Server) adminGroupsDelete(w http.ResponseWriter, r *http.Request) error
 	s.invalidateACL()
 	s.Hub.NotifyAll([]string{"/", "/with-me", "/shared"})
 	rq := getReq(r)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "admin_group_delete", strconv.FormatInt(id, 10), "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "admin_group_delete", strconv.FormatInt(id, 10), "")
 	w.WriteHeader(204)
 	return nil
 }

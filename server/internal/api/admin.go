@@ -92,9 +92,9 @@ func (s *Server) adminUsersCreate(w http.ResponseWriter, r *http.Request) error 
 	}
 	s.Scan.WatchTree("users/" + u.Username)
 	rq := getReq(r)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "admin_user_create", u.Username, "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "admin_user_create", u.Username, "")
 	if isAdmin {
-		s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "admin_granted", u.Username, "")
+		s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "admin_granted", u.Username, "")
 	}
 	writeJSON(w, 201, s.userOut(r, u))
 	return nil
@@ -225,14 +225,14 @@ func (s *Server) adminUsersPatch(w http.ResponseWriter, r *http.Request) error {
 		if *p.IsAdmin {
 			act = "admin_granted"
 		}
-		s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, act, u.Username, "")
+		s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, act, u.Username, "")
 	}
 	if fullAccess != nil && *fullAccess != u.FullAccess {
 		act := "full_access_revoked"
 		if *fullAccess {
 			act = "full_access_granted"
 		}
-		s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, act, u.Username, "")
+		s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, act, u.Username, "")
 		if s.Faces != nil {
 			s.Faces.MarkUserDirty(r.Context(), u.ID)
 		}
@@ -257,12 +257,12 @@ func (s *Server) adminUsersPatch(w http.ResponseWriter, r *http.Request) error {
 			return err
 		}
 		revoke = true
-		s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "admin_password_reset", u.Username, "")
+		s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "admin_password_reset", u.Username, "")
 	}
 	if resetTotp {
 		s.Auth.DisableTOTP(r.Context(), u.ID)
 		revoke = true
-		s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "admin_totp_reset", u.Username, "")
+		s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "admin_totp_reset", u.Username, "")
 	}
 	if newPw != "" || resetTotp {
 		// A reset after a lost phone or a stolen password: the passkeys may be on that phone.
@@ -273,7 +273,7 @@ func (s *Server) adminUsersPatch(w http.ResponseWriter, r *http.Request) error {
 	if revoke {
 		s.Auth.RevokeOthers(r.Context(), u.ID, "")
 	}
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "admin_user_update", u.Username, "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "admin_user_update", u.Username, "")
 	nu, err := s.Auth.GetUser(r.Context(), u.ID)
 	if err != nil {
 		return err
@@ -314,7 +314,7 @@ func (s *Server) adminUsersDelete(w http.ResponseWriter, r *http.Request) error 
 		s.Scan.RemovePath(r.Context(), rel)
 	}
 	s.invalidateACL()
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "admin_user_delete", u.Username, r.URL.Query().Get("deleteFiles"))
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "admin_user_delete", u.Username, r.URL.Query().Get("deleteFiles"))
 	w.WriteHeader(204)
 	return nil
 }
@@ -384,7 +384,7 @@ func (s *Server) adminRescan(w http.ResponseWriter, r *http.Request) error {
 		return errConflict("a rescan is already queued")
 	}
 	rq := getReq(r)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "admin_rescan", rel, "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "admin_rescan", rel, "")
 	w.WriteHeader(202)
 	return nil
 }

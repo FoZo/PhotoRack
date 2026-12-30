@@ -253,7 +253,7 @@ func (s *Server) developSave(w http.ResponseWriter, r *http.Request) error {
 		it.ID, string(js), id, rq.User.ID, time.Now().Unix()); err != nil {
 		return err
 	}
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "media_develop", destRel, it.Path)
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "media_develop", destRel, it.Path)
 	s.Hub.Publish([]string{it.Dir})
 	m, err := s.reload(r, ia.A, id)
 	if err != nil {

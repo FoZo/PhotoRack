@@ -183,7 +183,7 @@ func (s *Server) albumFolderAdd(w http.ResponseWriter, r *http.Request) error {
 	}
 	s.touchAlbum(r.Context(), alb.ID)
 	rq := getReq(r)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "album_folder_add", strconv.FormatInt(alb.ID, 10), t.Rel)
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "album_folder_add", strconv.FormatInt(alb.ID, 10), t.Rel)
 	var marks map[string]bool
 	e, _ := s.albumFolderEntry(r.Context(), a, oa, folderFilterFor(rq.User), albumSrc{ID: id, Path: t.Rel, Recursive: in.Recursive}, oa == nil, false, &marks)
 	writeJSON(w, status, e)

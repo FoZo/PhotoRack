@@ -299,7 +299,7 @@ func (s *Server) restoreOriginal(r *http.Request, it *library.Item, abs string, 
 	s.Jobs.Wake()
 	s.mergeUpload(it.ID, it.Path, in.SHA1)
 	rq := getReq(r)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "place_restored", it.Path, "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "place_restored", it.Path, "")
 	return true, nil
 }
 

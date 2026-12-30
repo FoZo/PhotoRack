@@ -179,7 +179,7 @@ func (s *Server) vaultUploadComplete(w http.ResponseWriter, r *http.Request, u *
 		}
 	}
 	st.Flush()
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "vault_upload", "vault:"+strconv.FormatInt(rec.ID, 10), "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "vault_upload", "vault:"+strconv.FormatInt(rec.ID, 10), "")
 	writeJSON(w, 200, map[string]any{"status": "done", "vaultItem": s.vaultItemOut(r, rec, st, *it)})
 	return nil
 }

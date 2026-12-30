@@ -332,7 +332,7 @@ func (s *Server) albumsImport(w http.ResponseWriter, r *http.Request) error {
 				if forUser != "" {
 					detail += " (for " + forUser + ")"
 				}
-				s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "album_create", strconv.FormatInt(o.AlbumID, 10), detail)
+				s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "album_create", strconv.FormatInt(o.AlbumID, 10), detail)
 			}
 		}
 		out = append(out, o)

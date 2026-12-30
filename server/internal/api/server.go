@@ -152,6 +152,18 @@ type Req struct {
 	acc     *vfs.Access
 }
 
+// actor is the user name for the audit log. While an administrator is signed in as the user, it
+// names both: "maria (by admin)".
+func (rq *Req) actor() string {
+	if rq.User == nil {
+		return ""
+	}
+	if rq.Session != nil && rq.Session.By != nil {
+		return rq.User.Username + " (by " + rq.Session.By.Username + ")"
+	}
+	return rq.User.Username
+}
+
 func getReq(r *http.Request) *Req {
 	if v, ok := r.Context().Value(reqKey).(*Req); ok {
 		return v
@@ -430,7 +442,11 @@ func (s *Server) authed(next handlerFn) http.HandlerFunc {
 		if err != nil {
 			return err
 		}
-		if s.Cfg.Require2FA && !rq.User.HasMFA() {
+		if rq.Session.By != nil {
+			if err := actingAllowed(r); err != nil {
+				return err
+			}
+		} else if s.Cfg.Require2FA && !rq.User.HasMFA() {
 			p := r.URL.Path
 			if !strings.HasPrefix(p, "/api/v1/auth/") && !strings.HasPrefix(p, "/api/v1/meta/") {
 				return &apiError{Status: 403, Code: "mfa_enrollment_required", Msg: "two-factor enrollment required"}
@@ -459,6 +475,12 @@ func (s *Server) authenticate(r *http.Request) (*Req, error) {
 		return nil, errUnauthorized()
 	}
 	ip := s.clientIP(r)
+	if sess.By != nil { // the administrator's addresses count, not the user's
+		if !sess.By.IPAllowed(ip) {
+			return nil, errIPNotAllowed()
+		}
+		return &Req{User: u, Session: sess, Bearer: bearer, IP: ip}, nil
+	}
 	if s.sessionIPDenied(u, sess, ip) {
 		return nil, errIPNotAllowed()
 	}
@@ -534,6 +556,7 @@ func (s *Server) routes(r chi.Router) {
 	r.Delete("/auth/passkeys/{id}", s.authed(s.passkeyDelete))
 	r.Post("/auth/logout", s.authed(s.logout))
 	r.Get("/auth/me", s.authed(s.me))
+	r.Post("/auth/login-as/end", s.h(s.loginAsEnd))
 	r.Post("/auth/password", s.authed(s.changePassword))
 	r.Post("/auth/totp/setup", s.authed(s.totpSetup))
 	r.Post("/auth/totp/enable", s.authed(s.totpEnable))
@@ -710,6 +733,7 @@ func (s *Server) routes(r chi.Router) {
 	r.Post("/admin/users", s.adminOnly(s.adminUsersCreate))
 	r.Patch("/admin/users/{id}", s.adminOnly(s.adminUsersPatch))
 	r.Delete("/admin/users/{id}", s.adminOnly(s.adminUsersDelete))
+	r.Post("/admin/users/{id}/login-as", s.adminOnly(s.loginAs))
 	r.Get("/admin/groups", s.adminOnly(s.adminGroupsList))
 	r.Post("/admin/groups", s.adminOnly(s.adminGroupsCreate))
 	r.Patch("/admin/groups/{id}", s.adminOnly(s.adminGroupsPatch))

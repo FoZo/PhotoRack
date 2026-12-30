@@ -437,7 +437,7 @@ func (s *Server) albumsCreate(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	rq := getReq(r)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "album_create", strconv.FormatInt(id, 10), name)
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "album_create", strconv.FormatInt(id, 10), name)
 	alb, err := s.loadAlbum(r.Context(), id)
 	if err != nil {
 		return err
@@ -553,7 +553,7 @@ func (s *Server) albumDelete(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	rq := getReq(r)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "album_delete", strconv.FormatInt(alb.ID, 10), "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "album_delete", strconv.FormatInt(alb.ID, 10), "")
 	w.WriteHeader(204)
 	return nil
 }
@@ -742,7 +742,7 @@ func (s *Server) albumSharesCreate(w http.ResponseWriter, r *http.Request) error
 	}
 	s.touchAlbum(r.Context(), alb.ID)
 	rq := getReq(r)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "album_share", strconv.FormatInt(alb.ID, 10), in.Permission)
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "album_share", strconv.FormatInt(alb.ID, 10), in.Permission)
 	if status == 201 {
 		var to []int64
 		if in.Username != nil {
@@ -846,7 +846,7 @@ func (s *Server) albumDownload(w http.ResponseWriter, r *http.Request, albumID i
 	if err != nil {
 		return err
 	}
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "download_zip", "album:"+strconv.FormatInt(albumID, 10), "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "download_zip", "album:"+strconv.FormatInt(albumID, 10), "")
 	writeJSON(w, 200, map[string]string{"url": "/api/v1/fs/download/" + tok})
 	return nil
 }

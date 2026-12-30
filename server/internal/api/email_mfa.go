@@ -72,6 +72,9 @@ func (s *Server) emailMFASetup(w http.ResponseWriter, r *http.Request) error {
 	if rq.User.HasMFA() {
 		return errConflict("two-factor authentication is already enabled")
 	}
+	if err := needsPasskey(rq.User); err != nil {
+		return err
+	}
 	addr := auth.NormalizeEmail(in.Email)
 	if addr == "" {
 		return errBad("invalid e-mail address")
@@ -108,7 +111,7 @@ func (s *Server) emailMFAEnable(w http.ResponseWriter, r *http.Request) error {
 	}
 	// Like the app: the other sessions were made without the second factor.
 	s.Auth.RevokeOthers(r.Context(), rq.User.ID, rq.Session.ID)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "email_mfa_enabled", "", "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "email_mfa_enabled", "", "")
 	writeJSON(w, 200, map[string]any{"recoveryCodes": codes})
 	return nil
 }

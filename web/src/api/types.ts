@@ -23,11 +23,12 @@ export interface User {
   quotaBytes: number | null
   usedBytes: number
   groups?: GroupRef[]
+  hasPasskey?: boolean
   /** The only addresses the account may be used from; empty = everywhere. */
   allowedIps?: string[]
   /** Superuser flag set (see "Full access" in ARCHITECTURE.md). */
   fullAccess?: boolean
-  /** Flag set AND TOTP enabled, i.e. actually effective. */
+  /** Actually effective: signed in with a passkey, or the authenticator app is on. */
   fullAccessActive?: boolean
 }
 
@@ -241,6 +242,8 @@ export interface MeResponse {
   user: User
   enrollmentRequired: boolean
   settings: Settings
+  /** The administrator who is signed in as this user. */
+  actingBy?: { username: string; displayName: string } | null
 }
 
 export interface LoginResponse {

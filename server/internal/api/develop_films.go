@@ -146,7 +146,7 @@ func (s *Server) filmAdd(w http.ResponseWriter, r *http.Request) error {
 	if err := tx.Commit(); err != nil {
 		return err
 	}
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "film_add", name, "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "film_add", name, "")
 	writeJSON(w, 200, filmJSON{ID: "own:" + strconv.FormatInt(id, 10), Name: name, Group: "own"})
 	return nil
 }
@@ -165,7 +165,7 @@ func (s *Server) filmDelete(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	rq := getReq(r)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "film_delete", name, "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "film_delete", name, "")
 	w.WriteHeader(204)
 	return nil
 }

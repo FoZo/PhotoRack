@@ -19,7 +19,8 @@ import { SharedWithMePage } from './pages/Sharing'
 import { TimelinePage } from './pages/Timeline'
 import { TrashPage } from './pages/Trash'
 import { VaultPage } from './pages/VaultPage'
-import { useMe } from './state/auth'
+import type { MeResponse } from './api/types'
+import { endActing, ME_KEY, useMe } from './state/auth'
 import { setColors } from './state/theme'
 import { ItemActionsProvider } from './state/itemActions'
 import { vaultSession } from './state/vaultSession'
@@ -55,6 +56,10 @@ function Handlers() {
     setAuthHandlers({
       onUnauthorized: () => {
         if (loc.pathname.startsWith('/s/') || loc.pathname === '/login') return
+        if (qc.getQueryData<MeResponse>(ME_KEY)?.actingBy) { // the session as another user ran out
+          void endActing().catch(() => navigate('/login', { replace: true }))
+          return
+        }
         vaultSession.clearAll()
         qc.removeQueries({ predicate: (q) => q.queryKey[0] !== 'formats' })
         navigate(`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`, { replace: true })

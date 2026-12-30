@@ -187,7 +187,7 @@ func (s *Server) fsMkdir(w http.ResponseWriter, r *http.Request) error {
 	}
 	s.Scan.WatchTree(t.Rel)
 	s.Hub.Publish([]string{parentRel(t.Rel)})
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "mkdir", t.Rel, "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "mkdir", t.Rel, "")
 	fj, err := s.folderFor(r.Context(), folderFilterFor(rq.User), a, t.Rel, t.Virtual, name, map[string]bool{}, t.Root)
 	if err != nil {
 		return err
@@ -238,7 +238,7 @@ func (s *Server) fsRename(w http.ResponseWriter, r *http.Request) error {
 	if err := s.renameIndexed(r.Context(), t.Rel, newRel); err != nil {
 		return err
 	}
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "rename", t.Rel, newName)
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "rename", t.Rel, newName)
 	writeJSON(w, 200, map[string]string{"path": path.Dir(t.Virtual) + "/" + newName})
 	if path.Dir(t.Virtual) == "/" {
 		return nil
@@ -457,7 +457,7 @@ func (s *Server) fsMove(move bool) handlerFn {
 					s.Log.Error("rename index failed", "from", st.Rel, "to", destRel, "err", err)
 				}
 				changed[parentRel(st.Rel)] = true
-				s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "move", st.Rel, destRel)
+				s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "move", st.Rel, destRel)
 			} else {
 				if err := copyTree(sabs, destAbs, s.readFilter(a)); err != nil {
 					os.RemoveAll(destAbs)
@@ -519,7 +519,7 @@ func (s *Server) fsDelete(w http.ResponseWriter, r *http.Request) error {
 		}
 		n++
 		dirs = append(dirs, parentRel(t.Rel))
-		s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "delete", t.Rel, "")
+		s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "delete", t.Rel, "")
 	}
 	if n == 0 && firstErr != nil {
 		return firstErr
@@ -563,7 +563,7 @@ func (s *Server) fsDownload(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	rq := getReq(r)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "download_zip", strconv.Itoa(len(in.Paths))+" paths", "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "download_zip", strconv.Itoa(len(in.Paths))+" paths", "")
 	writeJSON(w, 200, map[string]string{"url": "/api/v1/fs/download/" + tok})
 	return nil
 }

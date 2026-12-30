@@ -104,6 +104,11 @@ function pluralKey(l: Lang, base: PluralBase, n: number): TKey {
   return `${base}_${n === 1 ? 'one' : 'other'}` as TKey // English
 }
 
+/** The language on screen, for requests whose answer holds names in it. */
+export function globalLang(): Lang {
+  return currentLang
+}
+
 /** Translates outside React (API error messages). Follows the language of the provider. */
 export function tGlobal(key: TKey, params?: Params): string {
   return interpolate(lookup(currentLang, key), params)

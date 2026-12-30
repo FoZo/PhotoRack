@@ -131,13 +131,22 @@ The API never exposes real disk paths. Everything is addressed with *virtual pat
   the entire library, including every user's personal space, exposed as virtual paths
   `/users/<username>/...` (real `users/<username>/...`); `/users` lists all users' spaces and
   appears in the browse root only for them. It is effective ONLY while the account has TOTP
-  enabled (otherwise the flag is dormant and the UI explains why). It can be granted/revoked only
+  enabled or in a session made with a passkey (`sessions.passkey`); otherwise the flag is dormant
+  and the UI explains why. An account secured by a passkey only cannot change its second factor or
+  passkeys from a password session (`passkey_needed`), or the password alone would lead there. It can be granted/revoked only
   by another effective full-access user or the CLI (`photorack user full-access <name> on|off`);
   the bootstrap admin gets it. A full-access user can never remove it from the last remaining
   full-access account through the API. Entering another user's space is audit-logged
   (`private_space_access`, at most once per target user per session per hour), as are
   grants/revocations. Every user can see which accounts have full access (`/meta/privacy`).
   Listing scope `library` (whole library) is available only to full-access users.
+- **Signing in as another user**: an administrator with effective full access can open the site as
+  an ordinary user (not another administrator or full-access account) and change things in their
+  place. It is a session of that user with `sessions.parent_id` = the administrator's own session:
+  it ends with it, after 8 hours, and at the next request once `auth.CanActAs` no longer holds. The
+  administrator's cookie waits in `<session cookie>_own`. Password, second factor, passkeys,
+  sessions, allowed addresses and vaults stay out of reach. The audit log has `login_as` /
+  `login_as_end`, and writes `user (by admin)` for what is done meanwhile.
   Details: media ids of any user's files are accessible (the returned `path` is `/users/<name>/...`
   unless it is the caller's own file, which stays `/personal/...`); uploads into another user's
   space are not counted against any quota; the trash lists, restores and purges the items of ALL

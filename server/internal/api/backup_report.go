@@ -168,7 +168,7 @@ func (s *Server) ensureBackupFolder(r *http.Request, folder string) error {
 	if created != "" {
 		s.Scan.WatchTree(created)
 		s.Hub.Publish([]string{parentRel(created)})
-		s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "mkdir", created, "")
+		s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "mkdir", created, "")
 	}
 	return nil
 }

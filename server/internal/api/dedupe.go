@@ -132,7 +132,7 @@ func (s *Server) placeExisting(w http.ResponseWriter, r *http.Request, a *vfs.Ac
 				s.DB.W.ExecContext(r.Context(), `UPDATE media SET sha1=? WHERE id=?`, sum, id)
 				s.Jobs.MetaNow(r.Context(), id)
 				s.Jobs.Wake()
-				s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "upload_placed", rel, string(method)+" "+c.Path)
+				s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "upload_placed", rel, string(method)+" "+c.Path)
 				m, err := s.reload(r, a, id)
 				if err != nil {
 					return false, err
@@ -247,7 +247,7 @@ func (s *Server) adminDedupePut(w http.ResponseWriter, r *http.Request) error {
 	}
 	s.Dupes.Set(in)
 	rq := getReq(r)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "admin_dedupe", "", "mode="+in.Mode+" copy="+strconv.FormatBool(in.AllowCopy)+" mergeUploads="+strconv.FormatBool(in.MergeUploads))
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "admin_dedupe", "", "mode="+in.Mode+" copy="+strconv.FormatBool(in.AllowCopy)+" mergeUploads="+strconv.FormatBool(in.MergeUploads))
 	return s.adminDedupeGet(w, r)
 }
 
@@ -269,7 +269,7 @@ func (s *Server) adminDedupeStart(w http.ResponseWriter, r *http.Request) error 
 	j.reset(kind)
 	j.mu.Unlock()
 	rq := getReq(r)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "admin_dedupe_"+kind, "", "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "admin_dedupe_"+kind, "", "")
 	go s.runDupJob(j, kind == "merge")
 	writeJSON(w, 202, j.snapshot())
 	return nil

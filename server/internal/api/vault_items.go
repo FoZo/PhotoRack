@@ -690,7 +690,7 @@ func (s *Server) vaultEdit(w http.ResponseWriter, r *http.Request) error {
 	s.vaultThumbs(ctx, st, out, tmpOut)
 	st.Flush()
 	rq := getReq(r)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "vault_media_edit", fmt.Sprintf("vault:%d", rec.ID), in.SaveMode)
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "vault_media_edit", fmt.Sprintf("vault:%d", rec.ID), in.SaveMode)
 	writeJSON(w, 200, s.vaultItemOut(r, rec, st, *out))
 	return nil
 }
@@ -1198,7 +1198,7 @@ func (s *Server) vaultImport(w http.ResponseWriter, r *http.Request) error {
 		s.Hub.Publish([]string{parentRel(t.Rel)})
 	}
 	st.Flush()
-	s.Audit.Log(getReq(r).User.ID, getReq(r).User.Username, getReq(r).IP, "vault_import", fmt.Sprintf("vault:%d", rec.ID), in.Mode)
+	s.Audit.Log(getReq(r).User.ID, getReq(r).actor(), getReq(r).IP, "vault_import", fmt.Sprintf("vault:%d", rec.ID), in.Mode)
 	writeJSON(w, 200, map[string]any{"results": results})
 	return nil
 }
@@ -1337,7 +1337,7 @@ func (s *Server) vaultExport(w http.ResponseWriter, r *http.Request) error {
 	st.Flush()
 	s.Hub.Publish([]string{dt.Rel})
 	rq := getReq(r)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "vault_export", fmt.Sprintf("vault:%d", rec.ID), in.Mode)
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "vault_export", fmt.Sprintf("vault:%d", rec.ID), in.Mode)
 	writeJSON(w, 200, map[string]any{"results": results})
 	return nil
 }
@@ -1511,7 +1511,7 @@ func (s *Server) vaultDownload(w http.ResponseWriter, r *http.Request) error {
 		return nil
 	}})
 	rq := getReq(r)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "vault_download", fmt.Sprintf("vault:%d", rec.ID), "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "vault_download", fmt.Sprintf("vault:%d", rec.ID), "")
 	writeJSON(w, 200, map[string]string{"url": "/api/v1/fs/download/" + tok})
 	return nil
 }

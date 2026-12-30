@@ -76,7 +76,7 @@ func (s *Server) adminProcessingPut(w http.ResponseWriter, r *http.Request) erro
 		if st.Mode == load.ModeWindow {
 			detail += " " + st.From + "-" + st.To
 		}
-		s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "admin_processing", "", detail)
+		s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "admin_processing", "", detail)
 		if s.Jobs != nil {
 			s.Jobs.Wake()
 		}

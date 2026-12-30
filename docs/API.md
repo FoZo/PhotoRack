@@ -35,7 +35,8 @@ actions to offer; the server enforces them on every request (403 `forbidden`).
  "totpEnabled": true, "disabled": false, "createdAt": "...", "quotaBytes": null, "usedBytes": 123,
  "groups": [{"id": 2, "name": "Family"}],   // explicit groups (Everyone is implicit, not listed)
  "fullAccess": false,          // flag set (see ARCHITECTURE.md "Full access")
- "fullAccessActive": false}    // flag set AND TOTP enabled (actually effective)
+ "fullAccessActive": false,    // actually effective: flag set, and TOTP enabled or this session was made with a passkey (for other accounts: a passkey is registered)
+ "hasPasskey": false}
 
 // Group
 {"id": 2, "name": "Family", "builtin": false, "memberCount": 3,
@@ -93,7 +94,8 @@ actions to offer; the server enforces them on every request (403 `forbidden`).
 | POST | `/auth/login/totp` | `{"mfaToken","code","knownDevice"?}` (6-digit or recovery code `xxxxx-xxxxx`) | same as successful login |
 | POST | `/auth/login/email` | `{"mfaToken"}` | mails a new sign-in code (accounts with codes by e-mail): `{"sentTo"}`; 429 while an unused code was sent less than 45 s ago or 10 this hour |
 | POST | `/auth/logout` | - | 204 |
-| GET | `/auth/me` | - | `{"user":User,"enrollmentRequired":bool,"settings":Settings}` |
+| GET | `/auth/me` | - | `{"user":User,"enrollmentRequired":bool,"settings":Settings,"actingBy":null\|{"username","displayName"}}` (`actingBy`: the administrator who is signed in as this user) |
+| POST | `/auth/login-as/end` | - | 204, back to the administrator's own session; 409 when not signed in as another user; 401 when the own session is over |
 | GET | `/auth/allowed-ips` | - | `{"allowedIps":[...],"yourIp"}`; addresses and CIDR ranges the caller's account may be used from, empty = everywhere |
 | PUT | `/auth/allowed-ips` | `{"password","allowedIps":[...]}` | same. 400 `bad_ip`, 409 `own_ip_missing` when a non-empty list lacks the current address, 403 wrong password |
 | POST | `/auth/password` | `{"currentPassword","newPassword"}` | 204, revokes other sessions |
@@ -117,7 +119,7 @@ actions to offer; the server enforces them on every request (403 `forbidden`).
 
 `mfaToken` is valid 5 minutes, max 5 attempts.
 
-Two-step verification by e-mail: the answer to the right password is `{"mfaRequired":true,"mfaToken","mfaMethod":"email","sentTo":"g•••i@example.com","mailError"?}` and the code is mailed at once (valid 10 minutes, 5 tries); `mailError` is `mail_failed`, or `too_many_requests` while an unused code is still on its way. With the app `mfaMethod` is `totp`. An account uses one of the two; full access needs the app. `/meta/info` has `features.emailCodes` when a mail server is set up; users carry `mfaEmail` ("" when not used).
+Two-step verification by e-mail: the answer to the right password is `{"mfaRequired":true,"mfaToken","mfaMethod":"email","sentTo":"g•••i@example.com","mailError"?}` and the code is mailed at once (valid 10 minutes, 5 tries); `mailError` is `mail_failed`, or `too_many_requests` while an unused code is still on its way. With the app `mfaMethod` is `totp`. An account uses one of the two; full access needs the app or a sign-in with a passkey. `/meta/info` has `features.emailCodes` when a mail server is set up; users carry `mfaEmail` ("" when not used).
 
 Passkeys sign in alone: no password and no second step (the device checks its screen lock). They work
 when `PHOTORACK_BASE_URL` is https with a host name (or `http://localhost`); a passkey belongs to that
@@ -171,7 +173,7 @@ colors from these two (`web/src/lib/palette.ts`, `mobile/lib/ui/palette.dart`). 
 
 | Method | Path | Query | Response |
 |---|---|---|---|
-| GET | `/browse` | `path`, `sort`=`name`\|`date`\|`size` (default `date` for media, folders always by name), `order`=`asc`\|`desc`, `offset`, `limit`, `type`=`image`\|`video` (optional), `recursive`=`true` (optional, from 1.11.0) | `{"path","name","permission","breadcrumbs":[Breadcrumb],"folders":[Folder],"media":[Media],"total":N}` (`total` counts media; folders are not paginated; with `recursive=true` `media` and `total` cover the folder and every subfolder the user may read, a file kept twice in the tree is listed once, and `folders` are still the direct subfolders; ignored on public links) |
+| GET | `/browse` | `path`, `sort`=`name`\|`date`\|`size` (default `date` for media, folders always by name), `order`=`asc`\|`desc`, `offset`, `limit`, `type`=`image`\|`video` (optional), `recursive`=`true` (optional, from 1.11.0), `lang` (optional, from 1.20.0: the language of the built-in folder names; otherwise the one in the settings) | `{"path","name","permission","breadcrumbs":[Breadcrumb],"folders":[Folder],"media":[Media],"total":N}` (`total` counts media; folders are not paginated; with `recursive=true` `media` and `total` cover the folder and every subfolder the user may read, a file kept twice in the tree is listed once, and `folders` are still the direct subfolders; ignored on public links) |
 | GET | `/timeline/buckets` | `scope`=`all`\|`personal`\|`shared` (default `all`), `type` | `{"buckets":[{"month":"2024-07","count":120}]}` newest first |
 | GET | `/timeline` | `month`=`2024-07`, `scope`, `type`, `offset` (default 0), `limit` (default and max 20000) | `{"media":[Media],"total":N,"nextOffset":N\|null}` sorted by takenAt desc; `nextOffset` is non-null while more items of the month follow (request it as `offset`). Without paging parameters the first 20000 items are returned, so old clients keep working; the web UI pages with `limit=5000` |
 | GET | `/search` | `q` (filename/folder substring, camera model, city/country name), `countryCode`, `city` (exact, with countryCode), `from`,`to` (dates), `type`, `favorite`=`true`, `scope`, `offset`, `limit` | `{"media":[Media],"total":N}` |
@@ -586,6 +588,7 @@ the vault endpoints for everything inside a vault.
 | GET | `/admin/users` | - | `[User]` |
 | POST | `/admin/users` | `{"username","password","displayName"?,"isAdmin":false,"quotaBytes"?:null,"groupIds"?:[...]}` | User (creates `users/<username>/`) |
 | PATCH | `/admin/users/{id}` | `{"displayName"?,"isAdmin"?,"disabled"?,"password"?,"quotaBytes"?,"resetTotp"?:true,"groupIds"?:[...],"fullAccess"?:bool,"allowedIps"?:[...]}` (`allowedIps` for other accounts only, see `/auth/allowed-ips`; `fullAccess` only by an effective full-access caller; 403 otherwise; cannot remove the last one). A caller without effective full access gets 403 when changing `password`, `resetTotp`, `allowedIps`, `disabled` or `isAdmin` of a full-access account. `password` for the caller's own account is refused (400, use `/auth/password`). The last-administrator and last-full-access guards run in the same transaction as the update (409) | User (disable/password reset revokes sessions; password/TOTP resets are audited as `admin_password_reset` / `admin_totp_reset`) |
+| POST | `/admin/users/{id}/login-as` | - | 204 and the session cookie of that user (browser only, at most 8 hours). 403 unless the caller has effective full access, and for oneself, administrators, full-access and disabled accounts. In such a session `/auth/*` (except `me`, `logout`, `login-as/end`) and every change below `/vaults` answer 403 `not_while_acting` |
 | DELETE | `/admin/users/{id}` | `?deleteFiles=false` | 204 (files kept unless deleteFiles=true -> moved to trash dir; 403 for a full-access account unless the caller has effective full access; 409 for the last admin / last full-access account; the user's vault registry rows are removed) |
 | GET | `/admin/groups` | - | `[Group]` (Everyone first) |
 | POST | `/admin/groups` | `{"name","memberIds":[...]}` | Group (name 1-64 chars, unique, case-insensitive) |

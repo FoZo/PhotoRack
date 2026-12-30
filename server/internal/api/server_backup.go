@@ -181,7 +181,7 @@ func (s *Server) backupTaskCreate(w http.ResponseWriter, r *http.Request) error 
 
 func (s *Server) auditBackup(r *http.Request, action, target, details string) {
 	rq := getReq(r)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, action, target, details)
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, action, target, details)
 }
 
 func backupID(r *http.Request) (int64, error) {

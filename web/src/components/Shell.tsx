@@ -3,9 +3,11 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../api/api'
 import { useI18n, type TKey } from '../i18n'
-import { ME_KEY, useMe } from '../state/auth'
+import { endActing, ME_KEY, useMe } from '../state/auth'
 import { useFeatures } from '../state/features'
 import { useStorageAlert, useUpdateState } from '../state/updates'
+import { errorMessage } from '../api/client'
+import { useToast } from '../state/toast'
 import { useCompactNav } from '../state/layout'
 import { useRefreshAll } from '../state/refresh'
 import { vaultSession } from '../state/vaultSession'
@@ -43,6 +45,7 @@ export function Shell() {
   const refresh = useRefreshAll()
   const theme = useTheme()
   const upload = useUploadUi()
+  const toast = useToast()
   const features = useFeatures()
   const upd = useUpdateState()
   const stor = useStorageAlert()
@@ -59,9 +62,17 @@ export function Shell() {
       synced.current = u.user.id
       if (u.settings.language && u.settings.language !== lang) setLang(u.settings.language)
       // A new account has no language yet: keep the one this browser shows (the server names places in it).
-      else if (!u.settings.language) void api.saveSettings({ language: lang }).catch(() => undefined)
+      else if (!u.settings.language && !u.actingBy) void api.saveSettings({ language: lang }).catch(() => undefined)
     }
   }, [me.data, lang, setLang])
+
+  // The built-in folders are named by the server in the language on screen.
+  const listedIn = useRef(lang)
+  useEffect(() => {
+    if (listedIn.current === lang) return
+    listedIn.current = lang
+    void qc.invalidateQueries({ queryKey: ['browse'] })
+  }, [lang, qc])
 
   // Live updates over SSE. Browsers allow only ~6 HTTP/1.1 connections per host, and an open stream
   // in every background tab or frozen (bfcache) page would starve all other requests, so the stream
@@ -194,6 +205,10 @@ export function Shell() {
           <SelectionBar />
         </header>
         <main id="main" className="main" tabIndex={-1}>
+          {me.data?.actingBy && user && (
+            <div className="banner warn system-banner acting-banner" role="status"><Icon name="user" size={18} /><div className="grow"><strong>{t('acting.banner', { name: user.displayName || user.username })}</strong></div>
+              <button className="btn small primary" onClick={() => void endActing().catch((e) => toast.error(errorMessage(e)))}>{t('acting.back')}</button></div>
+          )}
           {stor.data?.safeMode.active && (
             <div className="banner danger system-banner" role="alert"><div className="grow"><strong>{t('stor.banner.unavailable')}</strong></div>
               <Link className="btn small" to="/admin?tab=storage">{t('stor.banner.open')}</Link></div>

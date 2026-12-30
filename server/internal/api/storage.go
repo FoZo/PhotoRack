@@ -103,7 +103,7 @@ func (s *Server) adminStorageAdopt(w http.ResponseWriter, r *http.Request) error
 		return errConflict(err.Error())
 	}
 	rq := getReq(r)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "admin_storage_adopt", "", "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "admin_storage_adopt", "", "")
 	select {
 	case s.Rescan <- "":
 	default:
@@ -124,7 +124,7 @@ func (s *Server) adminStorageConfirmScan(w http.ResponseWriter, r *http.Request)
 		return err
 	}
 	rq := getReq(r)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "admin_scan_confirm", "", "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "admin_scan_confirm", "", "")
 	select {
 	case s.Rescan <- "":
 	default:
@@ -174,7 +174,7 @@ func (s *Server) adminSettingsPatch(w http.ResponseWriter, r *http.Request) erro
 			return err
 		}
 		rq := getReq(r)
-		s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "admin_settings", "checkUpdates", val)
+		s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "admin_settings", "checkUpdates", val)
 	}
 	if v, ok := m["faceVideos"]; ok {
 		var b bool
@@ -189,7 +189,7 @@ func (s *Server) adminSettingsPatch(w http.ResponseWriter, r *http.Request) erro
 			return err
 		}
 		rq := getReq(r)
-		s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "admin_settings", "faceVideos", val)
+		s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "admin_settings", "faceVideos", val)
 		s.Faces.Wake() // the videos join the queue at once (nil-safe)
 	}
 	return s.adminSettingsGet(w, r)

@@ -209,6 +209,7 @@ func (s *Server) events(w http.ResponseWriter, r *http.Request) error {
 				if err != nil {
 					return nil
 				}
+				u.ByPasskey = rq.User.ByPasskey // the access of this session
 				if a, err := s.accessFor(r.Context(), u); err == nil {
 					acc, accAt = a, time.Now()
 				}

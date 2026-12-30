@@ -6,7 +6,6 @@ import type { DevelopRecipe, DevelopSettings, FilmLook, Media } from '../api/typ
 import { useI18n, type TKey } from '../i18n'
 import { IDENTITY, addPoint, isIdentity, movePoint, removePoint, sampleCurve, type CurvePoint } from '../lib/curve'
 import { APPROXIMATE, NEUTRAL, applyRecipe, filmRecipe, lookOf, type Recipe } from '../lib/recipes'
-import { useMe } from '../state/auth'
 import { useDialogs } from '../state/confirm'
 import { DevelopView } from './DevelopView'
 import { Icon } from './Icon'
@@ -267,9 +266,6 @@ function Recipes({ settings, onApply, onAmount }: {
   const qc = useQueryClient()
   const own = useQuery({ queryKey: ['develop-recipes'], queryFn: api.developRecipes })
   const films = useQuery({ queryKey: ['films'], queryFn: api.films })
-  const admin = !!useMe().data?.user.isAdmin
-  const files = useRef<HTMLInputElement>(null)
-  const [adding, setAdding] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const look = lookOf(settings)
   const plain = same(look, NEUTRAL)
@@ -295,35 +291,6 @@ function Recipes({ settings, onApply, onAmount }: {
     if (await confirm({ title: t('common.delete'), message: t('develop.recipeDelete', { name: r.name }), confirmLabel: t('common.delete'), danger: true })) {
       await change(() => api.developRecipeDelete(r.id))
     }
-  }
-  const addFilms = async (list: File[]) => {
-    // Packages often hold each look twice; the version for Display P3 would give wrong colors here.
-    const usable = list.filter((f) => !/display[ _-]*p3/i.test(f.name))
-    setAdding(true)
-    const failed: string[] = []
-    let reason = ''
-    for (const f of usable) {
-      try {
-        await api.filmAdd(f)
-      } catch (e) {
-        failed.push(f.name)
-        reason = errorMessage(e)
-      }
-    }
-    setAdding(false)
-    setError(failed.length ? `${reason} (${failed.join(', ')})` : usable.length ? null : t('err.bad_lut'))
-    await qc.invalidateQueries({ queryKey: ['films'] })
-  }
-  const removeFilm = async (f: FilmLook) => {
-    if (!(await confirm({ title: t('common.delete'), message: t('develop.filmDelete', { name: f.name }), confirmLabel: t('common.delete'), danger: true }))) return
-    try {
-      await api.filmDelete(f.id)
-      if (settings.film === f.id) onApply(NEUTRAL)
-      setError(null)
-    } catch (e) {
-      setError(errorMessage(e))
-    }
-    await qc.invalidateQueries({ queryKey: ['films'] })
   }
   const deletable = (r: Recipe, onDelete: () => void) => (
     <span key={r.name} className="develop-own">
@@ -353,29 +320,10 @@ function Recipes({ settings, onApply, onAmount }: {
   return (
     <section>
       <h3>{t('develop.recipes')}</h3>
-      {(ownFilms.length > 0 || admin) && (
+      {ownFilms.length > 0 && (
         <div className="develop-recipes" role="group" aria-label={t('develop.filmsAdded')}>
           <h4>{t('develop.filmsAdded')}</h4>
-          {ownFilms.map((f) => (admin ? deletable(filmRecipe(f), () => void removeFilm(f)) : chip(filmRecipe(f))))}
-          {admin && (
-            <>
-              <button className="btn small" onClick={() => files.current?.click()} disabled={adding} title={t('develop.filmAddHint')}>
-                {t('develop.filmAdd')}
-              </button>
-              <input
-                ref={files}
-                type="file"
-                accept=".cube,.png"
-                multiple
-                hidden
-                onChange={(e) => {
-                  const list = [...(e.target.files ?? [])]
-                  e.target.value = ''
-                  if (list.length) void addFilms(list)
-                }}
-              />
-            </>
-          )}
+          {ownFilms.map((f) => chip(filmRecipe(f)))}
         </div>
       )}
       {group(t('develop.recipesFilm'), filmsOf('color'))}

@@ -576,7 +576,7 @@ func (s *Server) uploadComplete(w http.ResponseWriter, r *http.Request) error {
 	}
 	s.Jobs.MetaNow(r.Context(), id)
 	s.Jobs.Wake()
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "upload", finalRel, strconv.FormatInt(u.Size, 10))
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "upload", finalRel, strconv.FormatInt(u.Size, 10))
 	if !inVault {
 		s.noteSharedAdd(rq.User.ID, displayName(rq.User.Username, rq.User.DisplayName), dirRel)
 	}

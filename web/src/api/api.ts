@@ -1,3 +1,4 @@
+import { globalLang } from '../i18n'
 import { API, handleStatus, parseError, request } from './client'
 import type { Scope } from '../lib/scope'
 import type {
@@ -23,6 +24,7 @@ export const api = {
   loginTotp: (mfaToken: string, code: string) =>
     request<LoginResponse>('/auth/login/totp', { method: 'POST', body: { mfaToken, code }, quiet: true }),
   logout: () => j<void>('POST', '/auth/logout', undefined, true),
+  loginAsEnd: () => j<void>('POST', '/auth/login-as/end', undefined, true),
   me: () => request<MeResponse>('/auth/me', { quiet: true }),
   changePassword: (currentPassword: string, newPassword: string) =>
     j<void>('POST', '/auth/password', { currentPassword, newPassword }),
@@ -69,7 +71,7 @@ export const api = {
   // browsing
   // recursive: the media of the folder and of every subfolder the user may read
   browse: (p: { path: string; sort?: Sort; order?: Order; offset?: number; limit?: number; type?: TypeFilter; recursive?: boolean }) =>
-    request<BrowseResult>('/browse', { query: { ...p, recursive: p.recursive ? 'true' : undefined } }),
+    request<BrowseResult>('/browse', { query: { ...p, recursive: p.recursive ? 'true' : undefined, lang: globalLang() } }),
   buckets: (scope: Scope, type: TypeFilter) =>
     request<{ buckets: Bucket[] }>('/timeline/buckets', { query: { scope, type } }),
   // A month is fetched page by page (the server caps each page); nextOffset says whether more follow.
@@ -294,6 +296,7 @@ export const api = {
     request<User>('/admin/users', { method: 'POST', body: b }),
   adminUpdateUser: (id: number, b: { displayName?: string; isAdmin?: boolean; disabled?: boolean; password?: string; quotaBytes?: number | null; resetTotp?: boolean; groupIds?: number[]; fullAccess?: boolean; allowedIps?: string[] }) =>
     request<User>(`/admin/users/${id}`, { method: 'PATCH', body: b }),
+  adminLoginAs: (id: number) => request<void>(`/admin/users/${id}/login-as`, { method: 'POST' }),
   adminDeleteUser: (id: number, deleteFiles: boolean) =>
     request<void>(`/admin/users/${id}`, { method: 'DELETE', query: { deleteFiles } }),
   adminGroups: () => request<Group[]>('/admin/groups'),

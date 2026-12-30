@@ -194,7 +194,7 @@ func (s *Server) sharesCreate(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "share_create", t.Rel, label+":"+strings.Join(rights.Names(), ","))
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "share_create", t.Rel, label+":"+strings.Join(rights.Names(), ","))
 	notify()
 	if status == 201 {
 		s.inboxAdd(r.Context(), to, inboxShare, "", 1, map[string]any{"by": displayName(rq.User.Username, rq.User.DisplayName), "name": t.Rel[strings.LastIndex(t.Rel, "/")+1:]})
@@ -250,7 +250,7 @@ func (s *Server) sharesPatch(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	rq := getReq(r)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "share_update", strconv.FormatInt(id, 10), strings.Join(rights.Names(), ","))
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "share_update", strconv.FormatInt(id, 10), strings.Join(rights.Names(), ","))
 	notify()
 	a, err := s.access(r)
 	if err != nil {
@@ -268,7 +268,7 @@ func (s *Server) sharesDelete(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	rq := getReq(r)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "share_delete", strconv.FormatInt(id, 10), "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "share_delete", strconv.FormatInt(id, 10), "")
 	notify()
 	w.WriteHeader(204)
 	return nil
@@ -471,7 +471,7 @@ func (s *Server) linksCreate(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	id, _ := res.LastInsertId()
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "link_create", logTarget, "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "link_create", logTarget, "")
 	return s.writeLink(w, r, a, id, 201)
 }
 
@@ -538,7 +538,7 @@ func (s *Server) linksPatch(w http.ResponseWriter, r *http.Request) error {
 		s.DB.W.ExecContext(r.Context(), `UPDATE links SET allow_download=? WHERE id=?`, b2i(b), id)
 	}
 	rq := getReq(r)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "link_update", strconv.FormatInt(id, 10), "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "link_update", strconv.FormatInt(id, 10), "")
 	a, err := s.access(r)
 	if err != nil {
 		return err
@@ -553,7 +553,7 @@ func (s *Server) linksDelete(w http.ResponseWriter, r *http.Request) error {
 	}
 	s.DB.W.ExecContext(r.Context(), `DELETE FROM links WHERE id=?`, id)
 	rq := getReq(r)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "link_delete", strconv.FormatInt(id, 10), "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "link_delete", strconv.FormatInt(id, 10), "")
 	w.WriteHeader(204)
 	return nil
 }

@@ -8,7 +8,7 @@ import { Dialog } from '../components/Dialog'
 import { ErrorState, PageBar, Spinner } from '../components/common'
 import { ApiError } from '../api/client'
 import { auditLabel } from '../lib/audit'
-import { useMe } from '../state/auth'
+import { reopenSite, useMe } from '../state/auth'
 import type { TKey } from '../i18n'
 import { useI18n } from '../i18n'
 import { formatBytes } from '../lib/format'
@@ -17,6 +17,7 @@ import { useToast } from '../state/toast'
 import { AclTab } from './AdminAcl'
 import { BackupsCard, DedupeCard } from './AdminDedupe'
 import { ServerBackupTab } from './AdminBackup'
+import { FilmsTab } from './AdminFilms'
 import { LoginPageTab } from './AdminLogin'
 import { ProcessingCard } from './AdminProcessing'
 import { GroupsTab } from './AdminGroups'
@@ -29,7 +30,7 @@ import { useStorageAlert, useUpdateState } from '../state/updates'
 
 export function AdminPage() {
   const { t } = useI18n()
-  const tabs = ['users', 'groups', 'acl', 'status', 'storage', 'backups', 'updates', 'security', 'login', 'audit'] as const
+  const tabs = ['users', 'groups', 'acl', 'status', 'storage', 'backups', 'updates', 'security', 'login', 'films', 'audit'] as const
   const [params] = useSearchParams()
   const wanted = params.get('tab')
   const [tab, setTab] = useState<(typeof tabs)[number]>(tabs.find((x) => x === wanted) ?? 'users')
@@ -58,6 +59,7 @@ export function AdminPage() {
         {tab === 'updates' && <UpdatesTab />}
         {tab === 'security' && <SecurityTab />}
         {tab === 'login' && <LoginPageTab />}
+        {tab === 'films' && <FilmsTab />}
         {tab === 'audit' && <AuditTab />}
         <footer className="admin-footer muted small-text">{t('admin.footerVersion', { v: info.data?.version ?? '' })}{info.data?.commit ? ` (${info.data.commit})` : ''}</footer>
       </div>
@@ -93,7 +95,18 @@ function UsersTab() {
     }
   }
   // The server refuses these too; the button says why instead of failing afterwards.
-  const meId = useMe().data?.user.id
+  const meUser = useMe().data?.user
+  const meId = meUser?.id
+  const loginAs = async (u: User) => {
+    const name = u.displayName || u.username
+    if (!(await confirm({ title: t('acting.button'), message: t('acting.confirm', { name }), confirmLabel: t('acting.button') }))) return
+    try {
+      await api.adminLoginAs(u.id)
+      reopenSite('/')
+    } catch (e) {
+      toast.error(errorMessage(e))
+    }
+  }
   const users = q.data ?? []
   const admins = users.filter((x) => x.isAdmin && !x.disabled).length
   const fullAccounts = users.filter((x) => x.fullAccess && !x.disabled).length
@@ -119,7 +132,7 @@ function UsersTab() {
               <tr key={u.id} className={u.disabled ? 'dim' : ''}>
                 <td data-label={t('common.username')}><strong>{u.username}</strong>{u.disabled && <span className="badge">{t('admin.disabled')}</span>}
                   {u.fullAccess && u.fullAccessActive && <span className="badge fa" title={t('fa.badgeHint')}>{t('fa.badge')}</span>}
-                  {u.fullAccess && !u.fullAccessActive && <span className="badge fa-off" title={t('fa.inactiveHint')}>{t('fa.inactiveBadge')}</span>}</td>
+                  {u.fullAccess && !u.fullAccessActive && <span className="badge fa-off" title={t('fa.how')}>{t('fa.inactiveBadge')}</span>}</td>
                 <td data-label={t('settings.displayName')}>{u.displayName}</td>
                 <td data-label={t('settings.role')}>{u.isAdmin ? t('settings.admin') : t('settings.user')}</td>
                 <td data-label={t('admin.userGroups')}>{(u.groups ?? []).length ? <span className="row wrap">{(u.groups ?? []).map((g) => <span key={g.id} className="chip static">{g.name}</span>)}</span> : <span className="muted">-</span>}</td>
@@ -128,6 +141,7 @@ function UsersTab() {
                 <td data-label={t('admin.created')}>{date(u.createdAt)}</td>
                 <td className="actions wrap">
                   <button className="btn small" onClick={() => setEditing(u)}>{t('admin.edit')}</button>
+                  {meUser?.fullAccessActive && u.id !== meId && !u.isAdmin && !u.fullAccess && !u.disabled && <button className="btn small" onClick={() => void loginAs(u)}>{t('acting.button')}</button>}
                   <button className="btn small" onClick={() => void patch(u, { disabled: !u.disabled })}>{u.disabled ? t('admin.enable') : t('admin.disable')}</button>
                   <button className="btn small" onClick={() => void resetPw(u)}>{t('admin.resetPassword')}</button>
                   {(u.totpEnabled || !!u.mfaEmail) && <button className="btn small" onClick={async () => { if (await confirm({ title: t('admin.reset2fa'), message: t('admin.reset2faMsg', { name: u.username }), danger: true, confirmLabel: t('admin.reset2fa') })) await patch(u, { resetTotp: true }, t('common.saved')) }}>{t('admin.reset2fa')}</button>}
@@ -241,7 +255,7 @@ function UserDialog({ user, onClose, onSaved }: { user: User | null; onClose: ()
             <legend>{t('fa.title')}</legend>
             <label className="check"><input type="checkbox" checked={fullAccess} onChange={(e) => setFullAccess(e.target.checked)} /> {t('fa.grant')}</label>
             <p className="muted small-text">{t('fa.explain')}</p>
-            {fullAccess && !user?.totpEnabled && <p className="form-error">{t('fa.needs2fa')}</p>}
+            <p className={fullAccess && !user?.totpEnabled && !user?.hasPasskey ? 'form-error' : 'muted small-text'}>{t('fa.how')}</p>
           </fieldset>
         )}
         <div className="row end"><button type="button" className="btn" onClick={onClose}>{t('common.cancel')}</button><button className="btn primary">{t('common.save')}</button></div>

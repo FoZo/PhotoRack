@@ -172,6 +172,9 @@ func (s *Server) passkeyRegisterBegin(w http.ResponseWriter, r *http.Request) er
 		s.authFail(rq.IP, "u:"+rq.User.Username)
 		return &apiError{Status: 403, Code: "forbidden", Msg: "invalid code"}
 	}
+	if err := needsPasskey(rq.User); err != nil {
+		return err
+	}
 	pu, err := s.Auth.PasskeyUserOf(r.Context(), rq.User)
 	if err != nil {
 		return err
@@ -242,7 +245,7 @@ func (s *Server) passkeyRegisterFinish(w http.ResponseWriter, r *http.Request) e
 	if err != nil {
 		return errConflict("this passkey is already registered")
 	}
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "passkey_added", p.Name, "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "passkey_added", p.Name, "")
 	writeJSON(w, 200, passkeyOut(p))
 	return nil
 }
@@ -271,6 +274,9 @@ func (s *Server) passkeyRename(w http.ResponseWriter, r *http.Request) error {
 // passkeyDelete removes one of the caller's passkeys.
 func (s *Server) passkeyDelete(w http.ResponseWriter, r *http.Request) error {
 	rq := getReq(r)
+	if err := needsPasskey(rq.User); err != nil {
+		return err
+	}
 	id, _ := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
 	ok, err := s.Auth.DeletePasskey(r.Context(), rq.User.ID, id)
 	if err != nil {
@@ -279,7 +285,7 @@ func (s *Server) passkeyDelete(w http.ResponseWriter, r *http.Request) error {
 	if !ok {
 		return errNotFound()
 	}
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "passkey_removed", "", "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "passkey_removed", "", "")
 	w.WriteHeader(204)
 	return nil
 }
@@ -376,5 +382,5 @@ func (s *Server) passkeyLoginFinish(w http.ResponseWriter, r *http.Request) erro
 		return err
 	}
 	known := s.isKnownDevice(r, u.Username, in.KnownDevice)
-	return s.finishLogin(w, r, u, normClient(in.Client), in.DeviceName, known)
+	return s.finishLogin(w, r, u, normClient(in.Client), in.DeviceName, known, true)
 }

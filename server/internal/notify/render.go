@@ -48,6 +48,7 @@ var titles = map[string]text{
 	"login_ip_denied":            {"Вярна парола от неразрешен адрес, входът е отказан", "Right password from an address that is not allowed, sign-in refused"},
 	"session_ip_denied":          {"Отворена сесия е отказана от неразрешен адрес", "An open session was refused at an address that is not allowed"},
 	"private_space_access":       {"Отворено чуждо лично пространство", "Another user's personal space was opened"},
+	"login_as":                   {"Администратор влезе като друг потребител", "An administrator signed in as another user"},
 	"admin_security":             {"Променени настройки за сигурност", "Security settings changed"},
 	"backup_failed":              {"Резервното копие не успя", "A backup failed"},
 	"link_create":                {"Нов публичен линк", "New public link"},

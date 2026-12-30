@@ -386,7 +386,7 @@ photorack serve                                   run the server (default)
 photorack user create --username X [--admin] [--password-stdin]
 photorack user reset-password X [--password-stdin]
 photorack user reset-2fa X
-photorack user full-access X on|off   # superuser flag; effective only with 2FA enabled
+photorack user full-access X on|off   # superuser flag; effective with 2FA by app, or signed in with a passkey
 photorack user set-admin X on|off                 administrator role (never removes the last admin)
 photorack user unlock X                           clear the login lockout of X
 photorack user allowed-ips X any|LIST            addresses or ranges X may be used from; "any" lifts the restriction
@@ -529,7 +529,7 @@ redone on the CPU, so turning this on never costs a video.
   share the proxy address (and one attacker can trip the per-IP limits for everybody). Do not
   publish the app port.
 - **2FA.** Enable `PHOTORACK_REQUIRE_2FA=true` (the compose example default). "Full access" (reading
-  every user's space) is only effective for accounts with 2FA, and only a full-access admin can
+  every user's space) is only effective for accounts with 2FA by app or when signed in with a passkey, and only a full-access admin can
   change the password, 2FA, disabled or admin state of such an account. The bootstrap
   `PHOTORACK_ADMIN_PASSWORD` must be long and not a placeholder, and should be removed after first login.
 - **Network isolation.** In the compose file the app and ML service sit on an `internal: true`

@@ -392,8 +392,12 @@ func userCmd(args []string) error {
 			if err := a.auth.DisableTOTP(ctx, u.ID); err != nil {
 				return err
 			}
+			// The way back in after a lost device: its passkeys go too.
+			if err := a.auth.DeleteAllPasskeys(ctx, u.ID); err != nil {
+				return err
+			}
 			a.auth.RevokeOthers(ctx, u.ID, "")
-			fmt.Println("two-factor authentication reset; all sessions revoked")
+			fmt.Println("two-factor authentication reset, passkeys removed; all sessions revoked")
 		}
 		audit.New(a.db).Log(0, "cli", "local", "cli_"+strings.ReplaceAll(sub, "-", "_"), u.Username, "")
 	default:

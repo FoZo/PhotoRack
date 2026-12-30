@@ -116,7 +116,7 @@ func (s *Server) loginPictureSet(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	rq := getReq(r)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "admin_settings", "loginPicture", hash)
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "admin_settings", "loginPicture", hash)
 	writeJSON(w, 200, map[string]string{"loginPicture": hash})
 	return nil
 }
@@ -127,7 +127,7 @@ func (s *Server) loginPictureClear(w http.ResponseWriter, r *http.Request) error
 		return err
 	}
 	rq := getReq(r)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "admin_settings", "loginPicture", "none")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "admin_settings", "loginPicture", "none")
 	w.WriteHeader(204)
 	return nil
 }

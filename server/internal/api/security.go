@@ -267,7 +267,7 @@ func (s *Server) saveAllowedIPs(r *http.Request, u *auth.User, list []string) er
 		return err
 	}
 	rq := getReq(r)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "allowed_ips_changed", u.Username, strings.Join(list, ", "))
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "allowed_ips_changed", u.Username, strings.Join(list, ", "))
 	s.Hub.CloseUser(u.ID) // open event streams reconnect and are checked again
 	return nil
 }
@@ -304,7 +304,7 @@ var auditGroups = map[string]string{
 	"password_changed": notify.GroupAccount, "totp_disabled": notify.GroupAccount, "passkey_added": notify.GroupAccount, "passkey_removed": notify.GroupAccount, "recovery_code_used": notify.GroupAccount,
 	"recovery_codes_regenerated": notify.GroupAccount, "admin_password_reset": notify.GroupAccount, "admin_totp_reset": notify.GroupAccount,
 	"admin_user_create": notify.GroupAccount, "admin_user_delete": notify.GroupAccount, "admin_granted": notify.GroupAccount,
-	"admin_revoked": notify.GroupAccount, "full_access_granted": notify.GroupAccount, "private_space_access": notify.GroupAccount,
+	"admin_revoked": notify.GroupAccount, "full_access_granted": notify.GroupAccount, "private_space_access": notify.GroupAccount, "login_as": notify.GroupAccount,
 	"admin_security": notify.GroupAccount, "allowed_ips_changed": notify.GroupAccount, "link_create": notify.GroupLinks, "link_download": notify.GroupLinks,
 }
 
@@ -518,7 +518,7 @@ func (s *Server) adminSecurityPatch(w http.ResponseWriter, r *http.Request) erro
 		if err := s.kvPut(r.Context(), KVSecurity, string(b)); err != nil {
 			return err
 		}
-		s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "admin_security", "", strings.Join(changed, ", "))
+		s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "admin_security", "", strings.Join(changed, ", "))
 		s.reloadSecurityLocked(r.Context())
 		if ipsChanged {
 			s.Hub.CloseIPs(s.sec.Load().blocked)
@@ -542,7 +542,7 @@ func (s *Server) adminSecurityUnlock(w http.ResponseWriter, r *http.Request) err
 	s.ipLock.Reset(in.ID)
 	s.userLock.Reset(in.ID)
 	rq := getReq(r)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "admin_unlock", strings.TrimPrefix(strings.TrimPrefix(in.ID, "p:"), "u:"), "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "admin_unlock", strings.TrimPrefix(strings.TrimPrefix(in.ID, "p:"), "u:"), "")
 	return s.adminSecurityGet(w, r)
 }
 
@@ -628,7 +628,7 @@ func (s *Server) adminNotifyPut(w http.ResponseWriter, r *http.Request) error {
 	for i, ch := range c.Channels {
 		kinds[i] = ch.Kind
 	}
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "admin_security", "", "notifications="+strconv.FormatBool(c.Enabled)+" "+strings.Join(kinds, ","))
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "admin_security", "", "notifications="+strconv.FormatBool(c.Enabled)+" "+strings.Join(kinds, ","))
 	s.reloadSecurityLocked(r.Context())
 	return s.adminSecurityGet(w, r)
 }

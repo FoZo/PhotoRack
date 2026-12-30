@@ -33,6 +33,7 @@ type TabKey = (typeof TABS)[number]['key']
 export function SettingsPage() {
   const { t } = useI18n()
   const [params, setParams] = useSearchParams()
+  const acting = !!useMe().data?.actingBy
   const tab: TabKey = TABS.find((x) => x.key === params.get('tab'))?.key ?? 'account'
   const select = (k: TabKey) => setParams((p) => {
     const n = new URLSearchParams(p)
@@ -67,7 +68,13 @@ export function SettingsPage() {
           </>
         )}
         {tab === 'formats' && <VisibilitySection />}
-        {tab === 'security' && (
+        {tab === 'security' && acting && (
+          <>
+            <section className="card"><p>{t('acting.security')}</p></section>
+            <PrivacySection />
+          </>
+        )}
+        {tab === 'security' && !acting && (
           <>
             <PasswordSection />
             <TwoFactorSection />
@@ -686,7 +693,7 @@ function PrivacySection() {
           <Icon name="warn" size={18} />
           <div className="grow">
             <strong>{t('priv.inactiveTitle')}</strong>
-            <p className="small-text">{u.mfaEmail ? t('twostep.fullNeedsApp') : t('priv.inactiveText')}</p>
+            <p className="small-text">{t('fa.how')}</p>
           </div>
           {!u.mfaEmail && <button className="btn small primary" onClick={() => setSetup(true)}>{t('priv.setup2fa')}</button>}
         </div>

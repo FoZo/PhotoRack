@@ -108,6 +108,10 @@ type User struct {
 	IsAdmin      bool
 	Disabled     bool
 	TOTPEnabled  bool
+	HasPasskey   bool // at least one passkey is registered
+	// ByPasskey: the session was made with a passkey. For a user that was not loaded through a
+	// session it is HasPasskey: what the account can reach when its owner signs in that way.
+	ByPasskey    bool
 	MFAEmail     string // two-step verification by e-mail: the codes' address; "" = not used
 	FullAccess   bool   // flag set by an administrator; see FullAccessActive
 	QuotaBytes   *int64
@@ -119,9 +123,11 @@ type User struct {
 }
 
 // FullAccessActive reports whether the full-access flag is actually effective: the
-// account must be enabled and have two-factor authentication turned on.
-// E-mail codes do not count: full access needs the authenticator app.
-func (u *User) FullAccessActive() bool { return u.FullAccess && u.TOTPEnabled && !u.Disabled }
+// account must be enabled and have the authenticator app turned on, or be signed in with a
+// passkey. A password alone or with e-mail codes does not count.
+func (u *User) FullAccessActive() bool {
+	return u.FullAccess && (u.TOTPEnabled || u.ByPasskey) && !u.Disabled
+}
 
 // HasMFA reports whether the account has two-step verification, by app or by e-mail.
 func (u *User) HasMFA() bool { return u.TOTPEnabled || u.MFAEmail != "" }
@@ -152,7 +158,7 @@ func NewService(d *db.DB, key []byte, issuer string, require2FA bool) *Service {
 	return &Service{DB: d, Key: key, Issuer: issuer, Require2FA: require2FA, mfa: map[string]*mfaEntry{}, mailCodes: map[int64]*mailCode{}}
 }
 
-const userCols = `id,username,display_name,password_hash,is_admin,disabled,totp_enabled,full_access,quota_bytes,settings,created_at,totp_last_step,totp_secret_enc,allowed_ips,mfa_email`
+const userCols = `id,username,display_name,password_hash,is_admin,disabled,totp_enabled,full_access,quota_bytes,settings,created_at,totp_last_step,totp_secret_enc,allowed_ips,mfa_email,EXISTS(SELECT 1 FROM passkeys WHERE passkeys.user_id=users.id)`
 
 type rowScanner interface{ Scan(dest ...any) error }
 
@@ -162,13 +168,14 @@ func scanUser(r rowScanner) (*User, error) {
 	var settings, ips string
 	var created int64
 	var enc []byte
-	if err := r.Scan(&u.ID, &u.Username, &u.DisplayName, &u.PasswordHash, &admin, &dis, &tot, &fa, &u.QuotaBytes, &settings, &created, &u.totpLastStep, &enc, &ips, &u.MFAEmail); err != nil {
+	if err := r.Scan(&u.ID, &u.Username, &u.DisplayName, &u.PasswordHash, &admin, &dis, &tot, &fa, &u.QuotaBytes, &settings, &created, &u.totpLastStep, &enc, &ips, &u.MFAEmail, &u.HasPasskey); err != nil {
 		if err == sql.ErrNoRows {
 			return nil, ErrNotFound
 		}
 		return nil, err
 	}
 	u.IsAdmin, u.Disabled, u.TOTPEnabled, u.FullAccess = admin != 0, dis != 0, tot != 0, fa != 0
+	u.ByPasskey = u.HasPasskey
 	u.CreatedAt = time.Unix(created, 0).UTC()
 	u.Settings = DecodeSettings(settings)
 	u.totpSecret = enc
@@ -467,17 +474,26 @@ type Session struct {
 	UserAgent  string
 	CreatedAt  time.Time
 	LastSeenAt time.Time
+	// By is the administrator who signed in as the user of this session; nil = the user.
+	By *User
+}
+
+// SessionOptions says how a session was made.
+type SessionOptions struct {
+	Passkey bool
+	Parent  string // the administrator's own session, for signing in as another user
 }
 
 const (
-	webIdle      = 14 * 24 * time.Hour
-	mobileIdle   = 180 * 24 * time.Hour
-	webAbsolute  = 90 * 24 * time.Hour
-	mobileAbsMax = 400 * 24 * time.Hour
+	actingAbsolute = 8 * time.Hour
+	webIdle        = 14 * 24 * time.Hour
+	mobileIdle     = 180 * 24 * time.Hour
+	webAbsolute    = 90 * 24 * time.Hour
+	mobileAbsMax   = 400 * 24 * time.Hour
 )
 
 // CreateSession creates a session and returns the raw token (shown only once).
-func (s *Service) CreateSession(ctx context.Context, userID int64, client, device, ip, ua string) (token string, sess *Session, err error) {
+func (s *Service) CreateSession(ctx context.Context, userID int64, client, device, ip, ua string, opts ...SessionOptions) (token string, sess *Session, err error) {
 	token = RandomToken(32)
 	id := RandomHex(8)
 	now := time.Now()
@@ -485,14 +501,21 @@ func (s *Service) CreateSession(ctx context.Context, userID int64, client, devic
 	if client == "mobile" {
 		abs = mobileAbsMax
 	}
+	var o SessionOptions
+	if len(opts) > 0 {
+		o = opts[0]
+	}
+	if o.Parent != "" {
+		abs = actingAbsolute
+	}
 	if len(device) > 100 {
 		device = device[:100]
 	}
 	if len(ua) > 300 {
 		ua = ua[:300]
 	}
-	_, err = s.DB.W.ExecContext(ctx, `INSERT INTO sessions(id,user_id,token_hash,client,device_name,ip,user_agent,created_at,last_seen_at,expires_at) VALUES(?,?,?,?,?,?,?,?,?,?)`,
-		id, userID, HashToken(token), client, device, ip, ua, now.Unix(), now.Unix(), now.Add(abs).Unix())
+	_, err = s.DB.W.ExecContext(ctx, `INSERT INTO sessions(id,user_id,token_hash,client,device_name,ip,user_agent,created_at,last_seen_at,expires_at,passkey,parent_id) VALUES(?,?,?,?,?,?,?,?,?,?,?,NULLIF(?,''))`,
+		id, userID, HashToken(token), client, device, ip, ua, now.Unix(), now.Unix(), now.Add(abs).Unix(), b2i(o.Passkey), o.Parent)
 	if err != nil {
 		return "", nil, err
 	}
@@ -506,8 +529,10 @@ func (s *Service) Lookup(ctx context.Context, token string) (*Session, *User, er
 	}
 	var sess Session
 	var created, seen, exp int64
-	err := s.DB.R.QueryRowContext(ctx, `SELECT id,user_id,client,device_name,ip,user_agent,created_at,last_seen_at,expires_at FROM sessions WHERE token_hash=?`, HashToken(token)).
-		Scan(&sess.ID, &sess.UserID, &sess.Client, &sess.DeviceName, &sess.IP, &sess.UserAgent, &created, &seen, &exp)
+	var passkey bool
+	var parent string
+	err := s.DB.R.QueryRowContext(ctx, `SELECT id,user_id,client,device_name,ip,user_agent,created_at,last_seen_at,expires_at,passkey,COALESCE(parent_id,'') FROM sessions WHERE token_hash=?`, HashToken(token)).
+		Scan(&sess.ID, &sess.UserID, &sess.Client, &sess.DeviceName, &sess.IP, &sess.UserAgent, &created, &seen, &exp, &passkey, &parent)
 	if err != nil {
 		return nil, nil, ErrNotFound
 	}
@@ -524,12 +549,44 @@ func (s *Service) Lookup(ctx context.Context, token string) (*Session, *User, er
 	if err != nil || u.Disabled {
 		return nil, nil, ErrNotFound
 	}
+	u.ByPasskey = passkey
+	if parent != "" {
+		if sess.By, err = s.actingFor(ctx, parent, u); err != nil {
+			s.DB.W.ExecContext(ctx, `DELETE FROM sessions WHERE id=?`, sess.ID)
+			return nil, nil, ErrNotFound
+		}
+	}
 	sess.CreatedAt, sess.LastSeenAt = time.Unix(created, 0).UTC(), time.Unix(seen, 0).UTC()
 	if now.Unix()-seen > 60 {
 		s.DB.W.ExecContext(ctx, `UPDATE sessions SET last_seen_at=? WHERE id=?`, now.Unix(), sess.ID)
 		sess.LastSeenAt = now.UTC()
 	}
 	return &sess, u, nil
+}
+
+// CanActAs reports whether by may sign in as u: an administrator with effective full access, for
+// an enabled account that has neither of these roles itself.
+func CanActAs(by, u *User) bool {
+	return by.IsAdmin && by.FullAccessActive() && u.ID != by.ID && !u.IsAdmin && !u.FullAccess && !u.Disabled
+}
+
+// actingFor returns the administrator behind a session made for u from the session parent, as
+// long as both still allow it.
+func (s *Service) actingFor(ctx context.Context, parent string, u *User) (*User, error) {
+	var id int64
+	var passkey bool
+	if err := s.DB.R.QueryRowContext(ctx, `SELECT user_id, passkey FROM sessions WHERE id=? AND expires_at > ?`, parent, time.Now().Unix()).Scan(&id, &passkey); err != nil {
+		return nil, err
+	}
+	by, err := s.GetUser(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	by.ByPasskey = passkey
+	if !CanActAs(by, u) {
+		return nil, ErrNotFound
+	}
+	return by, nil
 }
 
 // ListSessions returns a user's sessions.

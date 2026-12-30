@@ -441,7 +441,7 @@ func (s *Server) mediaEdit(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	s.Jobs.MetaNow(ctx, id)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "media_edit", destRel, in.SaveMode)
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "media_edit", destRel, in.SaveMode)
 	m, err := s.reload(r, a, id)
 	if err != nil {
 		return err
@@ -482,7 +482,7 @@ func (s *Server) mediaPatch(w http.ResponseWriter, r *http.Request) error {
 	s.Jobs.MetaNow(r.Context(), id)
 	s.DB.W.ExecContext(r.Context(), `UPDATE media SET taken_at=? WHERE id=?`, t.Unix(), id)
 	rq := getReq(r)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "media_set_date", it.Path, "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "media_set_date", it.Path, "")
 	s.Hub.Publish([]string{it.Dir})
 	m, err := s.reload(r, a, id)
 	if err != nil {

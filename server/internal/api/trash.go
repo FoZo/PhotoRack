@@ -288,7 +288,7 @@ func (s *Server) trashRestore(w http.ResponseWriter, r *http.Request) error {
 		}
 		dirs = append(dirs, parent)
 		n++
-		s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "trash_restore", rel, "")
+		s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "trash_restore", rel, "")
 	}
 	s.Hub.Publish(dirs)
 	writeJSON(w, 200, map[string]int{"restored": n})
@@ -327,7 +327,7 @@ func (s *Server) trashPurge(w http.ResponseWriter, r *http.Request) error {
 		}
 		if _, err := s.DB.W.ExecContext(r.Context(), `DELETE FROM trash WHERE id=?`, t.ID); err == nil {
 			n++
-			s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "trash_purge", t.Orig, "")
+			s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "trash_purge", t.Orig, "")
 		}
 	}
 	writeJSON(w, 200, map[string]int{"purged": n})

@@ -465,7 +465,7 @@ func (s *Service) carryOver(ctx context.Context, old *db.DB, newKey []byte, r *R
 	if err != nil {
 		return err
 	}
-	sessions, err := readTable(ctx, s.DB.R, `SELECT s.*, u.username AS _user FROM sessions s JOIN users u ON u.id = s.user_id`)
+	sessions, err := readTable(ctx, s.DB.R, `SELECT s.*, u.username AS _user FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.parent_id IS NULL`)
 	if err != nil {
 		return err
 	}

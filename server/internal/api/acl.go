@@ -159,7 +159,7 @@ func (s *Server) adminACLGet(w http.ResponseWriter, r *http.Request) error {
 func (s *Server) aclChanged(r *http.Request, action, target string) {
 	s.invalidateACL()
 	rq := getReq(r)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, action, target, "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, action, target, "")
 	s.Hub.NotifyAll([]string{"/", "/shared"})
 	s.Hub.Publish([]string{vfs.SharedRoot})
 }

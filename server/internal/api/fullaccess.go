@@ -59,7 +59,7 @@ func (s *Server) notePrivate(r *http.Request, owner string) {
 	}
 	s.privSeen[key] = now
 	s.privMu.Unlock()
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "private_space_access", owner, "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "private_space_access", owner, "")
 }
 
 // scopeFor returns the listing scope requested by ?scope= ("all" by default). "library"

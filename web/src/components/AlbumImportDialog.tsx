@@ -119,7 +119,7 @@ export function AlbumImportDialog({ onClose }: { onClose: () => void }) {
               </select>
             </label>
           )}
-          {me?.isAdmin && me.fullAccess && !me.fullAccessActive && <p className="muted small-text">{t(me.mfaEmail ? 'twostep.fullNeedsApp' : 'priv.inactiveText')}</p>}
+          {me?.isAdmin && me.fullAccess && !me.fullAccessActive && <p className="muted small-text">{t('fa.how')}</p>}
           <p>{usable.length ? t('albumImport.pick') : t('albumImport.nothing')}</p>
           {groups.length > 1 && !target && <p className="muted small-text">{t('albumImport.owners')}</p>}
           {groups.map((g) => {

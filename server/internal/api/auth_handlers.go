@@ -35,8 +35,9 @@ type userJSON struct {
 	UsedBytes  int64      `json:"usedBytes"`
 	Groups     []groupRef `json:"groups"`
 	FullAccess bool       `json:"fullAccess"`
-	// FullAccessActive is true when the flag is set AND two-factor is enabled (effective).
+	// FullAccessActive is true when the flag is set and effective, see auth.User.FullAccessActive.
 	FullAccessActive bool `json:"fullAccessActive"`
+	HasPasskey       bool `json:"hasPasskey"`
 	// AllowedIPs are the only addresses the account may be used from; empty = everywhere.
 	AllowedIPs []string `json:"allowedIps"`
 }
@@ -45,7 +46,7 @@ func (s *Server) userOut(r *http.Request, u *auth.User) userJSON {
 	used, _ := s.Lib.UsedBytes(r.Context(), "users/"+u.Username)
 	return userJSON{ID: u.ID, Username: u.Username, DisplayName: u.DisplayName, IsAdmin: u.IsAdmin, TOTPEnabled: u.TOTPEnabled, MFAEmail: u.MFAEmail,
 		Disabled: u.Disabled, CreatedAt: rfc3339(u.CreatedAt), QuotaBytes: u.QuotaBytes, UsedBytes: used, Groups: s.explicitGroups(r.Context(), u.ID),
-		FullAccess: u.FullAccess, FullAccessActive: u.FullAccessActive(), AllowedIPs: append([]string{}, u.AllowedIPs...)}
+		FullAccess: u.FullAccess, FullAccessActive: u.FullAccessActive(), HasPasskey: u.HasPasskey, AllowedIPs: append([]string{}, u.AllowedIPs...)}
 }
 
 func (s *Server) enrollmentRequired(u *auth.User) bool { return s.Cfg.Require2FA && !u.HasMFA() }
@@ -180,12 +181,13 @@ func (s *Server) isKnownDevice(r *http.Request, username, bodyTok string) bool {
 	return false
 }
 
-func (s *Server) finishLogin(w http.ResponseWriter, r *http.Request, u *auth.User, client, device string, known bool) error {
+func (s *Server) finishLogin(w http.ResponseWriter, r *http.Request, u *auth.User, client, device string, known, passkey bool) error {
 	ip := s.clientIP(r)
-	token, _, err := s.Auth.CreateSession(r.Context(), u.ID, client, device, ip, r.UserAgent())
+	token, _, err := s.Auth.CreateSession(r.Context(), u.ID, client, device, ip, r.UserAgent(), auth.SessionOptions{Passkey: passkey})
 	if err != nil {
 		return err
 	}
+	u.ByPasskey = passkey
 	fresh := !known || !s.ipKnown(r.Context(), u.ID, ip)
 	s.Audit.Log(u.ID, u.Username, ip, "login", "", client)
 	s.notifyLogin(u, ip, notify.Device(device, r.UserAgent()), fresh)
@@ -195,6 +197,7 @@ func (s *Server) finishLogin(w http.ResponseWriter, r *http.Request, u *auth.Use
 		resp["token"] = token
 		resp["knownDevice"] = kd
 	} else {
+		s.setOwnCookie(w, "", -1)
 		s.setSessionCookie(w, token, int(90*24*time.Hour/time.Second))
 		http.SetCookie(w, &http.Cookie{Name: s.knownDeviceCookieName(), Value: kd, Path: "/api/v1/auth", HttpOnly: true,
 			Secure: s.Cfg.SecureCookies(), SameSite: http.SameSiteStrictMode, MaxAge: int(knownDeviceTTL / time.Second)})
@@ -260,7 +263,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) error {
 		return nil
 	}
 	la.Success()
-	return s.finishLogin(w, r, u, client, in.DeviceName, known)
+	return s.finishLogin(w, r, u, client, in.DeviceName, known, false)
 }
 
 func (s *Server) loginTOTP(w http.ResponseWriter, r *http.Request) error {
@@ -306,20 +309,31 @@ func (s *Server) loginTOTP(w http.ResponseWriter, r *http.Request) error {
 		s.Audit.Log(u.ID, u.Username, ip, "recovery_code_used", "", "")
 	}
 	s.Auth.FinishMFA(in.MFAToken)
-	return s.finishLogin(w, r, u, res.Client, res.Device, known)
+	return s.finishLogin(w, r, u, res.Client, res.Device, known, false)
 }
 
 func (s *Server) logout(w http.ResponseWriter, r *http.Request) error {
 	rq := getReq(r)
 	s.Auth.RevokeSession(r.Context(), rq.User.ID, rq.Session.ID)
+	if rq.Session.By != nil { // signing out ends the administrator's own session too
+		if own, u, err := s.ownSession(r); err == nil {
+			s.Auth.RevokeSession(r.Context(), u.ID, own.ID)
+		}
+	}
+	s.setOwnCookie(w, "", -1)
 	s.setSessionCookie(w, "", -1)
 	w.WriteHeader(204)
 	return nil
 }
 
 func (s *Server) me(w http.ResponseWriter, r *http.Request) error {
-	u := getReq(r).User
-	writeJSON(w, 200, map[string]any{"user": s.userOut(r, u), "enrollmentRequired": s.enrollmentRequired(u), "settings": u.Settings})
+	rq := getReq(r)
+	u := rq.User
+	var by any // the administrator who is signed in as this user
+	if b := rq.Session.By; b != nil {
+		by = map[string]any{"username": b.Username, "displayName": b.DisplayName}
+	}
+	writeJSON(w, 200, map[string]any{"user": s.userOut(r, u), "enrollmentRequired": by == nil && s.enrollmentRequired(u), "settings": u.Settings, "actingBy": by})
 	return nil
 }
 
@@ -355,7 +369,7 @@ func (s *Server) changePassword(w http.ResponseWriter, r *http.Request) error {
 	}
 	s.Auth.RevokeOthers(r.Context(), rq.User.ID, rq.Session.ID)
 	s.vaults.lockUser(rq.User.ID) // vaults must be unlocked again after a password change
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "password_changed", "", "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "password_changed", "", "")
 	w.WriteHeader(204)
 	return nil
 }
@@ -367,6 +381,9 @@ func (s *Server) totpSetup(w http.ResponseWriter, r *http.Request) error {
 	}
 	rq := getReq(r)
 	if err := s.checkPassword(r, rq.User, in.Password); err != nil {
+		return err
+	}
+	if err := needsPasskey(rq.User); err != nil {
 		return err
 	}
 	secret, url, qr, err := s.Auth.BeginTOTPSetup(r.Context(), rq.User)
@@ -402,7 +419,7 @@ func (s *Server) totpEnable(w http.ResponseWriter, r *http.Request) error {
 	}
 	// Enabling 2FA ends every other session: they were established without the second factor.
 	s.Auth.RevokeOthers(r.Context(), rq.User.ID, rq.Session.ID)
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "totp_enabled", "", "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "totp_enabled", "", "")
 	writeJSON(w, 200, map[string]any{"recoveryCodes": codes})
 	return nil
 }
@@ -486,7 +503,7 @@ func (s *Server) revokeOthers(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "sessions_revoked_others", "", strconv.Itoa(n))
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "sessions_revoked_others", "", strconv.Itoa(n))
 	writeJSON(w, 200, map[string]int{"revoked": n})
 	return nil
 }
@@ -500,7 +517,7 @@ func (s *Server) deleteSession(w http.ResponseWriter, r *http.Request) error {
 	if !ok {
 		return errNotFound()
 	}
-	s.Audit.Log(rq.User.ID, rq.User.Username, rq.IP, "session_revoked", chi.URLParam(r, "id"), "")
+	s.Audit.Log(rq.User.ID, rq.actor(), rq.IP, "session_revoked", chi.URLParam(r, "id"), "")
 	w.WriteHeader(204)
 	return nil
 }

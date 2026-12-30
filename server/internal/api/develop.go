@@ -85,7 +85,7 @@ func (s *Server) developGet(w http.ResponseWriter, r *http.Request) error {
 	return nil
 }
 
-func readSettings(w http.ResponseWriter, r *http.Request) (develop.Settings, error) {
+func (s *Server) readSettings(w http.ResponseWriter, r *http.Request) (develop.Settings, error) {
 	var in struct {
 		Settings develop.Settings `json:"settings"`
 	}
@@ -95,7 +95,7 @@ func readSettings(w http.ResponseWriter, r *http.Request) (develop.Settings, err
 	if err := in.Settings.Validate(); err != nil {
 		return in.Settings, errBad(err.Error())
 	}
-	return in.Settings, nil
+	return in.Settings, s.loadFilm(r.Context(), &in.Settings)
 }
 
 func (s *Server) developError(id int64, err error) error {
@@ -112,7 +112,7 @@ func (s *Server) developPreview(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	st, err := readSettings(w, r)
+	st, err := s.readSettings(w, r)
 	if err != nil {
 		return err
 	}
@@ -157,6 +157,9 @@ func (s *Server) developDetail(w http.ResponseWriter, r *http.Request) error {
 	if err := in.Settings.Validate(); err != nil {
 		return errBad(err.Error())
 	}
+	if err := s.loadFilm(r.Context(), &in.Settings); err != nil {
+		return err
+	}
 	b, err := s.Develop.Detail(r.Context(), ia.It.FP, ia.Abs, in.Settings, develop.Region(in.Region))
 	if err != nil {
 		if r.Context().Err() != nil {
@@ -185,7 +188,7 @@ func (s *Server) developSave(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	it, abs := ia.It, ia.Abs
-	st, err := readSettings(w, r)
+	st, err := s.readSettings(w, r)
 	if err != nil {
 		return err
 	}

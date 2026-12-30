@@ -213,6 +213,12 @@ visibility filter.
 | GET | `/media/{id}/develop` | RAW editor state of a RAW file: `{"name","settings":Settings,"saved":bool,"output":Media\|null}`, see "RAW editor" |
 | POST | `/media/{id}/develop/preview` | `{"settings":Settings}` -> `image/jpeg`, the settings rendered at 1600 px |
 | POST | `/media/{id}/develop/detail` | `{"settings":{...},"region":{"x":0.4,"y":0.3,"w":0.1,"h":0.1}}` (fractions of the image, at most 4096 px a side): that part rendered at full size, a JPEG (the editor's zoom). The first call for a file decodes it at full size; it is kept in memory for 3 minutes. Previews carry `X-Full-Size: WxH` |
+| GET | `/develop/films` | film looks for `Settings.film`: `{"films":[{"id":"std:kodak-portra-400","name":"Kodak Portra 400","group":"color"\|"bw"\|"own"}]}`, from 1.19.0; `own` = added by an administrator |
+| POST | `/develop/films?name=<file name>` | administrators; the body is a 3D `.cube` file or a HaldCLUT PNG for sRGB (at most 40 MB) -> the look, for all users. One of the same name is replaced and keeps its id. 400 `bad_lut` when it is not usable |
+| DELETE | `/develop/films/{id}` | administrators; 204. Settings that use the look then fail with 400 `film_missing` |
+| GET | `/develop/recipes` | the caller's own recipes: `{"recipes":[{"id","name","settings":Settings}]}`, from 1.19.0. The built-in ones are part of the web app |
+| POST | `/develop/recipes` | `{"name","settings":Settings}` -> the recipe; one of the same name is replaced. Name of 1 to 60 characters, at most 200 recipes per user (else 400) |
+| DELETE | `/develop/recipes/{id}` | 204; 404 when it is not the caller's |
 | POST | `/media/{id}/develop` | `{"settings":Settings}` -> `{"media":Media,"replaced":bool}`: a full-size JPEG next to the RAW file |
 | PATCH | `/media/{id}` | `{"takenAt":"..."}` writes capture date into the file's metadata (exiftool), returns Media |
 
@@ -248,6 +254,7 @@ in its folder (as saving an edited copy; not through an album, else 403) and Lib
  "sharpen": 0, "denoise": 0,       // 0..100
  "curves": {"rgb": [[0,0],[0.5,0.6],[1,1]], "r": [], "g": [], "b": []},  // 2-16 points, inputs increasing, 0..1; [] = unchanged
  "hsl": {"hue": [8 x -100..100], "saturation": [...], "luminance": [...]}} // red, orange, yellow, green, aqua, blue, purple, magenta
+ // (from 1.19.0, beside "hsl") "film": "std:kodak-portra-400" ("" = none), "filmAmount": 0..100
 ```
 Missing fields are 0 / empty. Saving writes `<name>_edited.jpg` with the RAW file's metadata (orientation
 reset) and remembers the settings; the next save replaces that JPEG (the old one goes to the trash) while it

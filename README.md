@@ -589,6 +589,10 @@ the users of that service.
 - **GeoNames** place data (`cities1000`, admin1 codes, country info and alternate names), licensed under
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); attribution to GeoNames
   (https://www.geonames.org) is required and shown in the app.
+- **Film looks** of the RAW editor (`server/internal/develop/films/*.png`) come from the
+  [RawTherapee Film Simulation Collection](https://rawpedia.rawtherapee.com/Film_Simulation) by Pat David, Pavlov
+  Dmitry and Michael Ezra, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), reduced in
+  size. Film names are trademarks of their owners and only say which film a look imitates.
 - **OpenStreetMap** map tiles are (c) OpenStreetMap contributors, available under the
   [ODbL](https://opendatacommons.org/licenses/odbl/); the maps show the required attribution.
   Tiles are loaded from the public OpenStreetMap tile servers, whose

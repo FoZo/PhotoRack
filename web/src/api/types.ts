@@ -555,6 +555,24 @@ export interface DevelopSettings {
   curves: { rgb: [number, number][]; r: [number, number][]; g: [number, number][]; b: [number, number][] }
   /** Per color band (red, orange, yellow, green, aqua, blue, purple, magenta). */
   hsl: { hue: number[]; saturation: number[]; luminance: number[] }
+  /** ID of a film look (a color table on the server), '' = none. */
+  film: string
+  /** Strength of the film look, 0..100. */
+  filmAmount: number
+}
+
+export interface FilmLook {
+  id: string
+  name: string
+  /** own: added by an administrator. */
+  group: 'color' | 'bw' | 'own'
+}
+
+/** A look the user saved in the RAW editor. */
+export interface DevelopRecipe {
+  id: number
+  name: string
+  settings: DevelopSettings
 }
 
 export interface DevelopState {

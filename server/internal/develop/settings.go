@@ -54,6 +54,11 @@ type Settings struct {
 	Denoise     int     `json:"denoise"` // 0..100
 	Curves      Curves  `json:"curves"`
 	HSL         HSL     `json:"hsl"`
+	// Film is the ID of a film look (a color table), "" = none; FilmAmount its strength, 0..100.
+	// The caller of the renderer looks the table up and sets LUT.
+	Film       string `json:"film"`
+	FilmAmount int    `json:"filmAmount"`
+	LUT        *LUT   `json:"-"`
 }
 
 // MarshalJSON writes empty curves as [] (not null), so clients need not tell them apart.
@@ -85,6 +90,9 @@ func (s *Settings) Validate() error {
 	}
 	if s.Sharpen < 0 || s.Sharpen > 100 || s.Denoise < 0 || s.Denoise > 100 {
 		return bad("sharpen and denoise must be 0..100")
+	}
+	if len(s.Film) > 80 || s.FilmAmount < 0 || s.FilmAmount > 100 {
+		return bad("film amount must be 0..100")
 	}
 	for _, c := range [][]Point{s.Curves.RGB, s.Curves.R, s.Curves.G, s.Curves.B} {
 		if err := validCurve(c); err != nil {

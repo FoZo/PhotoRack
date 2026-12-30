@@ -7,6 +7,19 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.19.0] - 2026-12-30
+
+### Added
+- RAW editor (site): recipes. One click gives the photo the look of a film: 26 films of Fuji, Kodak, Ilford, Agfa,
+  Polaroid and Rollei from the public RawTherapee Film Simulation Collection (CC BY-SA 4.0), with a slider for the
+  strength, and six looks made with the editor's own sliders (Classic Chrome, Classic Negative, Eterna, Gold 200,
+  CineStill 800T, Acros + R).
+- An administrator can add more film looks from `.cube` or HaldCLUT files (sRGB), for all users of the server.
+- Own recipes: "Save as recipe" keeps the current look under a name, for that user only, to use on other photos.
+
+### Fixed
+- RAW editor: the color mixer no longer makes dark or colorful patches in nearly white places.
+
 ## [1.18.1] - 2026-12-29
 
 ### Changed
@@ -692,6 +705,7 @@ All notable changes to PhotoRack are documented here. The format follows
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
 [Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.18.1...HEAD
+[1.19.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.19.0
 [1.18.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.18.1
 [1.18.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.18.0
 [1.17.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.17.1

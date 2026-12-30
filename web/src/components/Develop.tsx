@@ -1,10 +1,12 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../api/api'
 import { errorMessage } from '../api/client'
-import type { DevelopSettings, Media } from '../api/types'
+import type { DevelopRecipe, DevelopSettings, FilmLook, Media } from '../api/types'
 import { useI18n, type TKey } from '../i18n'
 import { IDENTITY, addPoint, isIdentity, movePoint, removePoint, sampleCurve, type CurvePoint } from '../lib/curve'
+import { APPROXIMATE, NEUTRAL, applyRecipe, filmRecipe, lookOf, type Recipe } from '../lib/recipes'
+import { useMe } from '../state/auth'
 import { useDialogs } from '../state/confirm'
 import { DevelopView } from './DevelopView'
 import { Icon } from './Icon'
@@ -22,14 +24,7 @@ interface Props {
 const BANDS = ['red', 'orange', 'yellow', 'green', 'aqua', 'blue', 'purple', 'magenta'] as const
 const BAND_COLORS = ['#e53935', '#fb8c00', '#fdd835', '#43a047', '#00acc1', '#1e88e5', '#8e24aa', '#d81b60']
 
-export const NEUTRAL: DevelopSettings = {
-  temperature: 0, tint: 0, exposure: 0, contrast: 0, highlights: 0, shadows: 0, whites: 0, blacks: 0,
-  vibrance: 0, saturation: 0, sharpen: 0, denoise: 0,
-  curves: { rgb: [], r: [], g: [], b: [] },
-  hsl: { hue: [0, 0, 0, 0, 0, 0, 0, 0], saturation: [0, 0, 0, 0, 0, 0, 0, 0], luminance: [0, 0, 0, 0, 0, 0, 0, 0] },
-}
-
-type SliderKey = Exclude<keyof DevelopSettings, 'curves' | 'hsl'>
+type SliderKey = Exclude<keyof DevelopSettings, 'curves' | 'hsl' | 'film' | 'filmAmount'>
 type Channel = keyof DevelopSettings['curves']
 type HslPart = keyof DevelopSettings['hsl']
 
@@ -188,6 +183,7 @@ export function Develop({ rawId, onClose, onSaved }: Props) {
         <div className="editor-side">
           {settings && (
             <>
+              <Recipes settings={settings} onApply={(look) => setSettings((s) => (s ? applyRecipe(s, look) : s))} onAmount={(v) => set('filmAmount', v)} />
               {GROUPS.map((g) => (
                 <section key={g.title}>
                   <h3>{t(g.title)}</h3>
@@ -260,6 +256,147 @@ export function Develop({ rawId, onClose, onSaved }: Props) {
   )
 }
 
+/** Ready-made looks and the user's own. Clicking the one in use takes it off again. */
+function Recipes({ settings, onApply, onAmount }: {
+  settings: DevelopSettings
+  onApply: (look: DevelopSettings) => void
+  onAmount: (v: number) => void
+}) {
+  const { t } = useI18n()
+  const { confirm, prompt } = useDialogs()
+  const qc = useQueryClient()
+  const own = useQuery({ queryKey: ['develop-recipes'], queryFn: api.developRecipes })
+  const films = useQuery({ queryKey: ['films'], queryFn: api.films })
+  const admin = !!useMe().data?.user.isAdmin
+  const files = useRef<HTMLInputElement>(null)
+  const [adding, setAdding] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const look = lookOf(settings)
+  const plain = same(look, NEUTRAL)
+  // A film stays in use while its strength is changed.
+  const inUse = (r: Recipe) => !plain && same(look.film ? { ...look, filmAmount: r.settings.filmAmount } : look, lookOf(r.settings))
+
+  const change = async (run: () => Promise<unknown>) => {
+    try {
+      await run()
+      setError(null)
+    } catch (e) {
+      setError(errorMessage(e))
+    }
+    await qc.invalidateQueries({ queryKey: ['develop-recipes'] })
+  }
+  const save = async () => {
+    const name = (await prompt({ title: t('develop.recipeSave'), label: t('common.name'), confirmLabel: t('common.save') }))?.trim()
+    if (!name) return
+    if (own.data?.some((r) => r.name === name) && !(await confirm({ title: t('develop.recipeSave'), message: t('develop.recipeReplace', { name }), confirmLabel: t('common.save') }))) return
+    await change(() => api.developRecipeSave(name, forServer(look)))
+  }
+  const remove = async (r: DevelopRecipe) => {
+    if (await confirm({ title: t('common.delete'), message: t('develop.recipeDelete', { name: r.name }), confirmLabel: t('common.delete'), danger: true })) {
+      await change(() => api.developRecipeDelete(r.id))
+    }
+  }
+  const addFilms = async (list: File[]) => {
+    // Packages often hold each look twice; the version for Display P3 would give wrong colors here.
+    const usable = list.filter((f) => !/display[ _-]*p3/i.test(f.name))
+    setAdding(true)
+    const failed: string[] = []
+    let reason = ''
+    for (const f of usable) {
+      try {
+        await api.filmAdd(f)
+      } catch (e) {
+        failed.push(f.name)
+        reason = errorMessage(e)
+      }
+    }
+    setAdding(false)
+    setError(failed.length ? `${reason} (${failed.join(', ')})` : usable.length ? null : t('err.bad_lut'))
+    await qc.invalidateQueries({ queryKey: ['films'] })
+  }
+  const removeFilm = async (f: FilmLook) => {
+    if (!(await confirm({ title: t('common.delete'), message: t('develop.filmDelete', { name: f.name }), confirmLabel: t('common.delete'), danger: true }))) return
+    try {
+      await api.filmDelete(f.id)
+      if (settings.film === f.id) onApply(NEUTRAL)
+      setError(null)
+    } catch (e) {
+      setError(errorMessage(e))
+    }
+    await qc.invalidateQueries({ queryKey: ['films'] })
+  }
+  const deletable = (r: Recipe, onDelete: () => void) => (
+    <span key={r.name} className="develop-own">
+      {chip(r)}
+      <button className="icon-btn" onClick={onDelete} aria-label={`${t('common.delete')}: ${r.name}`} title={t('common.delete')}>
+        <Icon name="close" />
+      </button>
+    </span>
+  )
+  const ownFilms = films.data?.filter((f) => f.group === 'own') ?? []
+  const filmsOf = (g: FilmLook['group']) => films.data?.filter((f) => f.group === g).map(filmRecipe) ?? []
+  const chip = (r: Recipe) => (
+    <button key={r.name} className={`chip${inUse(r) ? ' active' : ''}`} aria-pressed={inUse(r)} onClick={() => onApply(inUse(r) ? NEUTRAL : r.settings)}>
+      {r.name}
+    </button>
+  )
+  const group = (title: string, list: Recipe[]) => (
+    <details className="develop-group">
+      <summary>
+        {title} ({list.length})
+      </summary>
+      <div className="develop-recipes" role="group" aria-label={title}>
+        {list.map(chip)}
+      </div>
+    </details>
+  )
+  return (
+    <section>
+      <h3>{t('develop.recipes')}</h3>
+      {(ownFilms.length > 0 || admin) && (
+        <div className="develop-recipes" role="group" aria-label={t('develop.filmsAdded')}>
+          <h4>{t('develop.filmsAdded')}</h4>
+          {ownFilms.map((f) => (admin ? deletable(filmRecipe(f), () => void removeFilm(f)) : chip(filmRecipe(f))))}
+          {admin && (
+            <>
+              <button className="btn small" onClick={() => files.current?.click()} disabled={adding} title={t('develop.filmAddHint')}>
+                {t('develop.filmAdd')}
+              </button>
+              <input
+                ref={files}
+                type="file"
+                accept=".cube,.png"
+                multiple
+                hidden
+                onChange={(e) => {
+                  const list = [...(e.target.files ?? [])]
+                  e.target.value = ''
+                  if (list.length) void addFilms(list)
+                }}
+              />
+            </>
+          )}
+        </div>
+      )}
+      {group(t('develop.recipesFilm'), filmsOf('color'))}
+      {group(t('develop.recipesBw'), filmsOf('bw'))}
+      {group(t('develop.recipesApprox'), APPROXIMATE)}
+      <div className="develop-recipes" role="group" aria-label={t('develop.recipesOwn')}>
+        <h4>{t('develop.recipesOwn')}</h4>
+        {own.data?.map((r) => deletable(r, () => void remove(r)))}
+        <button className="btn small" onClick={() => void save()} disabled={plain}>
+          {t('develop.recipeSave')}
+        </button>
+      </div>
+      {settings.film !== '' && (
+        <Slider label={t('develop.filmAmount')} value={settings.filmAmount} min={0} max={100} format={(v) => `${v}%`} onChange={onAmount} reset={100} />
+      )}
+      {(error || own.isError || films.isError) && <p className="small-text" role="alert">{error ?? errorMessage(own.error ?? films.error)}</p>}
+      <p className="muted small-text">{t('develop.recipesHint')}</p>
+    </section>
+  )
+}
+
 /**
  * Renders previews of the settings on the server, one at a time: while one is being made, only the
  * newest settings wait, so dragging a slider updates the picture as fast as the server can.
@@ -322,7 +459,7 @@ function usePreview(rawId: number, settings: DevelopSettings | null) {
   return { url, full, loading, error, setError }
 }
 
-function Slider({ label, value, min, max, step = 1, format, swatch, onChange }: {
+function Slider({ label, value, min, max, step = 1, format, swatch, reset = 0, onChange }: {
   label: string
   value: number
   min: number
@@ -330,6 +467,8 @@ function Slider({ label, value, min, max, step = 1, format, swatch, onChange }: 
   step?: number
   format: (v: number) => string
   swatch?: string
+  /** The value a double click sets. */
+  reset?: number
   onChange: (v: number) => void
 }) {
   return (
@@ -341,7 +480,7 @@ function Slider({ label, value, min, max, step = 1, format, swatch, onChange }: 
         </span>
         <output>{format(value)}</output>
       </span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} onDoubleClick={() => onChange(0)} />
+      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} onDoubleClick={() => onChange(reset)} />
     </label>
   )
 }

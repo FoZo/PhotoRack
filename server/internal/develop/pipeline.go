@@ -48,6 +48,10 @@ func Render(img *Image, s Settings, baseline float32) *image.NRGBA {
 	white := 1 - float32(s.Whites)/100*0.15
 	curveAll, curveR, curveG, curveB := newLUT(s.Curves.RGB), newLUT(s.Curves.R), newLUT(s.Curves.G), newLUT(s.Curves.B)
 	hsl := newHSLAdjust(s.HSL)
+	var film float32
+	if s.LUT != nil {
+		film = float32(s.FilmAmount) / 100
+	}
 	sat, vib := float32(s.Saturation)/100, float32(s.Vibrance)/100
 	parallelRows(img.H, func(y0, y1 int) {
 		for y := y0; y < y1; y++ {
@@ -71,6 +75,13 @@ func Render(img *Image, s Settings, baseline float32) *image.NRGBA {
 				}
 				r, g, b = clipColor(r, g, b)
 				v := [3]float32{oetf(r), oetf(g), oetf(b)}
+				if film > 0 {
+					// The film sees the developed light; everything after it works on its colors.
+					fr, fg, fb := s.LUT.At(v[0], v[1], v[2])
+					v[0] += (fr - v[0]) * film
+					v[1] += (fg - v[1]) * film
+					v[2] += (fb - v[2]) * film
+				}
 				for c := range 3 {
 					v[c] = clamp01((v[c] - black) / (white - black))
 					v[c] = curveAll.at(v[c])
@@ -412,6 +423,13 @@ func (a *hslAdjust) apply(r, g, b float32) (float32, float32, float32) {
 	dh := a.hue[i]*w + a.hue[j]*(1-w)
 	ds := a.sat[i]*w + a.sat[j]*(1-w)
 	dl := a.lum[i]*w + a.lum[j]*(1-w)
+	// Near white the HSL saturation of a barely tinted pixel is high: without fading out there,
+	// highlights would get dark or colorful patches.
+	fade := min(1, 4*(1-l))
+	dl *= fade
+	if ds > 0 {
+		ds *= fade
+	}
 	h = float32(math.Mod(float64(h+dh)+360, 360))
 	s = clamp01(s * (1 + ds))
 	// Luminance acts in proportion to how colorful the pixel is, so near-greys stay put.

@@ -1558,6 +1558,8 @@
   "theme.reset": "Reset",
   "theme.hint": "The colors belong to your account: they are the same in every browser and in the app. The rest is adjusted to them so that everything stays readable. Viewing a photo stays dark.",
   "admin.tab.login": "Sign-in page",
+  "admin.tab.films": "Film looks",
+  "admin.filmsIntro": "These looks appear in the RAW editor, among the recipes, for every user.",
   "loginPic.title": "Picture on the sign-in page",
   "loginPic.hint": "Everybody who opens the page sees it, also without an account. A smaller copy without place, date and camera is used. You can also pick a photo of the library: open it and choose \"Use on the sign-in page\" in its menu.",
   "loginPic.upload": "Choose a picture",

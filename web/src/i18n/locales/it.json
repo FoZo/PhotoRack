@@ -1572,6 +1572,8 @@
   "theme.reset": "Ripristina",
   "theme.hint": "I colori appartengono al tuo account: sono gli stessi in ogni browser e nell'app. Il resto si adatta perché tutto resti leggibile. La vista di una foto resta scura.",
   "admin.tab.login": "Pagina di accesso",
+  "admin.tab.films": "Pellicole (LUT)",
+  "admin.filmsIntro": "Questi stili compaiono nell'editor RAW, tra le ricette, per tutti gli utenti.",
   "loginPic.title": "Immagine della pagina di accesso",
   "loginPic.hint": "La vede chiunque apra la pagina, anche senza account. Si usa una copia ridotta senza luogo, data e fotocamera. Puoi anche scegliere una foto della libreria: aprila e scegli «Usa nella pagina di accesso» dal suo menu.",
   "loginPic.upload": "Scegli un'immagine",

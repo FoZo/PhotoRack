@@ -1572,6 +1572,8 @@
   "theme.reset": "Repor",
   "theme.hint": "As cores pertencem à sua conta: são iguais em todos os navegadores e na aplicação. O resto ajusta-se a elas para que tudo continue legível. A vista de uma foto continua escura.",
   "admin.tab.login": "Página de entrada",
+  "admin.tab.films": "Filmes (LUT)",
+  "admin.filmsIntro": "Estes estilos aparecem no editor RAW, entre as receitas, para todos os usuários.",
   "loginPic.title": "Imagem da página de entrada",
   "loginPic.hint": "Todos os que abrem a página a veem, mesmo sem conta. É usada uma cópia menor sem local, data nem câmara. Também pode escolher uma foto da biblioteca: abra-a e escolha «Usar na página de entrada» no menu.",
   "loginPic.upload": "Escolher uma imagem",

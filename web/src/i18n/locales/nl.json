@@ -1558,6 +1558,8 @@
   "theme.reset": "Herstellen",
   "theme.hint": "De kleuren horen bij je account: ze zijn hetzelfde in elke browser en in de app. De rest past zich aan zodat alles leesbaar blijft. Een foto bekijken blijft donker.",
   "admin.tab.login": "Aanmeldpagina",
+  "admin.tab.films": "Filmlooks (LUT)",
+  "admin.filmsIntro": "Deze looks verschijnen in de RAW-editor, bij de recepten, voor alle gebruikers.",
   "loginPic.title": "Afbeelding op de aanmeldpagina",
   "loginPic.hint": "Iedereen die de pagina opent ziet hem, ook zonder account. Er wordt een kleinere kopie zonder plaats, datum en camera gebruikt. Je kunt ook een foto uit de bibliotheek kiezen: open hem en kies in het menu 'Op de aanmeldpagina gebruiken'.",
   "loginPic.upload": "Afbeelding kiezen",

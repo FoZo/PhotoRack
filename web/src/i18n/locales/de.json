@@ -1558,6 +1558,8 @@
   "theme.reset": "Zurücksetzen",
   "theme.hint": "Die Farben gehören zu deinem Konto und sind in jedem Browser und in der App gleich. Alles andere wird daran angepasst, damit es lesbar bleibt. Die Fotoansicht bleibt dunkel.",
   "admin.tab.login": "Anmeldeseite",
+  "admin.tab.films": "Filmlooks (LUT)",
+  "admin.filmsIntro": "Diese Looks erscheinen im RAW-Editor bei den Rezepten, für alle Benutzer.",
   "loginPic.title": "Bild auf der Anmeldeseite",
   "loginPic.hint": "Jeder, der die Seite öffnet, sieht es, auch ohne Konto. Verwendet wird eine kleinere Kopie ohne Ort, Datum und Kamera. Du kannst auch ein Foto aus der Bibliothek nehmen: Öffne es und wähle im Menü „Auf der Anmeldeseite verwenden“.",
   "loginPic.upload": "Bild auswählen",

@@ -1572,6 +1572,8 @@
   "theme.reset": "Resetează",
   "theme.hint": "Culorile țin de contul tău: sunt aceleași în orice browser și în aplicație. Restul se adaptează la ele, ca totul să rămână lizibil. Vizualizarea unei fotografii rămâne întunecată.",
   "admin.tab.login": "Pagina de autentificare",
+  "admin.tab.films": "Filme (LUT)",
+  "admin.filmsIntro": "Aceste stiluri apar în editorul RAW, printre rețete, pentru toți utilizatorii.",
   "loginPic.title": "Imaginea paginii de autentificare",
   "loginPic.hint": "O vede oricine deschide pagina, chiar și fără cont. Se folosește o copie mai mică, fără loc, dată și cameră. Poți alege și o fotografie din bibliotecă: deschide-o și alege din meniu „Folosește pe pagina de autentificare”.",
   "loginPic.upload": "Alege o imagine",

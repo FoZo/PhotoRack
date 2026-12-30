@@ -1586,6 +1586,8 @@
   "theme.reset": "Przywróć",
   "theme.hint": "Kolory należą do Twojego konta: są takie same w każdej przeglądarce i w aplikacji. Reszta dopasowuje się do nich, żeby wszystko było czytelne. Podgląd zdjęcia pozostaje ciemny.",
   "admin.tab.login": "Strona logowania",
+  "admin.tab.films": "Filmy (LUT)",
+  "admin.filmsIntro": "Te style pojawiają się w edytorze RAW, wśród przepisów, u wszystkich użytkowników.",
   "loginPic.title": "Obraz na stronie logowania",
   "loginPic.hint": "Widzi go każdy, kto otworzy stronę, także bez konta. Używana jest zmniejszona kopia bez miejsca, daty i aparatu. Możesz też wybrać zdjęcie z biblioteki: otwórz je i wybierz z menu „Użyj na stronie logowania”.",
   "loginPic.upload": "Wybierz obraz",

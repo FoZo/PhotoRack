@@ -1558,6 +1558,8 @@
   "theme.reset": "Sıfırla",
   "theme.hint": "Renkler hesabınıza bağlıdır: her tarayıcıda ve uygulamada aynıdır. Geri kalanlar her şey okunabilsin diye bunlara göre ayarlanır. Fotoğraf görünümü koyu kalır.",
   "admin.tab.login": "Giriş sayfası",
+  "admin.tab.films": "Filmler (LUT)",
+  "admin.filmsIntro": "Bu görünümler RAW düzenleyicide, tarifler arasında tüm kullanıcılara görünür.",
   "loginPic.title": "Giriş sayfasındaki resim",
   "loginPic.hint": "Sayfayı açan herkes, hesabı olmasa da onu görür. Yer, tarih ve kamera bilgisi içermeyen küçültülmüş bir kopya kullanılır. Kitaplıktan bir fotoğraf da seçebilirsiniz: açın ve menüsünden \"Giriş sayfasında kullan\"ı seçin.",
   "loginPic.upload": "Resim seç",

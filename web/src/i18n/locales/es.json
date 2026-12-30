@@ -1572,6 +1572,8 @@
   "theme.reset": "Restablecer",
   "theme.hint": "Los colores pertenecen a tu cuenta: son los mismos en todos los navegadores y en la aplicación. El resto se ajusta a ellos para que todo se lea bien. La vista de una foto sigue siendo oscura.",
   "admin.tab.login": "Página de acceso",
+  "admin.tab.films": "Películas (LUT)",
+  "admin.filmsIntro": "Estos estilos aparecen en el editor RAW, entre las recetas, para todos los usuarios.",
   "loginPic.title": "Imagen de la página de acceso",
   "loginPic.hint": "La ve cualquiera que abra la página, incluso sin cuenta. Se usa una copia reducida sin lugar, fecha ni cámara. También puedes elegir una foto de la biblioteca: ábrela y elige «Usar en la página de acceso» en su menú.",
   "loginPic.upload": "Elegir una imagen",

@@ -1572,6 +1572,8 @@
   "theme.reset": "Réinitialiser",
   "theme.hint": "Les couleurs sont liées à votre compte : elles sont les mêmes dans chaque navigateur et dans l'application. Le reste s'y adapte pour que tout reste lisible. L'affichage d'une photo reste sombre.",
   "admin.tab.login": "Page de connexion",
+  "admin.tab.films": "Films (LUT)",
+  "admin.filmsIntro": "Ces rendus apparaissent dans l'éditeur RAW, parmi les recettes, pour tous les utilisateurs.",
   "loginPic.title": "Image de la page de connexion",
   "loginPic.hint": "Toute personne qui ouvre la page la voit, même sans compte. Une copie réduite sans lieu, date ni appareil est utilisée. Vous pouvez aussi choisir une photo de la bibliothèque : ouvrez-la et choisissez « Utiliser sur la page de connexion » dans son menu.",
   "loginPic.upload": "Choisir une image",

@@ -16,6 +16,8 @@ All notable changes to PhotoRack are documented here. The format follows
   log under both names. Locked vaults, the password and the sign-in settings of the user stay out of reach.
 
 ### Changed
+- Film looks (LUT files) are added and removed in Administration, Film looks, instead of in the RAW editor. They are
+  for all users of the server, as before.
 - Full access also works when signed in with a passkey, without an authenticator app. Whoever is signed in with a
   passkey since before this version has to sign in once more.
 - An account with full access and a passkey, but without two-step verification, can change its sign-in settings only

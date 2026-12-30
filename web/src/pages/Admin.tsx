@@ -17,6 +17,7 @@ import { useToast } from '../state/toast'
 import { AclTab } from './AdminAcl'
 import { BackupsCard, DedupeCard } from './AdminDedupe'
 import { ServerBackupTab } from './AdminBackup'
+import { FilmsTab } from './AdminFilms'
 import { LoginPageTab } from './AdminLogin'
 import { ProcessingCard } from './AdminProcessing'
 import { GroupsTab } from './AdminGroups'
@@ -29,7 +30,7 @@ import { useStorageAlert, useUpdateState } from '../state/updates'
 
 export function AdminPage() {
   const { t } = useI18n()
-  const tabs = ['users', 'groups', 'acl', 'status', 'storage', 'backups', 'updates', 'security', 'login', 'audit'] as const
+  const tabs = ['users', 'groups', 'acl', 'status', 'storage', 'backups', 'updates', 'security', 'login', 'films', 'audit'] as const
   const [params] = useSearchParams()
   const wanted = params.get('tab')
   const [tab, setTab] = useState<(typeof tabs)[number]>(tabs.find((x) => x === wanted) ?? 'users')
@@ -58,6 +59,7 @@ export function AdminPage() {
         {tab === 'updates' && <UpdatesTab />}
         {tab === 'security' && <SecurityTab />}
         {tab === 'login' && <LoginPageTab />}
+        {tab === 'films' && <FilmsTab />}
         {tab === 'audit' && <AuditTab />}
         <footer className="admin-footer muted small-text">{t('admin.footerVersion', { v: info.data?.version ?? '' })}{info.data?.commit ? ` (${info.data.commit})` : ''}</footer>
       </div>

@@ -220,6 +220,7 @@ export function ItemActionsProvider({ children }: { children: ReactNode }) {
           title={picking.mode === 'move' ? t('bulk.moveTo') : t('bulk.copyTo')}
           confirmLabel={picking.mode === 'move' ? t('common.move') : t('common.copy')}
           exclude={picking.entries.filter((i) => i.isDir).map((i) => i.path)}
+          vaults
           onClose={() => setPicking(null)}
           onPick={(dest) => {
             const p = picking

@@ -101,6 +101,11 @@ class VaultSessions extends Notifier<VaultSessionsState> {
     } catch (_) {}
   }
 
+  /// A vault that locks on leaving was used from outside (files copied into it): locks it again.
+  Future<void> lockIfLeft(Vault v) async {
+    if (v.autoLockMinutes == 0 && !insideVaultRoute(_location, v.id)) await lock(v.id);
+  }
+
   Future<void> lockAll() async {
     final ids = state.unlocked.keys.toList();
     for (final id in ids) {

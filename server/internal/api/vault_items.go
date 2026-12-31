@@ -679,6 +679,9 @@ func (s *Server) vaultEdit(w http.ResponseWriter, r *http.Request) error {
 		out, err = st.AddItem(it.Dir, meta, f, fi.Size())
 	} else {
 		meta.Name = stem + "." + outExt
+		if strings.EqualFold(meta.Name, it.Meta.Name) {
+			meta.Name = it.Meta.Name // IMG.JPG stays IMG.JPG
+		}
 		if meta.Name != it.Meta.Name && st.NameTaken(it.Dir, meta.Name, it.ID, "") {
 			meta.Name = st.UniqueName(it.Dir, meta.Name)
 		}

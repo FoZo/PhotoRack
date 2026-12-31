@@ -56,6 +56,9 @@ class TimelineController extends Notifier<TimelineState> {
   final Set<String> _inFlight = {};
   int _epoch = 0;
 
+  /// Counts the changes of the library: an answer asked for before the last one may be out of date.
+  int _change = 0;
+
   @override
   TimelineState build() {
     ref.listen(libraryRevisionProvider, (_, _) => reload());
@@ -91,9 +94,10 @@ class TimelineController extends Notifier<TimelineState> {
     final api = ref.read(apiProvider);
     if (api == null) return;
     final epoch = _epoch;
+    final change = ++_change;
     try {
       final buckets = await api.timelineBuckets(scope: state.scope, type: state.type);
-      if (epoch != _epoch) return;
+      if (epoch != _epoch || change != _change) return;
       final keep = <String, List<Media>>{};
       final stale = <String>{};
       if (!full) {
@@ -107,9 +111,19 @@ class TimelineController extends Notifier<TimelineState> {
       }
       state = state.copyWith(buckets: buckets, months: keep, stale: stale, loading: false, clearError: true);
     } catch (e) {
-      if (epoch != _epoch) return;
+      if (epoch != _epoch || change != _change) return;
       state = state.copyWith(loading: false, error: e);
     }
+  }
+
+  /// Takes deleted files and folders out at once; the months are loaded again only when seen.
+  void removePaths(List<String> paths) {
+    final gone = paths.toSet();
+    bool isGone(Media m) => gone.contains(m.path) || paths.any((p) => m.path.startsWith('$p/'));
+    final months = {
+      for (final e in state.months.entries) e.key: e.value.any(isGone) ? [for (final m in e.value) if (!isGone(m)) m] : e.value,
+    };
+    state = state.copyWith(months: months);
   }
 
   /// Loads [month] if missing or stale.
@@ -120,9 +134,19 @@ class TimelineController extends Notifier<TimelineState> {
     if (loaded && !state.stale.contains(month)) return;
     if (!_inFlight.add(month)) return;
     final epoch = _epoch;
+    final change = _change;
     try {
       final items = await api.timelineMonth(month, scope: state.scope, type: state.type);
       if (epoch != _epoch) return;
+      if (change != _change) {
+        // The library changed while this was loading: it is asked for again when drawn. What is
+        // on screen stays, as this answer may still hold photos deleted meanwhile.
+        state = state.copyWith(
+          months: {...state.months, if (!state.months.containsKey(month)) month: items},
+          stale: {...state.stale, month},
+        );
+        return;
+      }
       state = state.copyWith(
         months: {...state.months, month: items},
         stale: {...state.stale}..remove(month),

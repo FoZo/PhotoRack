@@ -146,6 +146,9 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
     _focus.dispose();
     _strip.dispose();
     _zoomAnim.dispose();
+    for (final p in _large) {
+      p.evict();
+    }
     _pvc.dispose();
     _pvs.dispose();
     super.dispose();
@@ -206,8 +209,13 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
 
   void _resetZoomControllers() {
     _zoomAnim.stop();
-    _pvc.dispose();
-    _pvs.dispose();
+    // The photo view on screen still holds the old ones until the next frame. Disposed earlier, they
+    // make its own dispose fail, and then the picture it shows is never freed.
+    final pvc = _pvc, pvs = _pvs;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      pvc.dispose();
+      pvs.dispose();
+    });
     _pvc = PhotoViewController()..outputStateStream.listen(_onPvState);
     _pvs = PhotoViewScaleStateController();
     _fitScale = 0;
@@ -254,6 +262,7 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
     widget.onShown?.call(_cur);
     _precache(i + 1);
     _precache(i - 1);
+    _freeFar();
     _maybeLoadMore();
     _scrollStrip();
     _scheduleSlide();
@@ -282,6 +291,9 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
   }
 
   static const double _stripItem = 60;
+
+  /// Height of the buttons at the bottom; messages are shown above them.
+  double get _barHeight => !_chrome ? 0 : MediaQuery.paddingOf(context).bottom + 40 + (_tools ? 40 + (_showStrip ? 64 : 0) : 0);
 
   void _precache(int i) {
     final api = ref.read(apiProvider);
@@ -323,7 +335,31 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
     ]);
   }
 
-  ImageProvider _imageProvider(ApiClient api, Media m) => m.isVault
+  /// The large pictures asked for so far. One takes about 20 MB decoded, so only those around the
+  /// open item stay in memory; the files stay in the cache on the phone.
+  final Set<ImageProvider> _large = {};
+
+  void _freeFar() {
+    final api = ref.read(apiProvider);
+    if (api == null) return;
+    final near = {
+      for (var i = _index - 2; i <= _index + 2; i++)
+        if (i >= 0 && i < _items.length && !_items[i].isVideo) _provider(api, _items[i]),
+    };
+    _large.removeWhere((p) {
+      if (near.contains(p)) return false;
+      p.evict();
+      return true;
+    });
+  }
+
+  ImageProvider _imageProvider(ApiClient api, Media m) {
+    final p = _provider(api, m);
+    _large.add(p);
+    return p;
+  }
+
+  ImageProvider _provider(ApiClient api, Media m) => m.isVault
       ? VaultImage(api, api.thumbUrlFor(m, size: 'lg'))
       : CachedNetworkImageProvider(api.thumbUrl(m.id, m.thumbVersion, size: 'lg'), cacheKey: 'm${m.id}-${m.thumbVersion}-lg', headers: api.authHeaders);
 
@@ -404,6 +440,27 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
   // ---- item actions ---------------------------------------------------------
 
   void _replace(Media m) => setState(() => _items[_index] = m);
+
+  /// Shows the result of an edit: the changed photo in place of the old one, a copy as the next item.
+  /// An overwritten file can come back under another id (its name changed, or an older server).
+  void _showEdited(Media old, Media now, {required bool copy}) {
+    ref.read(libraryRevisionProvider.notifier).bump();
+    final i = _items.indexWhere((x) => x.key == old.key);
+    if (i < 0) return;
+    if (copy) {
+      setState(() => _items.insert(i + 1, now));
+      if (i == _index) _go(1);
+      return;
+    }
+    setState(() {
+      _items[i] = now;
+      if (i == _index) _resetZoomControllers(); // the picture has another shape now
+    });
+    if (i == _index) {
+      widget.onShown?.call(now);
+      _castCurrent();
+    }
+  }
 
   // A photo shown in place of its RAW file can be swapped for that RAW (and back): RAW id -> the photo.
   final Map<int, Media> _rawOf = {};
@@ -574,12 +631,7 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
     try {
       final res = await runWithProgress<Media>(context, context.l.saving, (_, _) => ref.read(apiProvider)!.editFor(m, [{'op': 'rotate', 'degrees': degrees}], saveMode: mode));
       if (res == null || !mounted) return;
-      ref.read(libraryRevisionProvider.notifier).bump();
-      if (res.key == m.key) {
-        _replace(res);
-      } else {
-        setState(() => _items.insert(_index + 1, res));
-      }
+      _showEdited(m, res, copy: mode == 'copy');
       showSnack(context, context.l.rotated);
     } catch (e) {
       if (mounted) showError(context, e);
@@ -587,15 +639,10 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
   }
 
   Future<void> _edit() async {
-    final res = await Navigator.of(context, rootNavigator: true).push<Media>(MaterialPageRoute(builder: (_) => EditorPage(media: _cur)));
+    final m = _cur;
+    final res = await Navigator.of(context, rootNavigator: true).push<EditResult>(MaterialPageRoute(builder: (_) => EditorPage(media: m)));
     if (res == null || !mounted) return;
-    ref.read(libraryRevisionProvider.notifier).bump();
-    if (res.key == _cur.key) {
-      _replace(res);
-    } else {
-      setState(() => _items.insert(_index + 1, res));
-      _go(1);
-    }
+    _showEdited(m, res.media, copy: res.copy);
   }
 
   Future<void> _showInfo() async {
@@ -693,6 +740,18 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
 
   // ---- build ----------------------------------------------------------------
 
+  /// A menu item that is on or off: its text in line with the other items, the mark at the end.
+  PopupMenuItem<String> _switchItem(String value, String text, {required bool on}) => PopupMenuItem(
+        value: value,
+        child: Semantics(
+          checked: on,
+          child: Row(children: [
+            Expanded(child: Text(text)),
+            if (on) const Padding(padding: EdgeInsetsDirectional.only(start: 12), child: Icon(Icons.check, size: 20)),
+          ]),
+        ),
+      );
+
   Widget _navButton({required IconData icon, required String tooltip, required VoidCallback onTap}) => Material(
         color: Colors.black45,
         shape: const CircleBorder(),
@@ -713,7 +772,11 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
     return SecureScope(
       enabled: m.isVault,
       child: Theme(
-      data: Theme.of(context).copyWith(brightness: Brightness.dark, iconTheme: const IconThemeData(color: Colors.white)),
+      data: Theme.of(context).copyWith(
+        brightness: Brightness.dark,
+        iconTheme: const IconThemeData(color: Colors.white),
+        snackBarTheme: Theme.of(context).snackBarTheme.copyWith(insetPadding: EdgeInsets.fromLTRB(15, 5, 15, 10 + _barHeight)),
+      ),
       child: Focus(
         focusNode: _focus,
         autofocus: true,
@@ -851,7 +914,7 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
                             },
                             itemBuilder: (_) => [
                               if (m.isVideo && _videoKey.currentState?.hasQualities == true)
-                                CheckedPopupMenuItem(value: 'quality', checked: _videoKey.currentState!.small, child: Text(l.videoWatch1080)),
+                                _switchItem('quality', l.videoWatch1080, on: _videoKey.currentState!.small),
                               if (!m.isVault && m.hasPath && m.rights.move) PopupMenuItem(value: 'move', child: Text(l.moveTo)),
                               if (!m.isVault && m.hasPath && m.rights.read) PopupMenuItem(value: 'copy', child: Text(l.copyTo)),
                               if (m.hasPath && m.rights.move) PopupMenuItem(value: 'rename', child: Text(l.rename)),
@@ -863,7 +926,7 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
                               if (!m.isVault && !m.isVideo && m.hasPath && m.rights.share && ref.read(authProvider).user?.isAdmin == true && ref.read(authProvider).settings.theme != null)
                                 PopupMenuItem(value: 'login', child: Text(l.loginPicMenu)),
                               if (!m.isVault && m.hasPath) PopupMenuItem(value: 'folder', child: Text(l.showInFolder)),
-                              if (narrow) CheckedPopupMenuItem(value: 'strip', checked: _showStrip, child: Text(l.filmstrip)),
+                              if (narrow) _switchItem('strip', l.filmstrip, on: _showStrip),
                             ],
                           ),
                         ],

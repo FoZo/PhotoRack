@@ -216,6 +216,7 @@ export function SelectionBar() {
           title={picker === 'move' ? t('bulk.moveTo') : t('bulk.copyTo')}
           confirmLabel={picker === 'move' ? t('common.move') : t('common.copy')}
           onClose={() => setPicker(null)}
+          vaults
           onPick={(dest) => void transfer(picker, dest)}
         />
       )}

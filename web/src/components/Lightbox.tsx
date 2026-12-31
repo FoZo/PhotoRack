@@ -758,6 +758,7 @@ export function Lightbox({ initialItems, initialIndex, opts, onClose }: Props) {
           title={picker === 'move' ? t('lb.move') : t('lb.copyTo')}
           confirmLabel={picker === 'move' ? t('common.move') : t('common.copy')}
           onClose={() => setPicker(null)}
+          vaults={!vault}
           onPick={(dest) => void transfer(picker, dest)}
         />
       )}

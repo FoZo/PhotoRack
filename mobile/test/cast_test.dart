@@ -264,7 +264,9 @@ void main() {
     expect(tv.loaded.single.direct, isTrue);
 
     tv.failedC.add(null); // the TV reports an error a moment later
-    await Future<void>.delayed(const Duration(milliseconds: 10));
+    for (var i = 0; i < 200 && tv.loaded.length < 2; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10)); // longer on a busy computer
+    }
     expect(tv.loaded.map((l) => l.url!.split('/').last), ['T6o', 'T6v']);
 
     // A later error (of the converted copy) does not ask again.

@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../api/models.dart';
 import '../core/providers.dart';
+import '../vault/vault_actions.dart';
+import '../vault/vault_session.dart';
 import 'common.dart';
 import 'folder_tile.dart';
 
@@ -14,11 +16,29 @@ Future<String?> pickFolder(BuildContext context, {required String title, require
   );
 }
 
+/// Where files are moved or copied to: a folder, or with [vault] a folder inside that locked folder
+/// ([path] is then relative to it).
+typedef TransferTarget = ({String path, Vault? vault});
+
+/// Like [pickFolder], but the user's locked folders are offered too: they are unlocked first.
+Future<TransferTarget?> pickTransferTarget(BuildContext context, {required String title, required String confirmLabel}) async {
+  final r = await Navigator.of(context, rootNavigator: true).push<Object>(
+    MaterialPageRoute(fullscreenDialog: true, builder: (_) => _FolderPickerPage(title: title, confirmLabel: confirmLabel, vaults: true)),
+  );
+  return switch (r) {
+    final String path => (path: path, vault: null),
+    final TransferTarget t => t,
+    _ => null,
+  };
+}
+
+/// Pops a path (String), or a [TransferTarget] for a place in a locked folder ([vaults] only).
 class _FolderPickerPage extends ConsumerStatefulWidget {
-  const _FolderPickerPage({required this.title, required this.confirmLabel, this.start = '/'});
+  const _FolderPickerPage({required this.title, required this.confirmLabel, this.start = '/', this.vaults = false});
   final String title;
   final String confirmLabel;
   final String start;
+  final bool vaults;
 
   @override
   ConsumerState<_FolderPickerPage> createState() => _FolderPickerPageState();
@@ -54,6 +74,29 @@ class _FolderPickerPageState extends ConsumerState<_FolderPickerPage> {
     }
   }
 
+  Future<void> _openVault(Folder f) async {
+    final sessions = ref.read(vaultSessionsProvider.notifier);
+    try {
+      final v = (await ref.read(apiProvider)!.vaults()).where((x) => x.id == f.vault!.id).firstOrNull;
+      if (!mounted) return;
+      if (v == null) return showSnack(context, context.l.vaultOwnerOnly);
+      if (v.locked) {
+        sessions.markLocked(v.id);
+        if (!await showUnlockSheet(context, ref, vaultId: v.id, name: v.name) || !mounted) return;
+      } else {
+        sessions.markUnlocked(v);
+      }
+      final path = await pickVaultFolder(context, vaultId: v.id, title: widget.title, confirmLabel: widget.confirmLabel);
+      if (path == null) {
+        await sessions.lockIfLeft(v);
+      } else if (mounted) {
+        Navigator.pop<Object>(context, (path: path, vault: v));
+      }
+    } catch (e) {
+      if (mounted) showError(context, e);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l;
@@ -76,7 +119,7 @@ class _FolderPickerPageState extends ConsumerState<_FolderPickerPage> {
             if (snap.connectionState != ConnectionState.done) return const LoadingView();
             if (snap.hasError) return ErrorView(error: snap.error!, onRetry: () => setState(() => _future = _load()));
             final r = snap.data!;
-            final folders = r.folders.where((f) => !f.isVault).toList(); // vault roots are never valid targets here
+            final folders = r.folders.where((f) => !f.isVault || (widget.vaults && isOwnPersonalPath(f.path))).toList();
             return Column(children: [
               if (r.breadcrumbs.isNotEmpty)
                 SizedBox(
@@ -102,11 +145,11 @@ class _FolderPickerPageState extends ConsumerState<_FolderPickerPage> {
                         itemBuilder: (c, i) {
                           final f = folders[i];
                           return ListTile(
-                            leading: Icon(f.shared ? Icons.folder_shared_outlined : Icons.folder_outlined),
+                            leading: Icon(f.isVault ? Icons.lock_outline : f.shared ? Icons.folder_shared_outlined : Icons.folder_outlined),
                             title: Text(localFolderName(context, f.path, f.name)),
-                            subtitle: Text(f.path == '/users' ? l.allUsersHint : folderContents(context, f)),
+                            subtitle: Text(f.isVault ? l.vaultLocked : f.path == '/users' ? l.allUsersHint : folderContents(context, f)),
                             trailing: const Icon(Icons.chevron_right),
-                            onTap: () => _go(f.path),
+                            onTap: () => f.isVault ? _openVault(f) : _go(f.path),
                           );
                         },
                       ),

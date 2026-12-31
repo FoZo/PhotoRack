@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 import { api } from '../api/api'
 import { errorMessage, itemErrorText } from '../api/client'
@@ -9,6 +10,7 @@ import { rightsOf } from '../lib/rights'
 import { useDialogs } from './confirm'
 import { useRefreshAll } from './refresh'
 import { useToast } from './toast'
+import { vaultAccess, vaultOfPath } from './vaultAccess'
 
 type ItemResult = MoveResult['results'][number]
 
@@ -47,7 +49,7 @@ export interface TransferOptions {
 /**
  * Moves or copies items (media and folders) and reports the outcome. The first pass uses the "skip"
  * policy; if names collide the user is asked once and the choice is applied to the colliding items.
- * Moves get an "Undo" toast that moves everything back to the original parents. Returns the number
+ * Files for a place inside an unlocked vault are encrypted into it. Moves get an "Undo" toast that moves everything back to the original parents. Returns the number
  * of items that were transferred.
  */
 export function useTransfer() {
@@ -55,6 +57,7 @@ export function useTransfer() {
   const toast = useToast()
   const refresh = useRefreshAll()
   const { conflict } = useDialogs()
+  const qc = useQueryClient()
   return useCallback(
     async (mode: 'move' | 'copy', items: DragItem[], dest: string, opts: TransferOptions = {}): Promise<number> => {
       const plan = planItems(items, dest, mode === 'copy')
@@ -64,6 +67,31 @@ export function useTransfer() {
       }
       const send = (paths: string[], policy: ConflictPolicy) => (mode === 'move' ? api.move(paths, dest, policy) : api.copy(paths, dest, policy))
       const names = new Map(plan.items.map((i) => [i.path, i.name]))
+      const reportFailed = (failed: ItemResult[]) => {
+        if (failed.length === 0) return
+        toast.error(
+          tn('dnd.failed', failed.length),
+          failed.map((r) => t('dnd.itemError', { name: names.get(r.path) ?? baseName(r.path), msg: itemErrorText(r.errorCode) })),
+        )
+      }
+      const vault = vaultOfPath(qc, dest)
+      if (vault) {
+        try {
+          const { results } = await api.vaultImport(vault.id, plan.items.map((i) => i.path), mode, dest === vault.path ? undefined : dest.slice(vault.path.length))
+          const failed = results.filter((r) => r.error)
+          reportFailed(failed)
+          const done = results.length - failed.length
+          if (done > 0) toast.success(`${t('vault.imported')}: ${tn('items', done)}`)
+          await refresh()
+          return done
+        } catch (e) {
+          toast.error(errorMessage(e))
+          return 0
+        } finally {
+          vaultAccess.lockIfLeft?.(vault)
+          void qc.invalidateQueries({ queryKey: ['vaults'] })
+        }
+      }
       try {
         let results = (await send(plan.items.map((i) => i.path), 'skip')).results
         let skipped = 0
@@ -89,12 +117,7 @@ export function useTransfer() {
         }
         const failed = results.filter((r) => r.error)
         const done = results.length - failed.length
-        if (failed.length) {
-          toast.error(
-            tn('dnd.failed', failed.length),
-            failed.map((r) => t('dnd.itemError', { name: names.get(r.path) ?? baseName(r.path), msg: itemErrorText(r.errorCode) })),
-          )
-        }
+        reportFailed(failed)
         if (done > 0) {
           const extra = skipped ? ` (${tn('dnd.skipped', skipped)})` : ''
           if (mode === 'move') {
@@ -124,6 +147,6 @@ export function useTransfer() {
         return 0
       }
     },
-    [t, tn, toast, refresh, conflict],
+    [t, tn, toast, refresh, conflict, qc],
   )
 }

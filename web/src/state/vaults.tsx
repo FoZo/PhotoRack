@@ -9,6 +9,7 @@ import { useToast } from './toast'
 import { useI18n } from '../i18n'
 import { parentPath } from '../lib/format'
 import { leftVaults } from '../lib/vault'
+import { vaultAccess } from './vaultAccess'
 import { purgeVaultQueries, vaultSession } from './vaultSession'
 
 export const VAULTS_KEY = ['vaults']
@@ -141,6 +142,18 @@ export function VaultProvider({ children }: { children: ReactNode }) {
   )
   const lockRef = useRef(lock)
   lockRef.current = lock
+
+  useEffect(() => {
+    vaultAccess.requestUnlock = (v, onUnlocked) => requestUnlock(v, { stay: true, onUnlocked })
+    vaultAccess.lockIfLeft = (v) => {
+      const at = window.location.pathname
+      if (v.autoLockMinutes === 0 && at !== `/vault/${v.id}` && !at.startsWith(`/vault/${v.id}/`)) void lockRef.current(v.id)
+    }
+    return () => {
+      vaultAccess.requestUnlock = undefined
+      vaultAccess.lockIfLeft = undefined
+    }
+  }, [requestUnlock])
 
   // Vaults set to lock on leaving (autoLockMinutes 0): lock them when the page leaves the vault,
   // and when the tab is closed or reloaded, so every opening asks again.

@@ -7,6 +7,21 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.20.2] - 2026-12-31
+
+### Fixed
+- App: swiping through a large album no longer makes the app close by itself. Since double tap zoom was added, the
+  large picture of every photo passed stayed in memory. Only those around the open photo are kept now.
+- App: a turned or edited photo is shown at once in place of the old one. A photo whose file name ends in capital
+  letters (`.JPG`, as cameras write it) kept showing the old picture. After turning a RAW file its turned copy opens.
+- App: a message such as "moved to trash" is shown above the buttons of the viewer and no longer covers them.
+- App: deleted photos are gone from the timeline at once, also over a slow connection.
+- "Move to" and "Copy to" offer the own locked folders too, in the app and on the site: the folder is unlocked, then a
+  place inside is chosen. Until now files got there only from inside the locked folder or by dragging on the site.
+- App: the filmstrip item in the menu of the viewer is in line with the others.
+- Overwriting an edited photo keeps capital letters in the file extension. The file was renamed to `.jpg` before and
+  with that lost its favorite mark and its place in albums.
+
 ## [1.20.1] - 2026-12-30
 
 ### Fixed
@@ -731,6 +746,7 @@ All notable changes to PhotoRack are documented here. The format follows
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
 [Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.18.1...HEAD
+[1.20.2]: https://github.com/FoZo/PhotoRack/releases/tag/v1.20.2
 [1.20.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.20.1
 [1.20.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.20.0
 [1.19.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.19.0

@@ -19,8 +19,9 @@ Future<void> main() async {
   });
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
   final prefs = await LocalPrefs.load();
-  // Large grids need a bigger decoded-image cache than the default.
-  PaintingBinding.instance.imageCache.maximumSizeBytes = 400 << 20;
+  // Large grids need a bigger decoded-image cache than the default. Not more than this: Android
+  // closes an app that takes too much memory, and since version 14 it no longer warns before.
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 200 << 20;
   PaintingBinding.instance.imageCache.maximumSize = 3000;
   try {
     await initBackgroundBackup();

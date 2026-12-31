@@ -283,6 +283,9 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
 
   static const double _stripItem = 60;
 
+  /// Height of the buttons at the bottom; messages are shown above them.
+  double get _barHeight => !_chrome ? 0 : MediaQuery.paddingOf(context).bottom + 40 + (_tools ? 40 + (_showStrip ? 64 : 0) : 0);
+
   void _precache(int i) {
     final api = ref.read(apiProvider);
     if (api == null || i < 0 || i >= _items.length || _items[i].isVideo) return;
@@ -404,6 +407,27 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
   // ---- item actions ---------------------------------------------------------
 
   void _replace(Media m) => setState(() => _items[_index] = m);
+
+  /// Shows the result of an edit: the changed photo in place of the old one, a copy as the next item.
+  /// An overwritten file can come back under another id (its name changed, or an older server).
+  void _showEdited(Media old, Media now, {required bool copy}) {
+    ref.read(libraryRevisionProvider.notifier).bump();
+    final i = _items.indexWhere((x) => x.key == old.key);
+    if (i < 0) return;
+    if (copy) {
+      setState(() => _items.insert(i + 1, now));
+      if (i == _index) _go(1);
+      return;
+    }
+    setState(() {
+      _items[i] = now;
+      if (i == _index) _resetZoomControllers(); // the picture has another shape now
+    });
+    if (i == _index) {
+      widget.onShown?.call(now);
+      _castCurrent();
+    }
+  }
 
   // A photo shown in place of its RAW file can be swapped for that RAW (and back): RAW id -> the photo.
   final Map<int, Media> _rawOf = {};
@@ -574,12 +598,7 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
     try {
       final res = await runWithProgress<Media>(context, context.l.saving, (_, _) => ref.read(apiProvider)!.editFor(m, [{'op': 'rotate', 'degrees': degrees}], saveMode: mode));
       if (res == null || !mounted) return;
-      ref.read(libraryRevisionProvider.notifier).bump();
-      if (res.key == m.key) {
-        _replace(res);
-      } else {
-        setState(() => _items.insert(_index + 1, res));
-      }
+      _showEdited(m, res, copy: mode == 'copy');
       showSnack(context, context.l.rotated);
     } catch (e) {
       if (mounted) showError(context, e);
@@ -587,15 +606,10 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
   }
 
   Future<void> _edit() async {
-    final res = await Navigator.of(context, rootNavigator: true).push<Media>(MaterialPageRoute(builder: (_) => EditorPage(media: _cur)));
+    final m = _cur;
+    final res = await Navigator.of(context, rootNavigator: true).push<EditResult>(MaterialPageRoute(builder: (_) => EditorPage(media: m)));
     if (res == null || !mounted) return;
-    ref.read(libraryRevisionProvider.notifier).bump();
-    if (res.key == _cur.key) {
-      _replace(res);
-    } else {
-      setState(() => _items.insert(_index + 1, res));
-      _go(1);
-    }
+    _showEdited(m, res.media, copy: res.copy);
   }
 
   Future<void> _showInfo() async {
@@ -713,7 +727,11 @@ class _ViewerPageState extends ConsumerState<ViewerPage> with SingleTickerProvid
     return SecureScope(
       enabled: m.isVault,
       child: Theme(
-      data: Theme.of(context).copyWith(brightness: Brightness.dark, iconTheme: const IconThemeData(color: Colors.white)),
+      data: Theme.of(context).copyWith(
+        brightness: Brightness.dark,
+        iconTheme: const IconThemeData(color: Colors.white),
+        snackBarTheme: Theme.of(context).snackBarTheme.copyWith(insetPadding: EdgeInsets.fromLTRB(15, 5, 15, 10 + _barHeight)),
+      ),
       child: Focus(
         focusNode: _focus,
         autofocus: true,

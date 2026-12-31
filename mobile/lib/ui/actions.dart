@@ -12,6 +12,7 @@ import '../api/api_client.dart';
 import '../api/models.dart';
 import '../core/providers.dart';
 import '../features/albums/album_actions.dart';
+import '../features/timeline/timeline_controller.dart';
 import '../l10n/app_localizations.dart';
 import 'common.dart';
 import 'folder_picker.dart';
@@ -163,6 +164,7 @@ Future<bool> deletePaths(BuildContext context, WidgetRef ref, List<String> paths
   if (!ok || !context.mounted) return false;
   try {
     await ref.read(apiProvider)!.delete(paths);
+    ref.read(timelineProvider.notifier).removePaths(paths);
     ref.read(libraryRevisionProvider.notifier).bump();
     if (context.mounted) showSnack(context, l.movedToTrash(paths.length));
     return true;

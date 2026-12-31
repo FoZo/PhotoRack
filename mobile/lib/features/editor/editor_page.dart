@@ -21,6 +21,9 @@ class EditorPage extends ConsumerStatefulWidget {
   ConsumerState<EditorPage> createState() => _EditorPageState();
 }
 
+/// What [EditorPage] returns: the saved item, and whether it is a copy beside the original.
+typedef EditResult = ({Media media, bool copy});
+
 enum _Tool { rotate, crop, adjust }
 
 class _EditorPageState extends ConsumerState<EditorPage> {
@@ -131,7 +134,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
     final api = ref.read(apiProvider)!;
     final ops = _ops();
     final res = await runWithProgress<Media>(context, l.saving, (_, _) => api.editFor(m, ops, saveMode: mode!));
-    if (res != null && mounted) Navigator.pop(context, res);
+    if (res != null && mounted) Navigator.pop<EditResult>(context, (media: res, copy: mode == 'copy'));
   }
 
   Future<bool> _confirmDiscard() async => !_dirty || await confirm(context, context.l.discardChanges, action: context.l.discard, danger: true);

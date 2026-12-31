@@ -420,7 +420,10 @@ func (s *Server) mediaEdit(w http.ResponseWriter, r *http.Request) error {
 		destName = uniqueName(dirAbs, stem+"_edited."+outExt)
 	} else {
 		destName = stem + "." + outExt
-		if destName != it.Name {
+		if strings.EqualFold(destName, it.Name) {
+			// DSCF0001.JPG keeps its name, and with it its row: id, favorites, albums.
+			destName = it.Name
+		} else {
 			destName = uniqueName(dirAbs, destName)
 		}
 		samePath := destName == it.Name

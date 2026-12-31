@@ -10,10 +10,13 @@ All notable changes to PhotoRack are documented here. The format follows
 ## [1.20.2] - 2026-12-31
 
 ### Fixed
+- App: swiping through a large album no longer makes the app close by itself. Since double tap zoom was added, the
+  large picture of every photo passed stayed in memory. Only those around the open photo are kept now.
 - App: a turned or edited photo is shown at once in place of the old one. A photo whose file name ends in capital
   letters (`.JPG`, as cameras write it) kept showing the old picture. After turning a RAW file its turned copy opens.
 - App: a message such as "moved to trash" is shown above the buttons of the viewer and no longer covers them.
 - App: deleted photos are gone from the timeline at once, also over a slow connection.
+- App: the filmstrip item in the menu of the viewer is in line with the others.
 - Overwriting an edited photo keeps capital letters in the file extension. The file was renamed to `.jpg` before and
   with that lost its favorite mark and its place in albums.
 

@@ -229,4 +229,19 @@ void main() {
     expect(shown(t), '102-turned');
     await end(t);
   });
+
+  testWidgets('the items of the menu are in line, on or off', (t) async {
+    for (final strip in [true, false]) {
+      await open(t, _Server(), strip: strip);
+      await t.tap(tile(2));
+      await settle(t);
+      await t.tap(find.byIcon(Icons.adaptive.more));
+      await settle(t);
+      expect(t.getTopLeft(find.text('Filmstrip')).dx, t.getTopLeft(find.text('Rename')).dx);
+      expect(find.byIcon(Icons.check), strip ? findsOneWidget : findsNothing);
+      await t.tap(find.text('Filmstrip'));
+      await settle(t);
+      await end(t);
+    }
+  });
 }

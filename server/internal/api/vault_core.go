@@ -410,6 +410,37 @@ func (m *vaultMgr) hold(id int64) (*vault.Store, func()) {
 	}
 }
 
+// vaultWorking keeps the vault open for a request that may run longer than the idle limit: the unlock
+// of sid does not run out meanwhile, and a vault locked in the middle closes only at the end
+// instead of failing every remaining file. The returned release must be called.
+func (s *Server) vaultWorking(r *http.Request, rec *vaultRec) (*vault.Store, func(), error) {
+	sid := getReq(r).Session.ID
+	st, release := s.vaults.hold(rec.ID)
+	if st == nil {
+		return nil, nil, errVaultLocked(rec.ID)
+	}
+	stop, stopped := make(chan struct{}), make(chan struct{})
+	go func() {
+		defer close(stopped)
+		t := time.NewTicker(20 * time.Second)
+		defer t.Stop()
+		for {
+			select {
+			case <-stop:
+				return
+			case <-t.C:
+				s.vaults.storeFor(rec, sid, true)
+			}
+		}
+	}()
+	return st, func() {
+		close(stop)
+		<-stopped
+		s.vaults.storeFor(rec, sid, true)
+		release()
+	}, nil
+}
+
 // sweep locks expired unlocks and unlocks whose session no longer exists. Called by the janitor.
 func (m *vaultMgr) sweep() {
 	m.mu.Lock()

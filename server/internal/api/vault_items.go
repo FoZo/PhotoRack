@@ -12,6 +12,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -957,10 +958,15 @@ func vaultCopyDir(st *vault.Store, d *vault.Dir, dest, name string) error {
 }
 
 func (s *Server) vaultFsCopy(w http.ResponseWriter, r *http.Request) error {
-	_, st, err := s.vaultCtx(r, true)
+	rec, _, err := s.vaultCtx(r, true)
 	if err != nil {
 		return err
 	}
+	st, release, err := s.vaultWorking(r, rec)
+	if err != nil {
+		return err
+	}
+	defer release()
 	var in struct {
 		Paths       []string `json:"paths"`
 		Destination string   `json:"destination"`
@@ -1096,10 +1102,15 @@ func (s *Server) vaultFsDelete(w http.ResponseWriter, r *http.Request) error {
 // ---- import ----
 
 func (s *Server) vaultImport(w http.ResponseWriter, r *http.Request) error {
-	rec, st, err := s.vaultCtx(r, true)
+	rec, _, err := s.vaultCtx(r, true)
 	if err != nil {
 		return err
 	}
+	st, release, err := s.vaultWorking(r, rec)
+	if err != nil {
+		return err
+	}
+	defer release()
 	var in struct {
 		Paths []string `json:"paths"`
 		Mode  string   `json:"mode"`
@@ -1135,6 +1146,9 @@ func (s *Server) vaultImport(w http.ResponseWriter, r *http.Request) error {
 	move := in.Mode == "move"
 	results := []moveResult{}
 	for _, p := range in.Paths {
+		if ctx.Err() != nil {
+			break // the client is gone
+		}
 		res := moveResult{Path: p}
 		var t *vfs.Target
 		var abs string
@@ -1169,6 +1183,7 @@ func (s *Server) vaultImport(w http.ResponseWriter, r *http.Request) error {
 		}
 		name := filepath.Base(abs)
 		var failed int
+		code := "internal"
 		var newPath string
 		if fi.IsDir() {
 			sub, err := st.EnsureDir(dirID, name)
@@ -1188,12 +1203,15 @@ func (s *Server) vaultImport(w http.ResponseWriter, r *http.Request) error {
 			it, err := s.importFile(ctx, st, abs, dirID, name, fi.ModTime(), move)
 			if err != nil {
 				failed = 1
+				if errors.Is(err, syscall.ENOSPC) {
+					code = "insufficient_storage"
+				}
 			} else {
 				newPath = st.PathOfItem(*it)
 			}
 		}
 		if failed > 0 {
-			res.Error, res.ErrorCode = fmt.Sprintf("%d file(s) could not be imported", failed), "internal"
+			res.Error, res.ErrorCode = fmt.Sprintf("%d file(s) could not be imported", failed), code
 		} else {
 			res.NewPath = newPath
 		}
@@ -1207,8 +1225,15 @@ func (s *Server) vaultImport(w http.ResponseWriter, r *http.Request) error {
 }
 
 func (s *Server) importFile(ctx context.Context, st *vault.Store, abs, dirID, name string, mtime time.Time, move bool) (*vault.Item, error) {
-	it, err := s.vaultIngest(ctx, st, dirID, name, abs, mtime)
+	// A file that was started is finished, with its details and previews, also when the client leaves.
+	it, err := s.vaultIngest(context.WithoutCancel(ctx), st, dirID, name, abs, mtime)
 	if err != nil {
+		cause := err
+		var pe *os.PathError
+		if errors.As(err, &pe) {
+			cause = pe.Err // no file names of vault items in the log
+		}
+		s.Log.Warn("vault import failed", "err", cause)
 		return nil, err
 	}
 	if move {
@@ -1228,6 +1253,9 @@ func (s *Server) importDir(ctx context.Context, st *vault.Store, a *vfs.Access, 
 		return 1
 	}
 	for _, e := range ents {
+		if ctx.Err() != nil {
+			return failed + 1
+		}
 		if vfs.IsIgnoredName(e.Name()) {
 			continue
 		}
@@ -1267,10 +1295,15 @@ func (s *Server) importDir(ctx context.Context, st *vault.Store, a *vfs.Access, 
 // ---- export ----
 
 func (s *Server) vaultExport(w http.ResponseWriter, r *http.Request) error {
-	rec, st, err := s.vaultCtx(r, true)
+	rec, _, err := s.vaultCtx(r, true)
 	if err != nil {
 		return err
 	}
+	st, release, err := s.vaultWorking(r, rec)
+	if err != nil {
+		return err
+	}
+	defer release()
 	var in struct {
 		Items       []string `json:"items"`
 		Destination string   `json:"destination"`

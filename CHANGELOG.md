@@ -7,6 +7,13 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.20.4] - 2026-12-31
+
+### Fixed
+- Copying or moving many photos into a locked folder at once: the folder locked itself in the middle (after its idle
+  time, or when the phone's screen went off) and the remaining files failed. It now stays open until the end, the files
+  go in small groups, the app shows the progress, can be stopped, and says why files failed.
+
 ## [1.20.3] - 2026-12-31
 
 ### Fixed
@@ -754,6 +761,7 @@ All notable changes to PhotoRack are documented here. The format follows
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
 [Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.18.1...HEAD
+[1.20.4]: https://github.com/FoZo/PhotoRack/releases/tag/v1.20.4
 [1.20.3]: https://github.com/FoZo/PhotoRack/releases/tag/v1.20.3
 [1.20.2]: https://github.com/FoZo/PhotoRack/releases/tag/v1.20.2
 [1.20.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.20.1

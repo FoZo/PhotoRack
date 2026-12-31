@@ -7,6 +7,14 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.20.3] - 2026-12-31
+
+### Fixed
+- Site: a folder whose name starts with a dot (`.trip`) can be uploaded; it gets the name without the dot. Every file
+  of it was refused before. Hidden and system folders inside an uploaded folder are left out.
+- Site: "Clear list" and the close button of the upload list also remove the files that failed. They did nothing when
+  every file had failed.
+
 ## [1.20.2] - 2026-12-31
 
 ### Fixed
@@ -746,6 +754,7 @@ All notable changes to PhotoRack are documented here. The format follows
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
 [Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.18.1...HEAD
+[1.20.3]: https://github.com/FoZo/PhotoRack/releases/tag/v1.20.3
 [1.20.2]: https://github.com/FoZo/PhotoRack/releases/tag/v1.20.2
 [1.20.1]: https://github.com/FoZo/PhotoRack/releases/tag/v1.20.1
 [1.20.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.20.0

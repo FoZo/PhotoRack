@@ -4,9 +4,10 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 
-import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../api/api_client.dart';
 import '../api/models.dart';
@@ -166,6 +167,23 @@ class VaultSessions extends Notifier<VaultSessionsState> {
       return await body();
     } finally {
       _externalUi--;
+    }
+  }
+
+  /// Runs [body], a long copy into vault [id]: the vault neither runs out of time nor locks when
+  /// the app is left meanwhile, and the screen stays on. If the app is still in the background at
+  /// the end, the vaults lock then.
+  Future<T> whileWorking<T>(int id, Future<T> Function() body) async {
+    void wake(bool on) => unawaited(WakelockPlus.toggle(enable: on).catchError((_) {}));
+    final keep = Timer.periodic(const Duration(seconds: 20), (_) => touch(id));
+    wake(true);
+    try {
+      return await withExternalUi(body);
+    } finally {
+      keep.cancel();
+      wake(false);
+      final life = WidgetsBinding.instance.lifecycleState;
+      if (life == AppLifecycleState.paused || life == AppLifecycleState.hidden) onBackgrounded();
     }
   }
 

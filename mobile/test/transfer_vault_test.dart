@@ -17,8 +17,12 @@ const _all = {'read': true, 'create': true, 'edit': true, 'delete': true, 'move'
 
 /// /personal with a normal folder and a locked one (7, with a folder inside).
 class _Server implements HttpClientAdapter {
-  _Server({required this.locked});
+  _Server({required this.locked, this.failAt});
   final bool locked;
+
+  /// The import request (from 1) that finds the vault locked.
+  final int? failAt;
+  final groups = <int>[];
   final sent = <String, Object?>{};
 
   @override
@@ -52,6 +56,11 @@ class _Server implements HttpClientAdapter {
       };
     } else if (o.method == 'POST') {
       sent[o.path] = o.data;
+      groups.add(((o.data as Map)['paths'] as List).length);
+      if (groups.length == failAt) {
+        return ResponseBody.fromString(jsonEncode({'error': {'code': 'vault_locked', 'message': 'locked'}}), 423,
+            headers: {Headers.contentTypeHeader: ['application/json']});
+      }
       out = {'results': [for (final p in (o.data as Map)['paths'] as List) {'path': p, 'newPath': '/x'}]};
     }
     return ResponseBody.fromString(jsonEncode(out ?? {'error': {'code': 'not_found', 'message': 'no'}}), out == null ? 404 : 200,
@@ -69,7 +78,7 @@ void main() {
     }
   }
 
-  Future<List<bool>> open(WidgetTester t, _Server s, {required bool copy, bool plain = false}) async {
+  Future<List<bool>> open(WidgetTester t, _Server s, {required bool copy, bool plain = false, List<String> paths = const ['/shared/a.jpg']}) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = LocalPrefs(await SharedPreferences.getInstance());
     final results = <bool>[];
@@ -87,7 +96,7 @@ void main() {
         home: Scaffold(
           body: Consumer(
             builder: (c, ref, _) => TextButton(
-              onPressed: () async => plain ? await pickFolder(c, title: 't', confirmLabel: 'c') : results.add(await transferPaths(c, ref, ['/shared/a.jpg'], copy: copy)),
+              onPressed: () async => plain ? await pickFolder(c, title: 't', confirmLabel: 'c') : results.add(await transferPaths(c, ref, paths, copy: copy)),
               child: const Text('go'),
             ),
           ),
@@ -123,6 +132,25 @@ void main() {
       });
       expect(results, [true]);
       expect(find.byType(SnackBar), findsOneWidget);
+      await end(t);
+    });
+  }
+
+  for (final (failAt, groups, text) in [
+    (null, [10, 10, 5], '25 items imported'),
+    (2, [10, 10], '10 items imported. 15 failed: '),
+  ]) {
+    testWidgets('many photos go in small groups, ${failAt == null ? 'all done' : 'stopped by an error'}', (t) async {
+      final s = _Server(locked: false, failAt: failAt);
+      final results = await open(t, s, copy: true, paths: [for (var i = 0; i < 25; i++) '/shared/$i.jpg']);
+      await t.tap(find.text('Private'));
+      await settle(t);
+      await t.tap(find.byType(FilledButton));
+      await settle(t);
+      expect(s.groups, groups);
+      expect(find.textContaining(text), findsOneWidget);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(results, [true]);
       await end(t);
     });
   }

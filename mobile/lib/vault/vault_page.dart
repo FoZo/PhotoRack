@@ -274,15 +274,10 @@ class _VaultPageState extends ConsumerState<VaultPage> {
       ),
     );
     if (mode == null || !mounted) return;
-    final res = await runWithProgress<List<Map<String, dynamic>>>(
-      context,
-      l.vaultImporting,
-      (_, _) => ref.read(apiProvider)!.vaultImport(widget.vaultId, picked, mode: mode, into: _isRoot ? null : widget.path),
-    );
+    final res = await importIntoVault(context, ref, widget.vaultId, picked, mode: mode, into: _isRoot ? null : widget.path);
     if (res == null || !mounted) return;
-    final failed = res.where((r) => r['error'] != null).length;
     ref.read(libraryRevisionProvider.notifier).bump();
-    showSnack(context, failed == 0 ? l.vaultImported(res.length) : l.someFailed(failed), error: failed > 0);
+    showImported(context, res);
   }
 
   Future<void> _exportSelection() async {

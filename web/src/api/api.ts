@@ -1,5 +1,5 @@
 import { globalLang } from '../i18n'
-import { API, handleStatus, parseError, request } from './client'
+import { API, ApiError, handleStatus, parseError, request } from './client'
 import type { Scope } from '../lib/scope'
 import type {
   AclEntry, AclRuleInput, AdminSettings, ProcessingSettings, ProcessingStatus, DedupeSettings, DedupeStatus, DedupeJob, BackupDevice, BackupRestore, BackupRun, BackupSnapshot, BackupTask, BackupTaskNew, BackupTaskSettings, ServerBackup, CoverFolder, AdminStatus, StorageStatus, Album, AlbumFolder, AlbumImport, AlbumShare, Folder, AllowedIps, AppInfo, AuditEntry, NotifyChannelInput, NotifyEvent, PowAnswer, SecuritySettings, SecurityStatus, Bucket, BrowseResult, ConflictPolicy,
@@ -13,6 +13,9 @@ export type { Scope } from '../lib/scope'
 export type TypeFilter = '' | 'image' | 'video'
 export type Sort = 'name' | 'date' | 'size'
 export type Order = 'asc' | 'desc'
+
+/** Files per request when many go into a vault. */
+const VAULT_IMPORT_BATCH = 10
 
 const j = <T>(method: string, path: string, body?: unknown, quiet = false) =>
   request<T>(path, { method, body, quiet })
@@ -284,8 +287,24 @@ export const api = {
   vaultCopy: (id: number, paths: string[], destination: string, conflict: ConflictPolicy = 'rename') =>
     request<MoveResult>(`/vaults/${id}/fs/copy`, { method: 'POST', body: { paths, destination, conflict } }),
   vaultDeleteItems: (id: number, paths: string[]) => request<{ deleted?: number }>(`/vaults/${id}/fs/delete`, { method: 'POST', body: { paths } }),
-  vaultImport: (id: number, paths: string[], mode: 'move' | 'copy', into?: string) =>
-    request<MoveResult>(`/vaults/${id}/import`, { method: 'POST', body: { paths, mode, into } }),
+  /**
+   * Encrypts files into a vault, a few per request: one request for a large selection runs into
+   * timeouts. When a later request fails, the files not done come back as errors with its code.
+   */
+  vaultImport: async (id: number, paths: string[], mode: 'move' | 'copy', into?: string): Promise<MoveResult> => {
+    const results: MoveResult['results'] = []
+    for (let i = 0; i < paths.length; i += VAULT_IMPORT_BATCH) {
+      try {
+        results.push(...(await request<MoveResult>(`/vaults/${id}/import`, { method: 'POST', body: { paths: paths.slice(i, i + VAULT_IMPORT_BATCH), mode, into } })).results)
+      } catch (e) {
+        if (i === 0) throw e
+        const errorCode = e instanceof ApiError ? e.code : 'network'
+        results.push(...paths.slice(i).map((path) => ({ path, error: errorCode, errorCode })))
+        break
+      }
+    }
+    return { results }
+  },
   vaultExport: (id: number, items: string[], destination: string, mode: 'move' | 'copy') =>
     request<MoveResult>(`/vaults/${id}/export`, { method: 'POST', body: { items, destination, mode } }),
   vaultDownload: (id: number, items: string[]) => request<{ url: string }>(`/vaults/${id}/download`, { method: 'POST', body: { items } }),

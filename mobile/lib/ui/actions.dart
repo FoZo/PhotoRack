@@ -203,23 +203,45 @@ Future<bool> transferPaths(BuildContext context, WidgetRef ref, List<String> pat
 
 /// Encrypts [paths] into the unlocked [vault], below its folder [into].
 Future<bool> _transferIntoVault(BuildContext context, WidgetRef ref, List<String> paths, Vault vault, String into, {required bool copy}) async {
-  final l = context.l;
   final sessions = ref.read(vaultSessionsProvider.notifier);
   final revision = ref.read(libraryRevisionProvider.notifier);
   final timeline = ref.read(timelineProvider.notifier);
-  final api = ref.read(apiProvider)!;
-  final res = await runWithProgress<List<Map<String, dynamic>>>(
-    context,
-    l.vaultImporting,
-    (_, _) => api.vaultImport(vault.id, paths, mode: copy ? 'copy' : 'move', into: into == '/' ? null : into),
-  );
+  final res = await importIntoVault(context, ref, vault.id, paths, mode: copy ? 'copy' : 'move', into: into == '/' ? null : into);
   await sessions.lockIfLeft(vault);
   if (res == null) return false;
-  final failed = [for (final r in res) if (r['error'] != null) '${r['path']}'];
-  if (!copy) timeline.removePaths([for (final p in paths) if (!failed.contains(p)) p]);
+  final done = [for (final r in res) if (r['error'] == null) '${r['path']}'];
+  if (!copy) timeline.removePaths(done);
   revision.bump();
-  if (context.mounted) showSnack(context, failed.isEmpty ? l.vaultImported(res.length) : l.someFailed(failed.length), error: failed.isNotEmpty);
-  return failed.length < paths.length;
+  if (context.mounted) showImported(context, res);
+  return done.isNotEmpty;
+}
+
+/// Encrypts [paths] into the unlocked vault [id] behind a progress dialog, a few at a time.
+/// Null when nothing was done (the error was shown).
+Future<List<Map<String, dynamic>>?> importIntoVault(BuildContext context, WidgetRef ref, int id, List<String> paths, {required String mode, String? into}) {
+  final api = ref.read(apiProvider)!;
+  final sessions = ref.read(vaultSessionsProvider.notifier);
+  return runWithProgress<List<Map<String, dynamic>>>(
+    context,
+    context.l.vaultImporting,
+    (setProgress, cancel) => sessions.whileWorking(
+      id,
+      () => api.vaultImport(id, paths, mode: mode, into: into, onProgress: setProgress, stop: () => cancel.isCancelled),
+    ),
+  );
+}
+
+/// Says how many files went into the vault, how many did not and why.
+void showImported(BuildContext context, List<Map<String, dynamic>> results) {
+  final l = context.l;
+  final failed = [for (final r in results) if (r['error'] != null) r];
+  final done = results.length - failed.length;
+  if (failed.isEmpty) {
+    if (done > 0) showSnack(context, l.vaultImported(done));
+    return;
+  }
+  final why = errorCodeText(l, '${failed.first['errorCode'] ?? 'internal'}');
+  showSnack(context, '${done > 0 ? '${l.vaultImported(done)}. ' : ''}${l.someFailed(failed.length)}: $why', error: true);
 }
 
 /// Downloads a folder (or any paths) as ZIP and hands it to the share sheet.

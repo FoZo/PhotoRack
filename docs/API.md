@@ -570,7 +570,7 @@ rate-limited or locked out). `POST /vaults/{id}/fs/delete` deletes permanently a
 | GET | `/vaults/{id}/items/{itemId}/playback` and `/video` | - | as for media |
 | POST | `/vaults/{id}/items/{itemId}/edit` | same body as media edit | VaultItem |
 | POST | `/vaults/{id}/fs/mkdir` \| `rename` \| `move` \| `copy` \| `delete` | like `/fs/*` with vault-relative paths; `delete` is permanent; `copy` duplicates files and folders recursively inside the vault, re-encrypting each file under a new file id and key (thumbnails regenerate lazily), refuses copying a folder into itself or a descendant, and supports `conflict` like `move` (the mobile app offers "Copy to..." in a vault and calls it) | like `/fs/*` |
-| POST | `/vaults/{id}/import` | `{"paths":[...virtual paths outside the vault...],"mode":"move"\|"copy"}` (unlocked; caller needs move/read on sources) | `{"results":[...]}` encrypts into the vault root (or `"into":"/sub"`) |
+| POST | `/vaults/{id}/import` | `{"paths":[...virtual paths outside the vault...],"mode":"move"\|"copy"}` (unlocked; caller needs move/read on sources) | `{"results":[...]}` encrypts into the vault root (or `"into":"/sub"`). The vault stays open until the request ends. For many files send several requests with a few paths each |
 | POST | `/vaults/{id}/export` | `{"items":[...],"destination":"/personal/X","mode":"move"\|"copy"}` (each entry is an item id or an absolute vault-relative path starting with `/`; folders by path only) | `{"results":[...]}` decrypts out |
 | POST | `/vaults/{id}/download` | `{"items":[...]}` | `{"url"}` single-use zip of decrypted content |
 

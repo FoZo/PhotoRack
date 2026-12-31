@@ -751,11 +751,31 @@ class ApiClient {
   /// Permanent: vault deletes bypass the trash.
   Future<void> vaultDelete(int id, List<String> paths) => _send('POST', '${_v(id)}/fs/delete', data: {'paths': paths});
 
-  Future<List<Map<String, dynamic>>> vaultImport(int id, List<String> paths, {required String mode, String? into}) async {
-    final d = _map(await _send('POST', '${_v(id)}/import',
-        data: {'paths': paths, 'mode': mode, 'into': ?into},
-        options: Options(receiveTimeout: const Duration(minutes: 35)))); // encrypting videos takes long
-    return _arr(d['results']).whereType<Map>().map((e) => e.cast<String, dynamic>()).toList();
+  /// How many files one import request carries: encrypting takes long, and one request for a large
+  /// selection runs into timeouts and says nothing until its end.
+  static const vaultImportBatch = 10;
+
+  /// Encrypts [paths] into the vault, a few per request. When a later request fails, the paths not
+  /// done come back as errors with its code; [stop] ends it after the current request.
+  Future<List<Map<String, dynamic>>> vaultImport(int id, List<String> paths,
+      {required String mode, String? into, void Function(double done)? onProgress, bool Function()? stop}) async {
+    final out = <Map<String, dynamic>>[];
+    for (var i = 0; i < paths.length; i += vaultImportBatch) {
+      if (stop?.call() ?? false) break;
+      final end = i + vaultImportBatch < paths.length ? i + vaultImportBatch : paths.length;
+      try {
+        final d = _map(await _send('POST', '${_v(id)}/import',
+            data: {'paths': paths.sublist(i, end), 'mode': mode, 'into': ?into},
+            options: Options(receiveTimeout: const Duration(minutes: 35)))); // a large video
+        out.addAll(_arr(d['results']).whereType<Map>().map((e) => e.cast<String, dynamic>()));
+      } on ApiException catch (e) {
+        if (i == 0) rethrow;
+        out.addAll([for (final p in paths.skip(i)) {'path': p, 'error': e.message, 'errorCode': e.code}]);
+        break;
+      }
+      onProgress?.call(end / paths.length);
+    }
+    return out;
   }
 
   Future<List<Map<String, dynamic>>> vaultExport(int id, List<String> items, String destination, {required String mode}) async {

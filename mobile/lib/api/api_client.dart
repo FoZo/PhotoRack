@@ -752,7 +752,9 @@ class ApiClient {
   Future<void> vaultDelete(int id, List<String> paths) => _send('POST', '${_v(id)}/fs/delete', data: {'paths': paths});
 
   Future<List<Map<String, dynamic>>> vaultImport(int id, List<String> paths, {required String mode, String? into}) async {
-    final d = _map(await _send('POST', '${_v(id)}/import', data: {'paths': paths, 'mode': mode, 'into': ?into}));
+    final d = _map(await _send('POST', '${_v(id)}/import',
+        data: {'paths': paths, 'mode': mode, 'into': ?into},
+        options: Options(receiveTimeout: const Duration(minutes: 35)))); // encrypting videos takes long
     return _arr(d['results']).whereType<Map>().map((e) => e.cast<String, dynamic>()).toList();
   }
 

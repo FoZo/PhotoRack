@@ -14,6 +14,7 @@ import '../core/providers.dart';
 import '../features/albums/album_actions.dart';
 import '../features/timeline/timeline_controller.dart';
 import '../l10n/app_localizations.dart';
+import '../vault/vault_session.dart';
 import 'common.dart';
 import 'folder_picker.dart';
 
@@ -177,9 +178,12 @@ Future<bool> deletePaths(BuildContext context, WidgetRef ref, List<String> paths
 /// Folder picker then move/copy. Returns true on success.
 Future<bool> transferPaths(BuildContext context, WidgetRef ref, List<String> paths, {required bool copy}) async {
   final l = context.l;
-  final dest = await pickFolder(context, title: copy ? l.copyTo : l.moveTo, confirmLabel: copy ? l.copyHere : l.moveHere);
-  if (dest == null || !context.mounted) return false;
+  final target = await pickTransferTarget(context, title: copy ? l.copyTo : l.moveTo, confirmLabel: copy ? l.copyHere : l.moveHere);
+  if (target == null || !context.mounted) return false;
   final api = ref.read(apiProvider)!;
+  final vault = target.vault;
+  if (vault != null) return _transferIntoVault(context, ref, paths, vault, target.path, copy: copy);
+  final dest = target.path;
   try {
     final res = copy ? await api.copy(paths, dest) : await api.move(paths, dest);
     final failed = res.where((r) => r['error'] != null).toList();
@@ -195,6 +199,27 @@ Future<bool> transferPaths(BuildContext context, WidgetRef ref, List<String> pat
     if (context.mounted) showError(context, e);
     return false;
   }
+}
+
+/// Encrypts [paths] into the unlocked [vault], below its folder [into].
+Future<bool> _transferIntoVault(BuildContext context, WidgetRef ref, List<String> paths, Vault vault, String into, {required bool copy}) async {
+  final l = context.l;
+  final sessions = ref.read(vaultSessionsProvider.notifier);
+  final revision = ref.read(libraryRevisionProvider.notifier);
+  final timeline = ref.read(timelineProvider.notifier);
+  final api = ref.read(apiProvider)!;
+  final res = await runWithProgress<List<Map<String, dynamic>>>(
+    context,
+    l.vaultImporting,
+    (_, _) => api.vaultImport(vault.id, paths, mode: copy ? 'copy' : 'move', into: into == '/' ? null : into),
+  );
+  await sessions.lockIfLeft(vault);
+  if (res == null) return false;
+  final failed = [for (final r in res) if (r['error'] != null) '${r['path']}'];
+  if (!copy) timeline.removePaths([for (final p in paths) if (!failed.contains(p)) p]);
+  revision.bump();
+  if (context.mounted) showSnack(context, failed.isEmpty ? l.vaultImported(res.length) : l.someFailed(failed.length), error: failed.isNotEmpty);
+  return failed.length < paths.length;
 }
 
 /// Downloads a folder (or any paths) as ZIP and hands it to the share sheet.

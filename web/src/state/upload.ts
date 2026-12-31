@@ -130,8 +130,14 @@ class UploadManager {
     for (const it of [...this.items]) if (it.status === 'queued' || it.status === 'uploading') this.cancel(it.id)
   }
 
+  /** Empties the list, failed files included; those still waiting or being sent stay. */
   clearFinished() {
-    this.items = this.items.filter((i) => i.status === 'queued' || i.status === 'uploading' || i.status === 'error')
+    const left = this.items.filter((i) => i.status === 'queued' || i.status === 'uploading')
+    for (const i of this.items) {
+      // the part of a failed file that did arrive
+      if (i.status === 'error' && i.uploadId) void request<void>(`/uploads/${i.uploadId}`, { method: 'DELETE', quiet: true }).catch(() => {})
+    }
+    this.items = left
     this.skippedNames = []
     if (this.items.length === 0) this.panelOpen = false
     this.notify()

@@ -5,7 +5,7 @@ import { composeTransforms, cropToOp, dragRect, fitRatio, normalizeTransforms } 
 import { groupByYear, monthRange, monthsOfYear, yearRange, zoomIn, zoomOut } from './timeline'
 import { actionsFor, canDropInto, normalizeRights, objToRights, presetOf, presetRights, rightsOf, rightsToObj, toggleRight, ALL_RIGHTS, NO_RIGHTS } from './rights'
 import { undoPlan } from '../state/transfer'
-import { contentRange, filterSupported, planChunks } from './chunks'
+import { contentRange, filterSupported, planChunks, uploadPath } from './chunks'
 import { canAlbumFolder, canFavoriteFolder, toAlbumSource } from './folderActions'
 
 const ALL_RIGHTS_OBJ = { read: true, create: true, edit: true, move: true, delete: true, share: true }
@@ -115,6 +115,18 @@ describe('upload chunking', () => {
     const r = filterSupported([mk('a.JPG'), mk('b.pdf'), mk('.hidden.jpg'), mk('noext')], new Set(['jpg']))
     expect(r.accepted).toHaveLength(1)
     expect(r.skipped).toHaveLength(3)
+  })
+  it('uploads a hidden folder under a name the server takes', () => {
+    expect(uploadPath('a.jpg')).toBe('a.jpg')
+    expect(uploadPath('.opa/P1.JPG')).toBe('opa/P1.JPG')
+    expect(uploadPath('..x/Day 1. /b.jpg')).toBe('x/Day 1/b.jpg')
+    expect(uploadPath('trip/.thumbnails/a.jpg')).toBeNull()
+    expect(uploadPath('trip/@eaDir/a.jpg')).toBeNull()
+    expect(uploadPath('.../a.jpg')).toBeNull()
+    const f = (p: string) => ({ file: new File([''], 'a.jpg'), relativePath: p })
+    const r = filterSupported([f('.opa/a.jpg'), f('.opa/.cache/a.jpg')], new Set(['jpg']))
+    expect(r.accepted.map((x) => x.relativePath)).toEqual(['opa/a.jpg'])
+    expect(r.skipped.map((x) => x.relativePath)).toEqual(['.opa/.cache/a.jpg'])
   })
 })
 

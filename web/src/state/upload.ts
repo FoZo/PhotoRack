@@ -108,8 +108,12 @@ class UploadManager {
     this.pump()
   }
 
-  retryAllFailed() {
-    for (const it of this.items.filter((i) => i.status === 'error')) this.patch(it, { status: 'queued', error: undefined })
+  /** Queues every failed file again; with canceled also those that were canceled. */
+  retryAll(canceled = false) {
+    this.items = this.items.map((i) =>
+      i.status === 'error' || (canceled && i.status === 'canceled') ? { ...i, status: 'queued', error: undefined } : i,
+    )
+    this.notify()
     this.pump()
   }
 
@@ -149,15 +153,19 @@ class UploadManager {
     let done = 0
     let failed = 0
     let activeCount = 0
+    let canceled = 0
     for (const i of this.items) {
-      if (i.status === 'canceled') continue
+      if (i.status === 'canceled') {
+        canceled++
+        continue
+      }
       total += i.size
       sent += i.status === 'done' || i.status === 'skipped' ? i.size : i.sent
       if (i.status === 'done' || i.status === 'skipped') done++
       if (i.status === 'error') failed++
       if (i.status === 'queued' || i.status === 'uploading') activeCount++
     }
-    return { total, sent, done, failed, activeCount, count: this.items.filter((i) => i.status !== 'canceled').length }
+    return { total, sent, done, failed, canceled, activeCount, count: this.items.length - canceled }
   }
 
   private scheduleInvalidate() {

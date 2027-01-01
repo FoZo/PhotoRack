@@ -63,6 +63,15 @@ export function UploadUiProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => uploads.setQueryClient(qc), [qc])
 
+  // moving around the site does not touch the uploads; closing or reloading the tab ends them, so the browser asks first
+  useEffect(() => {
+    const ask = (e: BeforeUnloadEvent) => {
+      if (uploads.totals.activeCount > 0) e.preventDefault()
+    }
+    window.addEventListener('beforeunload', ask)
+    return () => window.removeEventListener('beforeunload', ask)
+  }, [])
+
   const offer = useCallback(
     (cands: Candidate[], dest?: string) => {
       if (cands.length === 0) return
@@ -275,17 +284,15 @@ export function UploadPanel() {
           {busy ? t('upload.uploading', { done: tot.done, count: tot.count }) : t('upload.finished', { done: tot.done, count: tot.count })}
         </strong>
         <span className="muted small-text">{formatBytes(tot.sent)} / {formatBytes(tot.total)}</span>
-        <button className="icon-btn" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? t('upload.expand') : t('upload.collapse')}>
+        <button className="icon-btn" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? t('upload.expand') : t('upload.collapse')} title={collapsed ? t('upload.expand') : t('upload.collapse')}>
           <Icon name={collapsed ? 'up' : 'down'} size={18} />
         </button>
-        <button
-          className="icon-btn"
-          onClick={() => (busy ? uploads.cancelAll() : uploads.clearFinished())}
-          aria-label={busy ? t('upload.cancelAll') : t('common.close')}
-          title={busy ? t('upload.cancelAll') : t('common.close')}
-        >
-          <Icon name="close" size={18} />
-        </button>
+        {/* no X while files are being sent: it reads as "hide", and stopping everything has its own labelled button */}
+        {!busy && (
+          <button className="icon-btn" onClick={() => uploads.clearFinished()} aria-label={t('common.close')} title={t('common.close')}>
+            <Icon name="close" size={18} />
+          </button>
+        )}
       </header>
       <div className="progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
         <div style={{ width: `${pct}%` }} />
@@ -330,7 +337,9 @@ export function UploadPanel() {
             </details>
           )}
           <footer>
-            {tot.failed > 0 && <button className="btn small" onClick={() => uploads.retryAllFailed()}>{t('upload.retryFailed')}</button>}
+            {tot.failed > 0 && <button className="btn small" onClick={() => uploads.retryAll()}>{t('upload.retryFailed')}</button>}
+            {tot.canceled > 0 && <button className="btn small" onClick={() => uploads.retryAll(true)}>{t('upload.retryAll')}</button>}
+            {busy && <button className="btn small" onClick={() => uploads.cancelAll()}>{t('upload.cancelAll')}</button>}
             {!busy && <button className="btn small" onClick={() => uploads.clearFinished()}>{t('upload.clear')}</button>}
           </footer>
         </>

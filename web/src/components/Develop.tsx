@@ -5,9 +5,11 @@ import { errorMessage } from '../api/client'
 import type { DevelopRecipe, DevelopSettings, FilmLook, Media } from '../api/types'
 import { useI18n, type TKey } from '../i18n'
 import { IDENTITY, addPoint, isIdentity, movePoint, removePoint, sampleCurve, type CurvePoint } from '../lib/curve'
+import { readHistogram, type Histogram as HistogramData } from '../lib/histogram'
 import { APPROXIMATE, NEUTRAL, applyRecipe, filmRecipe, lookOf, type Recipe } from '../lib/recipes'
 import { useDialogs } from '../state/confirm'
 import { DevelopView } from './DevelopView'
+import { Histogram } from './Histogram'
 import { Icon } from './Icon'
 
 // The RAW editor: sliders like a RAW converter's, a live preview rendered by the server from the RAW
@@ -138,6 +140,7 @@ export function Develop({ rawId, onClose, onSaved }: Props) {
   const curve = settings ? (settings.curves[channel].length >= 2 ? settings.curves[channel] : IDENTITY) : IDENTITY
 
   const shown = before ? beforePreview.url ?? preview.url : preview.url
+  const histogram = before ? beforePreview.histogram ?? preview.histogram : preview.histogram
   const loading = before ? beforePreview.loading : preview.loading
 
   return (
@@ -182,6 +185,7 @@ export function Develop({ rawId, onClose, onSaved }: Props) {
         <div className="editor-side">
           {settings && (
             <>
+              <Histogram data={histogram} />
               <Recipes settings={settings} onApply={(look) => setSettings((s) => (s ? applyRecipe(s, look) : s))} onAmount={(v) => set('filmAmount', v)} />
               {GROUPS.map((g) => (
                 <section key={g.title}>
@@ -345,27 +349,37 @@ function Recipes({ settings, onApply, onAmount }: {
   )
 }
 
+/** How many rendered previews stay in the browser. */
+const KEPT = 30
+
+interface Shown {
+  url: string
+  histogram: HistogramData | null
+}
+
 /**
  * Renders previews of the settings on the server, one at a time: while one is being made, only the
  * newest settings wait, so dragging a slider updates the picture as fast as the server can.
- * null settings make nothing.
+ * null settings make nothing. The last pictures are kept, so that going back to settings shown a
+ * moment ago (undone changes, "Before") needs no new one.
  */
 function usePreview(rawId: number, settings: DevelopSettings | null) {
-  const [url, setUrl] = useState<string | null>(null)
+  const [shown, setShown] = useState<Shown | null>(null)
   const [full, setFull] = useState<[number, number] | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const busy = useRef(false)
   const pending = useRef<DevelopSettings | null>(null)
   const alive = useRef(true)
-  const current = useRef<string | null>(null)
+  const kept = useRef(new Map<string, Shown>()) // oldest first
 
   useEffect(() => {
     alive.current = true
+    const pictures = kept.current
     return () => {
       alive.current = false
-      if (current.current) URL.revokeObjectURL(current.current)
-      current.current = null
+      for (const s of pictures.values()) URL.revokeObjectURL(s.url)
+      pictures.clear()
     }
   }, [])
 
@@ -378,14 +392,29 @@ function usePreview(rawId: number, settings: DevelopSettings | null) {
       while (pending.current && alive.current) {
         const next = pending.current
         pending.current = null
+        const key = JSON.stringify(forServer(next))
+        const old = kept.current.get(key)
+        if (old) {
+          kept.current.delete(key)
+          kept.current.set(key, old)
+          setShown(old)
+          setError(null)
+          continue
+        }
         try {
           const { blob, full: size } = await api.developPreview(rawId, forServer(next))
           if (!alive.current) break
           if (size) setFull((f) => (f && f[0] === size[0] && f[1] === size[1] ? f : size))
-          const u = URL.createObjectURL(blob)
-          if (current.current) URL.revokeObjectURL(current.current)
-          current.current = u
-          setUrl(u)
+          const histogram = await readHistogram(blob)
+          if (!alive.current) break
+          const made = { url: URL.createObjectURL(blob), histogram }
+          kept.current.set(key, made)
+          for (const [k, s] of kept.current) {
+            if (kept.current.size <= KEPT) break
+            kept.current.delete(k)
+            URL.revokeObjectURL(s.url)
+          }
+          setShown(made)
           setError(null)
         } catch (e) {
           if (alive.current) setError(errorMessage(e))
@@ -404,7 +433,7 @@ function usePreview(rawId: number, settings: DevelopSettings | null) {
     return () => window.clearTimeout(tm)
   }, [key, run])
 
-  return { url, full, loading, error, setError }
+  return { url: shown?.url ?? null, histogram: shown?.histogram ?? null, full, loading, error, setError }
 }
 
 function Slider({ label, value, min, max, step = 1, format, swatch, reset = 0, onChange }: {

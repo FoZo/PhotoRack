@@ -321,7 +321,8 @@ a.crumb:hover, button.crumb:hover { background: var(--surface-2); }
 
 /* grid */
 .grid-wrap { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.grid-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 0 20px 24px; position: relative; overflow-anchor: none; }
+/* the room for the scrollbar is always kept: otherwise the rows, sized by the width, can make it come and go forever */
+.grid-scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; padding: 0 20px 24px; position: relative; overflow-anchor: none; }
 .grid-scroll.with-scrubber { padding-right: 52px; }
 .grid-row { display: flex; gap: 4px; }
 .tile { position: relative; flex: none; overflow: hidden; border-radius: 4px; background: var(--surface-2); cursor: pointer; }
@@ -498,6 +499,13 @@ kbd { font-family: inherit; font-size: 0.8rem; border: 1px solid var(--border); 
 .develop-error { position: absolute; bottom: 60px; left: 12px; right: 12px; display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-radius: 6px; background: rgba(0, 0, 0, 0.75); color: #fff; }
 .develop .editor-side { gap: 14px; }
 .develop .slider { margin-bottom: 4px; }
+.histogram { position: sticky; top: -16px; z-index: 2; flex: none; margin: -16px -16px 0; padding: 12px 16px 10px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.histogram svg { display: block; width: 100%; height: 84px; background: #16181a; border-radius: 4px; }
+.histogram path { mix-blend-mode: screen; }
+.histogram .r { fill: #d03a34; } .histogram .g { fill: #2f9e44; } .histogram .b { fill: #2f6fe0; }
+.histogram-mark { position: absolute; top: 16px; border: 7px solid transparent; }
+.histogram-mark.shadows { left: 20px; border-top-color: #6ea8fe; border-left-color: #6ea8fe; }
+.histogram-mark.highlights { right: 20px; border-top-color: #ff6b5e; border-right-color: #ff6b5e; }
 .develop-label { display: inline-flex; align-items: center; gap: 6px; }
 .develop-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
 .develop-tabs { gap: 6px; margin-bottom: 8px; align-items: center; }
@@ -533,7 +541,7 @@ kbd { font-family: inherit; font-size: 0.8rem; border: 1px solid var(--border); 
 .upload-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.88rem; }
 .upload-list .err { color: var(--danger); }
 .upload-list .ok { color: var(--accent); }
-.upload-panel footer { display: flex; gap: 8px; justify-content: flex-end; padding: 8px 14px; }
+.upload-panel footer { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; padding: 8px 14px; }
 .skipped { padding: 4px 14px; font-size: 0.85rem; }
 .dialog .skipped { padding: 0; }
 
@@ -580,6 +588,7 @@ kbd { font-family: inherit; font-size: 0.8rem; border: 1px solid var(--border); 
   .lightbox.info-open .lb-bar, .lightbox.info-open .lb-reveal { right: 0; }
   .editor-body { flex-direction: column; }
   .editor-side { width: auto; height: 42%; border-left: 0; border-top: 1px solid var(--border); }
+  .histogram svg { height: 52px; }
   .lb-actions .icon-btn { min-width: 32px; }
   .table thead { display: none; }
   .table tr { display: block; border-bottom: 2px solid var(--border); padding: 6px 0; }

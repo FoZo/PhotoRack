@@ -461,6 +461,7 @@
   "upload.skippedConflict": "Παραλείφθηκε (υπάρχει ήδη)",
   "upload.canceled": "Ακυρώθηκε",
   "upload.retryFailed": "Επανάληψη αποτυχημένων",
+  "upload.retryAll": "Επανάληψη όλων",
   "upload.clear": "Απαλοιφή λίστας",
   "share.title": "Κοινοποίηση \"{name}\"",
   "share.withPeople": "Με άτομα",

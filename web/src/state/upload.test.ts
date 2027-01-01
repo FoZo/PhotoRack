@@ -12,3 +12,23 @@ it('clears the list also when every file failed', async () => {
   expect(uploads.items).toEqual([])
   expect(uploads.panelOpen).toBe(false)
 })
+
+it('sends canceled and failed files again with one click', async () => {
+  let online = false
+  vi.stubGlobal('fetch', vi.fn((_url: string, init?: RequestInit) => new Promise<Response>((resolve, reject) => {
+    if (online) return resolve(new Response(JSON.stringify({ status: 'exists' }), { status: 200, headers: { 'Content-Type': 'application/json' } }))
+    init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))
+  })))
+  const file = new File(['x'], 'a.jpg')
+  uploads.enqueue(['a', 'b', 'c', 'd', 'e'].map((n) => ({ file, relativePath: `${n}.jpg` })), '/personal', 'rename')
+  uploads.cancelAll()
+  expect(uploads.totals).toMatchObject({ canceled: 5, activeCount: 0, count: 0 })
+  await new Promise((r) => setTimeout(r, 0))
+
+  online = true
+  uploads.retryAll()
+  expect(uploads.totals.canceled).toBe(5)
+  uploads.retryAll(true)
+  await vi.waitFor(() => expect(uploads.totals).toMatchObject({ done: 5, canceled: 0, failed: 0 }))
+  uploads.clearFinished()
+})

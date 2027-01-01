@@ -461,6 +461,7 @@
   "upload.skippedConflict": "Skipped (already exists)",
   "upload.canceled": "Canceled",
   "upload.retryFailed": "Retry failed",
+  "upload.retryAll": "Retry all",
   "upload.clear": "Clear list",
   "share.title": "Share \"{name}\"",
   "share.withPeople": "With people",

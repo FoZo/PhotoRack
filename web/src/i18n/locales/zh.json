@@ -454,6 +454,7 @@
   "upload.skippedConflict": "已跳过（已存在）",
   "upload.canceled": "已取消",
   "upload.retryFailed": "重试失败项",
+  "upload.retryAll": "全部重试",
   "upload.clear": "清除列表",
   "share.title": "共享“{name}”",
   "share.withPeople": "与他人共享",

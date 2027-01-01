@@ -489,6 +489,7 @@
   "upload.skippedConflict": "تم التخطي (موجود بالفعل)",
   "upload.canceled": "أُلغي",
   "upload.retryFailed": "إعادة محاولة الفاشلة",
+  "upload.retryAll": "إعادة محاولة الكل",
   "upload.clear": "مسح القائمة",
   "share.title": "مشاركة \"{name}\"",
   "share.withPeople": "مع أشخاص",

@@ -461,6 +461,7 @@
   "upload.skippedConflict": "छोड़ दिया गया (पहले से मौजूद है)",
   "upload.canceled": "रद्द किया गया",
   "upload.retryFailed": "विफल वाले फिर से आज़माएँ",
+  "upload.retryAll": "सभी फिर से आज़माएँ",
   "upload.clear": "सूची साफ़ करें",
   "share.title": "\"{name}\" शेयर करें",
   "share.withPeople": "लोगों के साथ",

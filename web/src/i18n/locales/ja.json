@@ -454,6 +454,7 @@
   "upload.skippedConflict": "スキップ (既に存在します)",
   "upload.canceled": "キャンセルしました",
   "upload.retryFailed": "失敗分を再試行",
+  "upload.retryAll": "すべて再試行",
   "upload.clear": "リストをクリア",
   "share.title": "「{name}」を共有",
   "share.withPeople": "ユーザーと共有",

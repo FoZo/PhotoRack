@@ -461,6 +461,7 @@
   "upload.skippedConflict": "Пропуснат (вече съществува)",
   "upload.canceled": "Отказано",
   "upload.retryFailed": "Повтори неуспешните",
+  "upload.retryAll": "Повтори всички",
   "upload.clear": "Изчисти списъка",
   "share.title": "Споделяне на „{name}“",
   "share.withPeople": "С хора",

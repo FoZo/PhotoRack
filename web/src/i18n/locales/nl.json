@@ -461,6 +461,7 @@
   "upload.skippedConflict": "Overgeslagen (bestaat al)",
   "upload.canceled": "Geannuleerd",
   "upload.retryFailed": "Mislukte opnieuw proberen",
+  "upload.retryAll": "Alles opnieuw proberen",
   "upload.clear": "Lijst wissen",
   "share.title": "\"{name}\" delen",
   "share.withPeople": "Met personen",

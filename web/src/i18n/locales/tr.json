@@ -461,6 +461,7 @@
   "upload.skippedConflict": "Atlandı (zaten var)",
   "upload.canceled": "İptal edildi",
   "upload.retryFailed": "Başarısız olanları yeniden dene",
+  "upload.retryAll": "Tümünü yeniden dene",
   "upload.clear": "Listeyi temizle",
   "share.title": "Paylaş: \"{name}\"",
   "share.withPeople": "Kişilerle",

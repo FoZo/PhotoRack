@@ -475,6 +475,7 @@
   "upload.skippedConflict": "Pominięto (już istnieje)",
   "upload.canceled": "Anulowano",
   "upload.retryFailed": "Ponów nieudane",
+  "upload.retryAll": "Ponów wszystkie",
   "upload.clear": "Wyczyść listę",
   "share.title": "Udostępnij „{name}”",
   "share.withPeople": "Osobom",

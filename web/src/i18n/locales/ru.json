@@ -475,6 +475,7 @@
   "upload.skippedConflict": "Пропущено (уже существует)",
   "upload.canceled": "Отменено",
   "upload.retryFailed": "Повторить неудачные",
+  "upload.retryAll": "Повторить все",
   "upload.clear": "Очистить список",
   "share.title": "Поделиться «{name}»",
   "share.withPeople": "С людьми",

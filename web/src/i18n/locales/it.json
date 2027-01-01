@@ -468,6 +468,7 @@
   "upload.skippedConflict": "Saltato (esiste già)",
   "upload.canceled": "Annullato",
   "upload.retryFailed": "Riprova i non riusciti",
+  "upload.retryAll": "Riprova tutti",
   "upload.clear": "Svuota elenco",
   "share.title": "Condividi \"{name}\"",
   "share.withPeople": "Con persone",

@@ -461,6 +461,7 @@
   "upload.skippedConflict": "Übersprungen (existiert schon)",
   "upload.canceled": "Abgebrochen",
   "upload.retryFailed": "Fehlgeschlagene wiederholen",
+  "upload.retryAll": "Alle wiederholen",
   "upload.clear": "Liste leeren",
   "share.title": "„{name}“ teilen",
   "share.withPeople": "Mit Personen",

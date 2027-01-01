@@ -70,6 +70,7 @@ type Config struct {
 	ScanInterval     time.Duration
 	Workers          int
 	TranscodeOnScan  bool
+	RawCacheBytes    int64  // decoded RAW images kept on disk for the RAW editor (0 = none)
 	HWAccel          string // "" (software) or "vaapi"
 	HWAccelDevice    string
 	Require2FA       bool
@@ -256,6 +257,10 @@ func Load() (*Config, error) {
 	c.MinFreeBytes, err = strconv.ParseInt(env("PHOTORACK_MIN_FREE_BYTES", "1073741824"), 10, 64)
 	if err != nil || c.MinFreeBytes < 0 {
 		return nil, fmt.Errorf("PHOTORACK_MIN_FREE_BYTES invalid")
+	}
+	c.RawCacheBytes, err = strconv.ParseInt(env("PHOTORACK_RAW_CACHE_BYTES", "4294967296"), 10, 64)
+	if err != nil || c.RawCacheBytes < 0 {
+		return nil, fmt.Errorf("PHOTORACK_RAW_CACHE_BYTES invalid")
 	}
 	switch strings.ToLower(env("PHOTORACK_LOG_LEVEL", "info")) {
 	case "debug":

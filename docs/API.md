@@ -261,7 +261,8 @@ in its folder (as saving an edited copy; not through an album, else 403) and Lib
 Missing fields are 0 / empty. Saving writes `<name>_edited.jpg` with the RAW file's metadata (orientation
 reset) and remembers the settings; the next save replaces that JPEG (the old one goes to the trash) while it
 is still in the same folder, otherwise it makes a new one. The preview takes a second or two the first time
-(the RAW file is decoded) and a fraction of a second after that.
+(the RAW file is decoded) and a fraction of a second after that; decoded files are kept on disk
+(`PHOTORACK_RAW_CACHE_BYTES`), so this also holds when the editor is opened again later.
 
 ## Filesystem operations (rights per operation: see ARCHITECTURE.md)
 

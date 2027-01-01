@@ -42,6 +42,8 @@ type Workers struct {
 	Geo *geo.Service
 	// Faces is nudged when new images may need detection (nil = faces disabled).
 	Faces *faces.Service
+	// SweepRaw removes decoded RAW images of files that are gone (nil = none are kept).
+	SweepRaw func(keep func(fp string) bool)
 
 	wake chan struct{}
 }
@@ -500,6 +502,9 @@ func (w *Workers) Maintain(ctx context.Context) {
 				}
 			})
 			w.Trans.Sweep(func(fp string) bool { return used[fp] })
+			if w.SweepRaw != nil {
+				w.SweepRaw(func(fp string) bool { return used[fp] })
+			}
 		}
 	}
 	// Orphan trash directories without a DB row (older than a day).

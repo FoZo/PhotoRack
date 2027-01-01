@@ -223,6 +223,7 @@ func (s *Server) purgeIndexedPlain(ctx context.Context, rel string) {
 	for _, fp := range fps {
 		s.Thumbs.Remove(fp)
 		os.Remove(s.Trans.Path(fp))
+		s.Develop.Forget(fp)
 	}
 }
 

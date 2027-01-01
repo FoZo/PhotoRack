@@ -18,7 +18,8 @@ const PreviewEdge = 1600
 // Engine decodes and renders, keeping the last few decoded previews in memory so that moving a
 // slider only re-renders.
 type Engine struct {
-	Decode Decoder // nil = no decoder: everything fails with ErrNoDecoder
+	Decode Decoder    // nil = no decoder: everything fails with ErrNoDecoder
+	Disk   *DiskCache // nil = decoded images are kept in memory only
 
 	mu    sync.Mutex
 	cache map[string]*list.Element
@@ -94,6 +95,9 @@ func (e *Engine) preview(ctx context.Context, key, src string) (*cached, error) 
 		return nil, err
 	}
 	defer release()
+	if c := e.Disk.load(key, "half"); c != nil {
+		return e.keep(c), nil
+	}
 	img, err := e.Decode(ctx, src, Decode{Half: true})
 	if err != nil {
 		return nil, err
@@ -105,18 +109,54 @@ func (e *Engine) preview(ctx context.Context, key, src string) (*cached, error) 
 	c := &cached{key: key, img: img, baseline: Baseline(img),
 		geom: float32(img.W) / float32(2*halfW), noise: float32(img.W) / float32(halfW),
 		fullW: 2 * halfW, fullH: 2 * halfH}
+	go e.Disk.store(c, "half") // the picture need not wait; c.img never changes
+	return e.keep(c), nil
+}
+
+// keep puts c into the memory cache and returns the entry to use.
+func (e *Engine) keep(c *cached) *cached {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	if el, ok := e.cache[key]; ok { // decoded twice at the same time
-		return el.Value.(*cached), nil
+	if el, ok := e.cache[c.key]; ok { // decoded twice at the same time
+		return el.Value.(*cached)
 	}
-	e.cache[key] = e.order.PushFront(c)
+	e.cache[c.key] = e.order.PushFront(c)
 	for e.order.Len() > cacheEntries {
 		old := e.order.Back()
 		e.order.Remove(old)
 		delete(e.cache, old.Value.(*cached).key)
 	}
-	return c, nil
+	return c
+}
+
+// Forget drops everything kept of the file key (it moved into a vault).
+func (e *Engine) Forget(key string) {
+	if e == nil {
+		return
+	}
+	e.mu.Lock()
+	if el, ok := e.cache[key]; ok {
+		e.order.Remove(el)
+		delete(e.cache, key)
+	}
+	if e.big != nil && e.big.key == key {
+		e.big = nil
+	}
+	e.mu.Unlock()
+	e.Disk.Remove(key)
+}
+
+// decodeFull returns the full-size image of src, from the disk when it is kept there.
+func (e *Engine) decodeFull(ctx context.Context, key, src string) (*Image, error) {
+	if c := e.Disk.load(key, "full"); c != nil {
+		return c.img, nil
+	}
+	img, err := e.Decode(ctx, src, Decode{})
+	if err != nil {
+		return nil, err
+	}
+	e.Disk.store(&cached{key: key, img: img}, "full") // before the caller changes it
+	return img, nil
 }
 
 // FullSize returns the size of the full image of a file previewed recently (about: a half-size
@@ -166,7 +206,7 @@ func (e *Engine) fullImage(ctx context.Context, key, src string) (*Image, error)
 		return img, nil
 	}
 	e.dropFull() // never two full-size images at once
-	img, err := e.Decode(ctx, src, Decode{})
+	img, err := e.decodeFull(ctx, key, src)
 	if err != nil {
 		return nil, err
 	}
@@ -282,7 +322,7 @@ func (e *Engine) RenderFile(ctx context.Context, key, src string, s Settings, ou
 	img := e.takeFull(key)
 	e.dropFull()
 	if img == nil {
-		if img, err = e.Decode(ctx, src, Decode{}); err != nil {
+		if img, err = e.decodeFull(ctx, key, src); err != nil {
 			return err
 		}
 	}

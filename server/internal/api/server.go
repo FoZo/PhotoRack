@@ -121,6 +121,10 @@ func NewServer(s *Server) *Server {
 	s.initVaultTmp()
 	if s.Develop == nil {
 		s.Develop = develop.NewEngine(develop.LibRaw())
+		s.Develop.Disk = develop.NewDiskCache(filepath.Join(s.Cfg.StateDir, "raw"), s.Cfg.RawCacheBytes)
+		if s.Jobs != nil {
+			s.Jobs.SweepRaw = s.Develop.Disk.Sweep
+		}
 	}
 	if s.Auth != nil {
 		s.Auth.OnRevoke = func(ids ...string) {

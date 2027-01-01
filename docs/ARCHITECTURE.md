@@ -40,6 +40,7 @@ $PHOTORACK_STATE_DIR/                (app state, can be on fast local disk)
   restore-pending/          a restored database waiting for the restart
   thumbs/<fp[0:2]>/<fp>-<size>.webp
   transcode/<fp[0:2]>/<fp>.mp4
+  raw/<fp>-<half|full>.raw16  decoded RAW images for the RAW editor, least recently used ones go first
 ```
 
 - Every entry whose name starts with `.` (and `@eaDir`, `#recycle`, `$RECYCLE.BIN`, `lost+found`,
@@ -563,6 +564,7 @@ Supported extensions (lowercase):
 | `PHOTORACK_WORKERS`           | `#cpu/2`                | background jobs at once until an administrator sets it in Admin -> Server status |
 | `PHOTORACK_CPU_LIMIT` / `PHOTORACK_ML_CPU_LIMIT` | (no cap) | compose only: CPUs the app / ml container may use (`cpus:`) |
 | `PHOTORACK_TRANSCODE_ON_SCAN` | `false`                 | pre-transcode incompatible videos               |
+| `PHOTORACK_RAW_CACHE_BYTES`   | `4294967296` (4 GiB)    | disk space for decoded RAW images of the RAW editor (about 10 MB a photo opened, 150 MB a 24 MP one zoomed or saved); `0` = none |
 | `PHOTORACK_HWACCEL`           | (off)                   | `vaapi`: GPU video encoding for transcodes      |
 | `PHOTORACK_HWACCEL_DEVICE`    | `/dev/dri/renderD128`   | DRM render node used with `vaapi`               |
 | `PHOTORACK_REQUIRE_2FA`       | `false`                 | force TOTP enrollment                            |

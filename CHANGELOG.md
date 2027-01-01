@@ -7,6 +7,15 @@ All notable changes to PhotoRack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.21.0] - 2027-01-01
+
+### Added
+- RAW editor: a histogram (red, green, blue) above the sliders that follows every change, with marks for blown
+  highlights and blocked shadows.
+- RAW editor: decoded RAW files are kept on disk (up to 4 GB, `PHOTORACK_RAW_CACHE_BYTES`, `0` turns it off), so a
+  photo opened before, its zoom and its saving no longer wait for the decoding, also after a restart. "Before" and
+  settings shown a moment ago appear at once.
+
 ## [1.20.4] - 2026-12-31
 
 ### Fixed
@@ -761,6 +770,7 @@ All notable changes to PhotoRack are documented here. The format follows
 - Docker Compose deployment behind Caddy with automatic HTTPS and an isolated internal network.
 
 [Unreleased]: https://github.com/FoZo/PhotoRack/compare/v1.18.1...HEAD
+[1.21.0]: https://github.com/FoZo/PhotoRack/releases/tag/v1.21.0
 [1.20.4]: https://github.com/FoZo/PhotoRack/releases/tag/v1.20.4
 [1.20.3]: https://github.com/FoZo/PhotoRack/releases/tag/v1.20.3
 [1.20.2]: https://github.com/FoZo/PhotoRack/releases/tag/v1.20.2
